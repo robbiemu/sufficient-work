@@ -43,7 +43,7 @@ For a correction, create a new UUID with the same kind and scope, add `supersede
 
 ## Map and editorial review
 
-The [catalog](catalog/investigation.json) seeds R. Question records extend the tree. To propose a cross-link, add an entry under `links` with `origin` and `target` question IDs, a `relation`, a `reason` explaining the relevance, and `source` pointing to the supporting evidence. The generated pages show the explanation at both endpoints.
+The [catalog](catalog/investigation.json) seeds R. Question records extend the tree. Each entry in the optional `featured` list names a `question` ID and sets its `label` to `Primary candidate` or `Exploratory`. Entries appear in list order ahead of other siblings. To propose a cross-link, add an entry under `links` with `origin` and `target` question IDs, a `relation`, a `reason` explaining the relevance, and `source` pointing to the supporting evidence. The generated pages show the explanation at both endpoints.
 
 A maintainer adopts an editorial decision by recording its ID under the question in `decisions` in the catalog. Before resolving a question, the maintainer checks that the result meets the stated criterion and that someone outside the result's author group has reviewed the same result against that criterion. If cited records or the question criterion are corrected, the map flags the resolution for fresh review.
 

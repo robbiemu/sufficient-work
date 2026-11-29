@@ -2,12 +2,37 @@
   "schema": 1,
   "root": {
     "id": "R",
-    "title": "How much of the KV cache must a decoder read to produce an attention output within a stated tolerance of dense attention on the same inputs?",
-    "diagram_title": "KV cache reads for approximate attention",
-    "criterion": "Specify the input class, unit of cache access, error metric, and tolerance. Establish upper and lower bounds on the reads needed under those assumptions and state where the bounds match.",
+    "title": "When can an ML algorithm do less work while still giving us a checkable guarantee about the result?",
+    "diagram_title": "Checkable guarantees with less work",
+    "criterion": "For a stated input class and computational baseline, identify the work saved and give a guarantee someone can check. Account for the cost of checking it and state the assumptions under which it holds.",
     "source": "README.md#research-question",
-    "by": [{ "id": "robbiemu", "roles": ["proposed the research question"] }]
+    "by": [
+      {
+        "id": "robbiemu",
+        "roles": [
+          "set the research scope"
+        ]
+      }
+    ]
   },
   "links": [],
-  "decisions": {}
+  "decisions": {},
+  "featured": [
+    {
+      "question": "6ff60e91-f7a4-4257-ba96-5232ea94e392",
+      "label": "Primary candidate"
+    },
+    {
+      "question": "6a4393e6-ff85-476e-85d5-4e6aa305c9b8",
+      "label": "Exploratory"
+    },
+    {
+      "question": "15d93018-1e73-431d-bac2-851c9bfe3fc3",
+      "label": "Exploratory"
+    },
+    {
+      "question": "b5b93d2d-6e5b-4679-92be-417d295592cf",
+      "label": "Exploratory"
+    }
+  ]
 }

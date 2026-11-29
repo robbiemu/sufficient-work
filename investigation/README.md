@@ -4,4 +4,8 @@
 
 [Mermaid diagram](DIAGRAM.md) · [Contributor guide](../CONTRIBUTING.md)
 
-- [R · How much of the KV cache must a decoder read to produce an attention output within a stated tolerance of dense attention on the same inputs?](R.md) · Open
+- [R · When can an ML algorithm do less work while still giving us a checkable guarantee about the result?](R.md) · Open
+  - [6ff60e91-f7a4-4257-ba96-5232ea94e392 · Certified KV-cache reads](6ff60e91-f7a4-4257-ba96-5232ea94e392.md) · Primary candidate · Open
+  - [6a4393e6-ff85-476e-85d5-4e6aa305c9b8 · Deterministic sketches for quantization calibration](6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) · Exploratory · Open
+  - [15d93018-1e73-431d-bac2-851c9bfe3fc3 · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
+  - [b5b93d2d-6e5b-4679-92be-417d295592cf · Deterministic training-data selection](b5b93d2d-6e5b-4679-92be-417d295592cf.md) · Exploratory · Open

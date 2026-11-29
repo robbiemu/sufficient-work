@@ -4,9 +4,9 @@ Algorithms and complexity for machine learning.
 
 ## Research question
 
-**How much of the KV cache must a decoder read to produce an attention output within a stated tolerance of dense attention on the same inputs?**
+**When can an ML algorithm do less work while still giving us a checkable guarantee about the result?**
 
-This is an open, exploratory question. The project records progress on this question and makes room for related work on deterministic algorithms for machine learning.
+The primary candidate is [certified KV-cache reads](investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md). The research map also lists exploratory branches in quantization calibration, Hadamard sign selection, and training-data selection.
 
 [Root question R](investigation/R.md) · [Research map](investigation/README.md) · [Mermaid diagram](investigation/DIAGRAM.md)
 

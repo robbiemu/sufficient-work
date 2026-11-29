@@ -6,7 +6,15 @@ Solid arrows connect parents to subquestions. Dashed arrows mark related work. [
 
 ```mermaid
 flowchart TD
-  n0["KV cache reads for approximate attention<br/>Open"]:::open
+  n0["Checkable guarantees with less work<br/>Open"]:::open
+  n1["Certified KV-cache reads<br/>Primary candidate · Open"]:::open
+  n0 --> n1
+  n2["Deterministic sketches for quantization calibration<br/>Exploratory · Open"]:::open
+  n0 --> n2
+  n3["Deterministic Hadamard sign selection for low-bit quantization<br/>Exploratory · Open"]:::open
+  n0 --> n3
+  n4["Deterministic training-data selection<br/>Exploratory · Open"]:::open
+  n0 --> n4
   classDef open fill:#deebff,color:#142f4e,stroke:#4275ad
   classDef review fill:#fff0cf,color:#502e07,stroke:#a86c18
   classDef resolved fill:#dcf5e7,color:#143e2a,stroke:#38805c

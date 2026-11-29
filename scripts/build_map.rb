@@ -253,6 +253,24 @@ def validate_links(links, nodes)
   end
 end
 
+def feature_questions(nodes, entries)
+  ensure_value(entries.is_a?(Array), "Catalog featured questions must be a list")
+  ordered = { "R" => nodes.fetch("R") }
+  entries.each do |entry|
+    id = text_field(entry, "question", "Featured question")
+    ensure_value(nodes.key?(id) && !ordered.key?(id), "Featured question #{id}: use a distinct subquestion ID")
+    choice(entry, "label", ["Primary candidate", "Exploratory"], id)
+    node = nodes.fetch(id)
+    node["label"] = entry["label"]
+    ordered[id] = node
+  end
+  ordered.merge(nodes)
+end
+
+def question_status(node)
+  [node["label"], STATES.fetch(node["state"])].compact.join(" · ")
+end
+
 def markdown_label(value)
   value.split.join(" ").gsub(/[\\\[\]`*_<>]/) { |char| "\\#{char}" }
 end
@@ -285,13 +303,13 @@ end
 
 def question_page(node, nodes, children, links, contributions, records, replacements, decisions)
   id = node["id"]
-  sections = [MARK, "# #{id} · #{markdown_label(node['title'])}", "**#{STATES.fetch(node['state'])}**"]
+  sections = [MARK, "# #{id} · #{markdown_label(node['title'])}", "**#{question_status(node)}**"]
   sections << "Editorial decision · #{record_link(records.fetch(decisions[id]))}" if decisions.key?(id)
   sections << "Parent question · #{node_link(nodes.fetch(node['parent']))}" if node["parent"]
   sections << "## What would settle it" << node["criterion"]
   sections << "#{evidence_link(node['source'])} · [Research map](README.md)"
   sections << "#{credit(node['by'])}." if id == "R"
-  subquestions = children.fetch(id, []).map { |child| "- #{node_link(child)} · #{STATES.fetch(child['state'])}" }
+  subquestions = children.fetch(id, []).map { |child| "- #{node_link(child)} · #{question_status(child)}" }
   sections += ["## Subquestions", subquestions.join("\n")] unless subquestions.empty?
   related = links.select { |edge| edge.values_at("origin", "target").include?(id) }.map do |edge|
     other = edge["origin"] == id ? edge["target"] : edge["origin"]
@@ -309,7 +327,7 @@ def question_page(node, nodes, children, links, contributions, records, replacem
 end
 
 def outline(node, children, depth = 0)
-  row = "#{'  ' * depth}- #{node_link(node)} · #{STATES.fetch(node['state'])}"
+  row = "#{'  ' * depth}- #{node_link(node)} · #{question_status(node)}"
   [row] + children.fetch(node["id"], []).flat_map { |child| outline(child, children, depth + 1) }
 end
 
@@ -321,7 +339,7 @@ def mermaid_diagram(nodes, links)
     title = node.fetch("diagram_title", node["title"]).split.join(" ")
     title = "#{title[0, 61]}…" if title.length > 62
     title = title.gsub(/[#\"<>&]/) { |char| char == '"' ? "#quot;" : "##{char.ord};" }
-    chart << "  #{id}[\"#{title}<br/>#{STATES.fetch(node['state'])}\"]:::#{node['state']}"
+    chart << "  #{id}[\"#{title}<br/>#{question_status(node)}\"]:::#{node['state']}"
     chart << "  #{ids.fetch(node['parent'])} --> #{id}" if node["parent"]
   end
   links.each { |edge| chart << "  #{ids.fetch(edge['origin'])} -.-> #{ids.fetch(edge['target'])}" }
@@ -346,6 +364,7 @@ begin
   validate_links(links, nodes)
   validate_contributions(records, nodes, question_ids)
   adopt_decisions(decisions, nodes, records, replacements)
+  nodes = feature_questions(nodes, catalog.fetch("featured", []))
 
   children = nodes.values.group_by { |node| node["parent"] }
   contributions = records.values.group_by { |record| question_ids[record["id"]] || record["question"] }
