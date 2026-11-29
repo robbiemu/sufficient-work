@@ -16,38 +16,53 @@
 \maketitle
 
 \begin{abstract}
-Given a fixed bank of \(m\) real vectors at power-of-two width \(d\), we
-select one sign mask shared by all vectors and compute their signed
-Walsh transforms in \(O(md(1+\log d))\) exact-real operations. Every
-transformed vector has a peak-to-RMS ratio at most
-\(\min\{\sqrt d,\sqrt{2\log(2md)}\}\). A worst-case bank gives a matching
-lower bound in order. The construction answers the Sylvester--Walsh case
-of the near-linear deterministic flattening question of Sao et al. A
-peak bound controls a worst-case reconstruction error for absmax
-quantization, and exact examples show that a smaller peak can increase
-actual rounding error. In a fixed-clip INT4 replay on four Qwen
-projections, the deterministic mask showed small gains over measured-budget
-seed search in most comparisons and a reproducible regression on Python
-inputs to one attention projection.
+For a fixed bank of \(m\) real vectors of width \(d=2^k\), we choose one
+shared sign mask and compute all \(m\) signed Walsh transforms in
+\(O(md(1+\log d))\) exact-real operations. Every peak-to-RMS ratio is at
+most \(\min\{\sqrt d,\sqrt{2\log(2md)}\}\), and a worst-case bank matches
+this bound in order. The construction answers the Sylvester--Walsh case
+of the near-linear deterministic flattening question of Sao et al. We
+derive an absmax reconstruction bound and give an exact example in which
+a smaller peak increases rounding error. On four Qwen2.5-0.5B projections,
+dyadic selection and verification were about \(3.2\)--\(3.4\) times as
+fast as coordinate-wise deterministic selection and verification. Their
+held-out INT4 layer sums of squared errors differed by less than \(1.5\%\)
+in all eight projection--domain pairs. The first random draw passed the
+same audit on all four banks at lower cost. At similar calibration cost,
+the dyadic mask reduced median layer error relative to seed search in
+seven pairs. All nine searches gave lower error for layer~12 attention
+on the same 96 Python files.
 \end{abstract}
 
 \section{Finite-bank flattening}
 
-An orthogonal transform preserves the unquantized linear map when the
-weights absorb the inverse transform. It can also spread the activation
-energy across coordinates, reducing the step size of a scalar quantizer
-whose range follows the largest coordinate. A shared sign mask lets a
-single transform serve an entire calibration bank. This leads to an
-algorithmic question about selecting a mask with a simultaneous bound on
-the transformed peak.
+In groupwise INT4 quantization, a group of activations shares one scale.
+With symmetric absmax scaling and codes from \(-7\) to \(7\), the
+largest magnitude \(M\) sets the spacing of the entire group to \(M/7\).
+A Walsh transform mixes the entries through sums and differences.
+For example, the normalized four-point transform sends \((1,1,1,1)\) to
+\((2,0,0,0)\). The four entries reinforce in the first sum and cancel
+in the other three. Flipping the last input sign before the transform
+gives \((1,1,1,-1)\) as the output. Its energy is the same and its peak
+is half as large.
 
-Direct conditional expectations fix one sign at a time. Sao et al. give
-an \(O(md^2)\) construction for a supplied normalized Hadamard matrix
-and ask whether this can be reduced to near-linear work
-\cite[Theorem~7.1 and Open Problem~2]{sao}. In the Sylvester--Walsh case
-we can make the choices within the butterfly. Each choice uses means
-over subcubes of the Walsh index set, and the sum of their sizes is
-linear in the size of the merge.
+At a given projection we want to reuse one mask across many groups and
+tokens. For the resulting blockwise orthogonal transform \(R\), a layer
+can use \(Rx\) as its input and fold \(R^\top\) into its weights, since
+\((WR^\top)Rx=Wx\) before quantization \cite{quarot}. A random mask takes
+just \(d\) coin flips, and one transform pass through the calibration bank
+checks every group's peak relative to its root mean square (RMS). A
+failed draw calls for another pass. Can a deterministic algorithm bound
+all the peaks with worst-case work comparable to one pass?
+
+For a supplied normalized Hadamard matrix, Sao et al. bound all the
+peaks by fixing one sign at a time in \(O(md^2)\) work. They ask whether
+near-linear work suffices \cite[Theorem~7.1 and Open Problem~2]{sao}.
+For the Sylvester--Walsh transform we choose the signs inside the recursive
+sums and differences called butterflies. For each length-\(h\) child of
+a merge, a binary tree stores all the means needed for the choice.
+It has \(2h-1\) nodes per vector. Computing each mean once keeps the
+selection work at the same order as the butterfly.
 
 \paragraph{Notation.}
 Let \(d=2^k\), index coordinates by \(\mathbb F_2^k\), and write
@@ -60,7 +75,9 @@ z_{it}(s)=\sqrt d\,(HD_su_i)_t,\qquad
 P_i(s)=\max_t |z_{it}(s)|.
 \]
 The mean of \(z_{it}^2\) over \(t\) is one, so \(P_i\) is the
-peak-to-RMS ratio. Set \(P_i=0\) on zero vectors.
+peak-to-RMS ratio. Set \(P_i=0\) on zero vectors and
+\(P(s)=\max_i P_i(s)\) for the bank. We use natural logarithms
+unless a base is specified.
 
 \begin{theorem}[Shared Walsh signs]
 \label{thm:upper}
@@ -72,67 +89,105 @@ operations using \(O(md)\) working space. The mask satisfies
 P_i(s)\leq\min\{\sqrt d,\sqrt{2\log(2md)}\}
 \qquad\text{for every }i.
 \]
-The operation count treats evaluations of \(\cosh\) as unit-cost.
+The model charges unit cost for real arithmetic, comparisons, square
+roots, logarithms, and \(\cosh\). The algorithm uses square roots for
+normalization and one logarithm to set the temperature.
 \end{theorem}
 
-\subsection{Proof sketch}
+\subsection{Proof}
 
-Fix a temperature \(\lambda>0\) and nonnegative row weights \(\alpha_i\).
-For a partition into active dyadic blocks, store each block's signed,
-unnormalized Walsh spectrum for each row. Write \(c_{i,B}\) for the
-mean of \(\cosh(\lambda v)\) over the entries \(v\) of row \(i\)'s
-spectrum on block \(B\). Maintain the potential
+Start with all signs \(+1\) and merge adjacent dyadic blocks from
+singletons up to width \(d\). Omit zero rows from the selection sums
+and return zeros for their transforms. For each active block \(B\),
+store its mask and the unnormalized Walsh spectrum \(v_{i,B}\) of each
+signed restriction of \(u_i\), using indices local to \(B\). The spectrum
+at the root is then \(z_{it}(s)\). Fix a temperature \(\lambda>0\) and
+nonnegative weights \(\alpha_i\). Maintain the block means, row products
+and potential
 \[
-\Phi=\sum_i\alpha_i\prod_B c_{i,B}.
+c_{i,B}=\frac{1}{|B|}\sum_t\cosh(\lambda v_{i,B}(t)),\qquad
+G_i=\prod_{B\ \mathrm{active}}c_{i,B},\qquad
+\Phi=\sum_i\alpha_i G_i.
 \]
-The initial singleton potential is
-\(\sum_i\alpha_i\prod_j\cosh(\lambda u_{ij})\), the expected final
-potential under independent random signs. It is at most
-\(e^{\lambda^2/2}\sum_i\alpha_i\), by
-\(\log\cosh v\leq v^2/2\) and \(\|u_i\|_2=1\). In the proof
-we sum over nonzero rows, since zero rows require no choice.
+For independent uniform signs, the expected \(\cosh(\lambda z_{it})\)
+factors into \(\prod_j\cosh(\lambda u_{ij})\) for each \(t\), by taking
+expectations of the two exponentials defining \(\cosh\). This product
+is also the initial \(G_i\). Since \(\log\cosh v\leq v^2/2\) and
+\(\|u_i\|_2=1\), the initial potential is at most
+\(e^{\lambda^2/2}\sum_i\alpha_i\).
 
-Suppose the two children of a merge have length \(h\) and spectra
-\(L_i\) and \(R_i\). Multiplying the right child's sign pattern by the
-Walsh character indexed by \(b\) shifts \(R_i\) to
-\(R_i(t\mathbin{\oplus}b)\). The butterfly combines the two spectra as
-\(L_i(t)\pm R_i(t\mathbin{\oplus}b)\). With
-\(A_i(t)=\cosh(\lambda L_i(t))\) and \(B_i(t)=\cosh(\lambda R_i(t))\),
-the parent contributes the mean
+Consider children \(L,R\) of length \(h\), with spectra \(L_i,R_i\).
+Multiplying the right child's mask at local index \(j\) by
+\((-1)^{b\cdot j}\) shifts its spectrum to \(R_i(t\oplus b)\), where
+\(\oplus\) is bitwise addition modulo two. The two halves of the parent
+spectrum are \(L_i(t)+R_i(t\oplus b)\) and \(L_i(t)-R_i(t\oplus b)\).
+Set \(A_i(t)=\cosh(\lambda L_i(t))\) and
+\(B_i(t)=\cosh(\lambda R_i(t))\). The two-branch identity
+\((\cosh(x+y)+\cosh(x-y))/2=\cosh x\cosh y\) gives the parent mean
 \[
-\frac{1}{h}\sum_t A_i(t)B_i(t\mathbin{\oplus}b).
+c_{i,L\cup R}(b)=\frac1h\sum_t A_i(t)B_i(t\oplus b).
 \]
-Its average over all shifts \(b\) equals the product of the two child
-means. Thus the average potential after the merge equals its value
-before the merge.
+A uniform shift pairs each \(t\) with every index equally often, so
+the average parent mean is \(c_{i,L}c_{i,R}\). During this merge the
+factors outside \(L,R\) give row \(i\) the fixed weight
+\(\omega_i=\alpha_i G_i/(c_{i,L}c_{i,R})\). Every block mean is at
+least one. The average of the new potential over \(b\) thus equals
+the current \(\Phi\).
 
-To select a shift, condition on its bits in order. Write
-\(A_{i,\ell}(a)\) and \(B_{i,\ell}(a)\) for cell means at prefix
-length \(\ell\). Conditional on a shift prefix \(v\), the mean
-correlation is
+Choose the bits of the common shift \(b\) in order. Let
+\(A_{i,\ell}(a)\) be the mean of \(A_i(t)\) over indices whose first
+\(\ell\) bits are \(a\), and define \(B_{i,\ell}(a)\) likewise.
+Conditional on a shift prefix \(v\) of length \(\ell\), the expected
+parent mean is
 \[
-2^{-\ell}\sum_{a\in\{0,1\}^{\ell}}
- A_{i,\ell}(a) B_{i,\ell}(a\mathbin{\oplus}v).
+C_i(v)=2^{-\ell}\sum_{a\in\{0,1\}^{\ell}}
+ A_{i,\ell}(a)B_{i,\ell}(a\oplus v).
 \]
-The unresolved suffix of \(b\) makes the paired suffixes uniform and
-independent within the two cells. Weight the row correlations by
-\(\alpha_i\) times the product of its means over the other active blocks.
-At every bit, the smaller of the two weighted candidate means is at most
-their parent mean. Committing to that bit preserves the potential bound.
+Indeed, given the prefix \(a\) of a uniform \(t\), the suffixes of \(t\) and
+\(t\oplus b\) are independent and uniform when the suffix of \(b\) is
+drawn uniformly. For each next bit choose the extension \(v0\) or \(v1\)
+with smaller score \(\sum_i\omega_i C_i(\cdot)\), taking zero on ties.
+The two scores average to the score at \(v\), so the completed shift
+keeps \(\Phi\) from increasing. The row means \(c_{i,L\cup R}(b)=C_i(b)\)
+can be kept from the chosen shift's score or accumulated while forming
+the parent spectra. Replace the children by their parent and update each
+row product by
+\[
+G_i\ \leftarrow\ G_i\,\frac{c_{i,L\cup R}(b)}{c_{i,L}c_{i,R}}.
+\]
 
-The prefix mean trees and the scores for one bit at each depth together
-cost \(O(mh)\) per merge, since the cell counts form a geometric series.
-The butterfly takes \(O(mh)\) additional work. Each of the \(k\) merge
-levels costs \(O(md)\), and normalization and output rescaling cost
-\(O(md)\). The active spectra, prefix trees, and row products fit in
-\(O(md)\) working space.
+At the root \(G_i=d^{-1}\sum_t\cosh(\lambda z_{it})\), and
+\(\sum_i\alpha_i G_i\leq e^{\lambda^2/2}\sum_i\alpha_i\). Take
+\(\alpha_i=1\) and \(\lambda=\sqrt{2\log(2md)}\) throughout the
+construction. A coefficient with \(|z_{it}|>\lambda\)
+would contribute at least \(e^{\lambda|z_{it}|}/(2d)\) to \(\Phi\),
+which would exceed \(e^{\lambda^2}/(2d)=m e^{\lambda^2/2}\), the
+initial upper bound. This proves the logarithmic bound. The bound
+\(\sqrt d\) follows from \(\sum_t z_{it}^2=d\).
 
-Use \(\alpha_i=1\) and \(\lambda=\sqrt{2\log(2md)}\). If an entry
-satisfied \(|z_{it}|>\lambda\), its contribution to the final potential
-would exceed \(e^{\lambda^2}/(2d)=m e^{\lambda^2/2}\), contradicting the
-initial upper bound. The bound \(\sqrt d\) follows from the row's
-unit mean square. The repository proof expands the invariant and
-the arithmetic model \cite{proof}.
+For each row, build the prefix trees of \(A_i\) and \(B_i\) from the
+leaves up. Each tree has \(h\) leaves and \(2h-1\) nodes. Each internal
+mean is the average of its two children and is computed once. To score
+both candidate prefixes at depth \(\ell\), read \(2^\ell\) pairs of
+cached means per row for each candidate. This costs \(O(m2^\ell)\).
+Summing over \(1\leq\ell\leq\log_2 h\) costs \(O(mh)\), since
+\(\sum_{\ell=1}^{\log_2 h}2^\ell=2h-2\). Computing the outside weights
+and updating the row products takes \(O(m)\) per merge.
+
+Generate the length-\(h\) character from the list \((1)\). For each bit
+of \(b\), starting at the least significant, append a copy of the current
+list, negated if the bit is one. The lengths double, so generating the
+character, multiplying it into the right mask, and adjoining the result
+to the left mask takes \(O(h)\) work. The root mask is the output \(s\).
+Forming both halves of each parent spectrum costs \(O(mh)\) for all
+rows. There are \(d/(2h)\) merges at this level and \(k=\log_2 d\)
+levels. Normalizing the inputs, initializing the products, and scaling
+each root spectrum by \(\|x_i\|_2/\sqrt d\) to obtain \(HD_sx_i\)
+take \(O(md)\) more work. The total is \(O(md(1+\log d))\). The active
+spectra and means occupy \(O(md)\) space, the masks \(O(d)\), and
+the two trees per row for the current merge \(O(mh)\). Reusing their
+storage at the next merge gives \(O(md)\) working space including the
+transformed bank. \(\square\)
 
 \subsection{A matching bank}
 
@@ -212,19 +267,61 @@ error \cite{fixedclip}.
 \section{Fixed-clip Qwen comparison}
 
 We replayed activation quantization on the attention-output and MLP
-down-projections at layers 4 and 12 of Qwen2.5-0.5B. The calibration
-bank uses 576 token rows per projection. The evaluation uses 96 WikiText-2
-articles and 96 CPython library files, with 12 scored positions per
-document. Reference weights are frozen. The methods share contiguous
-width-128 groups, codes in \([-7,7]\), and a clip of \(0.90\) times
-each rotated group's maximum magnitude. One mask is shared across all
-groups within each projection \cite{fixedclip}.
+down-projections at layers 4 and 12 of the Qwen2.5-0.5B base checkpoint
+\cite{qwen}. We used 576 calibration token rows per projection and split
+each row into contiguous groups of width \(d=128\). An attention row has
+seven groups, so each attention bank has \(m=576\cdot7=4{,}032\) vectors.
+An MLP down-projection row has 38 groups, giving \(m=576\cdot38=21{,}888\)
+per bank. Each projection uses one length-128 mask for all of its groups.
+We evaluated the frozen projections at 12 positions per document on 96
+held-out WikiText-2 articles \cite{wikitext} and 96 held-out CPython
+3.12.10 library files \cite{cpython}. The reproduction records pin the
+checkpoint, corpus inputs, and evaluation split \cite{inputs,fixedclip}.
 
-For each of nine seed-search streams we score plain Walsh and the
-sampled masks by calibration layer SSE, then audit the selected mask.
-The median single-thread search times for five and six random
-draws fell below and above the corresponding dyadic times for each
-projection. These offline timings include scoring and bank verification.
+Every mask used the same codes in \([-7,7]\) and the same clip of
+\(0.90\) times each rotated group's largest magnitude. Holding this
+ratio fixed isolates the effect of the signs. QuaRot uses \(0.90\)
+clipping for symmetric \emph{per-token} input quantization
+\cite[\S5 and Appendix~A.2]{quarot}. Atom uses width-128 groups and
+chooses \(0.90\) for activations by grid search \cite[\S5.1]{atom}.
+Layer SSE is the sum of squared projection-output errors over the
+scored tokens, using frozen reference weights.
+
+\paragraph{Selection and verification time.}
+We ran the coordinate-wise conditional-expectation selector at the
+dyadic temperature \(\lambda=\sqrt{2\log(2md)}\). For both selectors and
+for a random draw, the timed audit checked \(P(s)^2\leq T\) on the stored inputs,
+where \(T=\lceil 2\log(2md)\rceil\) is 28 for attention and 32 for
+MLP down. Theorem~\ref{thm:upper} gives the sharper, unrounded
+bound in exact-real arithmetic. To see what the audit certifies, write
+a stored binary32 group as an integer vector \(a\) divided by a common
+power of two. For every unnormalized signed Walsh coefficient \(w_t\)
+of \(a\), the test is exactly \(w_t^2\leq T\sum_j a_j^2\). The
+implementation uses floating-point error bounds to decide clear cases
+and integer arithmetic for any remaining groups \cite{comparison,replay}.
+
+On one arm64 Mac with single-threaded numerical libraries, median
+dyadic selection and verification took 82--84 ms for attention and
+442--444 ms for MLP down. Coordinate-wise conditional expectation and
+the same audit took 270--271 ms and 1.48 s, respectively. The speedup
+was \(3.22\)--\(3.35\) across the four banks. For each of the eight
+projection--domain pairs, the coordinate-wise mask's held-out layer
+SSE was within \(1.5\%\) of the dyadic mask's. The first random draw
+in the timing replay passed the common audit on all four banks. Drawing
+and checking it took 5.8--33 ms per bank \cite{comparison}.
+
+The random-trial guarantee uses a looser threshold. For \(u\geq0\),
+independent uniform signs obey \(\Pr\{P(s)>u\}\leq 2md\,e^{-u^2/2}\),
+by the exponential moment bound for each coefficient and a union bound. At
+\(u=\sqrt{2\log(4md)}\) the pass probability is at least \(1/2\),
+so independent draws until success take at most two trials in expectation.
+
+\paragraph{Seed search at comparable calibration cost.}
+For each of nine seed-search streams we scored plain Walsh and the
+sampled masks by calibration layer SSE, then audited the winner. These
+timings include calibration scoring and bank verification for both
+methods. On each projection the median single-thread time for five
+random draws fell below the dyadic time and the time for six exceeded it.
 Table~\ref{tab:qwen} uses the five-draw winners. Giving search a sixth
 draw preserves the direction of all eight median SSE changes
 \cite{fixedclip}.
@@ -255,12 +352,12 @@ Projection & Domain & Layer SSE & Token p99 \\
 
 Against plain Walsh, the dyadic mask reduced held-out layer SSE by
 14.1--20.3\% across the four attention comparisons at this same clip.
-The seed-search winners capture most of that gain. On layer 12
-attention with Python inputs, all nine search winners achieve lower
-SSE at both budgets, even though the dyadic mask achieved lower
-calibration SSE than the median five-draw winner. Relative to those
-five-draw winners, 15--23 of the 96 Python files had over 10\% more
-layer error \cite{fixedclip}.
+The seed-search winners capture most of that gain. For layer~12
+attention, the dyadic mask had lower calibration SSE than the median
+five-draw winner. On the same 96 held-out Python files, all nine
+searches achieved lower layer SSE than the dyadic mask at both budgets.
+Against individual five-draw winners, the dyadic mask raised layer
+error by over 10\% on 15--23 of those files \cite{fixedclip}.
 
 A separate replay applied the frozen activation policies at all four
 projections during Qwen inference. Relative to dyadic Walsh, the
@@ -269,38 +366,24 @@ loss by \(+0.00204\) nats/token. Its paired 95\% bootstrap interval
 was \([-0.00254,\,0.00647]\). The model replay leaves the pooled
 next-token loss ranking unresolved \cite{comparison}.
 
-\section{Related work and the role of deterministic selection}
+\section{Related work}
 
 Randomly signed Hadamard transforms use the same subgaussian
 moment bound that appears in fast Johnson--Lindenstrauss transforms
 \cite{ailon}. Earlier communication work searched pre-Walsh sign
-patterns for multicode CDMA \cite{sathananthan}. Sharif, Tarokh, and
-Hassibi select one sign vector for multiple OFDM symbols and
+patterns for multicode CDMA \cite{sathananthan}. Sharif and Hassibi
+select signs one at a time for sampled multicarrier signals using
+conditional exponential moments. Their derivation uses the two-branch
+\(\cosh\) identity and bounds the product for unresolved signs using
+\(\cosh x\leq e^{x^2/2}\) \cite[author manuscript, \S5]{sharif-hassibi}.
+Sharif, Tarokh, and Hassibi select one sign vector for multiple OFDM symbols and
 obtain a logarithmic squared-peak bound in a Fourier setting
 \cite{sharif}. In LLM quantization, Greedy Hadamard Alignment constructs
 a signed permutation from a pooled representative activation
 \cite{gha}, and Narita and Sato use calibration to select among
-sampled sign patterns \cite{narita}. The arithmetic reduction here
-comes from the Sylvester butterfly and its shift-prefix means.
-
-For independent random signs, the union bound at threshold
-\(\sqrt{2\log(4md)}\) gives a probability of at least \(1/2\) of
-passing the bank peak test on a trial. Drawing and verifying until
-success therefore takes at most two trials in expectation at that
-threshold. On the measured Qwen banks, the first draw in the
-timing replay passed the common stored-input audit on each projection.
-Drawing and checking it took 5.8--33 ms, compared with 82--444 ms
-for dyadic selection and its audit. The dyadic implementation was
-3.2--3.4 times faster than the coordinate-by-coordinate deterministic
-implementation in the same timing replay \cite{comparison}.
-
-The measured audit certifies a rational squared-peak threshold on the
-stored coordinates. For binary floating-point inputs, each row has a
-common power-of-two denominator, so an integer Walsh pass and an
-integer comparison can check the chosen mask. This gives a
-certificate for the realized mask. The deterministic preprocessing
-theorem supplies a worst-case operation bound in the exact-real
-model \cite{proof,replay}.
+sampled sign patterns \cite{narita}. Here the Sylvester butterfly lets
+us choose a frequency shift for an entire child block. Cached means on
+prefixes make that choice in linear work per merge and row.
 
 \section{Conclusion}
 
@@ -334,6 +417,14 @@ K. Sathananthan and C. Tellambura.
 {Peak-to-average power ratio analysis in multicode CDMA}.
 \emph{IEEE Vehicular Technology Conference}, 2002.
 
+\bibitem{sharif-hassibi}
+M. Sharif and B. Hassibi.
+\href{https://doi.org/10.1109/TSP.2004.834343}
+{Existence of codes with constant PMEPR and related design}.
+\emph{IEEE Transactions on Signal Processing}, 52(10), 2836--2846, 2004.
+\href{https://babak.caltech.edu/pubs/papers/const_pmepr.pdf\#page=14}
+{Author manuscript, \S5}.
+
 \bibitem{sharif}
 M. Sharif, V. Tarokh, and B. Hassibi.
 \href{https://doi.org/10.1109/TCOMM.2009.07.080012}
@@ -352,11 +443,45 @@ Y. Narita and I. Sato.
 {Understanding LLM quantization through activation-guided compensation and orthogonal residuals}.
 arXiv:2609.21450, 2026.
 
+\bibitem{quarot}
+S. Ashkboos et al.
+\href{https://papers.nips.cc/paper_files/paper/2024/file/b5b939436789f76f08b9d0da5e81af7c-Paper-Conference.pdf}
+{QuaRot: Outlier-free 4-bit inference in rotated LLMs}.
+\emph{Advances in Neural Information Processing Systems}, 2024.
+
+\bibitem{atom}
+Y. Zhao et al.
+\href{https://proceedings.mlsys.org/paper_files/paper/2024/file/5edb57c05c81d04beb716ef1d542fe9e-Paper-Conference.pdf}
+{Atom: Low-bit quantization for efficient and accurate LLM serving}.
+\emph{Proceedings of Machine Learning and Systems}, 2024.
+
+\bibitem{qwen}
+Qwen Team.
+\href{https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987}
+{Qwen2.5-0.5B base checkpoint}. Model weights and configuration,
+revision \texttt{060db64}.
+
+\bibitem{wikitext}
+S. Merity, C. Xiong, J. Bradbury, and R. Socher.
+\href{https://arxiv.org/abs/1609.07843}{Pointer sentinel mixture models}.
+arXiv preprint 1609.07843, 2016.
+
+\bibitem{cpython}
+Python Software Foundation.
+\href{https://www.python.org/downloads/release/python-31210/}
+{Python 3.12.10}. CPython source release, April 2025.
+
 \bibitem{proof}
 Sufficient Work.
 \href{https://github.com/robbiemu/sufficient-work/blob/5da8c9a9249c5f3adb221f72cd1d443997bab05d/records/852b8a05-807e-4fe6-af7b-530d90115d07.md}
 {Shared Walsh signs with an optimal-order bank crest bound}.
 Research record, 2026.
+
+\bibitem{inputs}
+Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/1579d86d601e24374b7205fe18c7a1357b1973b8/records/2c19071f-beb1-4134-823b-851602213726.md\#evaluation-protocol}
+{An offline-validated A4 policy with one runtime scale coefficient}.
+Evaluation protocol and pinned inputs, 2026.
 
 \bibitem{fixedclip}
 Sufficient Work.
