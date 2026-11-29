@@ -1,0 +1,24 @@
+name: Research map
+'on': [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Preserve existing contribution records
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -n "$BASE" && "$BASE" != 0000000000000000000000000000000000000000 ]]; then
+            if ! git diff --quiet --no-renames --diff-filter=MDT "$BASE" HEAD -- records/; then
+              echo 'Keep existing records and append a correction.'
+              exit 1
+            fi
+          fi
+      - name: Validate records and generated pages
+        run: ruby scripts/build_map.rb --check

@@ -1,0 +1,43 @@
+name: Research contribution
+description: Propose a question, share an attempt or result, or review earlier work.
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you contributing?
+      options:
+        - New question
+        - Attempt or handoff
+        - Result or dead end
+        - Review or reproduction
+        - Correction or attribution update
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Question or parent ID
+      description: Enter R for the root question, or the ID shown on a question page.
+    validations:
+      required: true
+  - type: textarea
+    id: work
+    attributes:
+      label: Question, approach, or finding
+      description: For a new question, say what would settle it. For a result, give its scope and evidence. For a review or correction, link the exact record and describe what you checked or changed.
+    validations:
+      required: true
+  - type: textarea
+    id: credit
+    attributes:
+      label: People and sources
+      description: Credit who proposed, developed, and checked the work. Link evidence and explain how it relates to the question.
+    validations:
+      required: true
+  - type: textarea
+    id: tools
+    attributes:
+      label: Tool and model disclosure
+      description: Give software versions and reproduction steps. For each model, give provider, name, client, version if known, role, and how the output was checked. Enter none, unknown, or undisclosed where appropriate.
+    validations:
+      required: true

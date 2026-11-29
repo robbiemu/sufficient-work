@@ -1,0 +1,50 @@
+# Contribute to Sufficient Work
+
+Pick a question on the [research map](investigation/README.md). New questions name a parent and what would settle them. Results can be bounds, proofs, counterexamples, computations, or evidence that an approach reaches a dead end. State the assumptions and scope of the work.
+
+## Contribute from a browser
+
+1. Open a question and choose **Contribute to this question**, or reply in an [existing issue](https://github.com/robbiemu/sufficient-work/issues).
+2. Give the question ID, the people and tools involved, and the material someone else needs to check the contribution. For a review or correction, link the exact record or revision.
+3. A maintainer can turn the issue into a versioned record, link the public issue in `source`, and name the recorder in `submitted_by` if different from the contributors.
+
+## Contribute with a pull request
+
+Fork the repository and work on a branch. From the checkout root, use Ruby and its standard library to create a record. For example, to start a result on R, run:
+
+```sh
+ruby scripts/new_record.rb result R
+```
+
+Edit the printed file under `records/`. Keep the UUID in its filename and header. Fill in the title, credit, disclosure, and Markdown body. For a new question, run `ruby scripts/new_record.rb question R` and supply a settlement criterion. The question record's UUID becomes its node ID. Replace `R` with another node ID to work under that question.
+
+Regenerate and check the pages, then commit the record and generated changes and open a pull request against `main`.
+
+```sh
+ruby scripts/build_map.rb
+ruby scripts/build_map.rb --check
+```
+
+## Research records
+
+| Kind | What to record |
+| --- | --- |
+| `question` | Set `parent` to a node ID and `criterion` to a specific condition that would settle the question. |
+| `attempt` | Set `question` and `phase` (`started`, `paused`, or `finished`). To follow up an attempt, put its record ID in `target`. |
+| `result` | Set `question` and `outcome` (`proof`, `counterexample`, `computation`, `partial`, or `dead_end`). Give the reasoning, evidence, and limits. |
+| `review` | Set `question`, `target` to the exact result record ID, and `verdict` (`supports`, `reproduced`, or `challenged`). Set `criterion_revision` to `R` or the question record ID whose criterion you checked. Describe the checks and what they established in `verification`. |
+| `decision` | Set `question`, `action` (`resolve` or `reopen`), and `basis` to the IDs of the records that justify the decision. A resolution cites both the result and an independent supporting or reproducing review. |
+
+Give each contributor a consistent public name or handle in `by` and name their roles, such as who proposed the question, developed the argument, or checked the evidence. Pseudonyms are welcome. Cite relevant prior work and link a public issue or source file in `source` where applicable. For a computation, include the inputs, command, relevant seed, and expected result. An optional `artifacts` list can identify repository files by `path` and `sha256`.
+
+Set `ai_use` to `used`, `none`, `unknown`, or `undisclosed`. For each model, add a `tools` entry with `kind: model`, the `provider`, displayed `name`, `client`, `version` (`null` if unknown), `roles`, the specific `contribution`, and what was checked in `check`. If a check is pending, say so. For other software, use `kind: software`, `name`, `version`, and `contribution`. In joint work, say which contributor used which tool in the disclosure or body.
+
+For a correction, create a new UUID with the same kind and scope, add `supersedes` with the previous record ID, and explain what changed. Leave the earlier file in place so existing citations and reviews still identify the exact record. When correcting a question, use its original node ID for future contributions and the revised record's ID in a review's `criterion_revision`.
+
+## Map and editorial review
+
+The [catalog](catalog/investigation.json) seeds R. Question records extend the tree. To propose a cross-link, add an entry under `links` with `origin` and `target` question IDs, a `relation`, a `reason` explaining the relevance, and `source` pointing to the supporting evidence. The generated pages show the explanation at both endpoints.
+
+A maintainer adopts an editorial decision by recording its ID under the question in `decisions` in the catalog. Before resolving a question, the maintainer checks that the result meets the stated criterion and that someone outside the result's author group has reviewed the same result against that criterion. If cited records or the question criterion are corrected, the map flags the resolution for fresh review.
+
+Share material you have permission to publish. Original writing uses CC BY 4.0 and original code uses MIT. Identify third-party material and its terms. [Licensing and attribution](LICENSE.md)
