@@ -19,4 +19,8 @@ robbiemu (set the research scope).
 - [15d93018-1e73-431d-bac2-851c9bfe3fc3 · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
 - [b5b93d2d-6e5b-4679-92be-417d295592cf · Deterministic training-data selection](b5b93d2d-6e5b-4679-92be-417d295592cf.md) · Exploratory · Open
 
+## Contributions
+
+- [Orientation across the four starter questions](../records/49c05b32-d78a-41b3-9505-de2ac00a1ac3.md) · result · partial · OpenAI Codex (assembled the four-branch orientation and comparison evidence) · GPT-6 · GPT-6.2 Astra · GPT-6.2 Sol
+
 [Contribute to this question](https://github.com/robbiemu/sufficient-work/issues/new?template=research.yml&node=R&title=%5BR%5D+) · [Find discussions](https://github.com/robbiemu/sufficient-work/issues?q=is%3Aissue+in%3Atitle+%22%5BR%5D%22) · [Contributor guide](../CONTRIBUTING.md)
