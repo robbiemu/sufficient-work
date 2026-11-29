@@ -15,6 +15,57 @@ flowchart TD
   n0 --> n3
   n4["Deterministic training-data selection<br/>Exploratory · Open"]:::open
   n0 --> n4
+  n5["Can finite arithmetic preserve fast shared signs?<br/>Open"]:::open
+  n3 --> n5
+  n6["When does Frequent Directions pay for calibration?<br/>Open"]:::open
+  n2 --> n6
+  n7["When can cache summaries certify fewer reads?<br/>Open"]:::open
+  n1 --> n7
+  n8["How sharp is the transition out of zero key reads?<br/>Open"]:::open
+  n17 --> n8
+  n9["How many raw KV reads are necessary without metadata?<br/>Open"]:::open
+  n1 --> n9
+  n10["When does a low-rank direction repay cutoff checks?<br/>Open"]:::open
+  n4 --> n10
+  n11["How many raw page reads can association metadata save?<br/>Open"]:::open
+  n7 --> n11
+  n12["Can class blocks certify a cutoff before full logits?<br/>Open"]:::open
+  n4 --> n12
+  n13["Can vector page certificates exploit cancellation?<br/>Open"]:::open
+  n20 --> n13
+  n14["How early can a safe sampler stop on a flat cache?<br/>Open"]:::open
+  n9 --> n14
+  n15["What read budgets suffice on decoder traces?<br/>Open"]:::open
+  n1 --> n15
+  n16["Can sketch intervals certify actual rounding decisions?<br/>Open"]:::open
+  n2 --> n16
+  n17["What is the key and value read tradeoff?<br/>Open"]:::open
+  n9 --> n17
+  n18["When does packing preserve selective read savings?<br/>Open"]:::open
+  n15 --> n18
+  n19["When do partial backward passes save time?<br/>Open"]:::open
+  n4 --> n19
+  n20["Do value summaries save bytes at a certified tolerance?<br/>Open"]:::open
+  n15 --> n20
+  n21["When do selected signs improve held-out layer error?<br/>Open"]:::open
+  n3 --> n21
+  n22["Which selectors meet a group tolerance at fixed budgets?<br/>Open"]:::open
+  n15 --> n22
+  n23["Can fast shared signs target clipped loss directly?<br/>Open"]:::open
+  n3 --> n23
+  n24["What information suffices for activation scale choice?<br/>Open"]:::open
+  n2 --> n24
+  n25["How much can adaptive four-bit scaling limit rounding error?<br/>Open"]:::open
+  n3 --> n25
+  n26["When do mixed moments pay for their reads?<br/>Open"]:::open
+  n7 --> n26
+  n9 -.-> n7
+  n17 -.-> n22
+  n7 -.-> n20
+  n13 -.-> n12
+  n6 -.-> n10
+  n24 -.-> n23
+  n5 -.-> n23
   classDef open fill:#deebff,color:#142f4e,stroke:#4275ad
   classDef review fill:#fff0cf,color:#502e07,stroke:#a86c18
   classDef resolved fill:#dcf5e7,color:#143e2a,stroke:#38805c

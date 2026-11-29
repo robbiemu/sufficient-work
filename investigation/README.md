@@ -6,6 +6,28 @@
 
 - [R · When can an ML algorithm do less work while still giving us a checkable guarantee about the result?](R.md) · Open
   - [6ff60e91-f7a4-4257-ba96-5232ea94e392 · Certified KV-cache reads](6ff60e91-f7a4-4257-ba96-5232ea94e392.md) · Primary candidate · Open
+    - [1d48e13f-6d1f-4412-97b6-c9caf50d4070 · When can cache summaries certify fewer reads?](1d48e13f-6d1f-4412-97b6-c9caf50d4070.md) · Open
+      - [2f86ab1f-4fe5-4a17-a2ca-7eb7e9899b1a · How many raw page reads can association metadata save?](2f86ab1f-4fe5-4a17-a2ca-7eb7e9899b1a.md) · Open
+      - [f0247384-8ea4-4c67-8838-c8d20451306c · When do mixed moments pay for their reads?](f0247384-8ea4-4c67-8838-c8d20451306c.md) · Open
+    - [265b8204-fb91-4604-9d94-8c483145970e · How many raw KV reads are necessary without metadata?](265b8204-fb91-4604-9d94-8c483145970e.md) · Open
+      - [5b015514-8f1a-47da-b4d2-267a80b4a701 · How early can a safe sampler stop on a flat cache?](5b015514-8f1a-47da-b4d2-267a80b4a701.md) · Open
+      - [68eda7bf-19a5-4766-892f-561aac875c07 · What is the key and value read tradeoff?](68eda7bf-19a5-4766-892f-561aac875c07.md) · Open
+        - [25430c3f-da34-43eb-a0b6-62f8f7270aa3 · How sharp is the transition out of zero key reads?](25430c3f-da34-43eb-a0b6-62f8f7270aa3.md) · Open
+    - [655f7c95-d8c8-4345-ba06-c03bf711e926 · What read budgets suffice on decoder traces?](655f7c95-d8c8-4345-ba06-c03bf711e926.md) · Open
+      - [93448af4-8554-4638-9990-e8fc20e06f10 · When does packing preserve selective read savings?](93448af4-8554-4638-9990-e8fc20e06f10.md) · Open
+      - [a38c6a72-33c6-4328-a737-1945c2c6a49d · Do value summaries save bytes at a certified tolerance?](a38c6a72-33c6-4328-a737-1945c2c6a49d.md) · Open
+        - [51989f3b-366b-45fd-876b-9afb579867e7 · Can vector page certificates exploit cancellation?](51989f3b-366b-45fd-876b-9afb579867e7.md) · Open
+      - [c7a638d4-3632-4f34-9ce2-5c767287fdf5 · Which selectors meet a group tolerance at fixed budgets?](c7a638d4-3632-4f34-9ce2-5c767287fdf5.md) · Open
   - [6a4393e6-ff85-476e-85d5-4e6aa305c9b8 · Deterministic sketches for quantization calibration](6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) · Exploratory · Open
+    - [08066a75-d0df-4c1e-bcc3-255b45902e0a · When does Frequent Directions pay for calibration?](08066a75-d0df-4c1e-bcc3-255b45902e0a.md) · Open
+    - [6750bb57-7218-4663-887e-8d6c189ef682 · Can sketch intervals certify actual rounding decisions?](6750bb57-7218-4663-887e-8d6c189ef682.md) · Open
+    - [e3d781c3-9286-4798-9297-3328c593925c · What information suffices for activation scale choice?](e3d781c3-9286-4798-9297-3328c593925c.md) · Open
   - [15d93018-1e73-431d-bac2-851c9bfe3fc3 · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
+    - [068b1c63-d838-4d70-9789-ab8253dd52e7 · Can finite arithmetic preserve fast shared signs?](068b1c63-d838-4d70-9789-ab8253dd52e7.md) · Open
+    - [c75afd13-1451-47a0-9fdb-85c52ca1ef92 · When do selected signs improve held-out layer error?](c75afd13-1451-47a0-9fdb-85c52ca1ef92.md) · Open
+    - [cb9fc5ac-2045-4eef-9178-3a6cf8594631 · Can fast shared signs target clipped loss directly?](cb9fc5ac-2045-4eef-9178-3a6cf8594631.md) · Open
+    - [ed8eaa41-5305-43aa-80b7-9de1b4adb832 · How much can adaptive four-bit scaling limit rounding error?](ed8eaa41-5305-43aa-80b7-9de1b4adb832.md) · Open
   - [b5b93d2d-6e5b-4679-92be-417d295592cf · Deterministic training-data selection](b5b93d2d-6e5b-4679-92be-417d295592cf.md) · Exploratory · Open
+    - [2e927923-1d2b-4fd9-b4ff-840597589515 · When does a low-rank direction repay cutoff checks?](2e927923-1d2b-4fd9-b4ff-840597589515.md) · Open
+    - [3c4605f7-1785-4f1b-a895-3c2d9100d227 · Can class blocks certify a cutoff before full logits?](3c4605f7-1785-4f1b-a895-3c2d9100d227.md) · Open
+    - [99bac845-f277-4b27-a29a-ff307af8481c · When do partial backward passes save time?](99bac845-f277-4b27-a29a-ff307af8481c.md) · Open
