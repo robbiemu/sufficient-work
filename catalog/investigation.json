@@ -15,7 +15,57 @@
       }
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "origin": "265b8204-fb91-4604-9d94-8c483145970e",
+      "target": "1d48e13f-6d1f-4412-97b6-c9caf50d4070",
+      "relation": "Omitted mass",
+      "reason": "The same minimax output ball applies when page summaries supply the bound on unread mass.",
+      "source": "records/0452669c-87c1-458b-a643-717498245374.md"
+    },
+    {
+      "origin": "68eda7bf-19a5-4766-892f-561aac875c07",
+      "target": "c7a638d4-3632-4f34-9ce2-5c767287fdf5",
+      "relation": "Separate key and value costs",
+      "reason": "The replay includes a full key scan followed by selective value fetches.",
+      "source": "records/c7a638d4-3632-4f34-9ce2-5c767287fdf5.md"
+    },
+    {
+      "origin": "1d48e13f-6d1f-4412-97b6-c9caf50d4070",
+      "target": "a38c6a72-33c6-4328-a737-1945c2c6a49d",
+      "relation": "Page certificates on traces",
+      "reason": "The paired replay measures whether tighter bounds repay their metadata reads.",
+      "source": "records/a38c6a72-33c6-4328-a737-1945c2c6a49d.md"
+    },
+    {
+      "origin": "51989f3b-366b-45fd-876b-9afb579867e7",
+      "target": "3c4605f7-1785-4f1b-a895-3c2d9100d227",
+      "relation": "Bounds on unseen weighted terms",
+      "reason": "Both tests bound a signed score using interval masses, with uncertainty determined by what can be read cheaply.",
+      "source": "records/46d671dc-b29e-4546-b9c5-48de2f816e4b.md"
+    },
+    {
+      "origin": "08066a75-d0df-4c1e-bcc3-255b45902e0a",
+      "target": "2e927923-1d2b-4fd9-b4ff-840597589515",
+      "relation": "Spectral residual certificates",
+      "reason": "In both comparisons a low-dimensional summary can certify a decision, and the measured crossover depends on the exact batched baseline.",
+      "source": "records/03a2c08e-6e4f-473b-a07d-8a053f824642.md"
+    },
+    {
+      "origin": "e3d781c3-9286-4798-9297-3328c593925c",
+      "target": "cb9fc5ac-2045-4eef-9178-3a6cf8594631",
+      "relation": "Fixed scalar grids",
+      "reason": "Predeclared quantizer boundaries make exact calibration summaries and separable transformed-loss checks possible.",
+      "source": "records/e377198a-e707-42aa-988b-bedc55b1c3b6.md"
+    },
+    {
+      "origin": "068b1c63-d838-4d70-9789-ab8253dd52e7",
+      "target": "cb9fc5ac-2045-4eef-9178-3a6cf8594631",
+      "relation": "Walsh shift averaging",
+      "reason": "The dyadic shift identity applies to cosh for crest control and to a cosine expansion of fixed-grid squared loss.",
+      "source": "records/e377198a-e707-42aa-988b-bedc55b1c3b6.md"
+    }
+  ],
   "decisions": {},
   "featured": [
     {
