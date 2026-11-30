@@ -8,10 +8,14 @@
   - [K · Certified KV-cache reads](6ff60e91-f7a4-4257-ba96-5232ea94e392.md) · Primary candidate · Open
   - [C · Deterministic sketches for quantization calibration](6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) · Exploratory · Open
     - [C1 · When does Frequent Directions pay for calibration?](08066a75-d0df-4c1e-bcc3-255b45902e0a.md) · Open
+      - [C1a · Can a fixed pilot basis avoid repeated sketch factorizations?](2dbc4fcf-ff4c-4819-a053-ce87a57a4d1a.md) · Open
     - [C2 · Can sketch intervals certify actual rounding decisions?](6750bb57-7218-4663-887e-8d6c189ef682.md) · Open
+      - [C2a · What retained covariance information extends the rounding prefix?](e43f7303-397c-41ae-b761-b8ff66e7d86e.md) · Open
     - [C3 · What information suffices for activation scale choice?](e3d781c3-9286-4798-9297-3328c593925c.md) · Open
   - [H · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
   - [T · Deterministic training-data selection](b5b93d2d-6e5b-4679-92be-417d295592cf.md) · Exploratory · Open
     - [T1 · When does a low-rank direction repay cutoff checks?](2e927923-1d2b-4fd9-b4ff-840597589515.md) · Open
+      - [T1a · Can a label-aware range bound repay cutoff checks?](bd4a1ea4-9e51-4ee2-861b-ae2299412628.md) · Open
     - [T2 · Can class blocks certify a cutoff before full logits?](3c4605f7-1785-4f1b-a895-3c2d9100d227.md) · Open
+      - [T2a · When can class blocks save a shared fallback pass?](d06bfa1c-cd00-40df-8936-39b4f2ac29be.md) · Open
     - [T3 · When do partial backward passes save time?](99bac845-f277-4b27-a29a-ff307af8481c.md) · Open

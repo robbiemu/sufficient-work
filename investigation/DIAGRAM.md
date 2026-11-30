@@ -17,17 +17,25 @@ flowchart TD
   n0 --> n4
   n5["C1 · When does Frequent Directions pay for calibration?<br/>Open"]:::open
   n2 --> n5
-  n6["T1 · When does a low-rank direction repay cutoff checks?<br/>Open"]:::open
-  n4 --> n6
-  n7["T2 · Can class blocks certify a cutoff before full logits?<br/>Open"]:::open
+  n6["C1a · Can a fixed pilot basis avoid repeated sketch factorizations?<br/>Open"]:::open
+  n5 --> n6
+  n7["T1 · When does a low-rank direction repay cutoff checks?<br/>Open"]:::open
   n4 --> n7
-  n8["C2 · Can sketch intervals certify actual rounding decisions?<br/>Open"]:::open
-  n2 --> n8
-  n9["T3 · When do partial backward passes save time?<br/>Open"]:::open
-  n4 --> n9
-  n10["C3 · What information suffices for activation scale choice?<br/>Open"]:::open
-  n2 --> n10
-  n5 -.-> n6
+  n8["T2 · Can class blocks certify a cutoff before full logits?<br/>Open"]:::open
+  n4 --> n8
+  n9["C2 · Can sketch intervals certify actual rounding decisions?<br/>Open"]:::open
+  n2 --> n9
+  n10["T3 · When do partial backward passes save time?<br/>Open"]:::open
+  n4 --> n10
+  n11["T1a · Can a label-aware range bound repay cutoff checks?<br/>Open"]:::open
+  n7 --> n11
+  n12["T2a · When can class blocks save a shared fallback pass?<br/>Open"]:::open
+  n8 --> n12
+  n13["C3 · What information suffices for activation scale choice?<br/>Open"]:::open
+  n2 --> n13
+  n14["C2a · What retained covariance information extends the rounding pre…<br/>Open"]:::open
+  n9 --> n14
+  n5 -.-> n7
   classDef open fill:#deebff,color:#142f4e,stroke:#4275ad
   classDef review fill:#fff0cf,color:#502e07,stroke:#a86c18
   classDef resolved fill:#dcf5e7,color:#143e2a,stroke:#38805c
