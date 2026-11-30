@@ -5,7 +5,13 @@
 [Mermaid diagram](DIAGRAM.md) · [Contributor guide](../CONTRIBUTING.md)
 
 - [R · When can an ML algorithm do less work while still giving us a checkable guarantee about the result?](R.md) · Open
-  - [6ff60e91-f7a4-4257-ba96-5232ea94e392 · Certified KV-cache reads](6ff60e91-f7a4-4257-ba96-5232ea94e392.md) · Primary candidate · Open
-  - [6a4393e6-ff85-476e-85d5-4e6aa305c9b8 · Deterministic sketches for quantization calibration](6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) · Exploratory · Open
-  - [15d93018-1e73-431d-bac2-851c9bfe3fc3 · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
-  - [b5b93d2d-6e5b-4679-92be-417d295592cf · Deterministic training-data selection](b5b93d2d-6e5b-4679-92be-417d295592cf.md) · Exploratory · Open
+  - [K · Certified KV-cache reads](6ff60e91-f7a4-4257-ba96-5232ea94e392.md) · Primary candidate · Open
+  - [C · Deterministic sketches for quantization calibration](6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) · Exploratory · Open
+    - [C1 · When does Frequent Directions pay for calibration?](08066a75-d0df-4c1e-bcc3-255b45902e0a.md) · Open
+    - [C2 · Can sketch intervals certify actual rounding decisions?](6750bb57-7218-4663-887e-8d6c189ef682.md) · Open
+    - [C3 · What information suffices for activation scale choice?](e3d781c3-9286-4798-9297-3328c593925c.md) · Open
+  - [H · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
+  - [T · Deterministic training-data selection](b5b93d2d-6e5b-4679-92be-417d295592cf.md) · Exploratory · Open
+    - [T1 · When does a low-rank direction repay cutoff checks?](2e927923-1d2b-4fd9-b4ff-840597589515.md) · Open
+    - [T2 · Can class blocks certify a cutoff before full logits?](3c4605f7-1785-4f1b-a895-3c2d9100d227.md) · Open
+    - [T3 · When do partial backward passes save time?](99bac845-f277-4b27-a29a-ff307af8481c.md) · Open

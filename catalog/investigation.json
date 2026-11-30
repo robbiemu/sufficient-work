@@ -15,7 +15,15 @@
       }
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "origin": "08066a75-d0df-4c1e-bcc3-255b45902e0a",
+      "target": "2e927923-1d2b-4fd9-b4ff-840597589515",
+      "relation": "Spectral residual certificates",
+      "reason": "In both comparisons a low-dimensional summary can certify a decision, and the measured crossover depends on the exact batched baseline.",
+      "source": "records/03a2c08e-6e4f-473b-a07d-8a053f824642.md"
+    }
+  ],
   "decisions": {},
   "featured": [
     {
@@ -24,7 +32,22 @@
     },
     {
       "question": "6a4393e6-ff85-476e-85d5-4e6aa305c9b8",
-      "label": "Exploratory"
+      "label": "Exploratory",
+      "branch_context": {
+        "framing": "Can a deterministic sketch preserve enough information for quantization calibration at lower total cost?",
+        "label": "Related published open problem",
+        "summary": "Sao et al. ask which properties of the inputs govern finite-rate error for quantized matrix products when clipping or correlated rounding matters. This branch fixes a calibration objective, such as GPTQ's layer reconstruction loss, and asks which summaries can certify losses or grid choices at lower cost.",
+        "sources": [
+          {
+            "citation": "Sao et al., Open Problem 4",
+            "source": "https://arxiv.org/html/2609.05641v1#S10"
+          },
+          {
+            "citation": "GPTQ, §3",
+            "source": "https://arxiv.org/html/2210.17323v2#S3"
+          }
+        ]
+      }
     },
     {
       "question": "15d93018-1e73-431d-bac2-851c9bfe3fc3",
@@ -32,7 +55,30 @@
     },
     {
       "question": "b5b93d2d-6e5b-4679-92be-417d295592cf",
-      "label": "Exploratory"
+      "label": "Exploratory",
+      "branch_context": {
+        "framing": "Can cheap gradient summaries certify which training examples exceed a stated score cutoff?",
+        "label": "Related published question",
+        "summary": "Zhang et al. propose developing diagnostics to predict when output-layer gradients preserve full-gradient rankings or update directions. This branch fixes a score and cutoff and asks whether cheap summaries can certify individual decisions, with exact evaluation for ambiguous examples.",
+        "sources": [
+          {
+            "citation": "LESSER, §6",
+            "source": "https://arxiv.org/html/2610.03702v1#S6"
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "short_labels": {
+    "6ff60e91-f7a4-4257-ba96-5232ea94e392": "K",
+    "6a4393e6-ff85-476e-85d5-4e6aa305c9b8": "C",
+    "08066a75-d0df-4c1e-bcc3-255b45902e0a": "C1",
+    "6750bb57-7218-4663-887e-8d6c189ef682": "C2",
+    "e3d781c3-9286-4798-9297-3328c593925c": "C3",
+    "15d93018-1e73-431d-bac2-851c9bfe3fc3": "H",
+    "b5b93d2d-6e5b-4679-92be-417d295592cf": "T",
+    "2e927923-1d2b-4fd9-b4ff-840597589515": "T1",
+    "3c4605f7-1785-4f1b-a895-3c2d9100d227": "T2",
+    "99bac845-f277-4b27-a29a-ff307af8481c": "T3"
+  }
 }

@@ -6,15 +6,28 @@ Solid arrows connect parents to subquestions. Dashed arrows mark related work. [
 
 ```mermaid
 flowchart TD
-  n0["Checkable guarantees with less work<br/>Open"]:::open
-  n1["Certified KV-cache reads<br/>Primary candidate · Open"]:::open
+  n0["R · Checkable guarantees with less work<br/>Open"]:::open
+  n1["K · Certified KV-cache reads<br/>Primary candidate · Open"]:::open
   n0 --> n1
-  n2["Deterministic sketches for quantization calibration<br/>Exploratory · Open"]:::open
+  n2["C · Deterministic sketches for quantization calibration<br/>Exploratory · Open"]:::open
   n0 --> n2
-  n3["Deterministic Hadamard sign selection for low-bit quantization<br/>Exploratory · Open"]:::open
+  n3["H · Deterministic Hadamard sign selection for low-bit quantization<br/>Exploratory · Open"]:::open
   n0 --> n3
-  n4["Deterministic training-data selection<br/>Exploratory · Open"]:::open
+  n4["T · Deterministic training-data selection<br/>Exploratory · Open"]:::open
   n0 --> n4
+  n5["C1 · When does Frequent Directions pay for calibration?<br/>Open"]:::open
+  n2 --> n5
+  n6["T1 · When does a low-rank direction repay cutoff checks?<br/>Open"]:::open
+  n4 --> n6
+  n7["T2 · Can class blocks certify a cutoff before full logits?<br/>Open"]:::open
+  n4 --> n7
+  n8["C2 · Can sketch intervals certify actual rounding decisions?<br/>Open"]:::open
+  n2 --> n8
+  n9["T3 · When do partial backward passes save time?<br/>Open"]:::open
+  n4 --> n9
+  n10["C3 · What information suffices for activation scale choice?<br/>Open"]:::open
+  n2 --> n10
+  n5 -.-> n6
   classDef open fill:#deebff,color:#142f4e,stroke:#4275ad
   classDef review fill:#fff0cf,color:#502e07,stroke:#a86c18
   classDef resolved fill:#dcf5e7,color:#143e2a,stroke:#38805c
