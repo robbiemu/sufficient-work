@@ -2,7 +2,7 @@ module
 
 public import WalshSigns.Run
 public import WalshSigns.ExactReplay.Walsh
-import Mathlib.Data.Rat.Floor
+public import Mathlib.Data.Rat.Sqrt
 import Mathlib.Tactic
 
 /-! The executable selector uses the same postorder traversal, cached means, comparisons,
@@ -15,20 +15,51 @@ of `log 2`. Their values and the square roots of the row energy and width are ra
 namespace WalshSigns.ExactReplay.Selector
 
 /-- Integer multiples of `log 2` have rational hyperbolic cosine. -/
+def dyadicCosh? (a : ℚ) : Option ℚ :=
+  if a.den = 1 then
+    some (((2 : ℚ) ^ a.num + (2 : ℚ) ^ (-a.num)) / 2)
+  else
+    none
+
 def dyadicCosh (a : ℚ) : ℚ :=
-  let n := ⌊a⌋
-  ((2 : ℚ) ^ n + (2 : ℚ) ^ (-n)) / 2
+  match dyadicCosh? a with
+  | some value => value
+  | none => panic! s!"rational cosh requires an integral multiple of log 2, got {a}"
 
 theorem dyadicCosh_integer (n : ℤ) :
     (dyadicCosh (n : ℚ) : ℝ) = Real.cosh ((n : ℝ) * Real.log 2) := by
   have h (z : ℤ) : Real.exp ((z : ℝ) * Real.log 2) = (2 : ℝ) ^ z := by
     rw [← Real.log_zpow, Real.exp_log (by positivity)]
-  simp only [dyadicCosh, Int.floor_intCast, Rat.cast_div, Rat.cast_add,
-    Rat.cast_zpow, Rat.cast_ofNat, Real.cosh_eq, h]
+  simp only [dyadicCosh, dyadicCosh?, Rat.den_intCast, ite_true, Rat.num_intCast,
+    Rat.cast_div, Rat.cast_add, Rat.cast_zpow, Rat.cast_ofNat, Real.cosh_eq, h]
   rw [← neg_mul, ← Int.cast_neg, h]
 
-/-- The fixture calls square root only on the perfect squares 0, 1 and 4. -/
-def rationalRoot (a : ℚ) : ℚ := (a.num.natAbs.sqrt : ℚ) / a.den.sqrt
+/-- Return the nonnegative rational root when it squares to the input. -/
+def rationalRoot? (a : ℚ) : Option ℚ :=
+  let root := Rat.sqrt a
+  if root * root = a then some root else none
+
+theorem rationalRoot?_exact {a root : ℚ} (h : rationalRoot? a = some root) :
+    0 ≤ root ∧ root * root = a := by
+  by_cases exactSquare : Rat.sqrt a * Rat.sqrt a = a
+  · have hRoot : Rat.sqrt a = root := by
+      simpa only [rationalRoot?, exactSquare, ite_true, Option.some.injEq] using h
+    subst root
+    exact ⟨Rat.sqrt_nonneg a, exactSquare⟩
+  · simp [rationalRoot?, exactSquare] at h
+
+def rationalRoot (a : ℚ) : ℚ :=
+  match rationalRoot? a with
+  | some root => root
+  | none => panic! s!"rational square root is undefined at {a}"
+
+theorem rejectsInexactOracleInputs :
+    dyadicCosh? (3 / 2) = none ∧ rationalRoot? 2 = none ∧ rationalRoot? (-1) = none := by
+  decide +kernel
+
+theorem exactOracleInputs :
+    dyadicCosh? (-1) = some (5 / 4) ∧ rationalRoot? (4 / 9) = some (2 / 3) := by
+  decide +kernel
 
 @[instance_reducible] def fixtureOracle : ScalarOracle ℚ := ⟨dyadicCosh, rationalRoot⟩
 

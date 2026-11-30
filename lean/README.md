@@ -27,12 +27,15 @@ For $m>0$, the checked work allowance is $35md(k+1)$ unit-cost real operations, 
 
 `lean-toolchain` pins Lean 4.36.0. The Lake manifest pins Mathlib 4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` and locks its dependencies. From this directory, `lake exe cache get` can fetch the dependency build cache before running these commands.
 
-```sh
+```bash
+set -o pipefail
 lake --wfail build WalshSigns WalshSigns.Prefix.Replay WalshSigns.ExactReplay.Main
-lake env lean -DwarningAsError=true Verify.lean
+lake env lean -DwarningAsError=true CheckAxioms.lean
 lake env lean -DwarningAsError=true WalshSigns/Prefix/Replay.lean
 lake env lean --run WalshSigns/ExactReplay/Main.lean \
   | python3 WalshSigns/ExactReplay/reference.py --check
 ```
 
-The prefix replay checks exact candidate scores, shared weighting, ties, an empty bank, and depth zero. The independent Python `Fraction` replay checks ten output lines covering the full selector, the four-coordinate spectra, the errors $0$, $1/49$, $19/100$, and $163/784$, a one-coordinate row, a zero row, and certificate equality. In the full-run fixture the temperature is $2\log 2$. On the visited inputs the square roots and hyperbolic cosines have exact rational values, so the same `runWalshWith` program can use a rational oracle. The theorem audit reports Lean's standard `propext`, `Classical.choice`, and `Quot.sound` axioms. [Prefix replay](WalshSigns/Prefix/Replay.lean) · [Independent replay](WalshSigns/ExactReplay/reference.py) · [Axiom audit](Verify.lean)
+The prefix replay checks exact candidate scores, shared weighting, ties, an empty bank, and depth zero. The independent Python `Fraction` replay checks ten output lines covering the full selector, the four-coordinate spectra, the errors $0$, $1/49$, $19/100$, and $163/784$, a one-coordinate row, a zero row, and certificate equality. In the full-run fixture the temperature is $2\log 2$. On the visited inputs the square roots and hyperbolic cosines have exact rational values, so the same `runWalshWith` program can use a rational oracle. The oracle checks integrality on each cosh call and squares each proposed rational root back to the input. The executable exits if either check fails. [Prefix replay](WalshSigns/Prefix/Replay.lean) · [Exact oracle](WalshSigns/ExactReplay/Selector.lean) · [Independent replay](WalshSigns/ExactReplay/reference.py)
+
+The Lean verification workflow runs these commands for changes to the Lean package or its workflow. The axiom audit fails if a declaration in the imported project modules depends on anything outside `propext`, `Classical.choice`, and `Quot.sound`. The named audit prints dependencies for the declarations cited in the result record. [Workflow](../.github/workflows/lean.yml) · [Strict audit](CheckAxioms.lean) · [Named audit](Verify.lean)

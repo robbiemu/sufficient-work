@@ -4,6 +4,7 @@ public import WalshSigns.ExactReplay
 meta import WalshSigns.ExactReplay
 public import WalshSigns.ExactReplay.Selector
 meta import WalshSigns.ExactReplay.Selector
+import all Lean.Shell
 
 public section
 
@@ -17,6 +18,8 @@ private def showInt4 (label : String) (s : Bits 2 → ZMod 2) : String :=
     s!" clip-step={int4Step (9/10) y} clip-SSE={squaredError (9/10) y}"
 
 def main : IO Unit := do
+  -- An inexact fixture oracle call must fail the executable replay.
+  Lean.Internal.setExitOnPanic true
   IO.println s!"ones/plain {showRow (fourSpectrum 1 plain)}"
   IO.println s!"ones/flip-last {showRow (fourSpectrum 1 flipLast)}"
   IO.println (showInt4 "int4/plain" plain)
