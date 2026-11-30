@@ -198,7 +198,7 @@
       "3bbf4bec306778a460fe61167b5b517fb1b660c35036a48f824855caf3f7c3f3",
       "9d27a982de89c6e86e0b93f3f6776e2a50681c5a1dc6961dfaefcc0b2c38d968"
     ],
-    "scope": "A composed exact key scan replaces only the original raw key bytes. All other policy charges remain in the source ledgers. The full rank scan charges all stored key bytes. Reported quantities are shares of dense BF16 K/V."
+    "scope": "A composed exact key scan replaces raw key bytes on every charged pass, including retries. All other policy charges remain in the source ledgers. Each full rank pass charges all stored key bytes. Reported quantities are shares of dense BF16 K/V."
   },
   "fresh": {
     "groups": 3584,
@@ -399,6 +399,6 @@
       "6a8b3d4f2beeb1c85da199ff77cde6de5e427265c8335122b5b6802f1cfdd820",
       "64ac96333b14f665e5b97ab2585488f92f9b7cb513af8d9d8d3586a2464fe3c1"
     ],
-    "scope": "A composed exact key scan replaces only the original raw key bytes. All other policy charges remain in the source ledgers. The full rank scan charges all stored key bytes. Reported quantities are shares of dense BF16 K/V."
+    "scope": "A composed exact key scan replaces raw key bytes on every charged pass, including retries. All other policy charges remain in the source ledgers. Each full rank pass charges all stored key bytes. Reported quantities are shares of dense BF16 K/V."
   }
 }

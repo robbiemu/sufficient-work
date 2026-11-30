@@ -242,6 +242,11 @@ class Certificate:
     mass_radius: np.ndarray
     rough_distance: np.ndarray
 
+    @classmethod
+    def zero(cls, heads, width):
+        bounds = np.zeros(heads)
+        return cls(np.zeros((heads, width)), bounds, bounds, bounds, bounds, None, None, None)
+
 
 def weight_certificate(low, high, values, *, center_limit=4.):
     """Enclose ||sum_i w_i(v_i-x)|| / (sum_i w_i * Vmax) for every head.
@@ -250,6 +255,8 @@ def weight_certificate(low, high, values, *, center_limit=4.):
     into sum m_i(vhat_i-x), sum (w_i-m_i)(vhat_i-x), and
     sum w_i(v_i-vhat_i). Each term gets an outward bound before division.
     """
+    if values.cap_hi == 0.:
+        return Certificate.zero(len(low), values.decoded.shape[1])
     cap_lo = values.cap_lo
     decoded = values.decoded
     anchor = (low + high) * 0.5
@@ -401,9 +408,7 @@ def read_row(query, current_key, values, count, source, method):
     read = KeyRead(count, bits, is_int8)
     if values.cap_hi == 0:
         read.read = read.line64 = read.line128 = 0
-        heads = np.zeros(len(query))
-        return read, Certificate(np.zeros((len(query), WIDTH)), heads, heads, heads, heads,
-                                 None, None, None), False
+        return read, Certificate.zero(len(query), WIDTH), False
 
     if is_int8:
         words = np.zeros((count, WIDTH), dtype=np.uint16)

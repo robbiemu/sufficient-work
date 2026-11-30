@@ -170,8 +170,14 @@ def replay(args, output):
                                position=count, group=group, methods={})
                     for bits, layout in packed.items():
                         result, entry = run(q, key_words, coded, layout, common_radius=args.common_radius)
-                        error = float(np.linalg.norm(result.output - dense, axis=1).max() / coded.cap_hi)
-                        if np.any(result.upper > TARGET) or error > TARGET:
+                        distance = float(np.linalg.norm(result.output - dense, axis=1).max())
+                        if coded.cap_hi == 0.:
+                            if distance != 0.:
+                                raise ArithmeticError("a zero-value cache requires an exact zero output")
+                            error = 0.
+                        else:
+                            error = distance / coded.cap_hi
+                        if not np.all((0. <= result.upper) & (result.upper <= TARGET)) or not 0. <= error <= TARGET:
                             raise ArithmeticError(f"uncertified {bits}-bit result at {path}, {slot}, {group}")
                         if reference is not None:
                             _, validated = reference_error_bounds(result.output, reference)

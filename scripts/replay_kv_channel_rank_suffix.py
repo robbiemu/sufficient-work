@@ -17,7 +17,7 @@ from replay_kv_channel_bins import ChannelBins, bin_endpoints
 from replay_kv_decoder_certificates import independent_dense, shifted_weights
 from replay_kv_decoder_headroom import expand_bf16
 from replay_kv_lossless_exponents import KEY_BYTES, NORM_BYTES, RECORD, VALUE_BYTES, WIDTH, prompts
-from replay_kv_refined_key_scan import Certificate, TARGET, Values, encode_values, line_bytes, refine_batch, weight_certificate
+from replay_kv_refined_key_scan import TARGET, Values, encode_values, line_bytes, refine_batch, weight_certificate
 from summarize_kv_certificate_rows import describe, percentile
 
 
@@ -112,10 +112,6 @@ def run(query, current_word, tail, coded_values, packed, count):
     refined = batches = 0
     retry = False
     while True:
-        if coded_values.cap_hi == 0:
-            zero = np.zeros(len(query))
-            certificate = Certificate(np.zeros((len(query), WIDTH)), zero, zero, zero, zero, None, None, None)
-            break
         certificate = weight_certificate(*shifted_weights(interval, interval[1].max(axis=1)), coded_values)
         if np.all(certificate.upper <= TARGET):
             break

@@ -233,6 +233,7 @@ def audit_group(query, keys, raw_values, streams, historical_norm, *, directed):
     outputs = evaluate_group(query, keys, raw_values[-1], streams, historical_norm)
     dense = independent_dense(query, keys, raw_values)
     scale = np.linalg.norm(raw_values, axis=1).max()
+    zero_cap = historical_norm[1] == 0. and not np.any(raw_values[-1])
 
     @cache
     def exact_reference():
@@ -255,17 +256,18 @@ def audit_group(query, keys, raw_values, streams, historical_norm, *, directed):
                     error = directed_upper
         stream = streams[name]
         width_counts = stream.counts(count)
-        code_bytes = sum(WIDTH * bits // 8 * rows for bits, rows in width_counts.items())
-        scale_bytes = count * stream.scales.itemsize
-        tag_bytes = count if stream.tags is not None else 0
-        key_bytes = count * 2 * keys.shape[1]
+        key_scans = 0 if zero_cap else 1 + int(retry)
+        code_bytes = sum(WIDTH * bits // 8 * rows for bits, rows in width_counts.items()) if key_scans else 0
+        scale_bytes = count * stream.scales.itemsize if key_scans else 0
+        tag_bytes = count if key_scans and stream.tags is not None else 0
+        key_bytes = key_scans * count * 2 * keys.shape[1]
         methods[name] = {
             "verified": verified, "error": error, "certified_upper": certified_upper,
             "binary64_dense_error": binary64_error,
             "directed_error_upper": directed_upper, "numeric_error_upper": numeric,
             "exact_shift_retry": retry, "width_rows": width_counts,
             "tokens": count, "extents": (count + EXTENT - 1) // EXTENT,
-            "dense_completion": False, "key_bytes": key_bytes,
+            "dense_completion": False, "key_scans": key_scans, "key_bytes": key_bytes,
             "value_bytes": code_bytes + scale_bytes + tag_bytes,
             "code_bytes": code_bytes, "scale_bytes": scale_bytes, "tag_bytes": tag_bytes,
             "norm_bytes": NORM_BYTES,
@@ -274,8 +276,9 @@ def audit_group(query, keys, raw_values, streams, historical_norm, *, directed):
     # A modeled alternate layout. Sign extension keeps every code intact.
     adaptive = methods[ADAPTIVE]
     record_counts = record_width_counts(streams[ADAPTIVE].tags[:count])
-    code_bytes = sum(WIDTH * bits // 8 * rows for bits, rows in record_counts.items())
-    tag_bytes = adaptive["extents"]
+    code_bytes = (sum(WIDTH * bits // 8 * rows for bits, rows in record_counts.items())
+                  if adaptive["key_scans"] else 0)
+    tag_bytes = adaptive["extents"] if adaptive["key_scans"] else 0
     value_bytes = code_bytes + adaptive["scale_bytes"] + tag_bytes
     methods[RECORDS] = {
         **adaptive, "width_rows": record_counts, "code_bytes": code_bytes, "tag_bytes": tag_bytes,
@@ -406,8 +409,9 @@ def main():
                     "stage up to one open record until sealing."
                 ),
                 "read_ledger": (
-                    "One shared historical scan per six-query-head KV group, plus one binary64 norm pair. "
-                    "The ledger covers logical payload reads. Physical traffic requires a kernel measurement."
+                    "One shared historical K/V scan per six-query-head KV group, plus one binary64 norm pair. "
+                    "An exact-shift retry rereads the keys and reuses the decoded values. A zero-cap shortcut reads "
+                    "only the norm pair. The ledger covers logical reads. Physical traffic requires a kernel measurement."
                 ),
                 "append_ledger": (
                     "Each method computes the row norm enclosure and absmax, updates the two prefix maxima, "

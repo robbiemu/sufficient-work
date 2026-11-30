@@ -356,20 +356,29 @@ def output_check(tokens, weight, values, value_lo, value_hi, unseen):
     den = lo.sum(axis=1)
     zlo = positive_sum_bounds(lo)[0]
     zhi = positive_sum_bounds(hi)[1]
-    if np.any(zlo <= 0) or not np.all(np.isfinite(zhi)):
+    if not np.all((zlo > 0) & np.isfinite(zlo) & np.isfinite(zhi)):
         return None
-    missing = np.where(unseen == 0., 0., up(unseen / down(zlo + unseen)))
-    if np.any(safe_product(40., missing) > 1.):
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore", under="ignore"):
+        missing = np.where(unseen == 0., 0., up(unseen / down(zlo + unseen)))
+    if not np.all(np.isfinite(missing) & (missing >= 0.) & (safe_product(40., missing) <= 1.)):
         return None
     if value_hi == 0.:
         return np.zeros((len(lo), values.shape[-1])), float(missing.max()), 0.
-    if value_lo <= 0. or not np.isfinite(value_hi):
+    if not 0. < value_lo <= value_hi or not np.isfinite(value_hi):
+        return None
+    # A product of positive lower endpoints can round to zero. Rounding
+    # that zero down gives a negative subnormal, unsuitable for division.
+    with np.errstate(under="ignore", over="ignore"):
+        normalizer = down(zlo * value_lo)
+    if not np.all(np.isfinite(normalizer) & (normalizer > 0.)):
         return None
     slack, floor = reduction_slack(len(values), 0, values.shape[1])
     result = bound_retained(lo @ values[tokens], den, zlo, zhi, value_hi, slack, floor)
-    rounding = up(result.residual_upper / down(zlo * value_lo))
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore", under="ignore"):
+        rounding = up(result.residual_upper / normalizer)
     error = up(rounding + safe_product(2., missing))
-    if np.any(safe_product(20., error) > 1.):
+    if (not np.all(np.isfinite(result.output)) or
+            not np.all(np.isfinite(error) & (error >= 0.) & (safe_product(20., error) <= 1.))):
         return None
     return result.output, float(missing.max()), float(error.max())
 
@@ -630,7 +639,7 @@ def served(query, keys, values, index, score_interval, caps, dense, audit_mass, 
                 reference = dense_reference_bounds(query, keys, values)
             point = (reference.lower + reference.upper) * 0.5
             residual = reference_error_bounds(point, reference)[1].max()
-            if 20.*up(residual) > 1.:
+            if not np.isfinite(residual) or residual < 0. or 20.*up(residual) > 1.:
                 raise ArithmeticError("dense reference failed to resolve the output tolerance")
             result = point, 0., float(residual)
         recovered = True
@@ -1023,6 +1032,19 @@ def audit_build(args):
 
 
 def self_test(_args):
+    # The value is exactly BF16. The scaled numerator underflows, and a
+    # zero result would have normalized error one. Exact shifting recovers it.
+    tiny_value = np.array([[2.**-100]])
+    tiny_weight = np.array([[2.**-1000]])
+    kept, unseen = np.array([0]), np.zeros(1)
+    cap = float(tiny_value[0, 0])
+    if output_check(kept, (tiny_weight, tiny_weight), tiny_value, cap, cap, unseen) is not None:
+        raise AssertionError("an underflowed normalization must reject the regional output")
+    unit_weight = np.ones_like(tiny_weight)
+    recovered = output_check(kept, (unit_weight, unit_weight), tiny_value, cap, cap, unseen)
+    if recovered is None or not np.array_equal(recovered[0], tiny_value) or not 0. <= recovered[2] <= .05:
+        raise AssertionError("exact score shifting must recover the one-value output")
+
     rng = np.random.default_rng(330731)
     width, heads = 8, 6
     bank = round_bf16(rng.normal(size=(heads*8,width)))
@@ -1081,7 +1103,8 @@ def self_test(_args):
         lower = necessary_reads(envelope,masses,total,history)
         if lower > smallest:
             raise AssertionError("mixture lower bound exceeds an exact exhaustive optimum")
-    print(json.dumps({"synthetic_cases":cases,"exhaustive_floor_fixtures":40}))
+    print(json.dumps({"denominator_underflow_fixture": True,
+                      "synthetic_cases":cases,"exhaustive_floor_fixtures":40}))
 
 
 def main():

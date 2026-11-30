@@ -13,8 +13,9 @@ import numpy as np
 
 from kv_bf16_rank_suffix import BF16_MAX, RankSuffix, bf16_bin_orders, decode_rank_record, encode_rank_record
 from kv_cert_reference import dense_reference_bounds, reference_error_bounds
-from replay_kv_channel_bins import ChannelBins, bin_endpoints
+from replay_kv_channel_bins import ChannelBins, bin_endpoints, run as run_raw_bins
 from replay_kv_channel_rank_suffix import DESCRIPTOR_BYTES, RECORD, RankedKeys, append_stream, run
+from replay_kv_coded_value_scan import audit_group as audit_coded_values, encode as encode_coded_values
 from replay_kv_decoder_headroom import expand_bf16
 from replay_kv_refined_key_scan import TARGET, Values, bf16_words, encode_values
 
@@ -78,6 +79,14 @@ def audit_fallback():
     stream, norms = encode_values(values[:count])
     coded = Values.read(stream, norms[:, count], count, values[-1])
     exact = dense_reference_bounds(query, keys, values)
+    zero_stream, zero_norms = encode_values(np.zeros_like(values[:count]))
+    zero = Values.read(zero_stream, zero_norms[:, count], count, np.zeros(width))
+    retry_streams, retry_norms = encode_coded_values(values[:count])
+    retry_ledger = audit_coded_values(query, keys, values, retry_streams, retry_norms[:, count], directed=False)
+    for entry in retry_ledger["methods"].values():
+        assert entry["verified"] and entry["exact_shift_retry"] and entry["key_scans"] == 2
+        assert entry["key_bytes"] == 2 * count * 2 * width
+        assert entry["logical_bytes"] == entry["key_bytes"] + entry["value_bytes"] + entry["norm_bytes"]
     results = {}
     for bits in (8, 9, 10):
         bins = ChannelBins.encode(words[:256], bits)
@@ -93,11 +102,13 @@ def audit_fallback():
         assert ledger["aligned_rank_directory_read"] == 128 and ledger["padded_rank_payload_read"] % 128 == 0
         reference = float(reference_error_bounds(certified.output, exact)[1].max())
         assert reference <= certified.upper.max() <= TARGET
-        zero_stream, zero_norms = encode_values(np.zeros_like(values[:count]))
-        zero = Values.read(zero_stream, zero_norms[:, count], count, np.zeros(width))
-        zero_cert, zero_ledger = run(query, words[count], words[256:count], zero, packed, count)
-        assert not np.any(zero_cert.output) and not np.any(zero_cert.upper)
-        assert zero_ledger["refined_keys"] == 0 and not zero_ledger["exact_integer_retry"]
+        with np.errstate(divide="raise", invalid="raise"):
+            zero_cert, zero_ledger = run(query, words[count], words[256:count], zero, packed, count)
+            raw_zero_cert, raw_zero_ledger = run_raw_bins(query, words, zero, bins)
+        for result in (zero_cert, raw_zero_cert):
+            assert np.all(result.output == 0.) and np.all(result.upper == 0.)
+        assert zero_ledger["refined_keys"] == raw_zero_ledger["refined_keys"] == 0
+        assert not zero_ledger["exact_integer_retry"] and not raw_zero_ledger["exact_retry"]
         results[bits] = {"directed_error_upper": reference, "certified_upper": float(certified.upper.max()),
                          "ledger": ledger, "zero_norm_checked": True}
     return results
