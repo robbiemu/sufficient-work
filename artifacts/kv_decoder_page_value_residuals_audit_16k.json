@@ -1,0 +1,551 @@
+{
+  "rule": "largest observed error and largest certified upper for the two spectral variants in every stratum",
+  "targeted_maxima": 16,
+  "distinct_groups": 16,
+  "cases": [
+    {
+      "identity": {
+        "cohort": "follow-up",
+        "workload": "pg19",
+        "prompt": "pg19-test-5956",
+        "layer": "4",
+        "position": "16385",
+        "group": "0"
+      },
+      "targeted": [
+        [
+          "e8/spectral",
+          "max_error"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.04386367251472158,
+          "directed_upper": 0.029419356814125833
+        },
+        "e8/row_sum": {
+          "upper": 0.028126032779338617,
+          "directed_upper": 0.0014083742002093918
+        },
+        "scalar/spectral": {
+          "upper": 0.01988117263345925,
+          "directed_upper": 0.001910084626109311
+        },
+        "scalar/row_sum": {
+          "upper": 0.034528133569990634,
+          "directed_upper": 0.001910084626109311
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "follow-up",
+        "workload": "pg19",
+        "prompt": "pg19-test-5962",
+        "layer": "4",
+        "position": "16385",
+        "group": "0"
+      },
+      "targeted": [
+        [
+          "e8/spectral",
+          "upper"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.0449902385516873,
+          "directed_upper": 0.0034118249685355403
+        },
+        "e8/row_sum": {
+          "upper": 0.04388233688253673,
+          "directed_upper": 0.0020569463355080042
+        },
+        "scalar/spectral": {
+          "upper": 0.04490859144602056,
+          "directed_upper": 0.004008121765209485
+        },
+        "scalar/row_sum": {
+          "upper": 0.044928626972737126,
+          "directed_upper": 0.0025896395100528887
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "follow-up",
+        "workload": "pg19",
+        "prompt": "pg19-test-6412",
+        "layer": "26",
+        "position": "16385",
+        "group": "1"
+      },
+      "targeted": [
+        [
+          "scalar/spectral",
+          "upper"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.04487354851846893,
+          "directed_upper": 0.005113718369209933
+        },
+        "e8/row_sum": {
+          "upper": 0.04354769884187965,
+          "directed_upper": 0.0031115103749520825
+        },
+        "scalar/spectral": {
+          "upper": 0.044988707831963945,
+          "directed_upper": 0.006801374510857907
+        },
+        "scalar/row_sum": {
+          "upper": 0.0447458488556886,
+          "directed_upper": 0.0031545900736102183
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "follow-up",
+        "workload": "pg19",
+        "prompt": "pg19-test-8197",
+        "layer": "13",
+        "position": "16386",
+        "group": "1"
+      },
+      "targeted": [
+        [
+          "scalar/spectral",
+          "max_error"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.03547089605415397,
+          "directed_upper": 0.019353064102596584
+        },
+        "e8/row_sum": {
+          "upper": 0.0005530312002722987,
+          "directed_upper": 3.4372632307385185e-05
+        },
+        "scalar/spectral": {
+          "upper": 0.04411099030533638,
+          "directed_upper": 0.026498803830756198
+        },
+        "scalar/row_sum": {
+          "upper": 0.0006603486006332849,
+          "directed_upper": 4.639326754485604e-05
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "follow-up",
+        "workload": "ruler",
+        "prompt": "ruler-niah_multikey_1-seed-12",
+        "layer": "20",
+        "position": "16253",
+        "group": "1"
+      },
+      "targeted": [
+        [
+          "e8/spectral",
+          "max_error"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.044781424144548436,
+          "directed_upper": 0.026438290625159556
+        },
+        "e8/row_sum": {
+          "upper": 0.040517935576068566,
+          "directed_upper": 0.0019526596540150897
+        },
+        "scalar/spectral": {
+          "upper": 0.04138449455142598,
+          "directed_upper": 0.005113800340551721
+        },
+        "scalar/row_sum": {
+          "upper": 0.041262624785643465,
+          "directed_upper": 0.0023710675965406313
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "follow-up",
+        "workload": "ruler",
+        "prompt": "ruler-niah_multikey_1-seed-14",
+        "layer": "21",
+        "position": "16252",
+        "group": "1"
+      },
+      "targeted": [
+        [
+          "scalar/spectral",
+          "max_error"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.0339404906479103,
+          "directed_upper": 0.01752360792305375
+        },
+        "e8/row_sum": {
+          "upper": 0.02326625277237035,
+          "directed_upper": 0.005632341308969153
+        },
+        "scalar/spectral": {
+          "upper": 0.040895031112940516,
+          "directed_upper": 0.01816770260233159
+        },
+        "scalar/row_sum": {
+          "upper": 0.0282182379197141,
+          "directed_upper": 0.006004926451101115
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "follow-up",
+        "workload": "ruler",
+        "prompt": "ruler-niah_multikey_1-seed-17",
+        "layer": "9",
+        "position": "16253",
+        "group": "1"
+      },
+      "targeted": [
+        [
+          "e8/spectral",
+          "upper"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.0449770989918525,
+          "directed_upper": 0.00749784738426854
+        },
+        "e8/row_sum": {
+          "upper": 0.01572591685801053,
+          "directed_upper": 0.0008703590918738149
+        },
+        "scalar/spectral": {
+          "upper": 0.011153031131626327,
+          "directed_upper": 0.001641804944770059
+        },
+        "scalar/row_sum": {
+          "upper": 0.019391981631515943,
+          "directed_upper": 0.001641804944770059
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "follow-up",
+        "workload": "ruler",
+        "prompt": "ruler-niah_multikey_1-seed-19",
+        "layer": "10",
+        "position": "16251",
+        "group": "1"
+      },
+      "targeted": [
+        [
+          "scalar/spectral",
+          "upper"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.043661990396485724,
+          "directed_upper": 0.004271772030649136
+        },
+        "e8/row_sum": {
+          "upper": 0.04124859010805752,
+          "directed_upper": 0.0024899939247152733
+        },
+        "scalar/spectral": {
+          "upper": 0.0449297930373109,
+          "directed_upper": 0.005085530456810217
+        },
+        "scalar/row_sum": {
+          "upper": 0.04241799958233447,
+          "directed_upper": 0.002300614985538897
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "original",
+        "workload": "pg19",
+        "prompt": "pg19-test-3340",
+        "layer": "19",
+        "position": "16386",
+        "group": "0"
+      },
+      "targeted": [
+        [
+          "scalar/spectral",
+          "upper"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.043001821936246,
+          "directed_upper": 0.0033719906513653285
+        },
+        "e8/row_sum": {
+          "upper": 0.04392815880526769,
+          "directed_upper": 0.0018932885101502783
+        },
+        "scalar/spectral": {
+          "upper": 0.04499399417958246,
+          "directed_upper": 0.004034619479902628
+        },
+        "scalar/row_sum": {
+          "upper": 0.04456890891578226,
+          "directed_upper": 0.0020092682524977894
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "original",
+        "workload": "pg19",
+        "prompt": "pg19-test-3754",
+        "layer": "8",
+        "position": "16385",
+        "group": "0"
+      },
+      "targeted": [
+        [
+          "scalar/spectral",
+          "max_error"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.02524503673594299,
+          "directed_upper": 0.0023959213429621752
+        },
+        "e8/row_sum": {
+          "upper": 0.04408756061654744,
+          "directed_upper": 0.0023959213429621752
+        },
+        "scalar/spectral": {
+          "upper": 0.04467234036231205,
+          "directed_upper": 0.028517523700011278
+        },
+        "scalar/row_sum": {
+          "upper": 0.04415365424452912,
+          "directed_upper": 0.0020464859720219367
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "original",
+        "workload": "pg19",
+        "prompt": "pg19-test-4128",
+        "layer": "7",
+        "position": "16387",
+        "group": "1"
+      },
+      "targeted": [
+        [
+          "e8/spectral",
+          "upper"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.044998539776707085,
+          "directed_upper": 0.014567229343067931
+        },
+        "e8/row_sum": {
+          "upper": 0.012241986146841126,
+          "directed_upper": 0.0007087032654083897
+        },
+        "scalar/spectral": {
+          "upper": 0.008750892003609723,
+          "directed_upper": 0.0011437995493651248
+        },
+        "scalar/row_sum": {
+          "upper": 0.015194637486602689,
+          "directed_upper": 0.0011437995493651248
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "original",
+        "workload": "pg19",
+        "prompt": "pg19-test-4128",
+        "layer": "9",
+        "position": "16387",
+        "group": "0"
+      },
+      "targeted": [
+        [
+          "e8/spectral",
+          "max_error"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.04006329584896403,
+          "directed_upper": 0.025342800721630504
+        },
+        "e8/row_sum": {
+          "upper": 0.018703727577333438,
+          "directed_upper": 0.002156282762181429
+        },
+        "scalar/spectral": {
+          "upper": 0.013525476450995196,
+          "directed_upper": 0.0026918692901663917
+        },
+        "scalar/row_sum": {
+          "upper": 0.023247391073046512,
+          "directed_upper": 0.0026918692901663917
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "original",
+        "workload": "ruler",
+        "prompt": "ruler-niah_multikey_1-seed-06",
+        "layer": "10",
+        "position": "15675",
+        "group": "1"
+      },
+      "targeted": [
+        [
+          "scalar/spectral",
+          "upper"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.03914681753064815,
+          "directed_upper": 0.004009436318515678
+        },
+        "e8/row_sum": {
+          "upper": 0.04384033721535668,
+          "directed_upper": 0.0027829132765258753
+        },
+        "scalar/spectral": {
+          "upper": 0.044952342682133155,
+          "directed_upper": 0.004809438604663145
+        },
+        "scalar/row_sum": {
+          "upper": 0.043284073356022044,
+          "directed_upper": 0.002343209720611749
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "original",
+        "workload": "ruler",
+        "prompt": "ruler-niah_multikey_1-seed-07",
+        "layer": "16",
+        "position": "15669",
+        "group": "0"
+      },
+      "targeted": [
+        [
+          "scalar/spectral",
+          "max_error"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.041587175292058784,
+          "directed_upper": 0.018498744919952525
+        },
+        "e8/row_sum": {
+          "upper": 0.024601199616384954,
+          "directed_upper": 0.0029447515528680398
+        },
+        "scalar/spectral": {
+          "upper": 0.04464512548326356,
+          "directed_upper": 0.02505397686346606
+        },
+        "scalar/row_sum": {
+          "upper": 0.029866973807874626,
+          "directed_upper": 0.004617196755770475
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "original",
+        "workload": "ruler",
+        "prompt": "ruler-niah_multikey_1-seed-08",
+        "layer": "18",
+        "position": "16252",
+        "group": "0"
+      },
+      "targeted": [
+        [
+          "e8/spectral",
+          "upper"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.04499475047878118,
+          "directed_upper": 0.008060596789235278
+        },
+        "e8/row_sum": {
+          "upper": 0.03954423070333817,
+          "directed_upper": 0.004366407316033261
+        },
+        "scalar/spectral": {
+          "upper": 0.04149645919848637,
+          "directed_upper": 0.009351481653420873
+        },
+        "scalar/row_sum": {
+          "upper": 0.03475242318281144,
+          "directed_upper": 0.003954926161273338
+        }
+      }
+    },
+    {
+      "identity": {
+        "cohort": "original",
+        "workload": "ruler",
+        "prompt": "ruler-niah_multikey_1-seed-11",
+        "layer": "21",
+        "position": "16251",
+        "group": "1"
+      },
+      "targeted": [
+        [
+          "e8/spectral",
+          "max_error"
+        ]
+      ],
+      "directed_checks": {
+        "e8/spectral": {
+          "upper": 0.0401375774695042,
+          "directed_upper": 0.024124214891289793
+        },
+        "e8/row_sum": {
+          "upper": 0.01910873102266432,
+          "directed_upper": 0.004085867567645075
+        },
+        "scalar/spectral": {
+          "upper": 0.01382300038650709,
+          "directed_upper": 0.004810679549505685
+        },
+        "scalar/row_sum": {
+          "upper": 0.023899852120036875,
+          "directed_upper": 0.004810679549505685
+        }
+      }
+    }
+  ]
+}

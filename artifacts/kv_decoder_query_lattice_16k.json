@@ -1,0 +1,727 @@
+{
+  "schema": 1,
+  "numpy": "2.4.6",
+  "example": {
+    "gap": 0.0296062980337356,
+    "radius": 0.03004892182773822,
+    "output": 0.05082655894826674,
+    "dense": 0.04995837495787998,
+    "error": 0.0008681839903867603
+  },
+  "hull_cutoff": 0.1001,
+  "ledger_sha256": "9cd8bffc9cedd58d696f520e22c2363ac3bd849d778dab33df1a01087607fbc8",
+  "manifest_sha256": {
+    "kv_decoder_trace_manifest_16k.json": "1e18ae78bd0b7637d70c920a172aff012d186b9010782c535325d592ebc75f20",
+    "kv_decoder_trace_manifest_16k_follow_up.json": "02b286b5036cb2d9119b75575ddd779249caf7ae34aa62d3c5c75a7a22223e9d"
+  },
+  "calibration_bank": "original eight prompts, 32 rephased vectors per query head",
+  "global_stats": {
+    "groups": 7168,
+    "heads": 43008,
+    "prompts": 32,
+    "bank32_vertex": {
+      "heads": 250,
+      "six_head_groups": 26,
+      "passing_head_histogram": [
+        7078,
+        34,
+        30,
+        0,
+        0,
+        0,
+        26
+      ]
+    },
+    "four_chord": {
+      "heads": 12297,
+      "six_head_groups": 317,
+      "passing_head_histogram": [
+        3121,
+        1048,
+        707,
+        628,
+        686,
+        661,
+        317
+      ]
+    },
+    "four_chord_oracle_width": {
+      "heads": 364,
+      "six_head_groups": 0,
+      "passing_head_histogram": [
+        7041,
+        7,
+        44,
+        38,
+        35,
+        3,
+        0
+      ]
+    },
+    "four_chord_box": {
+      "heads": 69,
+      "six_head_groups": 0,
+      "passing_head_histogram": [
+        7118,
+        35,
+        11,
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    "hull32_possible": {
+      "heads": 2563,
+      "six_head_groups": 205,
+      "passing_head_histogram": [
+        6383,
+        244,
+        131,
+        72,
+        54,
+        79,
+        205
+      ]
+    },
+    "exact_vertex": {
+      "heads": 156,
+      "groups": 26
+    },
+    "served": 26,
+    "served_by_layer": {
+      "0": 26
+    },
+    "hull32_possible_by_layer": {
+      "0": 104,
+      "1": 79,
+      "2": 6,
+      "3": 2,
+      "4": 2,
+      "5": 7,
+      "7": 5
+    },
+    "certified": {
+      "count": 26,
+      "max": 4.3292436602799624e-07
+    },
+    "observed": {
+      "count": 26,
+      "max": 4.3726320735156966e-11
+    },
+    "independent": {
+      "count": 2,
+      "max": 7.412570834247529e-12
+    },
+    "four_gap_max": {
+      "min": 0.0,
+      "p50": 0.5769195005682726,
+      "p95": 2.0107242108191334,
+      "max": 24.09979001224201
+    },
+    "four_oracle_width_max": {
+      "min": 0.15544256202929319,
+      "p50": 11.775628703104227,
+      "p95": 31.987019328790815,
+      "max": 220.95147278121658
+    },
+    "four_box_width_max": {
+      "min": 0.442254636445038,
+      "p50": 72.91139059009063,
+      "p95": 165.69578949491924,
+      "max": 1355.7021577208857
+    },
+    "bank32_box_width_max": {
+      "min": 0.0,
+      "p50": 51.1043040635849,
+      "p95": 144.41156656890865,
+      "max": 705.8886010461295
+    },
+    "hull32_width_lower_max": {
+      "min": 0.0,
+      "p50": 2.20978193617107,
+      "p95": 7.688096289789045,
+      "max": 42.84712151440134
+    },
+    "cold_bytes_over_dense": {
+      "min": 0.006670684078842986,
+      "p50": 1.00592041015625,
+      "p95": 1.0061881977671452,
+      "max": 1.0061917528405464
+    },
+    "resident_directions_bytes_over_dense": {
+      "min": 0.0008123817660340513,
+      "p50": 1.00006103515625,
+      "p95": 1.0000637958532694,
+      "max": 1.0000638325035107
+    },
+    "hits_cold_bytes_over_dense": {
+      "min": 0.006670684078842986,
+      "p50": 0.006726509137899206,
+      "p95": 0.006727751107828655,
+      "max": 0.006727751107828655
+    }
+  },
+  "panels": {
+    "follow-up/pg19": {
+      "groups": 1792,
+      "heads": 10752,
+      "prompts": 8,
+      "bank32_vertex": {
+        "heads": 12,
+        "six_head_groups": 2,
+        "passing_head_histogram": [
+          1790,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ]
+      },
+      "four_chord": {
+        "heads": 452,
+        "six_head_groups": 0,
+        "passing_head_histogram": [
+          1424,
+          296,
+          61,
+          10,
+          1,
+          0,
+          0
+        ]
+      },
+      "four_chord_oracle_width": {
+        "heads": 1,
+        "six_head_groups": 0,
+        "passing_head_histogram": [
+          1791,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "four_chord_box": {
+        "heads": 1,
+        "six_head_groups": 0,
+        "passing_head_histogram": [
+          1791,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "hull32_possible": {
+        "heads": 13,
+        "six_head_groups": 2,
+        "passing_head_histogram": [
+          1789,
+          1,
+          0,
+          0,
+          0,
+          0,
+          2
+        ]
+      },
+      "exact_vertex": {
+        "heads": 12,
+        "groups": 2
+      },
+      "served": 2,
+      "served_by_layer": {
+        "0": 2
+      },
+      "hull32_possible_by_layer": {
+        "0": 2
+      },
+      "certified": {
+        "count": 2,
+        "max": 1.7569261231627988e-07
+      },
+      "observed": {
+        "count": 2,
+        "max": 4.3726320735156966e-11
+      },
+      "independent": {
+        "count": 0
+      },
+      "four_gap_max": {
+        "min": 0.15104642517262334,
+        "p50": 0.824919346490453,
+        "p95": 2.1602480245294693,
+        "max": 23.0854153279015
+      },
+      "four_oracle_width_max": {
+        "min": 5.082880577613664,
+        "p50": 16.634933918009203,
+        "p95": 37.0285991676592,
+        "max": 195.57816544471643
+      },
+      "four_box_width_max": {
+        "min": 26.70802406351581,
+        "p50": 97.59244530850656,
+        "p95": 194.12047937077728,
+        "max": 1355.7021577208857
+      },
+      "bank32_box_width_max": {
+        "min": 0.0,
+        "p50": 95.61856238165136,
+        "p95": 172.3284700375409,
+        "max": 682.7059772063996
+      },
+      "hull32_width_lower_max": {
+        "min": 0.0,
+        "p50": 4.170970714247227,
+        "p95": 9.543544383119384,
+        "max": 42.309055688262916
+      },
+      "cold_bytes_over_dense": {
+        "min": 0.006670684078842986,
+        "p50": 1.0059196875381424,
+        "p95": 1.00592041015625,
+        "max": 1.00592041015625
+      },
+      "resident_directions_bytes_over_dense": {
+        "min": 0.0008123817660340513,
+        "p50": 1.000061027706579,
+        "p95": 1.00006103515625,
+        "max": 1.00006103515625
+      },
+      "hits_cold_bytes_over_dense": {
+        "min": 0.006670684078842986,
+        "p50": 0.006670684078842986,
+        "p95": 0.006670684078842986,
+        "max": 0.006670684078842986
+      }
+    },
+    "follow-up/ruler": {
+      "groups": 1792,
+      "heads": 10752,
+      "prompts": 8,
+      "bank32_vertex": {
+        "heads": 101,
+        "six_head_groups": 8,
+        "passing_head_histogram": [
+          1746,
+          23,
+          15,
+          0,
+          0,
+          0,
+          8
+        ]
+      },
+      "four_chord": {
+        "heads": 5713,
+        "six_head_groups": 162,
+        "passing_head_histogram": [
+          144,
+          202,
+          310,
+          311,
+          329,
+          334,
+          162
+        ]
+      },
+      "four_chord_oracle_width": {
+        "heads": 183,
+        "six_head_groups": 0,
+        "passing_head_histogram": [
+          1728,
+          4,
+          20,
+          22,
+          17,
+          1,
+          0
+        ]
+      },
+      "four_chord_box": {
+        "heads": 30,
+        "six_head_groups": 0,
+        "passing_head_histogram": [
+          1770,
+          16,
+          4,
+          2,
+          0,
+          0,
+          0
+        ]
+      },
+      "hull32_possible": {
+        "heads": 1335,
+        "six_head_groups": 99,
+        "passing_head_histogram": [
+          1357,
+          148,
+          81,
+          38,
+          28,
+          41,
+          99
+        ]
+      },
+      "exact_vertex": {
+        "heads": 48,
+        "groups": 8
+      },
+      "served": 8,
+      "served_by_layer": {
+        "0": 8
+      },
+      "hull32_possible_by_layer": {
+        "0": 51,
+        "1": 42,
+        "5": 3,
+        "7": 3
+      },
+      "certified": {
+        "count": 8,
+        "max": 4.3284254547171405e-07
+      },
+      "observed": {
+        "count": 8,
+        "max": 1.5201273774298922e-11
+      },
+      "independent": {
+        "count": 1,
+        "max": 7.412570834247529e-12
+      },
+      "four_gap_max": {
+        "min": 0.0,
+        "p50": 0.3206369613341735,
+        "p95": 1.5490140485922037,
+        "max": 13.769722882039787
+      },
+      "four_oracle_width_max": {
+        "min": 0.15834756849426412,
+        "p50": 7.693596452109945,
+        "p95": 19.94453226433126,
+        "max": 129.69239308302895
+      },
+      "four_box_width_max": {
+        "min": 0.4441192130231603,
+        "p50": 51.27019340165749,
+        "p95": 109.5314706930245,
+        "max": 560.8133355591704
+      },
+      "bank32_box_width_max": {
+        "min": 0.0,
+        "p50": 10.199060574488325,
+        "p95": 50.47757878250067,
+        "max": 154.35762179815373
+      },
+      "hull32_width_lower_max": {
+        "min": 0.0,
+        "p50": 0.4178028860707077,
+        "p95": 2.695861651478891,
+        "max": 8.342379843537326
+      },
+      "cold_bytes_over_dense": {
+        "min": 0.0067256814126622775,
+        "p50": 1.0059688634545567,
+        "p95": 1.005970332984551,
+        "max": 1.005970332984551
+      },
+      "resident_directions_bytes_over_dense": {
+        "min": 0.0008190795545437766,
+        "p50": 1.0000615346747892,
+        "p95": 1.000061549824583,
+        "max": 1.000061549824583
+      },
+      "hits_cold_bytes_over_dense": {
+        "min": 0.0067256814126622775,
+        "p50": 0.006726095249815408,
+        "p95": 0.0067269230769230765,
+        "max": 0.0067269230769230765
+      }
+    },
+    "original/pg19": {
+      "groups": 1792,
+      "heads": 10752,
+      "prompts": 8,
+      "bank32_vertex": {
+        "heads": 0,
+        "six_head_groups": 0,
+        "passing_head_histogram": [
+          1792,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "four_chord": {
+        "heads": 439,
+        "six_head_groups": 0,
+        "passing_head_histogram": [
+          1414,
+          328,
+          40,
+          9,
+          1,
+          0,
+          0
+        ]
+      },
+      "four_chord_oracle_width": {
+        "heads": 0,
+        "six_head_groups": 0,
+        "passing_head_histogram": [
+          1792,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "four_chord_box": {
+        "heads": 0,
+        "six_head_groups": 0,
+        "passing_head_histogram": [
+          1792,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "hull32_possible": {
+        "heads": 2,
+        "six_head_groups": 0,
+        "passing_head_histogram": [
+          1790,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "exact_vertex": {
+        "heads": 0,
+        "groups": 0
+      },
+      "served": 0,
+      "served_by_layer": {},
+      "hull32_possible_by_layer": {},
+      "certified": {
+        "count": 0
+      },
+      "observed": {
+        "count": 0
+      },
+      "independent": {
+        "count": 0
+      },
+      "four_gap_max": {
+        "min": 0.13477473820180297,
+        "p50": 0.7900427888236079,
+        "p95": 2.1046385756996724,
+        "max": 24.09979001224201
+      },
+      "four_oracle_width_max": {
+        "min": 6.3093701128328386,
+        "p50": 16.98057159788513,
+        "p95": 37.10900602843286,
+        "max": 220.95147278121658
+      },
+      "four_box_width_max": {
+        "min": 29.756450507418375,
+        "p50": 97.93706545082814,
+        "p95": 190.7662460881078,
+        "max": 1331.4295927764288
+      },
+      "bank32_box_width_max": {
+        "min": 24.48609310159923,
+        "p50": 95.91623216998605,
+        "p95": 176.5452536330997,
+        "max": 705.8886010461295
+      },
+      "hull32_width_lower_max": {
+        "min": 1.2182228375323936,
+        "p50": 4.300324667593571,
+        "p95": 9.169120279270206,
+        "max": 42.84712151440134
+      },
+      "cold_bytes_over_dense": {
+        "min": 1.005919326295234,
+        "p50": 1.0059196875381424,
+        "p95": 1.00592041015625,
+        "max": 1.00592041015625
+      },
+      "resident_directions_bytes_over_dense": {
+        "min": 1.000061023982425,
+        "p50": 1.000061027706579,
+        "p95": 1.00006103515625,
+        "max": 1.00006103515625
+      },
+      "hits_cold_bytes_over_dense": null
+    },
+    "original/ruler": {
+      "groups": 1792,
+      "heads": 10752,
+      "prompts": 8,
+      "bank32_vertex": {
+        "heads": 137,
+        "six_head_groups": 16,
+        "passing_head_histogram": [
+          1750,
+          11,
+          15,
+          0,
+          0,
+          0,
+          16
+        ]
+      },
+      "four_chord": {
+        "heads": 5693,
+        "six_head_groups": 155,
+        "passing_head_histogram": [
+          139,
+          222,
+          296,
+          298,
+          355,
+          327,
+          155
+        ]
+      },
+      "four_chord_oracle_width": {
+        "heads": 180,
+        "six_head_groups": 0,
+        "passing_head_histogram": [
+          1730,
+          2,
+          24,
+          16,
+          18,
+          2,
+          0
+        ]
+      },
+      "four_chord_box": {
+        "heads": 38,
+        "six_head_groups": 0,
+        "passing_head_histogram": [
+          1765,
+          18,
+          7,
+          2,
+          0,
+          0,
+          0
+        ]
+      },
+      "hull32_possible": {
+        "heads": 1213,
+        "six_head_groups": 104,
+        "passing_head_histogram": [
+          1447,
+          93,
+          50,
+          34,
+          26,
+          38,
+          104
+        ]
+      },
+      "exact_vertex": {
+        "heads": 96,
+        "groups": 16
+      },
+      "served": 16,
+      "served_by_layer": {
+        "0": 16
+      },
+      "hull32_possible_by_layer": {
+        "0": 51,
+        "1": 37,
+        "2": 6,
+        "3": 2,
+        "4": 2,
+        "5": 4,
+        "7": 2
+      },
+      "certified": {
+        "count": 16,
+        "max": 4.3292436602799624e-07
+      },
+      "observed": {
+        "count": 16,
+        "max": 1.532775462867127e-11
+      },
+      "independent": {
+        "count": 1,
+        "max": 7.354225316513782e-12
+      },
+      "four_gap_max": {
+        "min": 0.0,
+        "p50": 0.32833214291671897,
+        "p95": 1.616215926974831,
+        "max": 14.042609473981429
+      },
+      "four_oracle_width_max": {
+        "min": 0.15544256202929319,
+        "p50": 7.6313526069153035,
+        "p95": 19.945871351338386,
+        "max": 130.84287989115728
+      },
+      "four_box_width_max": {
+        "min": 0.442254636445038,
+        "p50": 51.37412346779884,
+        "p95": 110.8875465334906,
+        "max": 562.4942279218128
+      },
+      "bank32_box_width_max": {
+        "min": 0.0,
+        "p50": 11.726938223516587,
+        "p95": 53.410448779747064,
+        "max": 153.74012706148343
+      },
+      "hull32_width_lower_max": {
+        "min": 0.0,
+        "p50": 0.5075265915475348,
+        "p95": 2.6118717573104657,
+        "max": 8.448575336375278
+      },
+      "cold_bytes_over_dense": {
+        "min": 0.0067256814126622775,
+        "p50": 1.0059692307692307,
+        "p95": 1.0061913576306887,
+        "max": 1.0061917528405464
+      },
+      "resident_directions_bytes_over_dense": {
+        "min": 0.0008190795545437766,
+        "p50": 1.0000615384615386,
+        "p95": 1.0000638284291823,
+        "max": 1.0000638325035107
+      },
+      "hits_cold_bytes_over_dense": {
+        "min": 0.0067256814126622775,
+        "p50": 0.006726509137899206,
+        "p95": 0.006727751107828655,
+        "max": 0.006727751107828655
+      }
+    }
+  }
+}
