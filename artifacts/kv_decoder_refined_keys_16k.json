@@ -1,0 +1,3431 @@
+{
+  "study": "Certified six-head grouped-query fixed-value replay at width 128 and nominal 16K history",
+  "target_normalized_l2_error": 0.05,
+  "baseline_historical_key_bytes_per_token": 256,
+  "fixed_int8_value_bytes_per_historical_token": 132,
+  "fixed_value_norm_metadata_bytes_per_group": 16,
+  "current_key_and_value": "Exact and local",
+  "key_descriptor_bytes_per_compressed_group": 16,
+  "bootstrap_seed": 20261130,
+  "bootstrap_draws": 2048,
+  "prefix_reread_sensitivity": "Add one full prefix fetch per refined key. For compressed exponents also add the smaller of all escape bytes and 127 per refined key, an upper bound on selected escapes. Scratch, alignment of escape revisits, and hypothetical exact-integer rereads are outside this sensitivity.",
+  "paired_hybrid_rule": "Preserve all sign and fraction bits and only replace the eight raw exponent planes with row maximum exponents, packed deltas and implied chronological escapes. Each initial and refined key word and hence all scores, decisions and certificates remain the same. Derived comparisons include 13- and 15-bit hybrid widths and 14-bit token refinement. The 14-bit hybrid 128-token arm also ran directly on both entire rounds and was checked against the paired prediction.",
+  "rounds": {
+    "original": {
+      "panels": {
+        "pg19": {
+          "groups": 1792,
+          "prompts": [
+            "pg19-test-3340",
+            "pg19-test-3608",
+            "pg19-test-3754",
+            "pg19-test-3890",
+            "pg19-test-4047",
+            "pg19-test-4128",
+            "pg19-test-5396",
+            "pg19-test-5734"
+          ],
+          "methods": {
+            "exact_bf16_fixed_int8_values": {
+              "logical_key_bytes_per_token": {
+                "p50": 256.0,
+                "p95": 256.0
+              },
+              "prompt_clustered_p95_95_interval": [
+                256.0,
+                256.0
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 256.0,
+                "p95": 256.0
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 256.0,
+                "p95": 256.0
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 388.0009764731021,
+                "p95": 388.0009765625
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 0
+              },
+              "groups_with_refinements": 0,
+              "groups_below_256_key_bytes": 0,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.02331073635621435,
+              "max_key_error_upper": 1.5592246072183045e-07,
+              "max_value_error_upper": 0.023310711035796756,
+              "max_numeric_error_upper": 1.707696097526154e-10,
+              "max_observed_error": 0.013970540489885365,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0038041571022202196
+            },
+            "bf16_prefix_13_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 215.70903765179716,
+                "p95": 232.8637168141593
+              },
+              "prompt_clustered_p95_95_interval": [
+                229.70145245941657,
+                238.4375
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 225.10344827586206,
+                "p95": 260.76171875
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 232.09838576632592,
+                "p95": 277.2330790357034
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 347.710014035516,
+                "p95": 364.8646933170583
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.16058460975163238,
+                "p95": 0.5179737564845895
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 3
+              },
+              "groups_with_refinements": 1786,
+              "groups_below_256_key_bytes": 1782,
+              "full_suffix_or_raw_groups": 10,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04996879347968945,
+              "max_key_error_upper": 0.04765437561414484,
+              "max_value_error_upper": 0.023310711035796756,
+              "max_numeric_error_upper": 1.74655009699318e-10,
+              "max_observed_error": 0.035932966716807166,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0038043452830304426,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 249.1106364801367,
+                "p95": 340.60225816295394
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                323.73684852923225,
+                370.3291015625
+              ]
+            },
+            "bf16_prefix_13_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 220.00537043817894,
+                "p95": 242.87677754043332
+              },
+              "prompt_clustered_p95_95_interval": [
+                242.1268233140067,
+                244.75303594312564
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 220.03954595386304,
+                "p95": 242.92657918828198
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 220.10594409862077,
+                "p95": 242.9929813854135
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 352.0063468814842,
+                "p95": 374.8777540433323
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.2500915415598682,
+                "p95": 0.7265791882819652
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1786,
+              "groups_below_256_key_bytes": 1756,
+              "full_suffix_or_raw_groups": 36,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04999938052098677,
+              "max_key_error_upper": 0.047600504704789916,
+              "max_value_error_upper": 0.023310711035796756,
+              "max_numeric_error_upper": 1.7323460314843912e-10,
+              "max_observed_error": 0.03316784962335306,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.003804174020153517,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 272.0244110826315,
+                "p95": 394.0052487030821
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                390.00549282880684,
+                404.01196070055533
+              ]
+            },
+            "bf16_prefix_14_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 224.3329570076026,
+                "p95": 232.0014645755782
+              },
+              "prompt_clustered_p95_95_interval": [
+                231.60598108025633,
+                232.10155010374712
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 224.88080561489167,
+                "p95": 240.77920175759795
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 225.43936563606127,
+                "p95": 246.6646322856271
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 356.3339334211146,
+                "p95": 364.002440959297
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.010374393565329786,
+                "p95": 0.25001525599560626
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 2
+              },
+              "groups_with_refinements": 1681,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998459444649591,
+              "max_key_error_upper": 0.0478234909953278,
+              "max_value_error_upper": 0.02331071628126795,
+              "max_numeric_error_upper": 1.745906907246779e-10,
+              "max_observed_error": 0.03905054177721802,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0038106607141732154,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 226.65682116623645,
+                "p95": 288.004881918594
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                284.8410131217577,
+                288.80556572684
+              ]
+            },
+            "bf16_prefix_14_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 226.00061023982425,
+                "p95": 238.0009765625
+              },
+              "prompt_clustered_p95_95_interval": [
+                237.0009765625,
+                238.50204455294477
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 226.00390625,
+                "p95": 238.00390625
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 226.0078125,
+                "p95": 238.0078125
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 358.00158662354306,
+                "p95": 370.001953125
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.062488558003295294,
+                "p95": 0.4375
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 2
+              },
+              "groups_with_refinements": 1681,
+              "groups_below_256_key_bytes": 1777,
+              "full_suffix_or_raw_groups": 15,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04999777451326883,
+              "max_key_error_upper": 0.0478234909953278,
+              "max_value_error_upper": 0.023310711035796756,
+              "max_numeric_error_upper": 1.7276659080364724e-10,
+              "max_observed_error": 0.03415660375374336,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.004867955894107891,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 239.99804723256239,
+                "p95": 336.0009765625
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                328.0009765625,
+                340.0095209032652
+              ]
+            },
+            "bf16_prefix_15_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 240.000976502899,
+                "p95": 242.2108025633201
+              },
+              "prompt_clustered_p95_95_interval": [
+                241.9052734375,
+                242.748046875
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 240.03319907237886,
+                "p95": 244.00927621139996
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 240.09569144391554,
+                "p95": 244.98504729935917
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 372.001953005798,
+                "p95": 374.2117790662191
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.13811412877631982
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 288,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049999879340757274,
+              "max_key_error_upper": 0.043920080713148686,
+              "max_value_error_upper": 0.023310735406949556,
+              "max_numeric_error_upper": 1.757195695095935e-10,
+              "max_observed_error": 0.0248234257791686,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005723229770283825,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 240.000976502899,
+                "p95": 275.3581934696369
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                270.4697265625,
+                283.9541015625
+              ]
+            },
+            "bf16_prefix_15_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 240.000976502899,
+                "p95": 243.37828766705314
+              },
+              "prompt_clustered_p95_95_interval": [
+                243.0025631636763,
+                244.0009765625
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 240.03319907237886,
+                "p95": 243.39683895771037
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 240.09569144391554,
+                "p95": 243.46323305058888
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 372.001953005798,
+                "p95": 375.37926405077195
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.2110819552083969
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 288,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049999879340757274,
+              "max_key_error_upper": 0.04512727363887205,
+              "max_value_error_upper": 0.0233107110365916,
+              "max_numeric_error_upper": 1.757195695095935e-10,
+              "max_observed_error": 0.023680421108308123,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005723229770283825,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 240.000976502899,
+                "p95": 294.0379569170684
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                288.026363969242,
+                304.0009765625
+              ]
+            },
+            "int8_raw_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 175.76296577865648,
+                "p95": 339.96045404613693
+              },
+              "prompt_clustered_p95_95_interval": [
+                331.35583084152074,
+                353.5009765625
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 175.7690684450708,
+                "p95": 339.97021847918955
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 175.7768798723836,
+                "p95": 339.9819357988527
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 307.7639422517659,
+                "p95": 471.9614304894422
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.15532027072479326,
+                "p95": 0.7967167093860613
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1780,
+              "groups_below_256_key_bytes": 1694,
+              "full_suffix_or_raw_groups": 11,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998342232439195,
+              "max_key_error_upper": 0.047091671131106475,
+              "max_value_error_upper": 0.02331071366194333,
+              "max_numeric_error_upper": 1.713294094733109e-10,
+              "max_observed_error": 0.03727448774209287,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.003804149434933992
+            },
+            "int8_raw_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 200.03612619759565,
+                "p95": 376.0009765625
+              },
+              "prompt_clustered_p95_95_interval": [
+                374.0031734407421,
+                378.0009765625
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 200.04540184292426,
+                "p95": 376.00390625
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 200.0571184475499,
+                "p95": 376.0078125
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 332.03710258131446,
+                "p95": 508.001953125
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.25013730396045647,
+                "p95": 0.9375
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1780,
+              "groups_below_256_key_bytes": 1478,
+              "full_suffix_or_raw_groups": 64,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04999659041558158,
+              "max_key_error_upper": 0.047091671131106475,
+              "max_value_error_upper": 0.023310711035796756,
+              "max_numeric_error_upper": 1.7190842908786886e-10,
+              "max_observed_error": 0.021696421162109424,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.003804446687027575
+            },
+            "bf16_row_exp_delta_4": {
+              "logical_key_bytes_per_token": {
+                "p50": 193.0651431012388,
+                "p95": 193.2539207908708
+              },
+              "prompt_clustered_p95_95_interval": [
+                193.24546841623436,
+                193.25770427778116
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 193.07402209068164,
+                "p95": 193.26156475039667
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 193.0858049554498,
+                "p95": 193.265625
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 325.0661194849576,
+                "p95": 325.2548971745896
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06416671751998534,
+                "p95": 0.2529444071520107
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 0
+              },
+              "groups_with_refinements": 0,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.02331073635621435,
+              "max_key_error_upper": 1.5592246072183045e-07,
+              "max_value_error_upper": 0.023310711035796756,
+              "max_numeric_error_upper": 1.707696097526154e-10,
+              "max_observed_error": 0.013970540489885365,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0038041571022202196
+            },
+            "bf16_exp_delta_prefix_13_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 152.76981753829256,
+                "p95": 170.63814464449192
+              },
+              "prompt_clustered_p95_95_interval": [
+                167.52007811546443,
+                176.2584228515625
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 162.15416539517852,
+                "p95": 198.5859375
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 169.12514104998422,
+                "p95": 214.9712541959109
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 284.7707939220113,
+                "p95": 302.6391211473909
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06416671751998534,
+                "p95": 0.2529444071520107
+              },
+              "refined_fraction": {
+                "p50": 0.16058460975163238,
+                "p95": 0.5179737564845895
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 3
+              },
+              "groups_with_refinements": 1786,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 10,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04996879347968945,
+              "max_key_error_upper": 0.04765437561414484,
+              "max_value_error_upper": 0.023310711035796756,
+              "max_numeric_error_upper": 1.74655009699318e-10,
+              "max_observed_error": 0.035932966716807166,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0038043452830304426,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 176.11536583877464,
+                "p95": 246.51876716509003
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                233.89222507018187,
+                269.02301025390625
+              ]
+            },
+            "bf16_exp_delta_prefix_13_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 157.07100573500668,
+                "p95": 180.650390625
+              },
+              "prompt_clustered_p95_95_interval": [
+                179.94464111328125,
+                182.56428876548483
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 157.09588037839487,
+                "p95": 180.65625
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 157.13706822897595,
+                "p95": 180.6640625
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 289.0719821783156,
+                "p95": 312.6513671875
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06416671751998534,
+                "p95": 0.2529444071520107
+              },
+              "refined_fraction": {
+                "p50": 0.2500915415598682,
+                "p95": 0.7265791882819652
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1786,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 36,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04999938052098677,
+              "max_key_error_upper": 0.047600504704789916,
+              "max_value_error_upper": 0.023310711035796756,
+              "max_numeric_error_upper": 1.7323460314843912e-10,
+              "max_observed_error": 0.03316784962335306,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.003804174020153517,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 193.40050039665587,
+                "p95": 286.84423828125
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                283.8492431640625,
+                294.3973881735522
+              ]
+            },
+            "bf16_exp_delta_prefix_14_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 161.40393652731157,
+                "p95": 169.645612107897
+              },
+              "prompt_clustered_p95_95_interval": [
+                168.6604211168752,
+                169.9128524350055
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 161.94519378203955,
+                "p95": 178.21346189052298
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 162.4744583460482,
+                "p95": 183.7241715994386
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 293.40491303021054,
+                "p95": 301.6465885512022
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06416671751998534,
+                "p95": 0.2529444071520107
+              },
+              "refined_fraction": {
+                "p50": 0.010374393565329786,
+                "p95": 0.25001525599560626
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 2
+              },
+              "groups_with_refinements": 1681,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998459444649591,
+              "max_key_error_upper": 0.0478234909953278,
+              "max_value_error_upper": 0.02331071628126795,
+              "max_numeric_error_upper": 1.745906907246779e-10,
+              "max_observed_error": 0.03905054177721802,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0038106607141732154,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 163.14259123642134,
+                "p95": 210.0167215916026
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                206.97754043332316,
+                211.4801659953619
+              ]
+            },
+            "bf16_exp_delta_prefix_14_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 163.06047476658327,
+                "p95": 175.81552450112895
+              },
+              "prompt_clustered_p95_95_interval": [
+                174.05706787109375,
+                176.320720170888
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 163.068359375,
+                "p95": 175.828125
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 163.07421875,
+                "p95": 175.8359375
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 295.06145115030205,
+                "p95": 307.81650088484776
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06416671751998534,
+                "p95": 0.2529444071520107
+              },
+              "refined_fraction": {
+                "p50": 0.062488558003295294,
+                "p95": 0.4375
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 2
+              },
+              "groups_with_refinements": 1681,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 15,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04999777451326883,
+              "max_key_error_upper": 0.0478234909953278,
+              "max_value_error_upper": 0.023310711035796756,
+              "max_numeric_error_upper": 1.7276659080364724e-10,
+              "max_observed_error": 0.03415660375374336,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.004867955894107891,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 173.18099713187283,
+                "p95": 247.080322265625
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                239.5194091796875,
+                250.09789441562404
+              ]
+            },
+            "bf16_exp_delta_prefix_15_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 177.06573486328125,
+                "p95": 180.01544000976443
+              },
+              "prompt_clustered_p95_95_interval": [
+                179.72464298791652,
+                180.5689697265625
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 177.08684772657918,
+                "p95": 181.7746857073111
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 177.12681557427072,
+                "p95": 182.75447055233445
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 309.06671142578125,
+                "p95": 312.01641645306967
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06416671751998534,
+                "p95": 0.2529444071520107
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.13811412877631982
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 288,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049999879340757274,
+              "max_key_error_upper": 0.043920080713148686,
+              "max_value_error_upper": 0.023310735406949556,
+              "max_numeric_error_upper": 1.757195695095935e-10,
+              "max_observed_error": 0.0248234257791686,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005723229770283825,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 177.06573486328125,
+                "p95": 205.2943545926152
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                201.6134033203125,
+                211.77935791015625
+              ]
+            },
+            "bf16_exp_delta_prefix_15_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 177.06572884568692,
+                "p95": 181.18569597851956
+              },
+              "prompt_clustered_p95_95_interval": [
+                180.82344684486756,
+                181.775390625
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 177.08684772657918,
+                "p95": 181.20119607005554
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 177.12681557427072,
+                "p95": 181.248062488558
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 309.06670531878905,
+                "p95": 313.18667236223837
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06416671751998534,
+                "p95": 0.2529444071520107
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.2110819552083969
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 288,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049999879340757274,
+              "max_key_error_upper": 0.04512727363887205,
+              "max_value_error_upper": 0.0233107110365916,
+              "max_numeric_error_upper": 1.757195695095935e-10,
+              "max_observed_error": 0.023680421108308123,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005723229770283825,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 177.06573486328125,
+                "p95": 219.3546103618722
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                214.84938362016356,
+                226.7998046875
+              ]
+            }
+          }
+        },
+        "ruler": {
+          "groups": 1792,
+          "prompts": [
+            "ruler-niah_multikey_1-seed-04",
+            "ruler-niah_multikey_1-seed-05",
+            "ruler-niah_multikey_1-seed-06",
+            "ruler-niah_multikey_1-seed-07",
+            "ruler-niah_multikey_1-seed-08",
+            "ruler-niah_multikey_1-seed-09",
+            "ruler-niah_multikey_1-seed-10",
+            "ruler-niah_multikey_1-seed-11"
+          ],
+          "methods": {
+            "exact_bf16_fixed_int8_values": {
+              "logical_key_bytes_per_token": {
+                "p50": 256.0,
+                "p95": 256.0
+              },
+              "prompt_clustered_p95_95_interval": [
+                256.0,
+                256.0
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 256.0,
+                "p95": 256.0
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 256.0,
+                "p95": 256.0
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 388.00098464568237,
+                "p95": 388.00102125486694
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 0
+              },
+              "groups_with_refinements": 0,
+              "groups_below_256_key_bytes": 0,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.02058877262994613,
+              "max_key_error_upper": 1.268820995676261e-07,
+              "max_value_error_upper": 0.020588745743175953,
+              "max_numeric_error_upper": 1.4079844126301554e-10,
+              "max_observed_error": 0.011200241679283547,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.004236911635856682
+            },
+            "bf16_prefix_13_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 209.01421625946213,
+                "p95": 240.2133197244195
+              },
+              "prompt_clustered_p95_95_interval": [
+                239.91630254169488,
+                240.2235214474737
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 210.71208931419457,
+                "p95": 289.7799655427024
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 212.53253818061876,
+                "p95": 322.5086456218079
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 341.0152009354422,
+                "p95": 372.2143403929574
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.021108991322542923,
+                "p95": 0.6710895636642
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1787,
+              "groups_below_256_key_bytes": 1776,
+              "full_suffix_or_raw_groups": 16,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049982003690102306,
+              "max_key_error_upper": 0.04722287645531576,
+              "max_value_error_upper": 0.02068287367452805,
+              "max_numeric_error_upper": 1.581171114294797e-10,
+              "max_observed_error": 0.04192902933087155,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.03702827103695441,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 213.40488645455105,
+                "p95": 379.7999489665731
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                378.21601329312574,
+                379.8545141239461
+              ]
+            },
+            "bf16_prefix_13_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 216.2951838368403,
+                "p95": 253.25693868436164
+              },
+              "prompt_clustered_p95_95_interval": [
+                252.97606006523478,
+                253.35417564157794
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 216.29935992122108,
+                "p95": 253.29284164859
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 216.30329886755294,
+                "p95": 253.36225596529283
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 348.29616860372846,
+                "p95": 385.2579595482677
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.17279581395733642,
+                "p95": 0.9428316212594908
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1787,
+              "groups_below_256_key_bytes": 1759,
+              "full_suffix_or_raw_groups": 33,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049987808780504336,
+              "max_key_error_upper": 0.04889051486313803,
+              "max_value_error_upper": 0.020588745743175953,
+              "max_numeric_error_upper": 1.581171114294797e-10,
+              "max_observed_error": 0.03955546903659041,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.024003572895861428,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 252.23671313996627,
+                "p95": 449.3659159063357
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                447.86805341867193,
+                449.88466982583543
+              ]
+            },
+            "bf16_prefix_14_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 224.12505384946766,
+                "p95": 230.5526153846154
+              },
+              "prompt_clustered_p95_95_interval": [
+                230.4352427244201,
+                230.60300270735908
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 224.31897612601526,
+                "p95": 236.04381538461539
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 224.56971479686524,
+                "p95": 238.56729644901225
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 356.1260385254477,
+                "p95": 362.5536
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0038771616714874764,
+                "p95": 0.20473846153846154
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 2
+              },
+              "groups_with_refinements": 1582,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.0499965992922073,
+              "max_key_error_upper": 0.04868576904668696,
+              "max_value_error_upper": 0.02099756674981371,
+              "max_numeric_error_upper": 1.538389366719785e-10,
+              "max_observed_error": 0.039401432308161406,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.03421439527269209,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 224.99353806388086,
+                "p95": 276.41403076923075
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                275.4750507598597,
+                276.81713019936007
+              ]
+            },
+            "bf16_prefix_14_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 224.2431850347671,
+                "p95": 238.60659773510585
+              },
+              "prompt_clustered_p95_95_interval": [
+                238.22982198685636,
+                238.85763525573952
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 224.2756923076923,
+                "p95": 238.60955194485476
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 224.34264615384615,
+                "p95": 238.61349089118661
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 356.24416958956374,
+                "p95": 370.60758247168883
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0075687649990769795,
+                "p95": 0.4564254062038405
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 3
+              },
+              "groups_with_refinements": 1582,
+              "groups_below_256_key_bytes": 1776,
+              "full_suffix_or_raw_groups": 16,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.0499973125976015,
+              "max_key_error_upper": 0.0463200170101116,
+              "max_value_error_upper": 0.021058359598102542,
+              "max_numeric_error_upper": 1.538389366719785e-10,
+              "max_observed_error": 0.03953516577914934,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.031122239279445504,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 225.93858839456033,
+                "p95": 340.8458887247661
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                337.83142984750845,
+                342.85418846556286
+              ]
+            },
+            "bf16_prefix_15_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 240.00098467598005,
+                "p95": 242.08012248022456
+              },
+              "prompt_clustered_p95_95_interval": [
+                242.05746631391128,
+                242.08515874969234
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 240.03347692307693,
+                "p95": 243.43199948943774
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 240.0964923076923,
+                "p95": 244.26482894412996
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 372.0019693519601,
+                "p95": 374.08114314876246
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.12994386323041593
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 223,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049996591376165064,
+              "max_key_error_upper": 0.04417229219234012,
+              "max_value_error_upper": 0.021444553307956006,
+              "max_numeric_error_upper": 1.5297636447283285e-10,
+              "max_observed_error": 0.013005514381639171,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.006192702578908044,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 240.00098467598005,
+                "p95": 273.26664965552436
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                272.9046945179351,
+                273.34777258183607
+              ]
+            },
+            "bf16_prefix_15_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 240.00098467598005,
+                "p95": 243.0214127492001
+              },
+              "prompt_clustered_p95_95_interval": [
+                242.89459110208603,
+                243.02221128407064
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 240.03347692307693,
+                "p95": 243.02436623184838
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 240.0964923076923,
+                "p95": 243.0763551344367
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 372.0019693519601,
+                "p95": 375.0223972434162
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.1887767659365001
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 223,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049996591376165064,
+              "max_key_error_upper": 0.04417229219234012,
+              "max_value_error_upper": 0.02144138581607141,
+              "max_numeric_error_upper": 1.5297636447283285e-10,
+              "max_observed_error": 0.013092919390114829,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.006192702578908044,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 240.00098467598005,
+                "p95": 288.32783657396016
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                286.298689311427,
+                288.3406140404848
+              ]
+            },
+            "int8_raw_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 140.9557214768246,
+                "p95": 329.44666707699884
+              },
+              "prompt_clustered_p95_95_interval": [
+                327.02812480768046,
+                330.0411076923077
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 140.96187551991363,
+                "p95": 329.4540530559488
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 140.96581410264298,
+                "p95": 329.4579922447221
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 272.95670612250694,
+                "p95": 461.44765187419216
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0193544407466495,
+                "p95": 0.7556471964054903
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1777,
+              "groups_below_256_key_bytes": 1696,
+              "full_suffix_or_raw_groups": 16,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998642033458419,
+              "max_key_error_upper": 0.0464135571664258,
+              "max_value_error_upper": 0.020708059789966576,
+              "max_numeric_error_upper": 1.790924078441541e-10,
+              "max_observed_error": 0.027279614483874417,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0046215825517191495
+            },
+            "int8_raw_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 174.23321641745125,
+                "p95": 373.1856577772107
+              },
+              "prompt_clustered_p95_95_interval": [
+                371.8385429485602,
+                375.8660675817074
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 174.2386314688327,
+                "p95": 373.1917825698609
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 174.2425696880192,
+                "p95": 373.19586576496107
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 306.23420097224783,
+                "p95": 505.1866785759857
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.14934465571349456,
+                "p95": 0.9265024881970142
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1777,
+              "groups_below_256_key_bytes": 1625,
+              "full_suffix_or_raw_groups": 48,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998977413615663,
+              "max_key_error_upper": 0.04672789388954821,
+              "max_value_error_upper": 0.020588745743175953,
+              "max_numeric_error_upper": 1.790924078441541e-10,
+              "max_observed_error": 0.027601830104571894,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.016666820672516836
+            },
+            "bf16_row_exp_delta_4": {
+              "logical_key_bytes_per_token": {
+                "p50": 193.06488831176154,
+                "p95": 193.24793846153847
+              },
+              "prompt_clustered_p95_95_interval": [
+                193.24336963879145,
+                193.24952310627037
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 193.07106380360548,
+                "p95": 193.25243076923076
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 193.07913846153846,
+                "p95": 193.2603076923077
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 325.06588323294795,
+                "p95": 325.24892307692306
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06390375695000386,
+                "p95": 0.24695384615384616
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 0
+              },
+              "groups_with_refinements": 0,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.02058877262994613,
+              "max_key_error_upper": 1.268820995676261e-07,
+              "max_value_error_upper": 0.020588745743175953,
+              "max_numeric_error_upper": 1.4079844126301554e-10,
+              "max_observed_error": 0.011200241679283547,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.004236911635856682
+            },
+            "bf16_exp_delta_prefix_13_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 146.0767096388995,
+                "p95": 177.9423960193927
+              },
+              "prompt_clustered_p95_95_interval": [
+                177.65247092128746,
+                177.9575358483599
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 147.7650360852167,
+                "p95": 227.50479940930347
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 149.56241328438895,
+                "p95": 260.2060180911944
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 278.07771240884256,
+                "p95": 309.9434166879306
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06390375695000386,
+                "p95": 0.24695384615384616
+              },
+              "refined_fraction": {
+                "p50": 0.021108991322542923,
+                "p95": 0.6710895636642
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1787,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 16,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049982003690102306,
+              "max_key_error_upper": 0.04722287645531576,
+              "max_value_error_upper": 0.02068287367452805,
+              "max_numeric_error_upper": 1.581171114294797e-10,
+              "max_observed_error": 0.04192902933087155,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.03702827103695441,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 149.2005897014165,
+                "p95": 275.9794590456749
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                274.79949535356025,
+                276.03046341313313
+              ]
+            },
+            "bf16_exp_delta_prefix_13_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 153.35177549387654,
+                "p95": 190.98615453327378
+              },
+              "prompt_clustered_p95_95_interval": [
+                190.70088626292466,
+                191.09034402117052
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 153.36287543082224,
+                "p95": 191.0077835906597
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 153.3668143771541,
+                "p95": 191.05269873676153
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 285.35276016985665,
+                "p95": 322.98717539717984
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06390375695000386,
+                "p95": 0.24695384615384616
+              },
+              "refined_fraction": {
+                "p50": 0.17279581395733642,
+                "p95": 0.9428316212594908
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1787,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 33,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049987808780504336,
+              "max_key_error_upper": 0.04889051486313803,
+              "max_value_error_upper": 0.020588745743175953,
+              "max_numeric_error_upper": 1.581171114294797e-10,
+              "max_observed_error": 0.03955546903659041,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.024003572895861428,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 178.47116745645886,
+                "p95": 328.4259554648121
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                327.2875430822255,
+                328.8309434426734
+              ]
+            },
+            "bf16_exp_delta_prefix_14_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 161.18921912497692,
+                "p95": 168.2830153846154
+              },
+              "prompt_clustered_p95_95_interval": [
+                168.16716913800528,
+                168.33921978833374
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 161.37263831620407,
+                "p95": 173.76098461538461
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 161.6046956743652,
+                "p95": 176.25700043079573
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 293.19021205178944,
+                "p95": 300.284
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06390375695000386,
+                "p95": 0.24695384615384616
+              },
+              "refined_fraction": {
+                "p50": 0.0038771616714874764,
+                "p95": 0.20473846153846154
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 2
+              },
+              "groups_with_refinements": 1582,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.0499965992922073,
+              "max_key_error_upper": 0.04868576904668696,
+              "max_value_error_upper": 0.02099756674981371,
+              "max_numeric_error_upper": 1.538389366719785e-10,
+              "max_observed_error": 0.039401432308161406,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.03421439527269209,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 161.87830522013462,
+                "p95": 201.9763076923077
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                201.2714575770627,
+                202.2918410041841
+              ]
+            },
+            "bf16_exp_delta_prefix_14_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 161.30671958575513,
+                "p95": 176.33161004431315
+              },
+              "prompt_clustered_p95_95_interval": [
+                175.95903783576853,
+                176.5879854742414
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 161.32726153846153,
+                "p95": 176.33874938453962
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 161.36664615384615,
+                "p95": 176.34662727720334
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 293.30770414055553,
+                "p95": 308.3325947808961
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06390375695000386,
+                "p95": 0.24695384615384616
+              },
+              "refined_fraction": {
+                "p50": 0.0075687649990769795,
+                "p95": 0.4564254062038405
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 3
+              },
+              "groups_with_refinements": 1582,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 16,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.0499973125976015,
+              "max_key_error_upper": 0.0463200170101116,
+              "max_value_error_upper": 0.021058359598102542,
+              "max_numeric_error_upper": 1.538389366719785e-10,
+              "max_observed_error": 0.03953516577914934,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.031122239279445504,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 162.58667158944064,
+                "p95": 250.54111275233876
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                248.27690933452433,
+                252.06585831230382
+              ]
+            },
+            "bf16_exp_delta_prefix_15_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 177.0651116991815,
+                "p95": 179.80919877519776
+              },
+              "prompt_clustered_p95_95_interval": [
+                179.78939272749645,
+                179.8192222495693
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 177.08202572149406,
+                "p95": 181.1469357617524
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 177.11746969417266,
+                "p95": 181.9581589958159
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 309.06611342439936,
+                "p95": 311.81021944373566
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06390375695000386,
+                "p95": 0.24695384615384616
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.12994386323041593
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 223,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049996591376165064,
+              "max_key_error_upper": 0.04417229219234012,
+              "max_value_error_upper": 0.021444553307956006,
+              "max_numeric_error_upper": 1.5297636447283285e-10,
+              "max_observed_error": 0.013005514381639171,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.006192702578908044,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 177.0651116991815,
+                "p95": 203.53833886195457
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                203.27114994154925,
+                203.6094634506522
+              ]
+            },
+            "bf16_exp_delta_prefix_15_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 177.0651116991815,
+                "p95": 180.7541376976558
+              },
+              "prompt_clustered_p95_95_interval": [
+                180.6195926404529,
+                180.75547624907705
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 177.08202572149406,
+                "p95": 180.76101402904257
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 177.11746969417266,
+                "p95": 180.78926967329107
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 309.06611342439936,
+                "p95": 312.75512213129883
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06390375695000386,
+                "p95": 0.24695384615384616
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.1887767659365001
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 223,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049996591376165064,
+              "max_key_error_upper": 0.04417229219234012,
+              "max_value_error_upper": 0.02144138581607141,
+              "max_numeric_error_upper": 1.5297636447283285e-10,
+              "max_observed_error": 0.013092919390114829,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.006192702578908044,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 177.0651116991815,
+                "p95": 214.9030273197145
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                213.35618461538462,
+                214.90838614409648
+              ]
+            }
+          }
+        }
+      },
+      "inputs": {
+        "original.jsonl": "abdab9df91fa0bc04ac4618acb96eb192d719115e54e17fc1bb126c97ae277a3",
+        "original-exp4.jsonl": "4ac047e76498163b29d6ed3675a84742e9b80b0d381884275ba600481d9eb0ae",
+        "original-hybrid14.jsonl": "d6a4b135b8be0969f28d62010c507fc829176c50a7473a8d2615db068efd2f26"
+      },
+      "appended_rows": {
+        "pg19": 7341376,
+        "ruler": 7215880
+      },
+      "groups_with_hybrid_equivalence_check": 3584
+    },
+    "fresh": {
+      "panels": {
+        "pg19": {
+          "groups": 1792,
+          "prompts": [
+            "pg19-test-5770",
+            "pg19-test-5956",
+            "pg19-test-5962",
+            "pg19-test-6412",
+            "pg19-test-6941",
+            "pg19-test-7412",
+            "pg19-test-7987",
+            "pg19-test-8197"
+          ],
+          "methods": {
+            "exact_bf16_fixed_int8_values": {
+              "logical_key_bytes_per_token": {
+                "p50": 256.0,
+                "p95": 256.0
+              },
+              "prompt_clustered_p95_95_interval": [
+                256.0,
+                256.0
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 256.0,
+                "p95": 256.0
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 256.0,
+                "p95": 256.0
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 388.0009764731021,
+                "p95": 388.0009765625
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 0
+              },
+              "groups_with_refinements": 0,
+              "groups_below_256_key_bytes": 0,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.024221235983925782,
+              "max_key_error_upper": 1.2478026761910072e-07,
+              "max_value_error_upper": 0.02422122225103263,
+              "max_numeric_error_upper": 1.693889527222308e-10,
+              "max_observed_error": 0.01410724961781342,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0052212644675300075
+            },
+            "bf16_prefix_13_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 216.01757699265,
+                "p95": 232.6806640625
+              },
+              "prompt_clustered_p95_95_interval": [
+                228.83857186451021,
+                237.7490234375
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 225.59941413401685,
+                "p95": 260.94921875
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 232.3764418675618,
+                "p95": 276.44938060657836
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 348.0185534955526,
+                "p95": 364.681640625
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.16701251020306968,
+                "p95": 0.51416015625
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 3
+              },
+              "groups_with_refinements": 1789,
+              "groups_below_256_key_bytes": 1779,
+              "full_suffix_or_raw_groups": 13,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049964713330166784,
+              "max_key_error_upper": 0.04709283904856212,
+              "max_value_error_upper": 0.02422122225103263,
+              "max_numeric_error_upper": 1.7256511112429485e-10,
+              "max_observed_error": 0.03568955654760766,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005228652116576156,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 250.75617911488848,
+                "p95": 339.6259765625
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                319.1348184314922,
+                366.6572265625
+              ]
+            },
+            "bf16_prefix_13_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 220.00537043817894,
+                "p95": 242.503447855007
+              },
+              "prompt_clustered_p95_95_interval": [
+                238.37920302678953,
+                245.1259765625
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 220.03954595386304,
+                "p95": 242.52199914566424
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 220.10594409862077,
+                "p95": 242.58839323854275
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 352.0063468814842,
+                "p95": 374.50442423872585
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.2500915415598682,
+                "p95": 0.7188014889851712
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 3
+              },
+              "groups_with_refinements": 1789,
+              "groups_below_256_key_bytes": 1760,
+              "full_suffix_or_raw_groups": 32,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998881381688973,
+              "max_key_error_upper": 0.04729855171864956,
+              "max_value_error_upper": 0.02422122225103263,
+              "max_numeric_error_upper": 1.7197603893022236e-10,
+              "max_observed_error": 0.045407355957782905,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005249623227865937,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 272.0244110826315,
+                "p95": 392.0141575639226
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                370.0181851467627,
+                406.0009765625
+              ]
+            },
+            "bf16_prefix_14_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 224.37107104340214,
+                "p95": 231.9072265625
+              },
+              "prompt_clustered_p95_95_interval": [
+                230.37519834004638,
+                232.1264416915848
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 224.96673787000304,
+                "p95": 239.35750030513853
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 225.52529752822704,
+                "p95": 245.99401964972233
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 356.37204754630477,
+                "p95": 363.908203125
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.011565454390609742,
+                "p95": 0.2470703125
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 2
+              },
+              "groups_with_refinements": 1687,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.0499901165745919,
+              "max_key_error_upper": 0.04764703033126152,
+              "max_value_error_upper": 0.024225846997603075,
+              "max_numeric_error_upper": 1.7128731345766285e-10,
+              "max_observed_error": 0.04478215745677426,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005226675772827955,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 226.96173282689873,
+                "p95": 287.2509765625
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                274.9947516172342,
+                289.0046988466467
+              ]
+            },
+            "bf16_prefix_14_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 226.0009765625,
+                "p95": 237.50015257857797
+              },
+              "prompt_clustered_p95_95_interval": [
+                235.50472935863795,
+                239.00201403722917
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 226.00390625,
+                "p95": 237.54409520903266
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 226.0078125,
+                "p95": 237.60268538297223
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 358.001953125,
+                "p95": 369.50112908147696
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0625,
+                "p95": 0.42184925236496795
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 2
+              },
+              "groups_with_refinements": 1687,
+              "groups_below_256_key_bytes": 1775,
+              "full_suffix_or_raw_groups": 17,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.0499901165745919,
+              "max_key_error_upper": 0.047533799598029634,
+              "max_value_error_upper": 0.02422122225103263,
+              "max_numeric_error_upper": 1.7364793453794298e-10,
+              "max_observed_error": 0.0447950941898669,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005223876168230573,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 240.0009765625,
+                "p95": 331.9943851083308
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                316.03100018307197,
+                344.00927677754044
+              ]
+            },
+            "bf16_prefix_15_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 240.000976502899,
+                "p95": 241.91003967043028
+              },
+              "prompt_clustered_p95_95_interval": [
+                240.68745804089107,
+                242.388671875
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 240.03319907237886,
+                "p95": 243.11328125
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 240.09569144391554,
+                "p95": 244.06395703649457
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 372.001953005798,
+                "p95": 373.91101617332924
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.11931644797070491
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 307,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.0499986566123592,
+              "max_key_error_upper": 0.0490369247787602,
+              "max_value_error_upper": 0.024259619237078325,
+              "max_numeric_error_upper": 1.7840523142781334e-10,
+              "max_observed_error": 0.04508935098803701,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.006965463508095821,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 240.000976502899,
+                "p95": 270.54598718339946
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                250.98468111077204,
+                278.2041015625
+              ]
+            },
+            "bf16_prefix_15_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 240.000976502899,
+                "p95": 243.0009765625
+              },
+              "prompt_clustered_p95_95_interval": [
+                242.1259765625,
+                243.6274868790431
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 240.03319907237886,
+                "p95": 243.00390625
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 240.09569144391554,
+                "p95": 243.0078125
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 372.001953005798,
+                "p95": 375.001953125
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.1875
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 307,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049992999971305185,
+              "max_key_error_upper": 0.04842389149547211,
+              "max_value_error_upper": 0.02422129035613225,
+              "max_numeric_error_upper": 1.7840523142781334e-10,
+              "max_observed_error": 0.018026621355628908,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.006965463508095821,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 240.000976502899,
+                "p95": 288.0009765625
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                274.0009765625,
+                298.02514341511045
+              ]
+            },
+            "int8_raw_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 176.93597245981707,
+                "p95": 338.70735428745803
+              },
+              "prompt_clustered_p95_95_interval": [
+                332.19212694537686,
+                343.7568656169901
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 176.94231952009338,
+                "p95": 338.71760756789746
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 176.95013130492492,
+                "p95": 338.7293256026854
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 308.9369489627197,
+                "p95": 470.708330790357
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.159902327956697,
+                "p95": 0.7918217882209337
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1786,
+              "groups_below_256_key_bytes": 1696,
+              "full_suffix_or_raw_groups": 15,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049992970566038214,
+              "max_key_error_upper": 0.04673378097060393,
+              "max_value_error_upper": 0.02422122225103263,
+              "max_numeric_error_upper": 1.6979443280319797e-10,
+              "max_observed_error": 0.0390833312148581,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005226680137818057
+            },
+            "int8_raw_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 200.0244110826315,
+                "p95": 372.0009765625
+              },
+              "prompt_clustered_p95_95_interval": [
+                368.0024412572475,
+                374.00207506866036
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 200.03417551568413,
+                "p95": 372.00390625
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 200.04589283534725,
+                "p95": 372.0078125
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 332.02538752593676,
+                "p95": 504.001953125
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.2500915415598682,
+                "p95": 0.921875
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1786,
+              "groups_below_256_key_bytes": 1474,
+              "full_suffix_or_raw_groups": 57,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04999817716483046,
+              "max_key_error_upper": 0.04713572599318498,
+              "max_value_error_upper": 0.02422122225103263,
+              "max_numeric_error_upper": 1.6969280362171963e-10,
+              "max_observed_error": 0.031069394099552713,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0053078353496987234
+            },
+            "bf16_row_exp_delta_4": {
+              "logical_key_bytes_per_token": {
+                "p50": 193.06481142438668,
+                "p95": 193.24729935916997
+              },
+              "prompt_clustered_p95_95_interval": [
+                193.2415013732072,
+                193.2549127303796
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 193.07402209068164,
+                "p95": 193.25390625
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 193.0858049554498,
+                "p95": 193.26164174549893
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 325.06578786769194,
+                "p95": 325.24827586206897
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06383498108141096,
+                "p95": 0.24632285627097955
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 0
+              },
+              "groups_with_refinements": 0,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.024221235983925782,
+              "max_key_error_upper": 1.2478026761910072e-07,
+              "max_value_error_upper": 0.02422122225103263,
+              "max_numeric_error_upper": 1.693889527222308e-10,
+              "max_observed_error": 0.01410724961781342,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0052212644675300075
+            },
+            "bf16_exp_delta_prefix_13_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 153.08269001557596,
+                "p95": 170.4862060546875
+              },
+              "prompt_clustered_p95_95_interval": [
+                166.65907842538908,
+                175.53326416015625
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 162.65202001708775,
+                "p95": 198.78125
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 169.41291337858917,
+                "p95": 213.48434734850795
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 285.083666429088,
+                "p95": 302.4871826171875
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06383498108141096,
+                "p95": 0.24632285627097955
+              },
+              "refined_fraction": {
+                "p50": 0.16701251020306968,
+                "p95": 0.51416015625
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 3
+              },
+              "groups_with_refinements": 1789,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 13,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049964713330166784,
+              "max_key_error_upper": 0.04709283904856212,
+              "max_value_error_upper": 0.02422122225103263,
+              "max_numeric_error_upper": 1.7256511112429485e-10,
+              "max_observed_error": 0.03568955654760766,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005228652116576156,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 177.36235200781155,
+                "p95": 245.844970703125
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                230.4264876411352,
+                266.181396484375
+              ]
+            },
+            "bf16_exp_delta_prefix_13_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 157.07085532947306,
+                "p95": 179.93750381446443
+              },
+              "prompt_clustered_p95_95_interval": [
+                175.4476045163259,
+                182.9315185546875
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 157.0941047235445,
+                "p95": 179.96948428440646
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 157.13706822897595,
+                "p95": 180.01245041196216
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 289.0718318025752,
+                "p95": 311.9384803173634
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06383498108141096,
+                "p95": 0.24632285627097955
+              },
+              "refined_fraction": {
+                "p50": 0.2500915415598682,
+                "p95": 0.7188014889851712
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 3
+              },
+              "groups_with_refinements": 1789,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 32,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998881381688973,
+              "max_key_error_upper": 0.04729855171864956,
+              "max_value_error_upper": 0.02422122225103263,
+              "max_numeric_error_upper": 1.7197603893022236e-10,
+              "max_observed_error": 0.045407355957782905,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005249623227865937,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 193.40078723097338,
+                "p95": 285.3489990234375
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                267.26444919133354,
+                295.885498046875
+              ]
+            },
+            "bf16_exp_delta_prefix_14_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 161.43633097022828,
+                "p95": 169.18063098797828
+              },
+              "prompt_clustered_p95_95_interval": [
+                167.7656393042417,
+                169.94690913529016
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 162.02319065521527,
+                "p95": 177.09375
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 162.57421875,
+                "p95": 183.09483705602344
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 293.43730744333766,
+                "p95": 301.18160737169705
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06383498108141096,
+                "p95": 0.24632285627097955
+              },
+              "refined_fraction": {
+                "p50": 0.011565454390609742,
+                "p95": 0.2470703125
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 2
+              },
+              "groups_with_refinements": 1687,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.0499901165745919,
+              "max_key_error_upper": 0.04764703033126152,
+              "max_value_error_upper": 0.024225846997603075,
+              "max_numeric_error_upper": 1.7128731345766285e-10,
+              "max_observed_error": 0.04478215745677426,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005226675772827955,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 163.37246346075477,
+                "p95": 209.3679584986268
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                200.36328125,
+                211.64862390919632
+              ]
+            },
+            "bf16_exp_delta_prefix_14_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 163.06277083279696,
+                "p95": 175.05163259078427
+              },
+              "prompt_clustered_p95_95_interval": [
+                172.8302001953125,
+                176.06274031126028
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 163.0703125,
+                "p95": 175.08306377784558
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 163.078125,
+                "p95": 175.12993591699725
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 295.0637473356996,
+                "p95": 307.05260909368326
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06383498108141096,
+                "p95": 0.24632285627097955
+              },
+              "refined_fraction": {
+                "p50": 0.0625,
+                "p95": 0.42184925236496795
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 2
+              },
+              "groups_with_refinements": 1687,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 17,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.0499901165745919,
+              "max_key_error_upper": 0.047533799598029634,
+              "max_value_error_upper": 0.02422122225103263,
+              "max_numeric_error_upper": 1.7364793453794298e-10,
+              "max_observed_error": 0.0447950941898669,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005223876168230573,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 173.1893631899033,
+                "p95": 242.54275251754655
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                230.50930615731983,
+                251.59743667989014
+              ]
+            },
+            "bf16_exp_delta_prefix_15_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 177.0652996460393,
+                "p95": 179.7287152883735
+              },
+              "prompt_clustered_p95_95_interval": [
+                178.51663106499848,
+                180.20733642578125
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 177.08684772657918,
+                "p95": 180.9375
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 177.12681557427072,
+                "p95": 181.86061271817405
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 309.06627608934457,
+                "p95": 311.7296917912725
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06383498108141096,
+                "p95": 0.24632285627097955
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.11931644797070491
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 307,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.0499986566123592,
+              "max_key_error_upper": 0.0490369247787602,
+              "max_value_error_upper": 0.024259619237078325,
+              "max_numeric_error_upper": 1.7840523142781334e-10,
+              "max_observed_error": 0.04508935098803701,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.006965463508095821,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 177.0652996460393,
+                "p95": 201.66640219713153
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                186.9400061031431,
+                207.43988037109375
+              ]
+            },
+            "bf16_exp_delta_prefix_15_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 177.06527112161305,
+                "p95": 180.82269287109375
+              },
+              "prompt_clustered_p95_95_interval": [
+                179.9315185546875,
+                181.44910289271328
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 177.08684772657918,
+                "p95": 180.828125
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 177.12681557427072,
+                "p95": 180.8359375
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 309.0662475947224,
+                "p95": 312.82366943359375
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06383498108141096,
+                "p95": 0.24632285627097955
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.1875
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 307,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049992999971305185,
+              "max_key_error_upper": 0.04842389149547211,
+              "max_value_error_upper": 0.02422129035613225,
+              "max_numeric_error_upper": 1.7840523142781334e-10,
+              "max_observed_error": 0.018026621355628908,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.006965463508095821,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 177.0652996460393,
+                "p95": 214.8319091796875
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                204.244873046875,
+                222.38899060173318
+              ]
+            }
+          }
+        },
+        "ruler": {
+          "groups": 1792,
+          "prompts": [
+            "ruler-niah_multikey_1-seed-12",
+            "ruler-niah_multikey_1-seed-13",
+            "ruler-niah_multikey_1-seed-14",
+            "ruler-niah_multikey_1-seed-15",
+            "ruler-niah_multikey_1-seed-16",
+            "ruler-niah_multikey_1-seed-17",
+            "ruler-niah_multikey_1-seed-18",
+            "ruler-niah_multikey_1-seed-19"
+          ],
+          "methods": {
+            "exact_bf16_fixed_int8_values": {
+              "logical_key_bytes_per_token": {
+                "p50": 256.0,
+                "p95": 256.0
+              },
+              "prompt_clustered_p95_95_interval": [
+                256.0,
+                256.0
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 256.0,
+                "p95": 256.0
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 256.0,
+                "p95": 256.0
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 388.0009845547966,
+                "p95": 388.0009847971933
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 0
+              },
+              "groups_with_refinements": 0,
+              "groups_below_256_key_bytes": 0,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.02057140210727822,
+              "max_key_error_upper": 1.2688210594777647e-07,
+              "max_value_error_upper": 0.02057137532948516,
+              "max_numeric_error_upper": 1.4081277025706585e-10,
+              "max_observed_error": 0.01109553632499196,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.003129524343167465
+            },
+            "bf16_prefix_13_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 208.92857830321338,
+                "p95": 240.37520773065796
+              },
+              "prompt_clustered_p95_95_interval": [
+                240.12013046956736,
+                240.5365493477726
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 210.45142735179513,
+                "p95": 290.5245538461538
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 212.0574679190978,
+                "p95": 322.1580113216835
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 340.9295630095023,
+                "p95": 372.3761925278513
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.019324866602591723,
+                "p95": 0.6744629777805133
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1792,
+              "groups_below_256_key_bytes": 1776,
+              "full_suffix_or_raw_groups": 16,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998838390952382,
+              "max_key_error_upper": 0.04667339812380998,
+              "max_value_error_upper": 0.02067373402699446,
+              "max_numeric_error_upper": 1.4639551574285082e-10,
+              "max_observed_error": 0.034799596630786016,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0038699756419662496,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 212.94815055655243,
+                "p95": 380.66350710900474
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                379.3030955751123,
+                381.52399704651737
+              ]
+            },
+            "bf16_prefix_13_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 215.17455239032793,
+                "p95": 252.97624615384615
+              },
+              "prompt_clustered_p95_95_interval": [
+                252.97606006523478,
+                253.35515226084283
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 215.21311903545373,
+                "p95": 253.02627854021787
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 215.26843076923078,
+                "p95": 253.09323650686196
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 347.17553682397096,
+                "p95": 384.97723076923074
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.14944933243093583,
+                "p95": 0.9369846153846154
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1792,
+              "groups_below_256_key_bytes": 1756,
+              "full_suffix_or_raw_groups": 36,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.0499906199417331,
+              "max_key_error_upper": 0.047959692044404374,
+              "max_value_error_upper": 0.02057137532948516,
+              "max_numeric_error_upper": 1.452339441342145e-10,
+              "max_observed_error": 0.03956656680548505,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.00314228593639219,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 246.2600135359626,
+                "p95": 447.86904615384617
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                447.86805341867193,
+                449.88988003691173
+              ]
+            },
+            "bf16_prefix_14_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 224.12503845917175,
+                "p95": 230.5545846153846
+              },
+              "prompt_clustered_p95_95_interval": [
+                230.4521685635189,
+                230.56831744078744
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 224.32092536762443,
+                "p95": 236.10683076923078
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 224.5593303791236,
+                "p95": 238.61563076923076
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 356.1260230139684,
+                "p95": 362.5555692307692
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0038766845117223555,
+                "p95": 0.2048
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 2
+              },
+              "groups_with_refinements": 1589,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049998126013974915,
+              "max_key_error_upper": 0.04776116642908388,
+              "max_value_error_upper": 0.02098485089458277,
+              "max_numeric_error_upper": 1.4966922959094975e-10,
+              "max_observed_error": 0.039460438653852216,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0031463174870979844,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 224.99341578979755,
+                "p95": 276.4297846153846
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                275.6104583205168,
+                276.539649338665
+              ]
+            },
+            "bf16_prefix_14_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 224.24709284439797,
+                "p95": 238.6076681641947
+              },
+              "prompt_clustered_p95_95_interval": [
+                238.10681762244647,
+                238.85974521509016
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 224.28949473813773,
+                "p95": 238.6578866391778
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 224.34264615384615,
+                "p95": 238.7248446058219
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 356.24807727804097,
+                "p95": 370.6086528401748
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.007690887836091799,
+                "p95": 0.45645885900670813
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 3
+              },
+              "groups_with_refinements": 1589,
+              "groups_below_256_key_bytes": 1776,
+              "full_suffix_or_raw_groups": 16,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049998126013974915,
+              "max_key_error_upper": 0.04776116642908388,
+              "max_value_error_upper": 0.02112999943877909,
+              "max_numeric_error_upper": 1.4966922959094975e-10,
+              "max_observed_error": 0.039480423627648545,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0031463174870979844,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 225.9698517196825,
+                "p95": 340.85445258169733
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                336.84764952005906,
+                342.8710689888608
+              ]
+            },
+            "bf16_prefix_15_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 240.00098455479662,
+                "p95": 242.07788372808366
+              },
+              "prompt_clustered_p95_95_interval": [
+                242.05070145212898,
+                242.08601488955884
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 240.0334686846315,
+                "p95": 243.45592125499846
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 240.06694560669456,
+                "p95": 244.2555076923077
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 372.00196910959323,
+                "p95": 374.0788680406029
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.1298062134727776
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 229,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998016269047608,
+              "max_key_error_upper": 0.04805654849202059,
+              "max_value_error_upper": 0.021489049438513066,
+              "max_numeric_error_upper": 1.543749707921652e-10,
+              "max_observed_error": 0.015318835260815043,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005706433404679068,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 240.00098455479662,
+                "p95": 273.2313749615503
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                272.7964558208221,
+                273.3614717282963
+              ]
+            },
+            "bf16_prefix_15_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 240.00098455479662,
+                "p95": 243.02300972068414
+              },
+              "prompt_clustered_p95_95_interval": [
+                242.89539748953976,
+                243.02380805905875
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 240.0334686846315,
+                "p95": 243.05746277839302
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 240.06694560669456,
+                "p95": 243.0614002707026
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 372.00196910959323,
+                "p95": 375.02399409376153
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.18887658422542145
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 229,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998016269047608,
+              "max_key_error_upper": 0.04417925072177995,
+              "max_value_error_upper": 0.02154603508370798,
+              "max_numeric_error_upper": 1.543749707921652e-10,
+              "max_observed_error": 0.014342586465151998,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005706433404679068,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 240.00098455479662,
+                "p95": 288.3533899347853
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                286.3115924193945,
+                288.36616425715164
+              ]
+            },
+            "int8_raw_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 140.40459050333553,
+                "p95": 326.3979321804419
+              },
+              "prompt_clustered_p95_95_interval": [
+                325.6026090702111,
+                329.418656165395
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 140.41123733896436,
+                "p95": 326.40433257431226
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 140.41517616412023,
+                "p95": 326.4082712782325
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 272.4055752096245,
+                "p95": 458.3989168564219
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.017201585144713108,
+                "p95": 0.743738076189304
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 3
+              },
+              "groups_with_refinements": 1780,
+              "groups_below_256_key_bytes": 1696,
+              "full_suffix_or_raw_groups": 16,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049971604834014756,
+              "max_key_error_upper": 0.04605632855426218,
+              "max_value_error_upper": 0.02074342445899306,
+              "max_numeric_error_upper": 1.5695993616698921e-10,
+              "max_observed_error": 0.028561217504693728,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.004535560773160499
+            },
+            "int8_raw_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 170.15952732644018,
+                "p95": 373.8581359581667
+              },
+              "prompt_clustered_p95_95_interval": [
+                371.8385429485602,
+                375.86706056129987
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 170.16642048252092,
+                "p95": 373.861581051984
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 170.17035942885278,
+                "p95": 373.8655183020609
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 302.16051206302313,
+                "p95": 505.85912027068593
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refined_fraction": {
+                "p50": 0.13343180699162974,
+                "p95": 0.9291294986158105
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1780,
+              "groups_below_256_key_bytes": 1628,
+              "full_suffix_or_raw_groups": 48,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049988533251757034,
+              "max_key_error_upper": 0.04617187775430299,
+              "max_value_error_upper": 0.02057137532948516,
+              "max_numeric_error_upper": 1.5695993616698921e-10,
+              "max_observed_error": 0.02558154272637726,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.003666033913281467
+            },
+            "bf16_row_exp_delta_4": {
+              "logical_key_bytes_per_token": {
+                "p50": 193.06482677624493,
+                "p95": 193.248
+              },
+              "prompt_clustered_p95_95_interval": [
+                193.24490925868963,
+                193.2502769230769
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 193.07106380360548,
+                "p95": 193.25219959392112
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 193.07900566084174,
+                "p95": 193.2601525966035
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 325.0658113311012,
+                "p95": 325.24898461538464
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06384222138864167,
+                "p95": 0.2470153846153846
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.0
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 0
+              },
+              "groups_with_refinements": 0,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.02057140210727822,
+              "max_key_error_upper": 1.2688210594777647e-07,
+              "max_value_error_upper": 0.02057137532948516,
+              "max_numeric_error_upper": 1.4081277025706585e-10,
+              "max_observed_error": 0.01109553632499196,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.003129524343167465
+            },
+            "bf16_exp_delta_prefix_13_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 145.9912934283632,
+                "p95": 178.1053732996861
+              },
+              "prompt_clustered_p95_95_interval": [
+                177.8486676103145,
+                178.26765936500124
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 147.51173989053223,
+                "p95": 228.2377846153846
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 149.09903069599721,
+                "p95": 259.8592173270982
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 277.9922779225942,
+                "p95": 310.10635809687943
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06384222138864167,
+                "p95": 0.2470153846153846
+              },
+              "refined_fraction": {
+                "p50": 0.019324866602591723,
+                "p95": 0.6744629777805133
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1792,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 16,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998838390952382,
+              "max_key_error_upper": 0.04667339812380998,
+              "max_value_error_upper": 0.02067373402699446,
+              "max_numeric_error_upper": 1.4639551574285082e-10,
+              "max_observed_error": 0.034799596630786016,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0038699756419662496,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 148.86167722028188,
+                "p95": 276.63267064688864
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                275.6037910025232,
+                277.28328821068175
+              ]
+            },
+            "bf16_exp_delta_prefix_13_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 152.23853323732774,
+                "p95": 190.71009230769232
+              },
+              "prompt_clustered_p95_95_interval": [
+                190.70561092654117,
+                191.08625038449708
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 152.2579375842716,
+                "p95": 190.73181538461537
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 152.28455384615384,
+                "p95": 190.77506308080498
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 284.23951764068795,
+                "p95": 322.7110769230769
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06384222138864167,
+                "p95": 0.2470153846153846
+              },
+              "refined_fraction": {
+                "p50": 0.14944933243093583,
+                "p95": 0.9369846153846154
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 4
+              },
+              "groups_with_refinements": 1792,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 36,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.0499906199417331,
+              "max_key_error_upper": 0.047959692044404374,
+              "max_value_error_upper": 0.02057137532948516,
+              "max_numeric_error_upper": 1.452339441342145e-10,
+              "max_observed_error": 0.03956656680548505,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.00314228593639219,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 173.9732972374331,
+                "p95": 327.30670769230767
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                327.2992494155285,
+                328.82473085204555
+              ]
+            },
+            "bf16_exp_delta_prefix_14_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 161.18888820525441,
+                "p95": 168.2848
+              },
+              "prompt_clustered_p95_95_interval": [
+                168.18966471854813,
+                168.29941556444172
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 161.37435392567068,
+                "p95": 173.82006153846154
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 161.59881860694068,
+                "p95": 176.3012923076923
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 293.18987263889744,
+                "p95": 300.2857846153846
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06384222138864167,
+                "p95": 0.2470153846153846
+              },
+              "refined_fraction": {
+                "p50": 0.0038766845117223555,
+                "p95": 0.2048
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 2
+              },
+              "groups_with_refinements": 1589,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049998126013974915,
+              "max_key_error_upper": 0.04776116642908388,
+              "max_value_error_upper": 0.02098485089458277,
+              "max_numeric_error_upper": 1.4966922959094975e-10,
+              "max_observed_error": 0.039460438653852216,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0031463174870979844,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 161.87687669209944,
+                "p95": 201.98781538461537
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                201.38468163641957,
+                202.07240848969548
+              ]
+            },
+            "bf16_exp_delta_prefix_14_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 161.31040423306467,
+                "p95": 176.33620530494184
+              },
+              "prompt_clustered_p95_95_interval": [
+                175.84432685207975,
+                176.59474429195643
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 161.33292315264873,
+                "p95": 176.36334543664225
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 161.36459294812627,
+                "p95": 176.4066711797649
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 293.31138866670767,
+                "p95": 308.3371899809219
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06384222138864167,
+                "p95": 0.2470153846153846
+              },
+              "refined_fraction": {
+                "p50": 0.007690887836091799,
+                "p95": 0.45645885900670813
+              },
+              "refinement_batches": {
+                "p50": 1.0,
+                "p95": 3
+              },
+              "groups_with_refinements": 1589,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 16,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.049998126013974915,
+              "max_key_error_upper": 0.04776116642908388,
+              "max_value_error_upper": 0.02112999943877909,
+              "max_numeric_error_upper": 1.4966922959094975e-10,
+              "max_observed_error": 0.039480423627648545,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.0031463174870979844,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 162.60827565047572,
+                "p95": 250.55461874576898
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                247.55180900812206,
+                252.08788233122038
+              ]
+            },
+            "bf16_exp_delta_prefix_15_block_1": {
+              "logical_key_bytes_per_token": {
+                "p50": 177.06491908190264,
+                "p95": 179.80898185173794
+              },
+              "prompt_clustered_p95_95_interval": [
+                179.785749446222,
+                179.8138189872639
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 177.08202572149406,
+                "p95": 181.1804367886804
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 177.10657149889244,
+                "p95": 181.96271457577063
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 309.06590363669926,
+                "p95": 311.80996616425716
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06384222138864167,
+                "p95": 0.2470153846153846
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.1298062134727776
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 229,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998016269047608,
+              "max_key_error_upper": 0.04805654849202059,
+              "max_value_error_upper": 0.021489049438513066,
+              "max_numeric_error_upper": 1.543749707921652e-10,
+              "max_observed_error": 0.015318835260815043,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005706433404679068,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 177.06491908190264,
+                "p95": 203.51577976007383
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                203.1957912872262,
+                203.6072725035378
+              ]
+            },
+            "bf16_exp_delta_prefix_15_block_128": {
+              "logical_key_bytes_per_token": {
+                "p50": 177.06491908190264,
+                "p95": 180.75163036790943
+              },
+              "prompt_clustered_p95_95_interval": [
+                180.6304454836328,
+                180.754906182713
+              ],
+              "key_aligned_64_bytes_per_token": {
+                "p50": 177.08202572149406,
+                "p95": 180.77420942537222
+              },
+              "key_aligned_128_bytes_per_token": {
+                "p50": 177.10657149889244,
+                "p95": 180.7781469176818
+              },
+              "logical_total_bytes_per_token": {
+                "p50": 309.06590363669926,
+                "p95": 312.7526147409868
+              },
+              "exponent_escape_bytes_per_token": {
+                "p50": 0.06384222138864167,
+                "p95": 0.2470153846153846
+              },
+              "refined_fraction": {
+                "p50": 0.0,
+                "p95": 0.18887658422542145
+              },
+              "refinement_batches": {
+                "p50": 0.0,
+                "p95": 1
+              },
+              "groups_with_refinements": 229,
+              "groups_below_256_key_bytes": 1792,
+              "full_suffix_or_raw_groups": 0,
+              "exact_integer_retry_groups": 0,
+              "unverified_groups": 0,
+              "max_certified_error_upper": 0.04998016269047608,
+              "max_key_error_upper": 0.04417925072177995,
+              "max_value_error_upper": 0.02154603508370798,
+              "max_numeric_error_upper": 1.543749707921652e-10,
+              "max_observed_error": 0.014342586465151998,
+              "directed_groups": 8,
+              "max_directed_error_upper": 0.005706433404679068,
+              "prefix_reread_upper_bytes_per_token": {
+                "p50": 177.06491908190264,
+                "p95": 214.91140642303432
+              },
+              "prefix_reread_upper_p95_cluster_interval": [
+                213.38493723849373,
+                214.9259920024608
+              ]
+            }
+          }
+        }
+      },
+      "inputs": {
+        "fresh.jsonl": "0bd029f329232d814d744fd748a6a297c75af5d56d4c8c27f70c2464a419a759",
+        "fresh-exp4.jsonl": "c40332fe01906d7849a30564e82ed05c654154ecf8005c28941697bed2ad3cee",
+        "fresh-hybrid14.jsonl": "5cf478d204d679ee706323f173b953d8c44e4da3749197cd926cf12c41f3a7a9"
+      },
+      "appended_rows": {
+        "pg19": 7341376,
+        "ruler": 7281176
+      },
+      "groups_with_hybrid_equivalence_check": 3584
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "one_observation_per_leaf": {
+    "width": 128,
+    "heads": 6,
+    "identical_queries": true,
+    "historical_tokens": 16384,
+    "leaf": 32,
+    "immutable_chunks": 16,
+    "leaves_forced": 512,
+    "probe_count": 192,
+    "full_rank_certificate": "strict diagonal dominance of first 128 probes",
+    "tested_distinct_chunk_completions": 64,
+    "covered_full_cache_completions": 1024,
+    "region_header_families": {
+      "member_offsets_u16": "662c35cc6e4165563b617553bcd2afe8f366454cb3e2a508254300c975ee1834",
+      "leaf_key_boxes_f32": "dd88eab72c246d6c2378620f421fb07d925fe9b088c0c7959497d0b1b0538c35",
+      "all_centers_bf16": "fc3abfc28f61099b0787077c4b710f818a86583e8e85aad7680a2bae12788173",
+      "all_radius_f32": "98bbc48ace79e7505e984c79648c795e4117d8f91e1db6366114a94adcf6a4b8",
+      "all_centered_logmeans_f32": "0b6ad5075bd2337edb8e6829297688da7ff19a99602eed9ccd1e845941b06648",
+      "all_absolute_logmeans_f32": "25ab3c281c21addffbd05cee950bd2e5e09acb13b57218e49b78a0132b0725cb",
+      "all_leaf_radial_logmeans_f32": "8bcbdf4a0e11f795f6c0432d39f37ed95e28551ddedcc18bf53ff8e60c3e57a6"
+    },
+    "bank_sha256_f32": "b07bf2377b476a6794d907efda45b4dbbd880d1bf50e759d338b0cadc1ee72b4",
+    "bounds": {
+      "actual_local_only_omitted_upper": 0.0006980634709687044,
+      "changed_leaf_mass_lower": 0.9997815524238262,
+      "two_output_separation_lower": 1.9995631022144698,
+      "score_intervals": [
+        [
+          -6.585445079827201e-10,
+          6.585445079827201e-10
+        ],
+        [
+          22.627416997310966,
+          22.627416998628075
+        ],
+        [
+          -22.627416998628075,
+          -22.627416997310966
+        ],
+        [
+          16.970562747983223,
+          16.970562748971055
+        ]
+      ]
+    },
+    "integer_decimal_output_intervals": {
+      "-1": [
+        -0.9997815524240783,
+        -0.9997815524240782
+      ],
+      "1": [
+        0.9997815524240782,
+        0.9997815524240783
+      ]
+    }
+  },
+  "individual_row_reads": {
+    "width": 128,
+    "query_heads_with_identical_queries": 6,
+    "historical_keys": 16384,
+    "leaf_size": 32,
+    "leaves": 512,
+    "one_unread_row_allowed_per_leaf": true,
+    "necessary_individual_raw_key_reads": 15872,
+    "necessary_raw_read_fraction": 0.96875,
+    "whole_leaf_read_model_keys": 16384,
+    "probe_count": 192,
+    "nonzero_coordinates_per_probe": 123,
+    "bank_sha256_f32": "035ca07f4d7db5873e761620cf434e2990bb2cb0368f1ce5501264cc39120b6c",
+    "field_hashes": {
+      "member_offsets_u16": "662c35cc6e4165563b617553bcd2afe8f366454cb3e2a508254300c975ee1834",
+      "leaf_key_boxes_f32": "35775625c47bf2e6dc2a386b208297816fd7488245888831d35a81bcb6f965b5",
+      "all_centers_bf16": "ef54c2b519085ce770e0fe13a7c0b7ac2fe35496887286de8a7416a90d69b180",
+      "all_radius_f32": "e5d71d9a1800a90b4fd8beaff17d5c2d8f8f6b12703121abe96f0e303f1f9cef",
+      "all_centered_logmeans_f32": "e26a86a36621a0e2edaa44ae160bf447be92511cba985742545561aea0c2c99b",
+      "all_absolute_logmeans_f32": "7ea5d596aa982c4620e57bdbc0886e75542f0e8e1c9ef70adb5b65bcd4cc51b2",
+      "all_leaf_radial_logmeans_f32": "02774a1800982139be8539a46526536093903b0b59cbebf4218a06ac9541dfb1"
+    },
+    "full_chunk_header_comparisons": 64,
+    "scalar_profile_transposition_comparisons": 36569088,
+    "covered_full_cache_completions": 507904,
+    "bounds": {
+      "weak_local_only_omitted_upper": 0.0006980634885401785,
+      "changed_two_row_mass_lower": 0.9965162494943816,
+      "two_possible_outputs_l2_separation_lower": 1.4092867655649806,
+      "minimum_changed_score_lower": 22.6274169874328,
+      "maximum_current_score_upper": 16.970562764282217,
+      "integer_decimal_output_coordinate_intervals": [
+        {
+          "lower": [
+            7.584779208287375e-08,
+            0.99651632543361
+          ],
+          "upper": [
+            7.584779208287376e-08,
+            0.9965163254336101
+          ]
+        },
+        {
+          "lower": [
+            0.99651632543361,
+            7.584779208287375e-08
+          ],
+          "upper": [
+            0.9965163254336101,
+            7.584779208287376e-08
+          ]
+        }
+      ]
+    }
+  }
+}

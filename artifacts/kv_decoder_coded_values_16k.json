@@ -1,0 +1,318 @@
+{
+  "scope": "Offline replay of append-only coded historical values and exact represented BF16 keys. The current pair is local and exact.",
+  "tolerance": 0.05,
+  "value_budget": 0.045,
+  "numeric_budget": 0.005,
+  "fixed_value_factor": 0.044628481500412646,
+  "byte_model": {
+    "key_bytes_per_token": 256,
+    "value_scale_bytes_per_token": 4,
+    "adaptive_tag_bytes_per_token": 1,
+    "norm_bytes_per_group": 16,
+    "fixed_code_bytes_per_token": 128,
+    "adaptive_code_bytes_per_token": {
+      "4": 64,
+      "6": 96,
+      "8": 128
+    },
+    "streams": "Packed code payload, chronological binary32 scales, and chronological adaptive byte tags. A sequential reader derives payload lengths from the tags.",
+    "adaptive_128_token_records": "Modeled layout with one byte tag for the widest selected code in each record, including the visible tail. Each signed code is sign-extended to that width and keeps its original scale. The same decoded rows and certificate apply. Fixed-width record construction can stage up to one open record until sealing.",
+    "read_ledger": "One shared historical scan per six-query-head KV group, plus one binary64 norm pair. The ledger covers logical payload reads. Allocator alignment, scratch traffic, cache lines, and latency are outside it.",
+    "append_ledger": "Each method computes the row norm enclosure and absmax, updates the two prefix maxima, and writes its final code and scale. Adaptive also writes the tag, tries 4 then 6 with a directed residual check when reached, and uses the fixed theorem at 8. Append counts cover each row once through the last historical snapshot."
+  },
+  "directed_audit": "Deterministic prompt-stratified exact-integer and directed Decimal dense checks, also triggered by a numerical retry or an inconclusive binary64 dense comparison.",
+  "percentiles": "sample median and nearest-rank p95",
+  "panels": {
+    "all": {
+      "groups": 3584,
+      "prompts": 16,
+      "append_rows": 14557256,
+      "methods": {
+        "fixed_int8": {
+          "logical_bytes": {
+            "p50": 6331594.0,
+            "p95": 6358172
+          },
+          "fraction_of_dense": {
+            "p50": 0.7578144150352959,
+            "p95": 0.7578144943838152
+          },
+          "unverified_groups": 0,
+          "exact_shift_retries": 0,
+          "max_observed_error": 0.01397054048988548,
+          "max_numeric_error_bound": 4.866759129303867e-07,
+          "directed_groups": 16,
+          "max_directed_error_bound": 0.004236911636493294,
+          "append_width_rows": {
+            "8": 14557256
+          },
+          "append_trials_by_width": {
+            "8": 14557256
+          },
+          "stored_width_rows": {
+            "8": 14557256
+          },
+          "mean_append_trials_per_row": 1.0
+        },
+        "adaptive_4_6_8": {
+          "logical_bytes": {
+            "p50": 5804050.0,
+            "p95": 5888976
+          },
+          "fraction_of_dense": {
+            "p50": 0.6972713470458984,
+            "p95": 0.7039916120629157
+          },
+          "unverified_groups": 0,
+          "exact_shift_retries": 0,
+          "max_observed_error": 0.040997242646864655,
+          "max_numeric_error_bound": 4.876463605549363e-07,
+          "directed_groups": 16,
+          "max_directed_error_bound": 0.017562898951829154,
+          "append_width_rows": {
+            "4": 987161,
+            "6": 13311785,
+            "8": 258310
+          },
+          "append_trials_by_width": {
+            "4": 14557256,
+            "6": 13570095,
+            "8": 258310
+          },
+          "stored_width_rows": {
+            "4": 987161,
+            "6": 13311785,
+            "8": 258310
+          },
+          "mean_append_trials_per_row": 1.9499321163274177
+        },
+        "adaptive_4_6_8_records_128": {
+          "logical_bytes": {
+            "p50": 5841397.0,
+            "p95": 6340752
+          },
+          "fraction_of_dense": {
+            "p50": 0.6978365867371097,
+            "p95": 0.7578296661376953
+          },
+          "unverified_groups": 0,
+          "exact_shift_retries": 0,
+          "max_observed_error": 0.040997242646864655,
+          "max_numeric_error_bound": 4.876463605549363e-07,
+          "directed_groups": 16,
+          "max_directed_error_bound": 0.017562898951829154,
+          "append_width_rows": {
+            "4": 987161,
+            "6": 13311785,
+            "8": 258310
+          },
+          "append_trials_by_width": {
+            "4": 14557256,
+            "6": 13570095,
+            "8": 258310
+          },
+          "stored_width_rows": {
+            "4": 274,
+            "6": 11234306,
+            "8": 3322676
+          },
+          "mean_append_trials_per_row": 1.9499321163274177
+        }
+      }
+    },
+    "pg19": {
+      "groups": 1792,
+      "prompts": 8,
+      "append_rows": 7341376,
+      "methods": {
+        "fixed_int8": {
+          "logical_bytes": {
+            "p50": 6357590.0,
+            "p95": 6358172
+          },
+          "fraction_of_dense": {
+            "p50": 0.7578144071740276,
+            "p95": 0.7578144073486328
+          },
+          "unverified_groups": 0,
+          "exact_shift_retries": 0,
+          "max_observed_error": 0.01397054048988548,
+          "max_numeric_error_bound": 4.866759129303867e-07,
+          "directed_groups": 8,
+          "max_directed_error_bound": 0.0038041571038480455,
+          "append_width_rows": {
+            "8": 7341376
+          },
+          "append_trials_by_width": {
+            "8": 7341376
+          },
+          "stored_width_rows": {
+            "8": 7341376
+          },
+          "mean_append_trials_per_row": 1.0
+        },
+        "adaptive_4_6_8": {
+          "logical_bytes": {
+            "p50": 5849631.0,
+            "p95": 5929690
+          },
+          "fraction_of_dense": {
+            "p50": 0.6972713466966738,
+            "p95": 0.7067884354974061
+          },
+          "unverified_groups": 0,
+          "exact_shift_retries": 0,
+          "max_observed_error": 0.040997242646864655,
+          "max_numeric_error_bound": 4.876463605549363e-07,
+          "directed_groups": 8,
+          "max_directed_error_bound": 0.016932490899100042,
+          "append_width_rows": {
+            "4": 508747,
+            "6": 6673701,
+            "8": 158928
+          },
+          "append_trials_by_width": {
+            "4": 7341376,
+            "6": 6832629,
+            "8": 158928
+          },
+          "stored_width_rows": {
+            "4": 508747,
+            "6": 6673701,
+            "8": 158928
+          },
+          "mean_append_trials_per_row": 1.9523496685090098
+        },
+        "adaptive_4_6_8_records_128": {
+          "logical_bytes": {
+            "p50": 5861520.0,
+            "p95": 6357493
+          },
+          "fraction_of_dense": {
+            "p50": 0.6987471251983279,
+            "p95": 0.7578259698275862
+          },
+          "unverified_groups": 0,
+          "exact_shift_retries": 0,
+          "max_observed_error": 0.040997242646864655,
+          "max_numeric_error_bound": 4.876463605549363e-07,
+          "directed_groups": 8,
+          "max_directed_error_bound": 0.016932490899100042,
+          "append_width_rows": {
+            "4": 508747,
+            "6": 6673701,
+            "8": 158928
+          },
+          "append_trials_by_width": {
+            "4": 7341376,
+            "6": 6832629,
+            "8": 158928
+          },
+          "stored_width_rows": {
+            "4": 18,
+            "6": 5572475,
+            "8": 1768883
+          },
+          "mean_append_trials_per_row": 1.9523496685090098
+        }
+      }
+    },
+    "ruler": {
+      "groups": 1792,
+      "prompts": 8,
+      "append_rows": 7215880,
+      "methods": {
+        "fixed_int8": {
+          "logical_bytes": {
+            "p50": 6304822.0,
+            "p95": 6305792
+          },
+          "fraction_of_dense": {
+            "p50": 0.7578144231360984,
+            "p95": 0.757814494638412
+          },
+          "unverified_groups": 0,
+          "exact_shift_retries": 0,
+          "max_observed_error": 0.011200241679531193,
+          "max_numeric_error_bound": 4.5397597899122396e-07,
+          "directed_groups": 8,
+          "max_directed_error_bound": 0.004236911636493294,
+          "append_width_rows": {
+            "8": 7215880
+          },
+          "append_trials_by_width": {
+            "8": 7215880
+          },
+          "stored_width_rows": {
+            "8": 7215880
+          },
+          "mean_append_trials_per_row": 1.0
+        },
+        "adaptive_4_6_8": {
+          "logical_bytes": {
+            "p50": 5799298.0,
+            "p95": 5825837
+          },
+          "fraction_of_dense": {
+            "p50": 0.6972713942307692,
+            "p95": 0.7025752403846154
+          },
+          "unverified_groups": 0,
+          "exact_shift_retries": 0,
+          "max_observed_error": 0.039263190593743155,
+          "max_numeric_error_bound": 4.550753575205564e-07,
+          "directed_groups": 8,
+          "max_directed_error_bound": 0.017562898951829154,
+          "append_width_rows": {
+            "4": 478414,
+            "6": 6638084,
+            "8": 99382
+          },
+          "append_trials_by_width": {
+            "4": 7215880,
+            "6": 6737466,
+            "8": 99382
+          },
+          "stored_width_rows": {
+            "4": 478414,
+            "6": 6638084,
+            "8": 99382
+          },
+          "mean_append_trials_per_row": 1.9474725189443283
+        },
+        "adaptive_4_6_8_records_128": {
+          "logical_bytes": {
+            "p50": 5793691.0,
+            "p95": 6304367
+          },
+          "fraction_of_dense": {
+            "p50": 0.6977909209251169,
+            "p95": 0.7578296875
+          },
+          "unverified_groups": 0,
+          "exact_shift_retries": 0,
+          "max_observed_error": 0.039263190593743155,
+          "max_numeric_error_bound": 4.550753575205564e-07,
+          "directed_groups": 8,
+          "max_directed_error_bound": 0.017562898951829154,
+          "append_width_rows": {
+            "4": 478414,
+            "6": 6638084,
+            "8": 99382
+          },
+          "append_trials_by_width": {
+            "4": 7215880,
+            "6": 6737466,
+            "8": 99382
+          },
+          "stored_width_rows": {
+            "4": 256,
+            "6": 5661831,
+            "8": 1553793
+          },
+          "mean_append_trials_per_row": 1.9474725189443283
+        }
+      }
+    }
+  }
+}

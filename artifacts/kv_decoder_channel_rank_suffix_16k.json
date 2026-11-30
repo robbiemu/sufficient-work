@@ -1,0 +1,537 @@
+{
+  "scope": "Nominal 16K frozen BF16 traces, width 128, six query heads per KV head, fixed INT8 historical V.",
+  "target_normalized_error": 0.05,
+  "record_rows": 128,
+  "split": "evaluation",
+  "bits": [
+    8,
+    9
+  ],
+  "byte_model": {
+    "historical_raw_key_bytes": 256,
+    "historical_value_bytes": 132,
+    "norm_bytes": 16,
+    "key_descriptor_bytes": 64,
+    "tag_bytes_per_sealed_record": 1,
+    "base_endpoint_bytes_per_coded_record": 512,
+    "rank_offset_bytes": 4,
+    "block_aligned_bytes": 128,
+    "suffix_storage": "Chronological byte-aligned rank payloads and uint32 start offsets with end sentinel.",
+    "raw_storage": "Exact open tail and tagged sealed exceptions. Valid sealed records store only bin fields and ranks.",
+    "aligned_model": "Align each base stream and the directory to 128 bytes. Charge a full directory line for each touched range in each batch. Report compact suffix lines and a second layout with each suffix record padded to 128 bytes.",
+    "reread_sensitivity": "Each selected record rereads its packed bins and endpoints if they are not retained. The normal ledger uses the decoded bins and exact keys buffered during replay.",
+    "interoperability": "The reader must reproduce the first and last finite BF16 ordinals computed at seal. Both the rank base and its field width depend on them. This replay uses the same outward binary64 endpoint arithmetic at both ends."
+  },
+  "append_model": "Every new key writes 256 bytes of BF16 staging with at most 127 staged rows visible. Sealing computes two min/max endpoints per channel, nearest-grid codes and a containment test, then packs ordinal ranks for accepted records. Timings cover NumPy bin construction and rank construction separately. The independent full-word checks are outside those timers.",
+  "audit": "All emitted groups use an independent dense binary64 comparison. Deterministic prompt-stratified samples use exact BF16 integer scores and directed Decimal attention enclosures. Each sealed key word is also checked against the stored representation at construction.",
+  "percentiles": "Sample median and nearest-rank p95",
+  "bootstrap_draws": 2048,
+  "bootstrap_seed": 20261130,
+  "workloads": {
+    "pg19": {
+      "prompts": [
+        "pg19-test-3340",
+        "pg19-test-3608",
+        "pg19-test-3754",
+        "pg19-test-3890",
+        "pg19-test-4047",
+        "pg19-test-4128",
+        "pg19-test-5396",
+        "pg19-test-5734"
+      ],
+      "groups": 1792,
+      "methods": {
+        "8": {
+          "per_historical_token": {
+            "key_bytes": {
+              "p50": 132.36049917617623,
+              "p95": 139.40815330159893
+            },
+            "aligned_key_bytes": {
+              "p50": 132.382411282345,
+              "p95": 139.5532771878433
+            },
+            "compact_aligned_key_bytes": {
+              "p50": 132.3898211997315,
+              "p95": 139.56108873428536
+            },
+            "key_bytes_with_bin_rereads": {
+              "p50": 133.3915723265915,
+              "p95": 165.40927677754044
+            },
+            "aligned_key_bytes_with_bin_rereads": {
+              "p50": 133.41356687819092,
+              "p95": 165.54458346048216
+            },
+            "raw_backing_key_bytes": {
+              "p50": 134.0340513821932,
+              "p95": 182.01623436069576
+            },
+            "logical_kv_bytes": {
+              "p50": 264.36147555989504,
+              "p95": 271.4091297449042
+            },
+            "stored_key_bytes": {
+              "p50": 171.48521559939854,
+              "p95": 176.07843017578125
+            },
+            "padded_stored_key_bytes": {
+              "p50": 171.98816063228475,
+              "p95": 176.56438423044062
+            },
+            "raw_backing_stored_key_bytes": {
+              "p50": 387.9996339454988,
+              "p95": 388.01171875
+            },
+            "rank_stored_bytes": {
+              "p50": 39.43065476215307,
+              "p95": 44.02673176685993
+            },
+            "padded_rank_stored_bytes": {
+              "p50": 39.922125532052846,
+              "p95": 44.497284101312175
+            },
+            "rank_directory_stored_bytes": {
+              "p50": 0.03149125754358881,
+              "p95": 0.031494140625
+            },
+            "rank_payload_read": {
+              "p50": 0.33666961087020675,
+              "p95": 7.372024899304284
+            },
+            "rank_directory_read": {
+              "p50": 0.00048828125,
+              "p95": 0.009276211399975589
+            },
+            "padded_rank_payload_read": {
+              "p50": 0.34370804345172706,
+              "p95": 7.483461491517149
+            },
+            "aligned_rank_directory_read": {
+              "p50": 0.015624046383887702,
+              "p95": 0.039060115959719255
+            },
+            "refined_keys": {
+              "p50": 0.0078125,
+              "p95": 0.1953125
+            }
+          },
+          "prompt_clustered_p95_95_intervals": {
+            "key_bytes": [
+              136.8433837890625,
+              141.1441650390625
+            ],
+            "aligned_key_bytes": [
+              136.9453125,
+              141.3100628547019
+            ],
+            "padded_stored_key_bytes": [
+              176.4706456731356,
+              176.68936897351398
+            ]
+          },
+          "refinement_groups": 1334,
+          "refinement_batches": {
+            "p50": 1.0,
+            "p95": 1
+          },
+          "all_coded_records_refined_groups": 0,
+          "raw_sealed_records_seen": 0,
+          "groups_with_tail": 1344,
+          "exact_integer_retries": 0,
+          "max_observed_error": 0.013970592957683286,
+          "max_certified_upper": 0.04999026491449414,
+          "max_directed_error_upper": 0.0038052474097049855,
+          "directed_audits": 8,
+          "append": {
+            "append_rows": 7341376,
+            "sealed_records": 57344,
+            "raw_exception_records": 0,
+            "roundtripped_bf16_words": 939524096,
+            "rows_staged_raw_bytes": 1879392256,
+            "stored_key_bytes_at_last_query": 1257968754,
+            "bin_pack_seconds": 19.282404176250566,
+            "rank_pack_seconds": 49.62518962356262,
+            "rank_pack_payload_bytes": 288423282,
+            "rank_tail_padding_bits": 201710,
+            "rank_directory_bytes": 231168,
+            "rank_record_padding_bytes_128": 3633422,
+            "rank_directory_padding_bytes_128": 55552
+          }
+        },
+        "9": {
+          "per_historical_token": {
+            "key_bytes": {
+              "p50": 148.02489930428413,
+              "p95": 148.2173939578883
+            },
+            "aligned_key_bytes": {
+              "p50": 148.02880507750518,
+              "p95": 148.24095209032652
+            },
+            "compact_aligned_key_bytes": {
+              "p50": 148.02880507750518,
+              "p95": 148.24752837788355
+            },
+            "key_bytes_with_bin_rereads": {
+              "p50": 148.02489930428413,
+              "p95": 149.373573390296
+            },
+            "aligned_key_bytes_with_bin_rereads": {
+              "p50": 148.02880507750518,
+              "p95": 149.3971315227342
+            },
+            "raw_backing_key_bytes": {
+              "p50": 148.02489930428413,
+              "p95": 150.02465519345782
+            },
+            "logical_kv_bytes": {
+              "p50": 280.0258757475894,
+              "p95": 280.2183704607873
+            },
+            "stored_key_bytes": {
+              "p50": 171.80995387221637,
+              "p95": 175.48925912364214
+            },
+            "padded_stored_key_bytes": {
+              "p50": 172.29927987306237,
+              "p95": 175.99414134016843
+            },
+            "raw_backing_stored_key_bytes": {
+              "p50": 403.998169250744,
+              "p95": 404.01171875
+            },
+            "rank_stored_bytes": {
+              "p50": 23.75685819198352,
+              "p95": 27.434543790051876
+            },
+            "padded_rank_stored_bytes": {
+              "p50": 24.232895941409826,
+              "p95": 27.92798291119927
+            },
+            "rank_directory_stored_bytes": {
+              "p50": 0.03149125754358881,
+              "p95": 0.031494140625
+            },
+            "rank_payload_read": {
+              "p50": 0.0,
+              "p95": 0.19578883124809277
+            },
+            "rank_directory_read": {
+              "p50": 0.0,
+              "p95": 0.0004882514494964907
+            },
+            "padded_rank_payload_read": {
+              "p50": 0.0,
+              "p95": 0.2030878135107097
+            },
+            "aligned_rank_directory_read": {
+              "p50": 0.0,
+              "p95": 0.015623092884169413
+            },
+            "refined_keys": {
+              "p50": 0.0,
+              "p95": 0.007812023191943851
+            }
+          },
+          "prompt_clustered_p95_95_intervals": {
+            "key_bytes": [
+              148.20305157155934,
+              148.38441352373977
+            ],
+            "aligned_key_bytes": [
+              148.21751602075068,
+              148.40375930672525
+            ],
+            "padded_stored_key_bytes": [
+              175.9004027828634,
+              176.11912608324178
+            ]
+          },
+          "refinement_groups": 134,
+          "refinement_batches": {
+            "p50": 0.0,
+            "p95": 1
+          },
+          "all_coded_records_refined_groups": 0,
+          "raw_sealed_records_seen": 0,
+          "groups_with_tail": 1344,
+          "exact_integer_retries": 0,
+          "max_observed_error": 0.013970534403940202,
+          "max_certified_upper": 0.049986671278191945,
+          "max_directed_error_upper": 0.0038067405841305233,
+          "directed_audits": 8,
+          "append": {
+            "append_rows": 7341376,
+            "sealed_records": 57344,
+            "raw_exception_records": 0,
+            "roundtripped_bf16_words": 939524096,
+            "rows_staged_raw_bytes": 1879392256,
+            "stored_key_bytes_at_last_query": 1261099366,
+            "bin_pack_seconds": 20.110265546885785,
+            "rank_pack_seconds": 52.05473901180085,
+            "rank_pack_payload_bytes": 174113382,
+            "rank_tail_padding_bits": 200775,
+            "rank_directory_bytes": 231168,
+            "rank_record_padding_bytes_128": 3645594,
+            "rank_directory_padding_bytes_128": 55552
+          }
+        }
+      }
+    },
+    "ruler": {
+      "prompts": [
+        "ruler-niah_multikey_1-seed-04",
+        "ruler-niah_multikey_1-seed-05",
+        "ruler-niah_multikey_1-seed-06",
+        "ruler-niah_multikey_1-seed-07",
+        "ruler-niah_multikey_1-seed-08",
+        "ruler-niah_multikey_1-seed-09",
+        "ruler-niah_multikey_1-seed-10",
+        "ruler-niah_multikey_1-seed-11"
+      ],
+      "groups": 1792,
+      "methods": {
+        "8": {
+          "per_historical_token": {
+            "key_bytes": {
+              "p50": 132.94264615384614,
+              "p95": 133.82111642743223
+            },
+            "aligned_key_bytes": {
+              "p50": 132.94670769230768,
+              "p95": 133.86043076923076
+            },
+            "compact_aligned_key_bytes": {
+              "p50": 132.94670769230768,
+              "p95": 133.8683076923077
+            },
+            "key_bytes_with_bin_rereads": {
+              "p50": 132.94264615384614,
+              "p95": 136.98560177208958
+            },
+            "aligned_key_bytes_with_bin_rereads": {
+              "p50": 132.94670769230768,
+              "p95": 137.01796701944377
+            },
+            "raw_backing_key_bytes": {
+              "p50": 132.94264615384614,
+              "p95": 138.99212307692306
+            },
+            "logical_kv_bytes": {
+              "p50": 264.94363076923077,
+              "p95": 265.8221371610845
+            },
+            "stored_key_bytes": {
+              "p50": 171.57701201842085,
+              "p95": 176.35464114832536
+            },
+            "padded_stored_key_bytes": {
+              "p50": 172.0996675501843,
+              "p95": 176.88089314194576
+            },
+            "raw_backing_stored_key_bytes": {
+              "p50": 387.02470857662246,
+              "p95": 387.5821791025723
+            },
+            "rank_stored_bytes": {
+              "p50": 38.75223825565931,
+              "p95": 43.65768094534712
+            },
+            "padded_rank_stored_bytes": {
+              "p50": 39.24241965948299,
+              "p95": 44.184380577266296
+            },
+            "rank_directory_stored_bytes": {
+              "p50": 0.03126250041422667,
+              "p95": 0.03140358715772005
+            },
+            "rank_payload_read": {
+              "p50": 0.0,
+              "p95": 0.9584076785824156
+            },
+            "rank_directory_read": {
+              "p50": 0.0,
+              "p95": 0.0014769230769230768
+            },
+            "padded_rank_payload_read": {
+              "p50": 0.0,
+              "p95": 0.9717384370015949
+            },
+            "aligned_rank_directory_read": {
+              "p50": 0.0,
+              "p95": 0.015753846153846153
+            },
+            "refined_keys": {
+              "p50": 0.0,
+              "p95": 0.02363076923076923
+            }
+          },
+          "prompt_clustered_p95_95_intervals": {
+            "key_bytes": [
+              133.4428489373923,
+              134.25178439576666
+            ],
+            "aligned_key_bytes": [
+              133.48139638777204,
+              134.28501107555994
+            ],
+            "padded_stored_key_bytes": [
+              176.86188409497063,
+              177.15987692307692
+            ]
+          },
+          "refinement_groups": 207,
+          "refinement_batches": {
+            "p50": 0.0,
+            "p95": 1
+          },
+          "all_coded_records_refined_groups": 0,
+          "raw_sealed_records_seen": 0,
+          "groups_with_tail": 1792,
+          "exact_integer_retries": 0,
+          "max_observed_error": 0.011206818441206304,
+          "max_certified_upper": 0.04999807430910638,
+          "max_directed_error_upper": 0.004230059595786276,
+          "directed_audits": 8,
+          "append": {
+            "append_rows": 7215880,
+            "sealed_records": 56000,
+            "raw_exception_records": 0,
+            "roundtripped_bf16_words": 917504000,
+            "rows_staged_raw_bytes": 1847265280,
+            "stored_key_bytes_at_last_query": 1237534684,
+            "bin_pack_seconds": 19.39046713738935,
+            "rank_pack_seconds": 50.099660043546464,
+            "rank_pack_payload_bytes": 278790940,
+            "rank_tail_padding_bits": 196043,
+            "rank_directory_bytes": 225792,
+            "rank_record_padding_bytes_128": 3541476,
+            "rank_directory_padding_bytes_128": 3584
+          }
+        },
+        "9": {
+          "per_historical_token": {
+            "key_bytes": {
+              "p50": 148.8225230769231,
+              "p95": 148.8357125276889
+            },
+            "aligned_key_bytes": {
+              "p50": 148.8265846153846,
+              "p95": 148.8397735663303
+            },
+            "compact_aligned_key_bytes": {
+              "p50": 148.8265846153846,
+              "p95": 148.8397735663303
+            },
+            "key_bytes_with_bin_rereads": {
+              "p50": 148.8225230769231,
+              "p95": 148.8357125276889
+            },
+            "aligned_key_bytes_with_bin_rereads": {
+              "p50": 148.8265846153846,
+              "p95": 148.8397735663303
+            },
+            "raw_backing_key_bytes": {
+              "p50": 148.8225230769231,
+              "p95": 148.8357125276889
+            },
+            "logical_kv_bytes": {
+              "p50": 280.8235076923077,
+              "p95": 280.836697021905
+            },
+            "stored_key_bytes": {
+              "p50": 171.98526065977353,
+              "p95": 175.67700159489632
+            },
+            "padded_stored_key_bytes": {
+              "p50": 172.46862965694794,
+              "p95": 176.1867942583732
+            },
+            "raw_backing_stored_key_bytes": {
+              "p50": 402.9050741413673,
+              "p95": 403.5300951043595
+            },
+            "rank_stored_bytes": {
+              "p50": 23.178732317811992,
+              "p95": 27.11329927995569
+            },
+            "padded_rank_stored_bytes": {
+              "p50": 23.691150163683574,
+              "p95": 27.584984615384617
+            },
+            "rank_directory_stored_bytes": {
+              "p50": 0.03126250041422667,
+              "p95": 0.03140358715772005
+            },
+            "rank_payload_read": {
+              "p50": 0.0,
+              "p95": 0.0
+            },
+            "rank_directory_read": {
+              "p50": 0.0,
+              "p95": 0.0
+            },
+            "padded_rank_payload_read": {
+              "p50": 0.0,
+              "p95": 0.0
+            },
+            "aligned_rank_directory_read": {
+              "p50": 0.0,
+              "p95": 0.0
+            },
+            "refined_keys": {
+              "p50": 0.0,
+              "p95": 0.0
+            }
+          },
+          "prompt_clustered_p95_95_intervals": {
+            "key_bytes": [
+              148.82911820811026,
+              148.84230603580878
+            ],
+            "aligned_key_bytes": [
+              148.83317949664635,
+              148.84636682458623
+            ],
+            "padded_stored_key_bytes": [
+              176.12662752106203,
+              176.44605821896732
+            ]
+          },
+          "refinement_groups": 33,
+          "refinement_batches": {
+            "p50": 0.0,
+            "p95": 0
+          },
+          "all_coded_records_refined_groups": 0,
+          "raw_sealed_records_seen": 0,
+          "groups_with_tail": 1792,
+          "exact_integer_retries": 0,
+          "max_observed_error": 0.011199834697524648,
+          "max_certified_upper": 0.04999076367220679,
+          "max_directed_error_upper": 0.00426246792384638,
+          "directed_audits": 8,
+          "append": {
+            "append_rows": 7215880,
+            "sealed_records": 56000,
+            "raw_exception_records": 0,
+            "roundtripped_bf16_words": 917504000,
+            "rows_staged_raw_bytes": 1847265280,
+            "stored_key_bytes_at_last_query": 1241078539,
+            "bin_pack_seconds": 20.223414784355555,
+            "rank_pack_seconds": 52.47302380303154,
+            "rank_pack_payload_bytes": 167646795,
+            "rank_tail_padding_bits": 195578,
+            "rank_directory_bytes": 225792,
+            "rank_record_padding_bytes_128": 3544117,
+            "rank_directory_padding_bytes_128": 3584
+          }
+        }
+      }
+    }
+  },
+  "cohort": "original",
+  "trace_manifest_sha256": "69c0b6e57bc0bbb136fa894d11d4bf73af6308a9b98699ad00e5bd48f048373f",
+  "row_ledger_sha256": "9d27a982de89c6e86e0b93f3f6776e2a50681c5a1dc6961dfaefcc0b2c38d968"
+}

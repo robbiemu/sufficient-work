@@ -262,9 +262,36 @@ def feature_questions(nodes, entries)
     choice(entry, "label", ["Primary candidate", "Exploratory"], id)
     node = nodes.fetch(id)
     node["label"] = entry["label"]
+    if entry.key?("branch_context")
+      ensure_value(node["parent"] == "R", "#{id}: put branch context on a main question")
+      context = entry["branch_context"]
+      %w[framing label summary].each { |field| text_field(context, field, id) }
+      sources = array_field(context, "sources", id)
+      ensure_value(!sources.empty?, "#{id}: cite a primary source for the branch context")
+      sources.each do |source|
+        text_field(source, "citation", id)
+        validate_evidence(text_field(source, "source", id), id)
+      end
+      node["branch_context"] = context
+    end
     ordered[id] = node
   end
   ordered.merge(nodes)
+end
+
+def assign_short_labels(nodes, labels)
+  ensure_value(labels.is_a?(Hash), "Catalog short_labels must map question IDs to labels")
+  nodes.fetch("R")["short_label"] = "R"
+  used = { "r" => true }
+  labels.each do |id, label|
+    ensure_value(id != "R" && nodes.key?(id), "#{id}: use an original subquestion ID in short_labels")
+    ensure_value(label.is_a?(String) && label.match?(/\A[A-Z][A-Za-z0-9]*\z/),
+                 "#{id}: use letters and digits with a capital first letter for the short label")
+    key = label.downcase
+    ensure_value(!used.key?(key), "#{id}: duplicate short label #{label}")
+    used[key] = true
+    nodes.fetch(id)["short_label"] = label
+  end
 end
 
 def question_status(node)
@@ -275,17 +302,21 @@ def markdown_label(value)
   value.split.join(" ").gsub(/[\\\[\]`*_<>]/) { |char| "\\#{char}" }
 end
 
+def node_title(node)
+  "#{node.fetch('short_label', node['id'])} · #{markdown_label(node['title'])}"
+end
+
 def node_link(node)
-  "[#{node['id']} · #{markdown_label(node['title'])}](#{node['id']}.md)"
+  "[#{node_title(node)}](#{node['id']}.md)"
 end
 
 def record_link(record)
   "[#{markdown_label(record['title'])}](../records/#{record['id']}.md)"
 end
 
-def evidence_link(source)
+def evidence_link(source, citation = "Evidence")
   url = source.start_with?("https://") ? source : "../" + URI::DEFAULT_PARSER.escape(source, /[^a-zA-Z0-9._~\/\#-]/)
-  "[Evidence](<#{url}>)"
+  "[#{markdown_label(citation)}](<#{url}>)"
 end
 
 def credit(people)
@@ -303,9 +334,20 @@ end
 
 def question_page(node, nodes, children, links, contributions, records, replacements, decisions)
   id = node["id"]
-  sections = [MARK, "# #{id} · #{markdown_label(node['title'])}", "**#{question_status(node)}**"]
+  sections = [MARK, "# #{node_title(node)}", "**#{question_status(node)}**"]
   sections << "Editorial decision · #{record_link(records.fetch(decisions[id]))}" if decisions.key?(id)
-  sections << "Parent question · #{node_link(nodes.fetch(node['parent']))}" if node["parent"]
+  if node["parent"]
+    parent = nodes.fetch(node["parent"])
+    sections << "Parent question · #{node_link(parent)}"
+    branch = parent
+    branch = nodes.fetch(branch["parent"]) while branch["parent"] && branch["parent"] != "R"
+    sections << "Main branch · #{node_link(branch)}" if branch != parent
+  end
+  if (context = node["branch_context"])
+    citations = context["sources"].map { |source| evidence_link(source["source"], source["citation"]) }
+    sections += ["## Research framing", context["framing"],
+                 "**#{markdown_label(context['label'])}.** #{context['summary']} #{citations.join(' · ')}"]
+  end
   sections << "## What would settle it" << node["criterion"]
   sections << "#{evidence_link(node['source'])} · [Research map](README.md)"
   sections << "#{credit(node['by'])}." if id == "R"
@@ -320,6 +362,7 @@ def question_page(node, nodes, children, links, contributions, records, replacem
     contribution_line(record, records, replacements)
   end
   sections += ["## Contributions", rows.join("\n")] unless rows.empty?
+  sections << "Question ID · `#{id}`" if id != "R" && node.key?("short_label")
   query = URI.encode_www_form("template" => "research.yml", "node" => id, "title" => "[#{id}] ")
   discussion = URI.encode_www_form("q" => "is:issue in:title \"[#{id}]\"")
   sections << "[Contribute to this question](#{ROOT_URL}/issues/new?#{query}) · [Find discussions](#{ROOT_URL}/issues?#{discussion}) · [Contributor guide](../CONTRIBUTING.md)"
@@ -338,6 +381,7 @@ def mermaid_diagram(nodes, links)
     id = ids.fetch(node["id"])
     title = node.fetch("diagram_title", node["title"]).split.join(" ")
     title = "#{title[0, 61]}…" if title.length > 62
+    title = [node["short_label"], title].compact.join(" · ")
     title = title.gsub(/[#\"<>&]/) { |char| char == '"' ? "#quot;" : "##{char.ord};" }
     chart << "  #{id}[\"#{title}<br/>#{question_status(node)}\"]:::#{node['state']}"
     chart << "  #{ids.fetch(node['parent'])} --> #{id}" if node["parent"]
@@ -365,6 +409,7 @@ begin
   validate_contributions(records, nodes, question_ids)
   adopt_decisions(decisions, nodes, records, replacements)
   nodes = feature_questions(nodes, catalog.fetch("featured", []))
+  assign_short_labels(nodes, catalog.fetch("short_labels", {}))
 
   children = nodes.values.group_by { |node| node["parent"] }
   contributions = records.values.group_by { |record| question_ids[record["id"]] || record["question"] }
