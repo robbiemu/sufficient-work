@@ -19,4 +19,8 @@ robbiemu (set the research scope).
 - [H · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
 - [T · Deterministic training-data selection](b5b93d2d-6e5b-4679-92be-417d295592cf.md) · Exploratory · Open
 
+## Contributions
+
+- [Public WikiText and CPython cohorts delimit the first T and C results](../records/a0076ccb-1cf6-4da0-9b7c-f4fb8a9e5670.md) · result · computation · OpenAI Codex (developed and recorded the result) · GPT-6 · PyTorch
+
 [Contribute to this question](https://github.com/robbiemu/sufficient-work/issues/new?template=research.yml&node=R&title=%5BR%5D+) · [Find discussions](https://github.com/robbiemu/sufficient-work/issues?q=is%3Aissue+in%3Atitle+%22%5BR%5D%22) · [Contributor guide](../CONTRIBUTING.md)

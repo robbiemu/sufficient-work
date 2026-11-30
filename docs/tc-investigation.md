@@ -24,3 +24,20 @@ python scripts/capture_tc_traces.py --checkpoint CHECKPOINT --output-dir INPUT
 Run the commands in the result records with the generated paths. The original inputs and model weights can be regenerated from their manifests. The committed artifacts contain the digests, split provenance, comparisons, and run parameters.
 
 [Research map](../investigation/README.md)
+
+## Public replay and cross-pollination
+
+The follow-up kept the pinned checkpoint and added 96 disjoint test parents per workload from WikiText-2 and CPython. Two separate sets of 12 prose parents supplied validation directions and tuning cutoffs. At 1,152 positions per workload, the tuned single-query T2 screen used 39.29 versus 41.36 ms on WikiText and 38.91 versus 41.95 ms on CPython. All 9,216 four-query candidate comparisons across the two workloads agreed with FP64, and shared dense scoring stayed faster. The rank-16 C2 screen still took the 895-column exact suffix, and the C3 histogram was fastest on all 12 wide public scale banks. [Public follow-up](../records/a0076ccb-1cf6-4da0-9b7c-f4fb8a9e5670.md) · [Public trace manifest](../artifacts/tc_spark_public_trace_manifest.json)
+
+| Transfer | Outcome |
+| --- | --- |
+| T1 → T2 | A projection saved 17 additional fallbacks at 128 pivots and a cutoff selecting 58/248. A 256-pivot rank-free screen read fewer class rows and ran faster after setup. [T1a evidence](../records/5665d8ff-c9ff-4431-82d6-759095437f93.md) |
+| C1 → C2 | Two retained sketch levels reached only 18/14,336 prefix codes on every pinned cohort. An exact family has identical retained fine and coarse summaries and different second rounding codes. [C2a evidence](../records/cd4f9a4e-82f4-42ea-9785-054ea99ac6bc.md) |
+| T1 ↔ C1 | Fine T1 factors reduced residual dot work while exact validation factors ran faster. Sample-side C1 projection doubled the fitted rank under a fixed state cap and showed a CPU win on the rank-twelve control. Dense GPU scoring remained faster on the Qwen traces. [C1a evidence](../records/54167b04-5f08-49f8-8965-3f14c8565cee.md) |
+| K → T2 | A weighted class centroid certifies an exact example that the ordinary bounds leave unresolved. On the four-query traces it adds about 17 MB of query-plan state and leaves fallback counts unchanged. [T2a evidence](../records/df21a5dc-088e-42b1-b053-c3e3e8c82dc6.md) |
+| C3 → H | Fixed-grid moments give exact loss on transformed values. An exact Walsh example with identical original magnitudes gives opposite preferred mask parity. [Walsh evidence](../records/46b958ec-9321-43b8-a496-d1bced5fe68f.md) |
+| C3 → deferred winner | Coarse eight-code cells certify 34/36 banks and grids before refinement. Every measured winner agrees with exact counts. The timed dense histogram usually wins on elapsed time, with coarser cells trading less state for extra reads. [C3a evidence](../records/11860bb4-bcce-4e98-aa5b-4ff295ec0dc8.md) |
+
+A separate directed-rounding T2 audit pins the previously observed FP32 mismatch to an exact positive score between $4.66355\times10^{-12}$ and $4.72716\times10^{-12}$. The real-arithmetic interval is independent of the GPU FP32 and FP64 comparisons. [Cutoff audit](../records/5a15a336-0425-4313-aca3-3dc269303cd3.md)
+
+The records include exact witness commands, the matched timing ledgers and the bounds' assumptions. The map keeps the questions open for further checked evidence.

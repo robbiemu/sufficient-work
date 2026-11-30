@@ -12,6 +12,7 @@
     - [C2 · Can sketch intervals certify actual rounding decisions?](6750bb57-7218-4663-887e-8d6c189ef682.md) · Open
       - [C2a · What retained covariance information extends the rounding prefix?](e43f7303-397c-41ae-b761-b8ff66e7d86e.md) · Open
     - [C3 · What information suffices for activation scale choice?](e3d781c3-9286-4798-9297-3328c593925c.md) · Open
+      - [C3a · When do coarse BF16 moments certify a deferred scale winner?](2284ad62-ae84-4518-8bea-feb36bcd84a7.md) · Open
   - [H · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
   - [T · Deterministic training-data selection](b5b93d2d-6e5b-4679-92be-417d295592cf.md) · Exploratory · Open
     - [T1 · When does a low-rank direction repay cutoff checks?](2e927923-1d2b-4fd9-b4ff-840597589515.md) · Open
