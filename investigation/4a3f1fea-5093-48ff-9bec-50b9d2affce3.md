@@ -24,6 +24,7 @@ For an append-only grouped-query KV cache, give an index whose disjoint unopened
 - [Spatial mass profiles beat a dense key scan on both RULER samples](../records/504be46d-a981-4175-a0ce-a9a618a38698.md) · result · computation · OpenAI Codex (developed the regional index and ran the paired decoder replays) · GPT-6
 - [Sparse attention can force 31 individual key probes per 32-row leaf](../records/5fa56d3c-2a31-416c-a12a-f27cac387f7e.md) · result · counterexample · OpenAI Codex (constructed and checked the indistinguishable profile families) · GPT-6
 - [An append-only forest maintains disjoint regional mass bounds](../records/d99cbc20-e341-4e06-86bf-b580d2411e40.md) · result · proof · OpenAI Codex (derived the append invariants and implemented the indexed cache) · GPT-6
+- [Returning the uncertainty-ball center lowers p95 regional reads on RULER](../records/7a5ecad7-9ee4-4892-81c2-175d034da8ab.md) · result · computation · robbiemu (shared the review and selected the comparison), OpenAI Codex (derived the binary64 certificate and replayed both pinned cohorts) · GPT-6 Pro · GPT-6.2 Astra · Python with NumPy 2.4.6
 
 Question ID · `4a3f1fea-5093-48ff-9bec-50b9d2affce3`
 

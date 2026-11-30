@@ -6,6 +6,8 @@ Each leaf stores a BF16 center and an outward FP32 radius. An optional sidecar
 stores upper log mean masses about the center at fixed calibration directions.
 The incomplete chunk is read exactly. The six heads share all raw leaf reads.
 Numerical certificates use only the headers and exact keys observed so far.
+radial97 returns a retained mean at a literal 1/40 omitted-mass cap.
+radial97_center returns the center for a 1/20 normalized output tolerance.
 
 In this offline replay raw scores and the chosen profile columns can be batched.
 The same profile column is a function of the frozen calibration vector and the
@@ -30,7 +32,9 @@ from kv_cert_intervals import (
     _inverse_sqrt_bounds, distance_upper, down, exp_bounds, norm_bounds,
     positive_sum_bounds, scores, scores_shifted_exact, sum_bounds, up,
 )
-from kv_cert_reference import _integer_dots, _mass_integers, dense_reference_bounds, reference_error_bounds
+from kv_cert_reference import (
+    _fraction_float, _integer_dots, _mass_integers, dense_reference_bounds, reference_error_bounds,
+)
 from kv_region_tree import (
     AppendOnlyForest, RegionTree, packed_header, round_bf16, safe_product, stored_log_average, traverse,
 )
@@ -294,15 +298,15 @@ def chosen_order(upper, true_lower, initial):
     return order
 
 
-def necessary_reads(upper_lo, true_lo, total_hi, history):
+def necessary_reads(upper_lo, true_lo, total_hi, history, unseen_multiplier=39):
     """Any-order whole-leaf raw read floor for the specified envelope.
 
-    A valid omitted set O needs sum_(j in O) (39 b_hj + m_hj)/T_h <= 1.
+    For an omitted cap 1/(s+1), a valid O needs sum_(j in O) (s b_hj + m_hj)/T_h <= 1.
     Add the inequalities for any nonempty head subset, sort lower bounds for
     their leaf costs, and upper-bound the possible number of omitted leaves.
     """
     with np.errstate(over="ignore",invalid="ignore",divide="ignore"):
-        cost = np.maximum(0., down(down(down(39. * upper_lo) + true_lo) / total_hi[:, None]))
+        cost = np.maximum(0., down(down(down(unseen_multiplier * upper_lo) + true_lo) / total_hi[:, None]))
     cost = np.where(np.isnan(cost),0.,cost)
     return floor_from_cost(cost, history)
 
@@ -351,18 +355,38 @@ def kappa(upper, lo, hi, indexed):
     return [float(np.log10(x)) if x > 0 and np.isfinite(x) else None for x in values]
 
 
-def output_check(tokens, weight, values, value_lo, value_hi, unseen):
+def center_output(open_output, missing, retained_error, value_lo):
+    """Enclose the distance from the represented vector to (1-u) times the exact opened mean."""
+    scale = 1. - missing
+    scale_lo = np.maximum(0., down(scale))[:, None]
+    scale_hi = np.minimum(1., up(scale))[:, None]
+    with np.errstate(under="ignore", over="ignore"):
+        output = scale[:, None] * open_output
+        lo = down(np.where(open_output >= 0., scale_lo, scale_hi) * open_output)
+        hi = up(np.where(open_output >= 0., scale_hi, scale_lo) * open_output)
+        # Bound both the subtraction in 1-u and the component multiplication.
+        delta = np.maximum(up(output - lo), up(hi - output))
+        delta = np.where((missing[:, None] == 0.) | (open_output == 0.), 0., delta)
+        absolute = norm_bounds(delta)[1]
+        scaling_error = np.where(absolute == 0., 0., up(absolute / value_lo))
+        error = up(up(missing + safe_product(scale_hi[:, 0], retained_error)) + scaling_error)
+    return output, error
+
+
+def output_check(tokens, weight, values, value_lo, value_hi, unseen, *, center=False):
     lo, hi = (w[:, tokens] for w in weight)
     den = lo.sum(axis=1)
     zlo = positive_sum_bounds(lo)[0]
     zhi = positive_sum_bounds(hi)[1]
-    if not np.all((zlo > 0) & np.isfinite(zlo) & np.isfinite(zhi)):
+    if (not np.all((zlo > 0.) & (zlo <= zhi) & np.isfinite(zhi))
+            or not np.all(np.isfinite(unseen) & (unseen >= 0.))):
         return None
     with np.errstate(divide="ignore", invalid="ignore", over="ignore", under="ignore"):
         missing = np.where(unseen == 0., 0., up(unseen / down(zlo + unseen)))
-    if not np.all(np.isfinite(missing) & (missing >= 0.) & (safe_product(40., missing) <= 1.)):
+    cap_denominator = 20 if center else 40
+    if not np.all(np.isfinite(missing) & (missing >= 0.) & (safe_product(cap_denominator, missing) <= 1.)):
         return None
-    if value_hi == 0.:
+    if value_lo == value_hi == 0.:
         return np.zeros((len(lo), values.shape[-1])), float(missing.max()), 0.
     if not 0. < value_lo <= value_hi or not np.isfinite(value_hi):
         return None
@@ -373,14 +397,24 @@ def output_check(tokens, weight, values, value_lo, value_hi, unseen):
     if not np.all(np.isfinite(normalizer) & (normalizer > 0.)):
         return None
     slack, floor = reduction_slack(len(values), 0, values.shape[1])
-    result = bound_retained(lo @ values[tokens], den, zlo, zhi, value_hi, slack, floor)
     with np.errstate(divide="ignore", invalid="ignore", over="ignore", under="ignore"):
+        numerator = lo @ values[tokens]
+        if not np.all(np.isfinite(numerator)) or not np.all(np.isfinite(numerator / den[:, None])):
+            return None
+        result = bound_retained(numerator, den, zlo, zhi, value_hi, slack, floor)
+        if not np.all(np.isfinite(result.residual_upper) & (result.residual_upper >= 0.)):
+            return None
         rounding = up(result.residual_upper / normalizer)
-    error = up(rounding + safe_product(2., missing))
-    if (not np.all(np.isfinite(result.output)) or
+    if not np.all(np.isfinite(rounding) & (rounding >= 0.)):
+        return None
+    if center:
+        output, error = center_output(result.output, missing, rounding, value_lo)
+    else:
+        output, error = result.output, up(rounding + safe_product(2., missing))
+    if (not np.all(np.isfinite(output)) or
             not np.all(np.isfinite(error) & (error >= 0.) & (safe_product(20., error) <= 1.))):
         return None
-    return result.output, float(missing.max()), float(error.max())
+    return output, float(missing.max()), float(error.max())
 
 
 def oracle(maximum, raw_lo, raw_hi, mass_lo, mass_hi, lo, hi, index, history):
@@ -458,7 +492,8 @@ def serve_tree(tree, query, keys, values, interval, caps, use_profile):
     return result, used, np.r_[used,tail], visits, floor, ambiguous, columns, residuals, kappas, True
 
 
-def staged_retrieval(index, query, keys, values, interval, caps, slot, warm_mass, radial=False):
+def staged_retrieval(index, query, keys, values, interval, caps, slot, warm_mass, radial=False,
+                     center_return=False):
     """Open a predicted high-mass set before reading geometry of the remaining leaves.
 
     Each head looks up eight anchors in its public four-slot calibration bank.
@@ -548,19 +583,21 @@ def staged_retrieval(index, query, keys, values, interval, caps, slot, warm_mass
     ambiguous = int(np.count_nonzero(upper<mass_hi))
     initial = positive_sum_bounds(weight[0][:,initial_ids])[0]
     zhi = positive_sum_bounds(weight[1])[1]
-    required = necessary_reads(upper,mass_lo,zhi,len(keys)-1) if len(cold) else len(keys)-1
+    unseen_multiplier = 19 if center_return else 39
+    required = (necessary_reads(upper, mass_lo, zhi, len(keys)-1, unseen_multiplier)
+                if len(cold) else len(keys)-1)
     probe = chosen_order(upper,mass_lo,initial)
     unseen = suffix_mass(upper[:,probe],1,upper=True)
     slack,floor = reduction_slack(len(keys),len(index.center),1)
     z = widen_positive(np.c_[initial,mass_lo[:,probe]].cumsum(axis=1),slack,floor)[0].T
-    cuts = np.flatnonzero(np.all(safe_product(39.,unseen)<=z,axis=1))
+    cuts = np.flatnonzero(np.all(safe_product(unseen_multiplier, unseen) <= z, axis=1))
     result = None
     used = index.members[warm].ravel()
     kept = np.r_[used,tail]
     for c in cuts:
         used = index.members[np.r_[warm,cold[probe[:c]]]].ravel()
         kept = np.r_[used,tail]
-        result = output_check(kept,weight,values,*caps[:2],unseen[c])
+        result = output_check(kept, weight, values, *caps[:2], unseen[c], center=center_return)
         if result is not None:
             break
     # Inflation after the proposed raw leaves and the incomplete tail are read.
@@ -579,7 +616,9 @@ def staged_retrieval(index, query, keys, values, interval, caps, slot, warm_mass
 
 def served(query, keys, values, index, score_interval, caps, dense, audit_mass, *,
            profile, chronological, reference, tree=None, warm_mass=None, slot=0, reference_weights=None,
-           radial=False):
+           radial=False, center_return=False):
+    if center_return and (not radial or warm_mass is None or tree is not None):
+        raise ValueError("the center-return comparison uses the staged radial index")
     history, width = len(keys)-1, keys.shape[1]
     indexed, leaves = index.members.size, len(index.center)
     stored_regions = leaves if tree is None else len(tree.center)
@@ -624,7 +663,7 @@ def served(query, keys, values, index, score_interval, caps, dense, audit_mass, 
         log_k = frontier_kappas["roots"]
     elif warm_mass is not None and leaves:
         result,used,kept,floor,ambiguous_enclosures,residuals,staged_stats = staged_retrieval(
-            index,query,keys,values,score_interval,caps,slot,warm_mass,radial)
+            index,query,keys,values,score_interval,caps,slot,warm_mass,radial,center_return)
         usable = True
         log_k = staged_stats["head_log10_kappa_after_warm"]
     if result is None:
@@ -633,13 +672,13 @@ def served(query, keys, values, index, score_interval, caps, dense, audit_mass, 
         used = index.members.ravel()
         kept = np.arange(history+1)
         weight = exp_bounds(*scores_shifted_exact(query, keys))
-        result = output_check(kept, weight, values, *caps[:2], np.zeros(len(query)))
+        result = output_check(kept, weight, values, *caps[:2], np.zeros(len(query)), center=center_return)
         if result is None:
             if reference is None:
                 reference = dense_reference_bounds(query, keys, values)
             point = (reference.lower + reference.upper) * 0.5
             residual = reference_error_bounds(point, reference)[1].max()
-            if not np.isfinite(residual) or residual < 0. or 20.*up(residual) > 1.:
+            if not np.isfinite(residual) or residual < 0. or safe_product(20., residual) > 1.:
                 raise ArithmeticError("dense reference failed to resolve the output tolerance")
             result = point, 0., float(residual)
         recovered = True
@@ -651,7 +690,7 @@ def served(query, keys, values, index, score_interval, caps, dense, audit_mass, 
     value_peak = caps[2]
     err = np.linalg.norm(out-dense, axis=1).max()
     err = float(err/value_peak) if value_peak else float(err)
-    if omitted > certified_missing + 1e-12 or err > certified_error + 1e-12:
+    if not (0. <= omitted <= certified_missing + 1e-12 and 0. <= err <= certified_error + 1e-12):
         raise ArithmeticError(f"independent dense audit exceeds certificate {(omitted,err,certified_missing,certified_error)}")
     if floor is not None and count < floor:
         raise ArithmeticError("any-order floor exceeds a witnessed policy")
@@ -688,17 +727,23 @@ def served(query, keys, values, index, score_interval, caps, dense, audit_mass, 
     }
     if reference is not None:
         upper = float(reference_error_bounds(out, reference)[1].max())
-        if 20.*up(upper) > 1.:
-            raise ArithmeticError("directed dense output audit exceeds tolerance")
+        if (not np.isfinite(upper) or upper < 0. or safe_product(20., upper) > 1.
+                or (center_return and upper > certified_error)):
+            raise ArithmeticError("directed dense output audit exceeds its bound")
         item["independent_directed_output_error_upper"] = upper
     if reference_weights is not None:
         low,high = reference_weights
         missing = high[:,~observed].sum(axis=1)
         retained = low[:,observed].sum(axis=1)
-        if np.any(39*missing>retained):
-            raise ArithmeticError("independent exact-integer missed-mass audit exceeds 1/40")
-        item["independent_directed_missing_upper"] = float(up(max(
-            int(u)/(int(u)+int(z)) for u,z in zip(missing,retained))))
+        if np.any((19 if center_return else 39) * missing > retained):
+            raise ArithmeticError("independent exact-integer missed-mass audit exceeds the policy cap")
+        if center_return:
+            upper = max(_fraction_float(int(u), int(u + z), True) for u, z in zip(missing, retained))
+            if upper > certified_missing:
+                raise ArithmeticError("directed missed-mass audit exceeds the reported bound")
+        else:
+            upper = float(up(max(int(u)/(int(u)+int(z)) for u,z in zip(missing,retained))))
+        item["independent_directed_missing_upper"] = upper
     return item
 
 
@@ -739,7 +784,7 @@ def layer_rows(task):
                         (tree if tree is not None else index).materialize(range(len(dirs)),packed_key)
                     if any(n.startswith(("staged","radial")) for n in options.method):
                         index.materialize_absolute(range(len(dirs)),packed_key)
-                    if "radial97" in options.method:
+                    if any(n.startswith("radial") for n in options.method):
                         for a in range(len(dirs)):
                             for j in range(1,len(RADIAL_KNOTS)):
                                 index.radial_column(a,j,packed_key)
@@ -768,12 +813,14 @@ def layer_rows(task):
                            if reference is not None else None)
             methods = {}
             for name in options.method:
+                warm_method = name.removesuffix("_center")
                 methods[name] = served(query, keys, values, index, interval, caps, dense, mass,
                                        profile=name.endswith("profile") or name.startswith(("staged","radial")),
                                        chronological=options.chronological or options.repacked, reference=reference,
                                        tree=tree if name.startswith("tree_") else None, slot=p-int(positions[0]),
-                                       warm_mass=float(name[6:])/100. if name.startswith(("staged","radial")) else None,
-                                       reference_weights=ref_weights,radial=name.startswith("radial"))
+                                       warm_mass=float(warm_method[6:])/100. if name.startswith(("staged","radial")) else None,
+                                       reference_weights=ref_weights,radial=name.startswith("radial"),
+                                       center_return=name.endswith("_center"))
             diagnostics = {}
             if len(index.members):
                 weight = shifted_weights(interval, interval[1].max(axis=1))
@@ -846,6 +893,12 @@ def summarize(args):
               "anchor_bank": sorted({r.get("anchor_bank","as_captured") for rows in strata.values() for r in rows}),
               "sampling": "ball and leaf_max bound every individual score; profile and leaf_mass bound regional totals",
               "percentiles": "sample median and nearest-rank p95", "strata": []}
+    methods = {name for rows in strata.values() for row in rows for name in row["methods"]}
+    if any(name.endswith("_center") for name in methods):
+        del report["mass_cap"]
+        report["mass_cap_by_method"] = {name: "1/20" if name.endswith("_center") else "1/40"
+                                        for name in sorted(methods)}
+        report["oracle_mass_cap"] = "1/40"
     for (cohort, workload), rows in sorted(strata.items()):
         n = np.asarray([r["history"] for r in rows])
         raw = np.asarray([2*r["width"]*r["history"] for r in rows])
@@ -1095,16 +1148,17 @@ def self_test(_args):
         envelope = masses+rng.integers(0,5,size=(3,7))
         total = masses.sum(axis=1) + rng.integers(200,1000,size=3)
         history = 7*LEAF+3
-        smallest = history
-        for mask in range(1<<7):
-            omit = [j for j in range(7) if mask & (1<<j)]
-            if np.all(39*envelope[:,omit].sum(axis=1)+masses[:,omit].sum(axis=1)<=total):
-                smallest = min(smallest,history-len(omit)*LEAF)
-        lower = necessary_reads(envelope,masses,total,history)
-        if lower > smallest:
-            raise AssertionError("mixture lower bound exceeds an exact exhaustive optimum")
+        for multiplier in (19, 39):
+            smallest = history
+            for mask in range(1<<7):
+                omit = [j for j in range(7) if mask & (1<<j)]
+                if np.all(multiplier*envelope[:,omit].sum(axis=1)+masses[:,omit].sum(axis=1)<=total):
+                    smallest = min(smallest,history-len(omit)*LEAF)
+            lower = necessary_reads(envelope, masses, total, history, multiplier)
+            if lower > smallest:
+                raise AssertionError("mixture lower bound exceeds an exact exhaustive optimum")
     print(json.dumps({"denominator_underflow_fixture": True,
-                      "synthetic_cases":cases,"exhaustive_floor_fixtures":40}))
+                      "synthetic_cases":cases,"exhaustive_floor_fixtures":40, "floor_multipliers":[19, 39]}))
 
 
 def main():
@@ -1116,7 +1170,8 @@ def main():
     run_parser.add_argument("output", type=Path)
     run_parser.add_argument("--cohort", required=True)
     run_parser.add_argument("--method", choices=("ball","profile","tree_ball","tree_profile",
-                                                 "staged90","staged97","radial97"), action="append")
+                                                 "staged90","staged97","radial97","radial97_center",
+                                                 "radial90_center"), action="append")
     run_parser.add_argument("--split", default="evaluation")
     run_parser.add_argument("--prompt", action="append")
     run_parser.add_argument("--layer", type=int, action="append")
