@@ -13,6 +13,7 @@ import io
 import json
 from math import ceil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
@@ -22,6 +23,7 @@ from kv_cert_intervals import (
 )
 from kv_cert_reference import dense_reference_bounds, reference_error_bounds
 from kv_region_tree import round_bf16
+from kv_trace_provenance import LAYER_FILES, cohort_manifest, prompt_layer_hashes, verified_layer
 from replay_kv_coded_value_scan import NUMERIC_BUDGET, VALUE_BUDGET
 from replay_kv_decoder_certificates import independent_dense, shifted_weights
 from replay_kv_decoder_headroom import expand_bf16
@@ -57,6 +59,9 @@ def box_radius(point, lo, hi):
 
 def seal(values, decoded, *, refine_spectrum=True):
     """Publish a BF16 mean, its error radius and a centered residual norm cap."""
+    # All enclosure steps round outward in binary64, including the first difference.
+    values = np.asarray(values, dtype=np.float64)
+    decoded = np.asarray(decoded, dtype=np.float64)
     if values.shape != decoded.shape or values.ndim != 2 or values.shape[1] != WIDTH:
         raise ValueError("value arrays must share a token-major width-128 shape")
     if not np.all(np.isfinite(values)) or not np.all(np.isfinite(decoded)):
@@ -289,6 +294,7 @@ def replay(args):
         raise ValueError("provide one scalar and one E8 short-code choice")
     codec = ShortCodec(args.library.resolve())
     control = matched_keys(args.artifacts, args.cohort)
+    manifest = cohort_manifest(args.artifacts, args.cohort)
     selected = Counter()
     layers = sorted(set(args.layer if args.layer else range(28)))
     named_audits = {tuple(row) for row in args.directed_group}
@@ -303,9 +309,10 @@ def replay(args):
             elif selected[workload] >= args.prompt_count:
                 continue
             selected[workload] += 1
+            hashes = prompt_layer_hashes(folder, meta, manifest)
             for layer in layers:
                 path = folder / f"layer_{layer:02d}.npz"
-                with np.load(path, allow_pickle=False) as data:
+                with verified_layer(path, hashes) as data:
                     words, raw, q, positions = (data[k] for k in ("k", "v", "q", "query_positions"))
                 positions = positions.tolist()
                 if positions != meta["query_positions"] or words.shape != raw.shape or q.shape != (4, 12, WIDTH):
@@ -420,6 +427,42 @@ def report(args):
     args.output.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
 
 
+def check_trace_provenance():
+    with TemporaryDirectory() as temporary:
+        folder = Path(temporary)
+        first, second = (folder / name for name in LAYER_FILES[:2])
+        np.savez(first, v=np.zeros((2, WIDTH), dtype=np.uint16))
+        np.savez(second, v=np.ones((2, WIDTH), dtype=np.uint16))
+        hashes = dict.fromkeys(LAYER_FILES, sha256(b"").hexdigest())
+        for path in (first, second):
+            hashes[path.name] = sha256(path.read_bytes()).hexdigest()
+        meta = {"id": "prompt", "split": "evaluation", "workload": "pg19",
+                "length": 2, "query_positions": [1]}
+        manifest = {meta["id"]: {
+            **meta, "layers_sha256": sha256(b"".join(bytes.fromhex(x) for x in hashes.values())).hexdigest(),
+        }}
+        complete = folder / "complete.json"
+        complete.write_text(json.dumps({"prompt_id": meta["id"], "layer_file_sha256": hashes}))
+        expected = prompt_layer_hashes(folder, meta, manifest)
+        with verified_layer(first, expected) as archive:
+            assert not np.any(archive["v"])
+        first.write_bytes(second.read_bytes())
+        try:
+            verified_layer(first, expected)
+        except ValueError as exc:
+            assert "layer bytes differ" in str(exc)
+        else:
+            raise AssertionError("same-shaped substituted layer passed the pinned file check")
+        hashes[first.name] = hashes[second.name]
+        complete.write_text(json.dumps({"prompt_id": meta["id"], "layer_file_sha256": hashes}))
+        try:
+            prompt_layer_hashes(folder, meta, manifest)
+        except ValueError as exc:
+            assert "layer hash list differs" in str(exc)
+        else:
+            raise AssertionError("substituted local hash list passed the published manifest check")
+
+
 def self_check():
     # Each page has a large alternating residual whose exact mean is small.
     # Uniform attention recovers that mean even though every row fails the
@@ -452,6 +495,18 @@ def self_check():
     heads = np.zeros((6, WIDTH))
     result, scans = solve(heads, zero, zero, zero, seal(zero, zero))
     assert not np.any(result[0]) and not np.any(result[1]) and not np.any(result[2]) and scans == 0
+    # With binary32 subtraction the difference 1 - 2**26 rounds to -2**26.
+    low_precision = np.zeros((PAGE + 1, WIDTH), dtype=np.float32)
+    low_precision[:, 0] = 1.
+    low_decoded = np.zeros((PAGE, WIDTH), dtype=np.float32)
+    low_decoded[:, 0] = 2.**26
+    page = seal(low_precision[:-1], low_decoded)
+    low_reference = dense_reference_bounds(heads, zero, low_precision)
+    for cheap in (False, True):
+        (result, upper, selected), scans = solve(
+            heads, zero, low_precision, low_decoded, page, cheap_spectrum=cheap)
+        assert scans == 1 and np.all(selected)
+        assert np.all(reference_error_bounds(result, low_reference)[1] <= upper)
     bf16_max = float.fromhex("0x1.fep+127")
     large = np.full_like(zero, bf16_max)
     overflowed_mean = seal(large, -large)
@@ -477,7 +532,9 @@ def self_check():
         diff = sum((sum((Fraction(float(v)) for v in column)) / PAGE - Fraction(float(c)))**2
                    for column, c in zip(row.T, center, strict=True))
         assert diff <= Fraction(float(radius))**2
+    check_trace_provenance()
     print(json.dumps({"exact_mean_pages": 2, "zero_cache": True, "bf16_mean_overflow": True,
+                      "binary32_page_inputs": True, "pinned_trace_layers": True,
                       "common_logit_shift_retry": True, "directed_cases": modes}, indent=2))
 
 

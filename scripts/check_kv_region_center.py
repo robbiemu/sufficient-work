@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
 """Check the regional center return against independent dense or rational arithmetic."""
 
+from argparse import Namespace
 from fractions import Fraction
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
 from kv_cert_intervals import exp_bounds, norm_bounds, scores, scores_shifted_exact
 from kv_cert_reference import adversarial_fixtures, dense_reference_bounds, reference_error_bounds
 from replay_kv_decoder_certificates import global_norms
-from replay_kv_region_index import Regions, center_output, output_check, served
+from replay_kv_region_index import (
+    CHUNK, LEAF, Regions, center_output, directed_missing_bounds, layer_rows, output_check, served,
+)
 
 
 def rational(value):
@@ -126,11 +131,112 @@ def directed_bf16():
     return checked
 
 
+def common_offset_replay():
+    # Repeat the same two BF16 rows so the second query also visits a sealed
+    # chunk. The true mean is the same at both positions. Binary64 gives zero.
+    width = 128
+    query = np.zeros((6, width))
+    query[:, :2] = [2.**60, 1.]
+    pair = np.zeros((2, width))
+    pair[:, :2] = [[2.**60, 128.], [2.**60, 0.]]
+    value_pair = np.zeros_like(pair)
+    value_pair[:, 0] = [1., -1.]
+    logits = query @ pair.T / np.sqrt(width)
+    assert np.array_equal(logits[:, 0], logits[:, 1])
+    reference = dense_reference_bounds(query, pair, value_pair)
+    assert np.all((.99997559136 < reference.lower[:, 0]) & (reference.upper[:, 0] < .99997559137))
+
+    def words(array):
+        return (array.astype(np.float32).view(np.uint32) >> 16).astype(np.uint16)
+
+    options = Namespace(rephase=False, chronological=False, repacked=False, eager_profiles=False,
+                        method=("radial97", "radial97_center"), cohort="fixture",
+                        directed_layer=0, directed_prompt="common-offset")
+    metadata = {"id": "common-offset", "workload": "fixture"}
+    positions = [1, CHUNK+1]
+    with TemporaryDirectory() as temp:
+        path = Path(temp) / "layer_00.npz"
+        repeats = CHUNK//2+1
+        np.savez(path, q=words(np.stack((query, query))), query_positions=positions,
+                 k=words(np.tile(pair, (repeats, 1))[:, None, :]),
+                 v=words(np.tile(value_pair, (repeats, 1))[:, None, :]))
+        # Loose geometric enclosures may overflow before the exact retry.
+        with np.errstate(over="ignore"):
+            rows, _ = layer_rows((path, metadata, np.zeros((6, 8, width)), None, options))
+    assert [row["position"] for row in rows] == positions
+    assert [row["leaves"] for row in rows] == [0, CHUNK//LEAF]
+    for row in rows:
+        # Slot zero requests an independent audit. The sealed query triggers
+        # its own audit through the exact retry.
+        for item in row["methods"].values():
+            assert item["numerical_fallback"] and item["dense_completion"]
+            assert item["historical_keys"] == row["position"]
+            assert item["actual_missing"] == item["independent_directed_missing_upper"] == 0.
+            assert 0. <= item["actual_output_error"] == item["independent_directed_output_error_upper"] < 1e-12
+            assert item["actual_output_error"] <= item["certified_output_error"] < .05
+
+
+def per_head_diagnostics():
+    # Head zero misses about 2.47e-54. The others miss about 2.4%, so an
+    # incorrect ordinary diagnostic on head zero can pass a group-maximum check.
+    query = np.zeros((6, 4))
+    query[:, 0] = 2.
+    query[0, 0] = 32.
+    keys = np.zeros((CHUNK+1, 4))
+    keys[-1, 0] = 8.
+    values = np.ones((len(keys), 1))
+    interval = scores(query, keys)
+    logits = query @ keys.T / 2.
+    mass = np.exp(logits - logits.max(axis=1, keepdims=True))
+    mass /= mass.sum(axis=1, keepdims=True)
+    dense = mass @ values
+    index = Regions.build(keys[:-1], np.zeros((6*8, 4)))
+    for center in (False, True):
+        def replay(diagnostic_output, diagnostic_mass, reference=None):
+            return served(query, keys, values, index, interval, (1., 1., 1.), diagnostic_output,
+                          diagnostic_mass, profile=True, chronological=False, reference=reference,
+                          warm_mass=.97, radial=True, center_return=center)
+
+        ordinary = replay(dense, mass)
+        assert .02 < ordinary["actual_missing"] < .025 and ordinary["historical_keys"] < CHUNK
+        assert "independent_directed_output_error_upper" not in ordinary
+        for kind in ("output", "mass", "nonfinite"):
+            diagnostic_output, diagnostic_mass = dense.copy(), mass.copy()
+            if kind == "output":
+                diagnostic_output[0, 0] -= .005
+            elif kind == "mass":
+                diagnostic_mass[0] = mass[1]
+            else:
+                diagnostic_mass[0] = np.nan
+            item = replay(diagnostic_output, diagnostic_mass)
+            assert not item["numerical_fallback"] and item["historical_keys"] == ordinary["historical_keys"]
+            for actual, directed in (("missing", "missing_upper"), ("output_error", "output_error_upper")):
+                assert 0. <= item["actual_"+actual] == item["independent_directed_"+directed] <= item["certified_"+actual]
+        # A directed reference outside head zero's own certificate must fail,
+        # even though the discrepancy is below the group's reported bound.
+        reference = dense_reference_bounds(query, keys, values)
+        reference.lower[0, 0] = reference.upper[0, 0] = .995
+        with np.testing.assert_raises_regex(ArithmeticError, "directed dense output"):
+            replay(dense, mass, reference)
+
+    # The exact 1/32 mass is a closed endpoint. One binary64 step below it
+    # must still fail after refining the independent grid.
+    uniform = np.zeros((32, 1))
+    keep = np.arange(32) != 0
+    limit = np.array([1./32])
+    assert np.array_equal(directed_missing_bounds(uniform[:1], uniform, keep, limit, 19, None), limit)
+    with np.testing.assert_raises_regex(ArithmeticError, "directed missed-mass"):
+        directed_missing_bounds(uniform[:1], uniform, keep, np.nextafter(limit, 0.), 19, None)
+
+
 if __name__ == "__main__":
     opposed_endpoints()
     rejected_scales_and_cutoffs()
     represented_scaling()
     rational_weights()
+    common_offset_replay()
+    per_head_diagnostics()
     print(json.dumps({"opposed_endpoints": 2, "rejected_scales_and_cutoffs": True,
                       "represented_scaling": 8, "rational_weight_groups": 64,
+                      "common_offset_replay_positions": [1, CHUNK+1], "per_head_diagnostics": True,
                       "directed_bf16_groups": directed_bf16()}))

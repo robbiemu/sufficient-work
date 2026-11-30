@@ -15,6 +15,7 @@ import numpy as np
 from kv_cert_intervals import distance_upper, down, norm_bounds, up
 from kv_cert_reference import dense_reference_bounds, reference_error_bounds
 from kv_lattice_finite import ShellIndex
+from kv_trace_provenance import cohort_manifest, prompt_layer_hashes, verified_layer
 from replay_kv_channel_bins import ChannelBins, bin_endpoints
 from replay_kv_channel_rank_suffix import RankedKeys, base_lengths
 from replay_kv_coded_value_scan import evaluate_group
@@ -37,19 +38,18 @@ def select(ledger):
 
 
 def load_trace(folder, manifest, row):
-    meta = next(p for p in json.loads(manifest.read_text())["prompts"] if p["id"] == row["prompt"])
-    assert meta["workload"] == row["workload"] and meta["split"] == "evaluation"
+    meta = manifest[row["prompt"]]
+    if meta["workload"] != row["workload"] or meta["split"] != "evaluation":
+        raise ValueError(f"group identity differs from the pinned manifest at {row['prompt']}")
     folder = folder / row["prompt"]
-    hashes = json.loads((folder / "complete.json").read_text())["layer_file_sha256"]
-    assert len(hashes) == 28 and sha256(b"".join(bytes.fromhex(hashes[f"layer_{i:02}.npz"])
-                                                for i in range(28))).hexdigest() == meta["layers_sha256"]
+    hashes = prompt_layer_hashes(folder, meta, manifest)
     filename = f"layer_{int(row['layer']):02}.npz"
     path = folder / filename
-    assert sha256(path.read_bytes()).hexdigest() == hashes[filename]
     group, n = int(row["group"]), int(row["position"])
     slot = meta["query_positions"].index(n)
-    with np.load(path, allow_pickle=False) as data:
-        assert data["query_positions"].tolist() == meta["query_positions"]
+    with verified_layer(path, hashes) as data:
+        if data["query_positions"].tolist() != meta["query_positions"]:
+            raise ValueError(f"query positions differ from the pinned manifest at {path}")
         keys = np.ascontiguousarray(data["k"][:n + 1, group])
         values = np.ascontiguousarray(data["v"][:n + 1, group])
         queries = expand_bf16(data["q"][slot, 6 * group:6 * (group + 1)])
@@ -139,12 +139,11 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     ledger = args.artifacts / "kv_decoder_lattice_finite_groups_16k.csv.gz"
+    manifests = {cohort: cohort_manifest(args.artifacts, cohort) for cohort in ("original", "follow-up")}
     jobs = []
     for row in select(ledger):
         follow = row["cohort"] == "follow-up"
-        suffix = "_follow_up" if follow else ""
-        manifest = args.artifacts / f"kv_decoder_trace_manifest_16k{suffix}.json"
-        jobs.append((args.follow_up if follow else args.traces, manifest, row))
+        jobs.append((args.follow_up if follow else args.traces, manifests[row["cohort"]], row))
     if args.workers == 1:
         output = [run(job) for job in jobs]
     else:

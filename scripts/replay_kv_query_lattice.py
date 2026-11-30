@@ -26,6 +26,8 @@ from replay_kv_region_index import calibration_libraries, mixture, phase_templat
 # This binary64 cutoff is slightly *above* log(21/19), giving the favorable
 # obstruction every point that might pass the exact 1/20 test.
 HULL_CUTOFF = 0.1001
+VERTEX_STATE = (128 + 3) * 8
+PRIMARY_STATE_BYTES = 6 * VERTEX_STATE + 16
 NAMES = (
     "bank32_vertex", "four_chord", "four_chord_oracle_width", "four_chord_box",
     "hull32_possible",
@@ -253,7 +255,8 @@ def replay_layer(folder, meta, layer, bank, directed):
                 if np.any(dual[s] > oracle + 1e-7):
                     raise ArithmeticError("a hull lower bound exceeds an explicit mixture")
                 cert = None
-                if count[0] == 6:
+                state_attempted = count[0] == 6
+                if state_attempted:
                     if values is None:
                         values = expand_bf16(data["v"])
                     cert = represented_return(lib[np.arange(6), chosen], qs[s], keys[:p+1],
@@ -266,7 +269,7 @@ def replay_layer(folder, meta, layer, bank, directed):
                               hull32_width_lower_max=float(dual[s].max()),
                               exact_vertex_heads=int(np.count_nonzero(width == 0.)),
                               served=int(cert is not None), certified=None, observed=None,
-                              independent=None)
+                              independent=None, state_attempted=int(state_attempted))
                 if cert is not None:
                     record["certified"], record["observed"], record["independent"] = cert
                 yield record
@@ -304,6 +307,22 @@ def quantiles(values):
             for k, f in (("min", 1 / len(x)), ("p50", .5), ("p95", .95), ("max", 1.))}
 
 
+def read_primary_rows(filename):
+    handle = (gzip.open(filename, "rt", newline="") if filename.suffix == ".gz"
+              else filename.open(newline=""))
+    with handle:
+        for row in csv.DictReader(handle):
+            # In the original ledger bank32_vertex counted geometry passes,
+            # and all six passing unconditionally dispatched the state read.
+            passes = int(row["bank32_vertex"])
+            expected = str(int(passes == 6))
+            attempted = row.setdefault("state_attempted", expected)
+            if (not 0 <= passes <= 6 or attempted != expected
+                    or row["served"] not in ("0", "1") or int(row["served"]) > int(attempted)):
+                raise ValueError("inconsistent vertex geometry, state attempt or service outcome")
+            yield row
+
+
 def summarize_group(rows):
     stats = dict(groups=len(rows), heads=6 * len(rows), prompts=len({r["prompt"] for r in rows}))
     for name in NAMES:
@@ -313,6 +332,7 @@ def summarize_group(rows):
     stats["exact_vertex"] = dict(heads=sum(int(r["exact_vertex_heads"]) for r in rows),
                                  groups=sum(r["exact_vertex_heads"] == "6" for r in rows))
     served = [r for r in rows if r["served"] == "1"]
+    stats["state_attempts"] = sum(int(r["state_attempted"]) for r in rows)
     stats["served"] = len(served)
     stats["served_by_layer"] = {k: sum(r["layer"] == k for r in served)
                                 for k in sorted({r["layer"] for r in served}, key=int)}
@@ -329,7 +349,7 @@ def summarize_group(rows):
     for row in rows:
         historical = 512 * int(row["position"])
         served = int(row["served"])
-        extra = served * (6 * (128 + 3) * 8 + 16) + (1 - served) * historical
+        extra = int(row["state_attempted"]) * PRIMARY_STATE_BYTES + (1 - served) * historical
         cold.append((49152 + 512 + extra) / historical)
         warm.append((512 + extra) / historical)
         if served:
@@ -343,10 +363,7 @@ def summarize_group(rows):
 def summarize(args):
     rows = []
     for filename in args.input:
-        handle = (gzip.open(filename, "rt", newline="") if filename.suffix == ".gz"
-                  else filename.open(newline=""))
-        with handle:
-            rows.extend(csv.DictReader(handle))
+        rows.extend(read_primary_rows(filename))
     rows.sort(key=lambda r: (r["cohort"], r["workload"], r["prompt"], int(r["layer"]),
                              int(r["position"]), int(r["group"])))
     if len(rows) != len({(r["cohort"], r["prompt"], r["layer"], r["position"], r["group"])
@@ -357,7 +374,7 @@ def summarize(args):
             writer = csv.DictWriter(encoded, fieldnames=list(rows[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
-    result = dict(schema=1, numpy=np.__version__, example=exact_example(), hull_cutoff=HULL_CUTOFF,
+    result = dict(schema=2, numpy=np.__version__, example=exact_example(), hull_cutoff=HULL_CUTOFF,
                   ledger_sha256=hashlib.sha256(args.ledger.read_bytes()).hexdigest(),
                   manifest_sha256={f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in (
                       Path("artifacts/kv_decoder_trace_manifest_16k.json"),

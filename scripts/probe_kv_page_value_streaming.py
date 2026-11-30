@@ -20,6 +20,7 @@ import numpy as np
 from kv_cert_intervals import down, exp_bounds, norm_bounds, positive_sum_bounds, scores, up
 from kv_cert_reference import dense_reference_bounds, reference_error_bounds
 from kv_e8_short import SHORT_BYTES, ShortChoice, ShortCodec
+from kv_trace_provenance import cohort_manifest, prompt_layer_hashes, verified_layer
 from replay_kv_coded_value_scan import NUMERIC_BUDGET, VALUE_BUDGET
 from replay_kv_decoder_certificates import shifted_weights
 from replay_kv_decoder_headroom import expand_bf16
@@ -236,15 +237,18 @@ def replay(args):
     choices = read_choices(args.choices)
     controls = read_controls(args.baseline)
     rows = []
+    artifacts = Path(__file__).resolve().parents[1] / "artifacts"
     for cohort, root in (("follow-up", args.follow_up), ("original", args.original)):
+        manifest = cohort_manifest(artifacts, cohort)
         selected = {meta["id"]: (path, meta) for path, meta in prompts(root, "evaluation")
                     if SAMPLE[cohort].get(meta["workload"]) == meta["id"]}
         if set(selected) != set(SAMPLE[cohort].values()):
             raise ValueError(f"the frozen evaluation prompts are missing from {root}")
         for prompt in SAMPLE[cohort].values():
             folder, meta = selected[prompt]
+            hashes = prompt_layer_hashes(folder, meta, manifest)
             for layer in LAYERS:
-                with np.load(folder / f"layer_{layer:02d}.npz", allow_pickle=False) as data:
+                with verified_layer(folder / f"layer_{layer:02d}.npz", hashes) as data:
                     kw, vw, qw, positions = (data[k] for k in ("k", "v", "q", "query_positions"))
                 if (positions.tolist() != meta["query_positions"] or kw.shape != vw.shape
                         or qw.shape != (4, 12, WIDTH)):

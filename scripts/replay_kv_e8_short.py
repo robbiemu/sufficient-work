@@ -5,6 +5,7 @@ import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
+from functools import cache
 import gzip
 from hashlib import sha256
 import json
@@ -18,6 +19,7 @@ from kv_cert_intervals import distance_upper, down, norm_bounds, up
 from kv_cert_reference import dense_reference_bounds, reference_error_bounds
 from kv_e8_short import (FALLBACK_BYTES, SHORT_BYTES, ShortChoice, ShortCodec, decode_fallback,
                          encode_fallback, hadamard, row_features, scales_from_words, shell_tables)
+from kv_trace_provenance import cohort_manifest, prompt_layer_hashes, verified_layer
 from replay_kv_coded_value_scan import NORM_BYTES, TOLERANCE, VALUE_BUDGET, WIDTH, evaluate_group
 from replay_kv_coverage import BANDS, IDENTITY, group_rows
 from replay_kv_decoder_certificates import independent_dense
@@ -32,8 +34,8 @@ CALIBRATION_STRIDE = 128
 CHUNK = 8192
 
 
-def load_values(path, meta, *, attention=False):
-    with np.load(path, allow_pickle=False) as archive:
+def load_values(path, meta, hashes, *, attention=False):
+    with verified_layer(path, hashes) as archive:
         values, positions = archive["v"], archive["query_positions"]
         query = archive["q"] if attention else None
         keys = archive["k"] if attention else None
@@ -69,18 +71,18 @@ def experiments():
                     yield ShortChoice(codec, a, b, ratio, rotate)
 
 
-def calibration_sample(root, stride, prompt_filter, layer_filter):
+def calibration_sample(root, stride, prompt_filter, layer_filter, manifest):
     rows, budgets = [], []
     ids = []
     for folder, meta in prompts(root, "calibration"):
         if prompt_filter and meta["id"] not in prompt_filter:
             continue
         ids.append(meta["id"])
-        for path in sorted(folder.glob("layer_*.npz")):
-            layer = int(path.stem.split("_")[-1])
+        hashes = prompt_layer_hashes(folder, meta, manifest)
+        for layer, filename in enumerate(hashes):
             if layer_filter and layer not in layer_filter:
                 continue
-            words, positions, _, _ = load_values(path, meta)
+            words, positions, _, _ = load_values(folder / filename, meta, hashes)
             for group in range(2):
                 values = expand_bf16(words[:int(positions[-1]), group])
                 norms = prefix_norms(values)
@@ -95,8 +97,9 @@ def calibration_sample(root, stride, prompt_filter, layer_filter):
 
 def fit(args):
     codec = ShortCodec(args.native)
+    manifest = cohort_manifest(args.artifacts, "original")
     values, budgets, prompts_used = calibration_sample(
-        args.traces, args.stride, args.prompt, args.layer)
+        args.traces, args.stride, args.prompt, args.layer, manifest)
     original_rms, _ = row_features(values)
     row_norms = np.sqrt(WIDTH) * original_rms
     all_trials = defaultdict(list)
@@ -138,7 +141,7 @@ def dump(path, value):
 
 
 def self_check(codec):
-    """Audit both packed fallbacks, extrema, and independent finite-nearest paths."""
+    """Check packed fallbacks, extrema, and E8 searches against independent distances."""
     rng = np.random.default_rng(10)
     tiny, huge = 1, 0x7f7f
     extremes = np.array([
@@ -180,7 +183,7 @@ def self_check(codec):
         for factor, code in zip((choice.ratio, 1), packed_indices, strict=True):
             best = np.square(block - factor * half).sum(axis=1).min()
             if np.square(block - factor * half[code]).sum() > best + 2e-12:
-                raise ArithmeticError("the shell encoder missed a nearest codeword")
+                raise ArithmeticError("the shell encoder exceeded the independent distance check")
             block = block - factor * half[code]
 
     choice = ShortChoice("e8_box", .28, .08)
@@ -199,7 +202,28 @@ def self_check(codec):
                 states = min(states[0] + even, states[1] + odd), min(states[1] + even, states[0] + odd)
             distances.append(states[0])
         if np.square(block - decoded).sum() > min(distances) + 2e-12:
-            raise ArithmeticError("the arithmetic box encoder missed a nearest point")
+            raise ArithmeticError("the box encoder exceeded the independent distance check")
+
+    # The ordinary dense dot products lose a logit gap of 128 / sqrt(WIDTH).
+    # Both packed streams must pass the public audit after the exact-shift retry.
+    query = np.zeros((12, WIDTH), dtype=np.float32)
+    query[:6, :2] = (2.**60, 1.)
+    keys = np.zeros((2, 2, WIDTH), dtype=np.float32)
+    keys[:, 0, 0] = 2.**60
+    keys[0, 0, 1] = 128.
+    raw_q = (query.view(np.uint32) >> 16).astype(np.uint16)
+    raw_k = (keys.view(np.uint32) >> 16).astype(np.uint16)
+    values = np.zeros((2, WIDTH))
+    values[:, 0] = (1., -1.)
+    counts, norms, streams = replay_stream(
+        values[:1], np.array([1]), codec, {"box": ShortChoice("e8_box", 0., .5)},
+        {"box": defaultdict(int)}, defaultdict(float), True)
+    if counts["box"][0] != 1:
+        raise ArithmeticError("the exact-shift attention fixture failed the short-row gate")
+    for audit in audit_attention(raw_q, raw_k, values, 1, 0, norms, streams, directed=False).values():
+        if (not audit["exact_shift_retry"] or audit["binary64_dense_error"] <= TOLERANCE
+                or not 0. <= audit["observed_relative_error"] == audit["directed_error_upper"] < 1e-12):
+            raise ArithmeticError("the exact-shift attention fixture failed the directed audit")
 
 
 def stream_starts(short, fallback_size):
@@ -272,24 +296,34 @@ def ledger_row(identity, accepted, projected):
 def audit_attention(raw_q, raw_k, values, position, group, norms, streams, *, directed):
     query = expand_bf16(raw_q[group * 6:(group + 1) * 6])
     keys = expand_bf16(raw_k[:position + 1, group])
-    local = values[position]
-    result = evaluate_group(query, keys, local, streams, norms[:, position])
-    dense = independent_dense(query, keys, values[:position + 1])
-    reference = dense_reference_bounds(query, keys, values[:position + 1]) if directed else None
-    cap = norm_bounds(values[:position + 1])[0].max()
+    raw_values = values[:position + 1]
+    result = evaluate_group(query, keys, raw_values[-1], streams, norms[:, position])
+    dense = independent_dense(query, keys, raw_values)
+    cap = norm_bounds(raw_values)[0].max()
+
+    @cache
+    def exact_reference():
+        return dense_reference_bounds(query, keys, raw_values)
+
     audits = {}
     for name, (decoded, numeric, retry) in result.items():
         if decoded is None or not np.all(np.isfinite(decoded)):
             raise ArithmeticError(f"could not certify measured attention for {name}")
-        observed = float(np.linalg.norm(decoded - dense, axis=1).max() / cap) if cap else 0.
-        if observed > TOLERANCE:
-            raise ArithmeticError(f"observed attention error exceeded tolerance for {name}")
-        audits[name] = {"observed_relative_error": observed, "arithmetic_bound": numeric, "exact_shift_retry": retry}
-        if reference is not None:
-            upper = float(reference_error_bounds(decoded, reference)[1].max())
-            if upper > up(up(VALUE_BUDGET) + numeric):
-                raise ArithmeticError(f"directed reference exceeds the certificate for {name}")
-            audits[name]["directed_error_upper"] = upper
+        error = (np.linalg.norm(decoded - dense, axis=1) / cap if cap
+                 else np.where(np.any(decoded != 0., axis=1), np.inf, 0.))
+        limit = min(down(TOLERANCE), up(up(VALUE_BUDGET) + numeric)) if cap else 0.
+        mismatch = not np.all((0. <= error) & (error <= limit))
+        audit = {"observed_relative_error": float(error.max()), "arithmetic_bound": numeric, "exact_shift_retry": retry}
+        if directed or retry or mismatch:
+            upper = reference_error_bounds(decoded, exact_reference())[1]
+            if not np.all((0. <= upper) & (upper <= limit)):
+                raise ArithmeticError(f"directed reference exceeds the certificate or tolerance for {name}")
+            audit["directed_error_upper"] = float(upper.max())
+            if retry or mismatch:
+                # A large common logit offset can erase gaps in the binary64 diagnostic.
+                audit["binary64_dense_error"] = audit["observed_relative_error"]
+                audit["observed_relative_error"] = audit["directed_error_upper"]
+        audits[name] = audit
     return audits
 
 
@@ -396,7 +430,7 @@ def prefix_stats(panel, name):
 
 
 def replay_prompt(job, codec, choices, ledgers, audit_per_prompt, directed):
-    cohort, meta, paths = job
+    cohort, meta, paths, hashes = job
     prompt = meta["id"]
     workload = meta["workload"]
     rows = {}
@@ -410,7 +444,7 @@ def replay_prompt(job, codec, choices, ledgers, audit_per_prompt, directed):
         layer = int(path.stem.split("_")[-1])
         inspect_layer = any(8 * layer_index + slot in sample for slot in range(8))
         begin = perf_counter()
-        raw_values, positions, raw_q, raw_k = load_values(path, meta, attention=inspect_layer)
+        raw_values, positions, raw_q, raw_k = load_values(path, meta, hashes, attention=inspect_layer)
         timers["trace_load"] += perf_counter() - begin
         last = int(positions[-1])
         for group in range(2):
@@ -445,16 +479,18 @@ def replay(args):
     rows, appended, audits, jobs = {}, {}, {}, []
     timers = defaultdict(float)
     for cohort, traces in zip(COHORTS, (args.original, args.follow_up), strict=True):
+        manifest = cohort_manifest(args.artifacts, cohort)
         for folder, meta in prompts(traces, "evaluation"):
             prompt = meta["id"]
             if args.prompt and prompt not in args.prompt:
                 continue
             if prompt in fitted["prompt_ids"]:
                 raise ValueError(f"calibration overlaps evaluation at {prompt}")
-            paths = sorted(folder.glob("layer_*.npz"))
-            paths = [path for path in paths if not args.layer or int(path.stem.split("_")[-1]) in args.layer]
+            hashes = prompt_layer_hashes(folder, meta, manifest)
+            paths = [folder / filename for layer, filename in enumerate(hashes)
+                     if not args.layer or layer in args.layer]
             if paths:
-                jobs.append((cohort, meta, paths))
+                jobs.append((cohort, meta, paths, hashes))
     with ThreadPoolExecutor(max_workers=args.workers) as workers:
         pending = {
             workers.submit(replay_prompt, job, codec, choices, ledgers, args.audit_per_prompt, args.audit_directed): job[:2]
@@ -516,13 +552,13 @@ def command_line():
     evaluate.add_argument("calibration", type=Path)
     evaluate.add_argument("output", type=Path)
     evaluate.add_argument("summary", type=Path)
-    evaluate.add_argument("--artifacts", type=Path, default=Path("artifacts"))
     evaluate.add_argument("--choice", action="append")
     evaluate.add_argument("--audit-per-prompt", type=int, default=1)
     evaluate.add_argument("--audit-directed", action="store_true")
     evaluate.add_argument("--timings", type=Path)
     evaluate.add_argument("--workers", type=int, default=1)
     for sub in (fit_parser, evaluate):
+        sub.add_argument("--artifacts", type=Path, default=Path("artifacts"))
         sub.add_argument("--native", type=Path, required=True)
         sub.add_argument("--prompt", action="append")
         sub.add_argument("--layer", type=int, action="append")

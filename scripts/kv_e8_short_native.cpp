@@ -56,6 +56,7 @@ Nearest nearest_parity(const double* block, int coset, int lower, int upper) {
 uint32_t box_word(const double* block) {
     const auto integer = nearest_parity(block, 0, -8, 7);
     const auto half = nearest_parity(block, 1, -8, 7);
+    // Binary64 distances can tie even when the exact distances differ.
     const int coset = half.error < integer.error;
     const auto& point = coset ? half.coordinates : integer.coordinates;
     uint32_t word = uint32_t(coset) << 31;
@@ -82,8 +83,8 @@ int shell_index(const Point& doubled, int coset, const int32_t* arrangement) {
 }
 
 int shell_word(const double* block, const int32_t* arrangement, const int8_t* patterns, int pattern_count) {
-    // All table points have coordinate magnitude at most 3. Values farther
-    // out fall through to the exact finite search if the wider box misses.
+    // The wider parity box covers every table point. If its binary64 winner
+    // is absent from the table, scan the magnitude orbits.
     const auto integer = nearest_parity(block, 0, -5, 5);
     const auto half = nearest_parity(block, 1, -5, 5);
     const int coset = half.error < integer.error;

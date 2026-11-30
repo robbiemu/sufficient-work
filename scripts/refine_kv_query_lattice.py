@@ -10,6 +10,7 @@ import json
 from decimal import Context, Decimal
 from itertools import groupby
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import scipy
@@ -19,13 +20,15 @@ from kv_cert_intervals import down, exp_bounds, norm_bounds, scores, sum_bounds,
 from kv_cert_reference import dense_reference_bounds, reference_error_bounds
 from replay_kv_decoder_certificates import bound_retained, reduction_slack, widen_positive
 from replay_kv_decoder_headroom import expand_bf16
-from replay_kv_query_lattice import HULL_CUTOFF, box_width, quantiles, tilt_radius_upper, unsigned_difference
+from replay_kv_query_lattice import (
+    HULL_CUTOFF, PRIMARY_STATE_BYTES, VERTEX_STATE, box_width, quantiles,
+    read_primary_rows, replay_layer, summarize_group, tilt_radius_upper, unsigned_difference,
+)
 from replay_kv_region_index import calibration_libraries, phase_templates
 
 
 PAGE = 128
 CALCULUS = Context(prec=80)
-VERTEX_STATE = (128 + 3) * 8
 EDGE_STATE = 3 * 8
 
 
@@ -290,10 +293,9 @@ def panel(rows, records):
         p = int(row["position"])
         dense = 512 * p
         x = records.get(key(row), {})
-        read = 49152 + 512
+        read = 49152 + 512 + int(row["state_attempted"]) * PRIMARY_STATE_BYTES
         if int(row["served"]):
             primary_hits += 1
-            read += 6 * VERTEX_STATE + 16
         else:
             # Each prefix's fixed 158 probes are fetched for the hull witness.
             # A later scan or fallback rereads any overlapping addresses.
@@ -314,6 +316,7 @@ def panel(rows, records):
         if x.get("new_hit"):
             new_ratios.append(read / dense)
     return dict(groups=len(rows), hull_survivors=len(selected), primary_hits=primary_hits,
+                primary_state_attempts=sum(int(r["state_attempted"]) for r in rows),
                 possible_individual_vertices=len(feasible_vertices),
                 support_scans=sum(x["support_bytes"] > 0 for x in selected),
                 state_reads=sum(x["state_bytes"] > 0 for x in selected),
@@ -346,9 +349,50 @@ def replay(args, rows, expected_prompts):
             writer.writerows(summaries)
 
 
+def self_test():
+    # Identical queries and anchors give width zero. After the first zero
+    # key the fixed-shift exponent exceeds binary64 range at a later key.
+    p = 2049
+    query = np.zeros((1, 6, 128))
+    query[:, :, 0] = 1.
+    bank = np.repeat(query.transpose(1, 0, 2), 32, axis=1)
+    keys = np.zeros((p + 1, 1, 128))
+    keys[1, 0, 0] = 8192.
+    values = np.ones_like(keys)
+    meta = dict(id="synthetic", workload="overflow", query_positions=[p])
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        np.savez(folder / "layer_00.npz", q=bits(query), k=bits(keys), v=bits(values),
+                 query_positions=[p])
+        row, = replay_layer(folder, meta, 0, bank, False)
+        assert row["bank32_box_width_max"] == 0.
+        assert (row["bank32_vertex"], row["state_attempted"], row["served"]) == (6, 1, 0)
+        row = dict(cohort="synthetic", **row)
+        ledger = folder / "primary.csv"
+        with ledger.open("w", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(row))
+            writer.writeheader()
+            writer.writerow(row)
+        rows = list(read_primary_rows(ledger))
+        refined, = detail(folder, 0, bank, rows)
+    historical = p * 512
+    state_and_norm = 6 * 1048 + 16
+    cold = historical + 49152 + 512 + state_and_norm
+    primary = summarize_group(rows)
+    assert primary["cold_bytes_over_dense"]["p95"] == cold / historical
+    assert primary["resident_directions_bytes_over_dense"]["p95"] == (cold - 49152) / historical
+    # The refinement also reaches its state read and dense fallback.
+    assert refined["new_hit"] == 0 and refined["state_bytes"] == 25744
+    combined_cost = cold + 158 * 256 + (p // 128) * 17408 + (p % 128) * 256 + 25744
+    combined = panel(rows, {key(refined): refined})
+    assert combined["cold_bytes_over_dense"]["p95"] == combined_cost / historical
+    print(f"overflow fallback: {cold} primary bytes, {combined_cost} combined bytes")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
+    modes.add_parser("self-test")
     run = modes.add_parser("run")
     for name in ("original", "follow_up"):
         run.add_argument(name, type=Path)
@@ -357,8 +401,10 @@ def main():
         for name in ("primary", "detail", "summary"):
             mode.add_argument(name, type=Path)
     args = parser.parse_args()
-    with gzip.open(args.primary, "rt") as handle:
-        rows = list(csv.DictReader(handle))
+    if args.mode == "self-test":
+        self_test()
+        return
+    rows = list(read_primary_rows(args.primary))
     manifest = json.loads(Path("artifacts/kv_decoder_trace_manifest_16k.json").read_text())
     prompts = sorted(p["id"] for p in manifest["prompts"] if p["split"] == "calibration")
     if args.mode == "run":

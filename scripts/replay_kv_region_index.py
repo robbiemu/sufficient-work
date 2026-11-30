@@ -373,7 +373,7 @@ def center_output(open_output, missing, retained_error, value_lo):
     return output, error
 
 
-def output_check(tokens, weight, values, value_lo, value_hi, unseen, *, center=False):
+def output_bounds_by_head(tokens, weight, values, value_lo, value_hi, unseen, *, center=False):
     lo, hi = (w[:, tokens] for w in weight)
     den = lo.sum(axis=1)
     zlo = positive_sum_bounds(lo)[0]
@@ -387,7 +387,7 @@ def output_check(tokens, weight, values, value_lo, value_hi, unseen, *, center=F
     if not np.all(np.isfinite(missing) & (missing >= 0.) & (safe_product(cap_denominator, missing) <= 1.)):
         return None
     if value_lo == value_hi == 0.:
-        return np.zeros((len(lo), values.shape[-1])), float(missing.max()), 0.
+        return np.zeros((len(lo), values.shape[-1])), missing, np.zeros_like(missing)
     if not 0. < value_lo <= value_hi or not np.isfinite(value_hi):
         return None
     # A product of positive lower endpoints can round to zero. Rounding
@@ -414,6 +414,15 @@ def output_check(tokens, weight, values, value_lo, value_hi, unseen, *, center=F
     if (not np.all(np.isfinite(output)) or
             not np.all(np.isfinite(error) & (error >= 0.) & (safe_product(20., error) <= 1.))):
         return None
+    return output, missing, error
+
+
+def output_check(tokens, weight, values, value_lo, value_hi, unseen, *, center=False):
+    """Check a frontier and return the group maxima used in replay records."""
+    result = output_bounds_by_head(tokens, weight, values, value_lo, value_hi, unseen, center=center)
+    if result is None:
+        return None
+    output, missing, error = result
     return output, float(missing.max()), float(error.max())
 
 
@@ -485,7 +494,7 @@ def serve_tree(tree, query, keys, values, interval, caps, use_profile):
 
     def accept(opened, unseen):
         ids = tree.base.members[np.asarray(opened, dtype=int)].ravel()
-        return output_check(np.r_[ids, tail], weight, values, *caps[:2], unseen)
+        return output_bounds_by_head(np.r_[ids, tail], weight, values, *caps[:2], unseen)
 
     selected, visits, result = traverse(tree, upper, raw_lo, held, accept)
     used = tree.base.members[np.asarray(selected, dtype=int)].ravel()
@@ -597,7 +606,7 @@ def staged_retrieval(index, query, keys, values, interval, caps, slot, warm_mass
     for c in cuts:
         used = index.members[np.r_[warm,cold[probe[:c]]]].ravel()
         kept = np.r_[used,tail]
-        result = output_check(kept, weight, values, *caps[:2], unseen[c], center=center_return)
+        result = output_bounds_by_head(kept, weight, values, *caps[:2], unseen[c], center=center_return)
         if result is not None:
             break
     # Inflation after the proposed raw leaves and the incomplete tail are read.
@@ -612,6 +621,36 @@ def staged_retrieval(index, query, keys, values, interval, caps, slot, warm_mass
              "warm_leaves":len(warm),"rich_leaves":len(cold),"library_bytes":heads*len(slots)*d*2,
              "head_log10_kappa_after_warm": [float(x) if np.isfinite(x) else None for x in logs]}
     return result,used,kept,required,ambiguous,residuals,stats
+
+
+def directed_missing_bounds(query, keys, observed, limits, multiplier, weights):
+    if not np.all(np.isfinite(limits) & (0. <= limits)):
+        raise ArithmeticError("missed-mass bounds must be finite and nonnegative")
+    if observed.all():
+        return np.zeros(len(query))
+    # Positive softmax weights put positive mass on a nonempty omitted set.
+    if np.any(limits == 0.):
+        raise ArithmeticError("invalid missed-mass bound for a nonempty omitted set")
+    # The archived reference uses 100 fractional bits. If its upper endpoint
+    # straddles a head's limit, refine once. Allow for one quantum per token
+    # and 64 significant bits at the smallest positive binary64 limit.
+    refined_bits = max(160, len(keys).bit_length() + 64 - int(np.frexp(limits.min())[1]))
+    dots = None
+    for bits in (100, refined_bits):
+        if weights is None:
+            if dots is None:
+                dots = _integer_dots(query, keys)
+            weights = _mass_integers(dots, keys.shape[1], bits)
+        low, high = weights
+        missing = high[:, ~observed].sum(axis=1)
+        retained = low[:, observed].sum(axis=1)
+        if np.all((0 <= missing) & (0 < retained) & (multiplier * missing <= retained)):
+            upper = np.array([_fraction_float(int(u), int(u + z), True) for u, z in zip(missing, retained)])
+            if np.all(np.isfinite(upper) & (0. <= upper) & (upper <= limits)):
+                return upper
+        weights = None
+    raise ArithmeticError(
+        f"directed missed-mass audit could not verify each head's bound and policy cap at {refined_bits} bits")
 
 
 def served(query, keys, values, index, score_interval, caps, dense, audit_mass, *,
@@ -653,7 +692,7 @@ def served(query, keys, values, index, score_interval, caps, dense, audit_mass, 
         for cut in cuts:
             used = index.members[ref_order[:cut]].ravel()
             kept = np.r_[used, np.arange(indexed, history+1)]
-            result = output_check(kept, weight, values, *caps[:2], tails[cut])
+            result = output_bounds_by_head(kept, weight, values, *caps[:2], tails[cut])
             if result is not None:
                 break
     elif tree is not None and leaves:
@@ -672,26 +711,45 @@ def served(query, keys, values, index, score_interval, caps, dense, audit_mass, 
         used = index.members.ravel()
         kept = np.arange(history+1)
         weight = exp_bounds(*scores_shifted_exact(query, keys))
-        result = output_check(kept, weight, values, *caps[:2], np.zeros(len(query)), center=center_return)
+        result = output_bounds_by_head(kept, weight, values, *caps[:2], np.zeros(len(query)), center=center_return)
         if result is None:
             if reference is None:
                 reference = dense_reference_bounds(query, keys, values)
             point = (reference.lower + reference.upper) * 0.5
-            residual = reference_error_bounds(point, reference)[1].max()
-            if not np.isfinite(residual) or residual < 0. or safe_product(20., residual) > 1.:
+            residual = reference_error_bounds(point, reference)[1]
+            if not np.all(np.isfinite(residual) & (residual >= 0.) & (safe_product(20., residual) <= 1.)):
                 raise ArithmeticError("dense reference failed to resolve the output tolerance")
-            result = point, 0., float(residual)
+            result = point, np.zeros(len(query)), residual
         recovered = True
     out, certified_missing, certified_error = result
     observed = np.zeros(history+1, dtype=bool)
     observed[kept] = True
     count = len(kept)-1
-    omitted = float(audit_mass[:, ~observed].sum(axis=1).max())
-    value_peak = caps[2]
-    err = np.linalg.norm(out-dense, axis=1).max()
-    err = float(err/value_peak) if value_peak else float(err)
-    if not (0. <= omitted <= certified_missing + 1e-12 and 0. <= err <= certified_error + 1e-12):
-        raise ArithmeticError(f"independent dense audit exceeds certificate {(omitted,err,certified_missing,certified_error)}")
+    omitted = audit_mass[:, ~observed].sum(axis=1)
+    error = np.linalg.norm(out-dense, axis=1)
+    if caps[2]:
+        error = error / caps[2]
+    # Ordinary dense logits can lose differences that exact shifting retains.
+    # Audit each head before reducing either diagnostic to a group maximum.
+    use_directed = recovered or not np.all(
+        np.isfinite(error) & (0. <= error) & (error <= certified_error + 1e-12)
+        & np.isfinite(omitted) & (0. <= omitted) & (omitted <= certified_missing + 1e-12))
+    checks = {}
+    if use_directed or reference is not None:
+        if reference is None:
+            reference = dense_reference_bounds(query, keys, values)
+        upper = reference_error_bounds(out, reference)[1]
+        if not np.all(np.isfinite(upper) & (0. <= upper) & (upper <= certified_error)):
+            raise ArithmeticError("directed dense output audit exceeds its bound")
+        checks["independent_directed_output_error_upper"] = float(upper.max())
+        if use_directed:
+            error = upper
+    if use_directed or reference_weights is not None:
+        upper = directed_missing_bounds(query, keys, observed, certified_missing,
+                                       19 if center_return else 39, reference_weights)
+        checks["independent_directed_missing_upper"] = float(upper.max())
+        if use_directed:
+            omitted = upper
     if floor is not None and count < floor:
         raise ArithmeticError("any-order floor exceeds a witnessed policy")
     direct = recovered and not usable
@@ -714,36 +772,17 @@ def served(query, keys, values, index, score_interval, caps, dense, audit_mass, 
         "offset_bytes": offsets, "raw_key_bytes": count*2*width,
         "key_bytes": meta + count*2*width, "value_bytes": count*2*values.shape[1],
         "value_norm_bytes": 8, "dense_completion": count == history,
-        "numerical_fallback": recovered, "actual_missing": omitted,
-        "certified_missing": certified_missing, "actual_output_error": err,
-        "certified_output_error": certified_error, "necessary_keys": floor,
+        "numerical_fallback": recovered, "actual_missing": float(omitted.max()),
+        "certified_missing": float(certified_missing.max()), "actual_output_error": float(error.max()),
+        "certified_output_error": float(certified_error.max()), "necessary_keys": floor,
         "ambiguous_leaf_head_enclosures": ambiguous_enclosures,
         "head_log10_kappa": log_k,
         "frontier_head_log10_kappa": frontier_kappas,
         "query_residual_over_norm": residuals,
         "persistent_header_bytes": stored_regions*(2*width+4) + profile_capacity,
         "persistent_map_bytes": 0 if chronological else 2*indexed,
-        "staged": staged_stats,
+        "staged": staged_stats, **checks,
     }
-    if reference is not None:
-        upper = float(reference_error_bounds(out, reference)[1].max())
-        if (not np.isfinite(upper) or upper < 0. or safe_product(20., upper) > 1.
-                or (center_return and upper > certified_error)):
-            raise ArithmeticError("directed dense output audit exceeds its bound")
-        item["independent_directed_output_error_upper"] = upper
-    if reference_weights is not None:
-        low,high = reference_weights
-        missing = high[:,~observed].sum(axis=1)
-        retained = low[:,observed].sum(axis=1)
-        if np.any((19 if center_return else 39) * missing > retained):
-            raise ArithmeticError("independent exact-integer missed-mass audit exceeds the policy cap")
-        if center_return:
-            upper = max(_fraction_float(int(u), int(u + z), True) for u, z in zip(missing, retained))
-            if upper > certified_missing:
-                raise ArithmeticError("directed missed-mass audit exceeds the reported bound")
-        else:
-            upper = float(up(max(int(u)/(int(u)+int(z)) for u,z in zip(missing,retained))))
-        item["independent_directed_missing_upper"] = upper
     return item
 
 
