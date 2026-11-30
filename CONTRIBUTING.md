@@ -43,7 +43,11 @@ For a correction, create a new UUID with the same kind and scope, add `supersede
 
 ## Map and editorial review
 
+Short labels such as `K4a` appear next to question titles in the map, diagram, and question pages. To assign one, add the original question UUID and an unused label to `short_labels` in the catalog. Start the label with a capital letter and use only letters and digits. Keep the label assigned when the title or display order changes. Use the page's Question ID for record headers and `new_record.rb`.
+
 The [catalog](catalog/investigation.json) seeds R. Question records extend the tree. Each entry in the optional `featured` list names a `question` ID and sets its `label` to `Primary candidate` or `Exploratory`. Entries appear in list order ahead of other siblings. To propose a cross-link, add an entry under `links` with `origin` and `target` question IDs, a `relation`, a `reason` explaining the relevance, and `source` pointing to the supporting evidence. The generated pages show the explanation at both endpoints.
+
+A featured main question can include `branch_context` with its original `framing`, a literature `label` and `summary`, and primary `sources` with a `citation` and `source` for each. Describe how the cited question connects to the branch's framing. Give a subquestion its own title and settlement criterion. Its page links back to the main branch for the original framing and sources.
 
 A maintainer adopts an editorial decision by recording its ID under the question in `decisions` in the catalog. Before resolving a question, the maintainer checks that the result meets the stated criterion and that someone outside the result's author group has reviewed the same result against that criterion. If cited records or the question criterion are corrected, the map flags the resolution for fresh review.
 
