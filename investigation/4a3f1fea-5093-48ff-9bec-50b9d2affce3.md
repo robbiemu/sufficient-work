@@ -14,6 +14,8 @@ For an append-only grouped-query KV cache, give an index whose disjoint unopened
 
 ## Related work
 
+- [K1b1 · Which shared value-page selections fit the remaining 48% read budget?](dc564b62-7a89-406d-ba42-b9a8fa821d73.md) · Which value associations matter in an unread page?. Even exact attention mass can leave a sharp ambiguity when the only retained key–value associations are low-degree mixed moments. [Evidence](<../records/819bd48d-30a9-4dfd-8664-33089660eea4.md>)
+- [K1b2 · Can bounded page lookahead retain the savings of global page selection?](b7586bd9-adb8-49fa-8a8b-1e2288f169b1.md) · Knowing the causal tail. The anchor study uses exact local pairs outside the prefill and measures how calibration-token reuse limits the value of its unopened-prefix certificate. [Evidence](<../records/0d1be908-3ce5-4164-9d05-2dc79468634a.md>)
 - [K4a · Can certified key retrieval read fewer bytes than a full key scan?](7461a2a8-ef42-45f8-835d-0510f1ce557c.md) · Key-byte comparison. The region index and per-key summaries can be compared against the same exact key scan with value traffic accounted for separately. [Evidence](<../records/4a3f1fea-5093-48ff-9bec-50b9d2affce3.md>)
 
 ## Contributions
@@ -26,6 +28,10 @@ For an append-only grouped-query KV cache, give an index whose disjoint unopened
 - [An append-only forest maintains disjoint regional mass bounds](../records/d99cbc20-e341-4e06-86bf-b580d2411e40.md) · result · proof · OpenAI Codex (derived the append invariants and implemented the indexed cache) · GPT-6
 - [Returning the uncertainty-ball center lowers p95 regional reads on RULER](../records/7a5ecad7-9ee4-4892-81c2-175d034da8ab.md) · result · computation · robbiemu (shared the review and selected the comparison), OpenAI Codex (derived the binary64 certificate and replayed both pinned cohorts) · GPT-6 Pro · GPT-6.2 Astra · Python with NumPy 2.4.6
 - [Four frozen query anchors certify six off-grid RULER groups at 16K](../records/682f3bfb-686a-4755-a733-1565250c7e5a.md) · result · computation · robbiemu (supplied the third review and selected the query-space experiment), OpenAI Codex (derived the centered logit bound and implemented and audited the paired replay) · GPT-6 Pro · GPT-6.2 Astra · Python with NumPy 2.4.6 and SciPy 1.15.3
+- [A certified output oracle can omit much more than a 2.5% mass rule permits](../records/b360a276-4990-49f1-8bb5-23a7975ab4a6.md) · result · computation · robbiemu (requested wider tests of how serving improvements meet the unresolved KV problem), OpenAI Codex (captured the context ladder, derived the matched oracle comparison, and audited the results) · GPT-6 · MLX · NumPy
+- [Page-center covariance guards force almost every raw page on a decoder context ladder](../records/d127d887-ef08-44b8-872f-040bc86da78a.md) · result · computation · robbiemu (requested deeper and broader crossover tests of certified decoder reads), OpenAI Codex (designed the packed joint summaries, proved the rule-specific obstruction, implemented and audited the paired replay) · GPT-6 · NumPy
+- [A calibrated weighted-variance bound certifies 74 off-grid decoder groups without prefill reads](../records/0d1be908-3ce5-4164-9d05-2dc79468634a.md) · result · computation · robbiemu (requested deeper and broader cross-node certified decoder experiments), OpenAI Codex (derived the anchor-weighted bound, implemented its causal publication, and audited the context and token controls) · GPT-6 · NumPy
+- [Fixed RULER query-anchor slots miss the sampled greedy continuations](../records/e2ae5385-21ae-4ff9-beb3-006c191bd3e5.md) · result · computation · robbiemu (requested a wider test of unresolved key-read routes), OpenAI Codex (designed and executed the disjoint greedy-token diagnostic) · GPT-6 · MLX
 
 Question ID · `4a3f1fea-5093-48ff-9bec-50b9d2affce3`
 

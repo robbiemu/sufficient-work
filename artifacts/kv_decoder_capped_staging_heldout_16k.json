@@ -1,0 +1,822 @@
+{
+  "budget": 44,
+  "groups": 7168,
+  "input_sha256": "46e6a53b5780855d37d41d0447c307a67167c8951c1fbcae2a1973cd64db2e69",
+  "old_misses": {
+    "mixed-full-f32": {
+      "44": {
+        "logical": 893,
+        "old_misses_in_panel": 962,
+        "padded": 893
+      },
+      "46": {
+        "logical": 452,
+        "old_misses_in_panel": 473,
+        "padded": 447
+      },
+      "48": {
+        "logical": 31,
+        "old_misses_in_panel": 35,
+        "padded": 31
+      }
+    },
+    "mixed32-f32": {
+      "44": {
+        "logical": 619,
+        "old_misses_in_panel": 962,
+        "padded": 619
+      },
+      "46": {
+        "logical": 315,
+        "old_misses_in_panel": 473,
+        "padded": 315
+      },
+      "48": {
+        "logical": 10,
+        "old_misses_in_panel": 35,
+        "padded": 10
+      }
+    },
+    "mixed64-f16": {
+      "44": {
+        "logical": 879,
+        "old_misses_in_panel": 962,
+        "padded": 879
+      },
+      "46": {
+        "logical": 436,
+        "old_misses_in_panel": 473,
+        "padded": 435
+      },
+      "48": {
+        "logical": 23,
+        "old_misses_in_panel": 35,
+        "padded": 23
+      }
+    },
+    "mixed64-f16-tags": {
+      "44": {
+        "logical": 916,
+        "old_misses_in_panel": 962,
+        "padded": 916
+      },
+      "46": {
+        "logical": 452,
+        "old_misses_in_panel": 473,
+        "padded": 452
+      },
+      "48": {
+        "logical": 28,
+        "old_misses_in_panel": 35,
+        "padded": 28
+      }
+    },
+    "ordinary-full": {
+      "44": {
+        "logical": 797,
+        "old_misses_in_panel": 962,
+        "padded": 797
+      },
+      "46": {
+        "logical": 431,
+        "old_misses_in_panel": 473,
+        "padded": 428
+      },
+      "48": {
+        "logical": 28,
+        "old_misses_in_panel": 35,
+        "padded": 28
+      }
+    }
+  },
+  "panels": {
+    "16384/pg19": {
+      "mixed-full-f32": {
+        "cold_bin_records": 0,
+        "covers_logical": {
+          "44": 3502,
+          "46": 3556,
+          "48": 3576
+        },
+        "covers_padded": {
+          "44": 3502,
+          "46": 3551,
+          "48": 3576
+        },
+        "fallback_counts": {},
+        "first_value_pass_certified": 3502,
+        "groups": 3584,
+        "independent_directed_groups": 32,
+        "max_binary64_observed": 0.03294585994777532,
+        "max_independent_directed": 0.02805765315791003,
+        "max_output_upper": 0.04999823985665193,
+        "max_query_explicit_state_bytes": 3070598,
+        "minimum_cold_records_for_own_mask": 0,
+        "original_44_percent_misses": 746,
+        "original_44_percent_misses_recovered": {
+          "logical": 677,
+          "padded": 677
+        },
+        "p50_padded": 0.4215874758951177,
+        "p50_query_cpu_seconds": 0.43031599999994796,
+        "p95_cache_write_bytes": 2162688,
+        "p95_eighth_plane_prefetches": 0,
+        "p95_eighth_plane_reads": 0,
+        "p95_logical": 0.43947744072684,
+        "p95_padded": 0.43992188930249587,
+        "p95_query_explicit_state_bytes": 3070598,
+        "p95_value_records_reopened": 0,
+        "p99_padded": 0.4598767315555013,
+        "policy": {
+          "bin_bits": 8,
+          "budget": 44,
+          "fraction_allowed_eighth_plane_prepromotions": null,
+          "initial_eviction_order": "peak",
+          "key_packing": "mixed_rank",
+          "mass_significand": "f32",
+          "maximum_cached_key_records": 32768
+        },
+        "queries_with_cold_bin_records": 0,
+        "tag_stream": false
+      },
+      "mixed32-f32": {
+        "cold_bin_records": 9051,
+        "covers_logical": {
+          "44": 3287,
+          "46": 3345,
+          "48": 3394
+        },
+        "covers_padded": {
+          "44": 3287,
+          "46": 3345,
+          "48": 3394
+        },
+        "fallback_counts": {},
+        "first_value_pass_certified": 3287,
+        "groups": 3584,
+        "independent_directed_groups": 32,
+        "max_binary64_observed": 0.03294585994777532,
+        "max_independent_directed": 0.02805765315791003,
+        "max_output_upper": 0.049992652767771824,
+        "max_query_explicit_state_bytes": 1448582,
+        "minimum_cold_records_for_own_mask": 8559,
+        "original_44_percent_misses": 746,
+        "original_44_percent_misses_recovered": {
+          "logical": 502,
+          "padded": 502
+        },
+        "p50_padded": 0.42158986878242294,
+        "p50_query_cpu_seconds": 0.4326175000001058,
+        "p95_cache_write_bytes": 1926144,
+        "p95_eighth_plane_prefetches": 0,
+        "p95_eighth_plane_reads": 0,
+        "p95_logical": 0.4819854764266097,
+        "p95_padded": 0.48240768996032957,
+        "p95_query_explicit_state_bytes": 1448582,
+        "p95_value_records_reopened": 12,
+        "p99_padded": 0.5425642277415024,
+        "policy": {
+          "bin_bits": 8,
+          "budget": 44,
+          "fraction_allowed_eighth_plane_prepromotions": null,
+          "initial_eviction_order": "peak",
+          "key_packing": "mixed_rank",
+          "mass_significand": "f32",
+          "maximum_cached_key_records": 32
+        },
+        "queries_with_cold_bin_records": 1270,
+        "tag_stream": false
+      },
+      "mixed64-f16": {
+        "cold_bin_records": 526,
+        "covers_logical": {
+          "44": 3489,
+          "46": 3536,
+          "48": 3561
+        },
+        "covers_padded": {
+          "44": 3489,
+          "46": 3535,
+          "48": 3561
+        },
+        "fallback_counts": {},
+        "first_value_pass_certified": 3489,
+        "groups": 3584,
+        "independent_directed_groups": 32,
+        "max_binary64_observed": 0.032945745902001965,
+        "max_independent_directed": 0.028059308353120493,
+        "max_output_upper": 0.049994262586340314,
+        "max_query_explicit_state_bytes": 1595942,
+        "minimum_cold_records_for_own_mask": 257,
+        "original_44_percent_misses": 746,
+        "original_44_percent_misses_recovered": {
+          "logical": 666,
+          "padded": 666
+        },
+        "p50_padded": 0.42163564235581324,
+        "p50_query_cpu_seconds": 0.43507500000001187,
+        "p95_cache_write_bytes": 2162688,
+        "p95_eighth_plane_prefetches": 0,
+        "p95_eighth_plane_reads": 0,
+        "p95_logical": 0.43947994217977665,
+        "p95_padded": 0.43992188930249587,
+        "p95_query_explicit_state_bytes": 1595942,
+        "p95_value_records_reopened": 0,
+        "p99_padded": 0.4686165018918589,
+        "policy": {
+          "bin_bits": 8,
+          "budget": 44,
+          "fraction_allowed_eighth_plane_prepromotions": null,
+          "initial_eviction_order": "peak",
+          "key_packing": "mixed_rank",
+          "mass_significand": "f16",
+          "maximum_cached_key_records": 64
+        },
+        "queries_with_cold_bin_records": 69,
+        "tag_stream": false
+      },
+      "mixed64-f16-tags": {
+        "cold_bin_records": 276,
+        "covers_logical": {
+          "44": 3529,
+          "46": 3557,
+          "48": 3571
+        },
+        "covers_padded": {
+          "44": 3529,
+          "46": 3557,
+          "48": 3571
+        },
+        "fallback_counts": {},
+        "first_value_pass_certified": 3529,
+        "groups": 3584,
+        "independent_directed_groups": 32,
+        "max_binary64_observed": 0.032945745902001965,
+        "max_independent_directed": 0.028059308353120493,
+        "max_output_upper": 0.049995399802461676,
+        "max_query_explicit_state_bytes": 1600039,
+        "minimum_cold_records_for_own_mask": 124,
+        "original_44_percent_misses": 746,
+        "original_44_percent_misses_recovered": {
+          "logical": 700,
+          "padded": 700
+        },
+        "p50_padded": 0.42128230942652506,
+        "p50_query_cpu_seconds": 0.439217499999927,
+        "p95_cache_write_bytes": 2162688,
+        "p95_eighth_plane_prefetches": 0,
+        "p95_eighth_plane_reads": 0,
+        "p95_logical": 0.43939531202319193,
+        "p95_padded": 0.43985719516660565,
+        "p95_query_explicit_state_bytes": 1600039,
+        "p95_value_records_reopened": 0,
+        "p99_padded": 0.45366471378005613,
+        "policy": {
+          "bin_bits": 8,
+          "budget": 44,
+          "fraction_allowed_eighth_plane_prepromotions": null,
+          "initial_eviction_order": "peak",
+          "key_packing": "mixed_rank",
+          "mass_significand": "f16",
+          "maximum_cached_key_records": 64
+        },
+        "queries_with_cold_bin_records": 40,
+        "tag_stream": true
+      },
+      "ordinary-full": {
+        "cold_bin_records": 0,
+        "covers_logical": {
+          "44": 3458,
+          "46": 3530,
+          "48": 3571
+        },
+        "covers_padded": {
+          "44": 3458,
+          "46": 3527,
+          "48": 3571
+        },
+        "fallback_counts": {},
+        "first_value_pass_certified": 3458,
+        "groups": 3584,
+        "independent_directed_groups": 32,
+        "max_binary64_observed": 0.03294585997464915,
+        "max_independent_directed": 0.028057652944250826,
+        "max_output_upper": 0.04999819774882501,
+        "max_query_explicit_state_bytes": 3855674,
+        "minimum_cold_records_for_own_mask": 0,
+        "original_44_percent_misses": 746,
+        "original_44_percent_misses_recovered": {
+          "logical": 638,
+          "padded": 638
+        },
+        "p50_padded": 0.4223703883809206,
+        "p50_query_cpu_seconds": 0.42891150000006917,
+        "p95_cache_write_bytes": 2162688,
+        "p95_eighth_plane_prefetches": 0,
+        "p95_eighth_plane_reads": 0,
+        "p95_logical": 0.4395754337310791,
+        "p95_padded": 0.4399871826171875,
+        "p95_query_explicit_state_bytes": 3855674,
+        "p95_value_records_reopened": 0,
+        "p99_padded": 0.4674131933850003,
+        "policy": {
+          "bin_bits": 8,
+          "budget": 44,
+          "fraction_allowed_eighth_plane_prepromotions": null,
+          "initial_eviction_order": "peak",
+          "key_packing": "ordinary",
+          "mass_significand": "f64",
+          "maximum_cached_key_records": 32768
+        },
+        "queries_with_cold_bin_records": 0,
+        "tag_stream": false
+      }
+    },
+    "16384/ruler": {
+      "mixed-full-f32": {
+        "cold_bin_records": 0,
+        "covers_logical": {
+          "44": 3584,
+          "46": 3584,
+          "48": 3584
+        },
+        "covers_padded": {
+          "44": 3584,
+          "46": 3584,
+          "48": 3584
+        },
+        "fallback_counts": {},
+        "first_value_pass_certified": 3584,
+        "groups": 3584,
+        "independent_directed_groups": 32,
+        "max_binary64_observed": 0.030772244820621127,
+        "max_independent_directed": 0.02454553759645881,
+        "max_output_upper": 0.04995836392821942,
+        "max_query_explicit_state_bytes": 3029310,
+        "minimum_cold_records_for_own_mask": 0,
+        "original_44_percent_misses": 216,
+        "original_44_percent_misses_recovered": {
+          "logical": 216,
+          "padded": 216
+        },
+        "p50_padded": 0.4187076923076923,
+        "p50_query_cpu_seconds": 0.39930999999990036,
+        "p95_cache_write_bytes": 2128896,
+        "p95_eighth_plane_prefetches": 0,
+        "p95_eighth_plane_reads": 0,
+        "p95_logical": 0.43928485576923076,
+        "p95_padded": 0.43965039699636854,
+        "p95_query_explicit_state_bytes": 3029260,
+        "p95_value_records_reopened": 0,
+        "p99_padded": 0.4399693623539925,
+        "policy": {
+          "bin_bits": 8,
+          "budget": 44,
+          "fraction_allowed_eighth_plane_prepromotions": null,
+          "initial_eviction_order": "peak",
+          "key_packing": "mixed_rank",
+          "mass_significand": "f32",
+          "maximum_cached_key_records": 32768
+        },
+        "queries_with_cold_bin_records": 0,
+        "tag_stream": false
+      },
+      "mixed32-f32": {
+        "cold_bin_records": 2725,
+        "covers_logical": {
+          "44": 3472,
+          "46": 3475,
+          "48": 3488
+        },
+        "covers_padded": {
+          "44": 3472,
+          "46": 3475,
+          "48": 3488
+        },
+        "fallback_counts": {},
+        "first_value_pass_certified": 3472,
+        "groups": 3584,
+        "independent_directed_groups": 32,
+        "max_binary64_observed": 0.030772816974845945,
+        "max_independent_directed": 0.024545179520250707,
+        "max_output_upper": 0.04999646735829153,
+        "max_query_explicit_state_bytes": 1441086,
+        "minimum_cold_records_for_own_mask": 2535,
+        "original_44_percent_misses": 216,
+        "original_44_percent_misses_recovered": {
+          "logical": 117,
+          "padded": 117
+        },
+        "p50_padded": 0.4187076923076923,
+        "p50_query_cpu_seconds": 0.40223949999995057,
+        "p95_cache_write_bytes": 1774080,
+        "p95_eighth_plane_prefetches": 0,
+        "p95_eighth_plane_reads": 0,
+        "p95_logical": 0.43926130988093043,
+        "p95_padded": 0.4395462377943711,
+        "p95_query_explicit_state_bytes": 1441036,
+        "p95_value_records_reopened": 0,
+        "p99_padded": 0.4993539256706867,
+        "policy": {
+          "bin_bits": 8,
+          "budget": 44,
+          "fraction_allowed_eighth_plane_prepromotions": null,
+          "initial_eviction_order": "peak",
+          "key_packing": "mixed_rank",
+          "mass_significand": "f32",
+          "maximum_cached_key_records": 32
+        },
+        "queries_with_cold_bin_records": 342,
+        "tag_stream": false
+      },
+      "mixed64-f16": {
+        "cold_bin_records": 8,
+        "covers_logical": {
+          "44": 3581,
+          "46": 3584,
+          "48": 3584
+        },
+        "covers_padded": {
+          "44": 3581,
+          "46": 3584,
+          "48": 3584
+        },
+        "fallback_counts": {},
+        "first_value_pass_certified": 3581,
+        "groups": 3584,
+        "independent_directed_groups": 32,
+        "max_binary64_observed": 0.030772278811141477,
+        "max_independent_directed": 0.024545241981149858,
+        "max_output_upper": 0.04999046720407208,
+        "max_query_explicit_state_bytes": 1591614,
+        "minimum_cold_records_for_own_mask": 0,
+        "original_44_percent_misses": 216,
+        "original_44_percent_misses_recovered": {
+          "logical": 213,
+          "padded": 213
+        },
+        "p50_padded": 0.41871019307506685,
+        "p50_query_cpu_seconds": 0.40295499999979256,
+        "p95_cache_write_bytes": 2095104,
+        "p95_eighth_plane_prefetches": 0,
+        "p95_eighth_plane_reads": 0,
+        "p95_logical": 0.43932020866662563,
+        "p95_padded": 0.43968213442267184,
+        "p95_query_explicit_state_bytes": 1591588,
+        "p95_value_records_reopened": 0,
+        "p99_padded": 0.4399612355402412,
+        "policy": {
+          "bin_bits": 8,
+          "budget": 44,
+          "fraction_allowed_eighth_plane_prepromotions": null,
+          "initial_eviction_order": "peak",
+          "key_packing": "mixed_rank",
+          "mass_significand": "f16",
+          "maximum_cached_key_records": 64
+        },
+        "queries_with_cold_bin_records": 2,
+        "tag_stream": false
+      },
+      "mixed64-f16-tags": {
+        "cold_bin_records": 0,
+        "covers_logical": {
+          "44": 3584,
+          "46": 3584,
+          "48": 3584
+        },
+        "covers_padded": {
+          "44": 3584,
+          "46": 3584,
+          "48": 3584
+        },
+        "fallback_counts": {},
+        "first_value_pass_certified": 3584,
+        "groups": 3584,
+        "independent_directed_groups": 32,
+        "max_binary64_observed": 0.03077152382372982,
+        "max_independent_directed": 0.02454523371288452,
+        "max_output_upper": 0.047010880969484393,
+        "max_query_explicit_state_bytes": 1595678,
+        "minimum_cold_records_for_own_mask": 0,
+        "original_44_percent_misses": 216,
+        "original_44_percent_misses_recovered": {
+          "logical": 216,
+          "padded": 216
+        },
+        "p50_padded": 0.4186919337968375,
+        "p50_query_cpu_seconds": 0.4080275000000029,
+        "p95_cache_write_bytes": 2095104,
+        "p95_eighth_plane_prefetches": 0,
+        "p95_eighth_plane_reads": 0,
+        "p95_logical": 0.43850288785542835,
+        "p95_padded": 0.43890358703008675,
+        "p95_query_explicit_state_bytes": 1595652,
+        "p95_value_records_reopened": 0,
+        "p99_padded": 0.4399267737370008,
+        "policy": {
+          "bin_bits": 8,
+          "budget": 44,
+          "fraction_allowed_eighth_plane_prepromotions": null,
+          "initial_eviction_order": "peak",
+          "key_packing": "mixed_rank",
+          "mass_significand": "f16",
+          "maximum_cached_key_records": 64
+        },
+        "queries_with_cold_bin_records": 0,
+        "tag_stream": true
+      },
+      "ordinary-full": {
+        "cold_bin_records": 0,
+        "covers_logical": {
+          "44": 3518,
+          "46": 3584,
+          "48": 3584
+        },
+        "covers_padded": {
+          "44": 3518,
+          "46": 3584,
+          "48": 3584
+        },
+        "fallback_counts": {},
+        "first_value_pass_certified": 3518,
+        "groups": 3584,
+        "independent_directed_groups": 32,
+        "max_binary64_observed": 0.030772244729890756,
+        "max_independent_directed": 0.02454553627870274,
+        "max_output_upper": 0.049982309283477855,
+        "max_query_explicit_state_bytes": 3808074,
+        "minimum_cold_records_for_own_mask": 0,
+        "original_44_percent_misses": 216,
+        "original_44_percent_misses_recovered": {
+          "logical": 159,
+          "padded": 159
+        },
+        "p50_padded": 0.4190923076923077,
+        "p50_query_cpu_seconds": 0.3951159999999163,
+        "p95_cache_write_bytes": 2128896,
+        "p95_eighth_plane_prefetches": 0,
+        "p95_eighth_plane_reads": 0,
+        "p95_logical": 0.43922740384615383,
+        "p95_padded": 0.4396307692307692,
+        "p95_query_explicit_state_bytes": 3807976,
+        "p95_value_records_reopened": 0,
+        "p99_padded": 0.44659118877676596,
+        "policy": {
+          "bin_bits": 8,
+          "budget": 44,
+          "fraction_allowed_eighth_plane_prepromotions": null,
+          "initial_eviction_order": "peak",
+          "key_packing": "ordinary",
+          "mass_significand": "f64",
+          "maximum_cached_key_records": 32768
+        },
+        "queries_with_cold_bin_records": 0,
+        "tag_stream": false
+      }
+    }
+  },
+  "pooled": {
+    "mixed-full-f32": {
+      "cold_bin_records": 0,
+      "covers_logical": {
+        "44": 7086,
+        "46": 7140,
+        "48": 7160
+      },
+      "covers_padded": {
+        "44": 7086,
+        "46": 7135,
+        "48": 7160
+      },
+      "fallback_counts": {},
+      "first_value_pass_certified": 7086,
+      "groups": 7168,
+      "independent_directed_groups": 64,
+      "max_binary64_observed": 0.03294585994777532,
+      "max_independent_directed": 0.02805765315791003,
+      "max_output_upper": 0.04999823985665193,
+      "max_query_explicit_state_bytes": 3070598,
+      "minimum_cold_records_for_own_mask": 0,
+      "original_44_percent_misses": 962,
+      "original_44_percent_misses_recovered": {
+        "logical": 893,
+        "padded": 893
+      },
+      "p50_padded": 0.4187946098941669,
+      "p50_query_cpu_seconds": 0.41511199999996506,
+      "p95_cache_write_bytes": 2162688,
+      "p95_eighth_plane_prefetches": 0,
+      "p95_eighth_plane_reads": 0,
+      "p95_logical": 0.43940378138921093,
+      "p95_padded": 0.43983826670735426,
+      "p95_query_explicit_state_bytes": 3070598,
+      "p95_value_records_reopened": 0,
+      "p99_padded": 0.4465822398535246,
+      "policy": {
+        "bin_bits": 8,
+        "budget": 44,
+        "fraction_allowed_eighth_plane_prepromotions": null,
+        "initial_eviction_order": "peak",
+        "key_packing": "mixed_rank",
+        "mass_significand": "f32",
+        "maximum_cached_key_records": 32768
+      },
+      "queries_with_cold_bin_records": 0,
+      "tag_stream": false
+    },
+    "mixed32-f32": {
+      "cold_bin_records": 11776,
+      "covers_logical": {
+        "44": 6759,
+        "46": 6820,
+        "48": 6882
+      },
+      "covers_padded": {
+        "44": 6759,
+        "46": 6820,
+        "48": 6882
+      },
+      "fallback_counts": {},
+      "first_value_pass_certified": 6759,
+      "groups": 7168,
+      "independent_directed_groups": 64,
+      "max_binary64_observed": 0.03294585994777532,
+      "max_independent_directed": 0.02805765315791003,
+      "max_output_upper": 0.04999646735829153,
+      "max_query_explicit_state_bytes": 1448582,
+      "minimum_cold_records_for_own_mask": 11094,
+      "original_44_percent_misses": 962,
+      "original_44_percent_misses_recovered": {
+        "logical": 619,
+        "padded": 619
+      },
+      "p50_padded": 0.4187946098941669,
+      "p50_query_cpu_seconds": 0.4171319999999241,
+      "p95_cache_write_bytes": 1875456,
+      "p95_eighth_plane_prefetches": 0,
+      "p95_eighth_plane_reads": 0,
+      "p95_logical": 0.4539407687965336,
+      "p95_padded": 0.4543055046991334,
+      "p95_query_explicit_state_bytes": 1448582,
+      "p95_value_records_reopened": 4,
+      "p99_padded": 0.5261862268447289,
+      "policy": {
+        "bin_bits": 8,
+        "budget": 44,
+        "fraction_allowed_eighth_plane_prepromotions": null,
+        "initial_eviction_order": "peak",
+        "key_packing": "mixed_rank",
+        "mass_significand": "f32",
+        "maximum_cached_key_records": 32
+      },
+      "queries_with_cold_bin_records": 1612,
+      "tag_stream": false
+    },
+    "mixed64-f16": {
+      "cold_bin_records": 534,
+      "covers_logical": {
+        "44": 7070,
+        "46": 7120,
+        "48": 7145
+      },
+      "covers_padded": {
+        "44": 7070,
+        "46": 7119,
+        "48": 7145
+      },
+      "fallback_counts": {},
+      "first_value_pass_certified": 7070,
+      "groups": 7168,
+      "independent_directed_groups": 64,
+      "max_binary64_observed": 0.032945745902001965,
+      "max_independent_directed": 0.028059308353120493,
+      "max_output_upper": 0.049994262586340314,
+      "max_query_explicit_state_bytes": 1595942,
+      "minimum_cold_records_for_own_mask": 257,
+      "original_44_percent_misses": 962,
+      "original_44_percent_misses_recovered": {
+        "logical": 879,
+        "padded": 879
+      },
+      "p50_padded": 0.4188001969594387,
+      "p50_query_cpu_seconds": 0.41854399999999714,
+      "p95_cache_write_bytes": 2145792,
+      "p95_eighth_plane_prefetches": 0,
+      "p95_eighth_plane_reads": 0,
+      "p95_logical": 0.43940579891204834,
+      "p95_padded": 0.43984193823996093,
+      "p95_query_explicit_state_bytes": 1595942,
+      "p95_value_records_reopened": 0,
+      "p99_padded": 0.45326518156850776,
+      "policy": {
+        "bin_bits": 8,
+        "budget": 44,
+        "fraction_allowed_eighth_plane_prepromotions": null,
+        "initial_eviction_order": "peak",
+        "key_packing": "mixed_rank",
+        "mass_significand": "f16",
+        "maximum_cached_key_records": 64
+      },
+      "queries_with_cold_bin_records": 71,
+      "tag_stream": false
+    },
+    "mixed64-f16-tags": {
+      "cold_bin_records": 276,
+      "covers_logical": {
+        "44": 7113,
+        "46": 7141,
+        "48": 7155
+      },
+      "covers_padded": {
+        "44": 7113,
+        "46": 7141,
+        "48": 7155
+      },
+      "fallback_counts": {},
+      "first_value_pass_certified": 7113,
+      "groups": 7168,
+      "independent_directed_groups": 64,
+      "max_binary64_observed": 0.032945745902001965,
+      "max_independent_directed": 0.028059308353120493,
+      "max_output_upper": 0.049995399802461676,
+      "max_query_explicit_state_bytes": 1600039,
+      "minimum_cold_records_for_own_mask": 124,
+      "original_44_percent_misses": 962,
+      "original_44_percent_misses_recovered": {
+        "logical": 916,
+        "padded": 916
+      },
+      "p50_padded": 0.4187334605206474,
+      "p50_query_cpu_seconds": 0.42300599999998667,
+      "p95_cache_write_bytes": 2145792,
+      "p95_eighth_plane_prefetches": 0,
+      "p95_eighth_plane_reads": 0,
+      "p95_logical": 0.4393265479114542,
+      "p95_padded": 0.43976565360673747,
+      "p95_query_explicit_state_bytes": 1600039,
+      "p95_value_records_reopened": 0,
+      "p99_padded": 0.4399920009844942,
+      "policy": {
+        "bin_bits": 8,
+        "budget": 44,
+        "fraction_allowed_eighth_plane_prepromotions": null,
+        "initial_eviction_order": "peak",
+        "key_packing": "mixed_rank",
+        "mass_significand": "f16",
+        "maximum_cached_key_records": 64
+      },
+      "queries_with_cold_bin_records": 40,
+      "tag_stream": true
+    },
+    "ordinary-full": {
+      "cold_bin_records": 0,
+      "covers_logical": {
+        "44": 6976,
+        "46": 7114,
+        "48": 7155
+      },
+      "covers_padded": {
+        "44": 6976,
+        "46": 7111,
+        "48": 7155
+      },
+      "fallback_counts": {},
+      "first_value_pass_certified": 6976,
+      "groups": 7168,
+      "independent_directed_groups": 64,
+      "max_binary64_observed": 0.03294585997464915,
+      "max_independent_directed": 0.028057652944250826,
+      "max_output_upper": 0.04999819774882501,
+      "max_query_explicit_state_bytes": 3855674,
+      "minimum_cold_records_for_own_mask": 0,
+      "original_44_percent_misses": 962,
+      "original_44_percent_misses_recovered": {
+        "logical": 797,
+        "padded": 797
+      },
+      "p50_padded": 0.419202485642748,
+      "p50_query_cpu_seconds": 0.41215400000004365,
+      "p95_cache_write_bytes": 2162688,
+      "p95_eighth_plane_prefetches": 0,
+      "p95_eighth_plane_reads": 0,
+      "p95_logical": 0.43953144550323486,
+      "p95_padded": 0.43994507171193165,
+      "p95_query_explicit_state_bytes": 3855674,
+      "p95_value_records_reopened": 0,
+      "p99_padded": 0.4537353515625,
+      "policy": {
+        "bin_bits": 8,
+        "budget": 44,
+        "fraction_allowed_eighth_plane_prepromotions": null,
+        "initial_eviction_order": "peak",
+        "key_packing": "ordinary",
+        "mass_significand": "f64",
+        "maximum_cached_key_records": 32768
+      },
+      "queries_with_cold_bin_records": 0,
+      "tag_stream": false
+    }
+  },
+  "scope": "heldout",
+  "selected_context": null
+}
