@@ -1,0 +1,384 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\A}{\mathcal A}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Dalg}{D_{\mathrm{alphabet}}}
+\newcommand{\Datt}{D_{\mathrm{attainable}}}
+\newcommand{\mat}[4]{\begin{pmatrix}#1&#2\\#3&#4\end{pmatrix}}
+\newcommand{\mats}[4]{\left(\begin{smallmatrix}#1&#2\\#3&#4\end{smallmatrix}\right)}
+\title{Attainable Products in Fixed-Grid Matrix Quantization}
+\author{}
+\date{Working draft \quad December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study deterministic nearest rounding of two real \(2\times2\) factors to a fixed ternary grid, optimizing the rounded product over every factorization of a prescribed invertible target. The nearest product of two ternary matrices can be unattainable, even when each target entry lies strictly inside the decoded range. We give an exact reachability test for the all-maximum product and use it to compute the optimized squared error throughout a four-dimensional region. Two in-range matrices with identical right Grams, the same unique nearest decoded product, and the same distance to that product can have different optimized errors. A second family realizes an exact gap when the entrywise nearest matrix itself is in the product alphabet.
+For square dimension \(n\ge2\), determinant and inverse-matrix bounds give sharp reachability thresholds on two symmetric families. The unit-ternary alphabet gap persists strictly inside the decoded range in each of these dimensions.
+\end{abstract}
+
+\section{The attainable subset of a product alphabet}
+
+Let \(Q\) act entrywise by nearest rounding to \(\{-1,0,1\}\), with ties at \(\pm1/2\) assigned to zero and with the endpoint cells unbounded. For an invertible target \(K\in\mathbb R^{2\times2}\), define
+\begin{align*}
+ \A &= \{UV:U,V\in\{-1,0,1\}^{2\times2}\},\\
+ \F(K) &= \{Q(X)Q(Y):X,Y\in\mathbb R^{2\times2},\ XY=K\},\\
+ \Dalg(K)&=\min_{Z\in\A}\|K-Z\|_F^2,\qquad
+ \Datt(K)=\min_{Z\in\F(K)}\|K-Z\|_F^2.
+\end{align*}
+The second minimization is equivalent to optimizing over all invertible inner changes of basis. Starting with \(K=X_0Y_0\), every exact pair is \(X=X_0G,\ Y=G^{-1}Y_0\) with \(G=X_0^{-1}X\). The inequality \(\Datt(K)\ge\Dalg(K)\) follows from subset inclusion. The issue is whether a nearest element of \(\A\) has a factor pair whose rounding cells intersect the exact fiber \(XY=K\).
+
+The scalar-contraction model in the preceding C4 draft computes distortion by nearest decoded product on its stated range \cite{scalar}. The matrix case has four entries linked by two shared inner channels. This coupling produces strict error gaps within the nominal product range. We first analyze the rounding cells for the all-maximum output. Write \(J\) for the \(2\times2\) all-ones matrix.
+
+\section{An exact threshold for the all-maximum product}
+
+\begin{theorem}[Positive rank-one decompositions]
+\label{thm:floor}
+Let \(K=\mats{a}{b}{c}{d}\) satisfy \(b,c>0\) and \(a,d>\max(b,c)\). Among all decompositions of \(K\) into a sum of two entrywise positive rank-one matrices, the maximum of the smallest entry across both matrices is
+\[
+ \gamma(K)=\frac{bc}{a+d+2\sqrt{ad-bc}}.
+\]
+In particular \(2J\in\F(K)\) if and only if \(\gamma(K)>1/4\).
+\end{theorem}
+
+\begin{proof}
+Let \(K=P+R\) be one such decomposition, and order the channels by their row ratios \(P_{21}/P_{11}<R_{21}/R_{11}\). The determinant factors as
+\[
+ \det K=P_{11}R_{11}
+ \left(\frac{R_{21}}{R_{11}}-\frac{P_{21}}{P_{11}}\right)
+ \left(\frac{R_{12}}{R_{11}}-\frac{P_{12}}{P_{11}}\right).
+\]
+Thus the column ratios are ordered the same way. The row ratios bracket both \(c/a<1\) and \(d/b>1\), which are weighted averages of them. The column ratios bracket \(b/a<1\) and \(d/c>1\). Consequently the channel minima are \(p=P_{22}\) and \(q=R_{11}\), with \(a-q>p\) and \(d-p>q\). Cauchy--Schwarz on the two off-diagonal sums gives
+\[
+ \sqrt{bc}\ \ge\ \sqrt{P_{12}P_{21}}+\sqrt{R_{12}R_{21}}
+ =\sqrt{p(a-q)}+\sqrt{q(d-p)} .
+\]
+The last expression is increasing in both coordinates on \((0,p]\times(0,q]\). Each partial derivative at \((p',q')\) has the sign of
+\((a-q')(d-p')-p'q'=ad-ap'-dq'\), positive even at the upper corner. For \(t=\min(p,q)\) we get
+\[
+ \sqrt{bc}\ \ge\ h(t)=\sqrt{t(a-t)}+\sqrt{t(d-t)}.
+\]
+The inequalities for \(p,q\) imply \(t<\tfrac12\min(a,d)\), where \(h\) is strictly increasing.
+
+Let \(\sigma=\sqrt{\det K}\) and \(H=(K+\sigma I)/\sqrt{a+d+2\sigma}\). Cayley--Hamilton gives \(H^2=K\). Both positive rank-one channels of this factorization have minimum \(H_{12}H_{21}=\gamma(K)\). Their off-diagonal ratios agree, so Cauchy--Schwarz is an equality, and \(\sqrt{bc}=h(\gamma(K))\). Monotonicity gives \(t\le\gamma(K)\).
+
+If \(Q(X)Q(Y)=2J\), both rounded channels contribute \(+1\) in all four coordinates. A simultaneous sign change on each inner channel makes all coefficients of the real factors greater than \(1/2\). The two positive rank-one channels of \(XY\) therefore have minima greater than \(1/4\). Conversely, a positive rank-one channel \(uv^\top\) of minimum \(p\) admits a rescaling of \(u,v\) with both minimum coefficients equal to \(\sqrt p\), since their product of minima is \(p\). Apply this independently to the two channels of the maximizing decomposition. When \(\gamma(K)>1/4\) both resulting factors round to \(J\).
+\end{proof}
+
+\begin{corollary}[Fixed endpoint thresholds]
+For signed grids with positive endpoint codes \(L_X,L_Y\) and corresponding positive-cell thresholds \(\tau_X,\tau_Y>0\), the same sector admits the all-maximum rounded product \(2L_XL_YJ\) exactly when \(\gamma(K)>\tau_X\tau_Y\) if either endpoint boundary is excluded. If both boundaries are included the comparison is weak. The grids and tie rules here are sign-symmetric.
+\end{corollary}
+
+The endpoint claim follows by the same channel sign normalization. In the reverse direction rescale the channel minima in the ratio \(\tau_X:\tau_Y\). A rational input in the ternary case can be checked without radicals. Put \(f=4bc-a-d\) and \(\Delta=ad-bc\). The strict test is \(f>0\) and \(f^2>4\Delta\).
+
+\section{Exact in-range distortion}
+
+\begin{theorem}[Four-dimensional region]
+\label{thm:box}
+Assume \(3/2<a,d\le2\) and \(1<b,c<3/2\). Put
+\[
+ E_J=\|K-2J\|_F^2,\qquad E_1=E_J+2\min(a,d)+2(b+c)-9 .
+\]
+Then
+\[
+ \Dalg(K)=\min(E_J,E_1),\qquad
+ \Datt(K)=
+ \begin{cases}
+ \min(E_J,E_1),&\gamma(K)>1/4,\\
+ E_1,&\gamma(K)\le1/4.
+ \end{cases}
+\]
+\end{theorem}
+
+\begin{proof}
+If both diagonal entries of \(Z\in\A\) are \(2\), in each channel the matching external row and column codes have identical signs. Its off-diagonal entries therefore agree in \(\{-2,0,2\}\). The cost for \(2I\) exceeds \(E_1\) by \(2(b+c-\min(a,d))+1>0\). With negative off-diagonal codes the cost is even greater. The only remaining candidate with both diagonal codes equal to \(2\) is \(2J\).
+
+When some diagonal code drops below \(2\), the smallest diagonal penalty is obtained by lowering the code of the smaller target diagonal to \(1\). The closest integers to \(b,c\) are both \(1\). This gives the lower bound \(E_1\) within this class. For \(a\ge d\) take
+\[
+ X=\mat{1}{1}{3/2}{0},\qquad
+ Y=\mat{2c/3}{2d/3}{a-2c/3}{b-2d/3}.
+\]
+Then \(XY=K\). The first three entries of \(Y\) exceed \(1/2\), while \(-1/2<b-2d/3<1/2\). Hence \(Q(X)Q(Y)=\mats{2}{1}{1}{1}\) attains \(E_1\). When \(a<d\), reverse both external coordinates before applying the chart and undo the reversals afterward. The alphabet comparison follows. Theorem~\ref{thm:floor} gives the corresponding attainable comparison.
+\end{proof}
+
+For \(K=(13/20)\mats{3}{2}{2}{3}\), the two losses are \(197/200\) and \(217/200\), respectively. The strict inequalities \(E_1>E_J\) and \(\gamma(K)<1/4\) persist in an open neighborhood. Every entry of these targets is strictly within the interval \((-2,2)\) spanned by the decoded product alphabet.
+
+\subsection{Equal right Grams and equal alphabet errors}
+
+\begin{corollary}
+\label{cor:gram}
+There exist full-rank rational targets with entries strictly between \(0\) and \(2\) that have the same right Gram, the same unique nearest alphabet element, and the same alphabet error, with different attainable errors.
+\end{corollary}
+
+\begin{proof}
+Use
+\[
+ K_0=\tfrac1{50}\mat{98}{65}{65}{96},\qquad
+ O=\tfrac1{26245}\mat{26243}{-324}{324}{26243},\qquad K_1=OK_0 .
+\]
+The rotation \(O\) swaps the row sums of \(K_0\). It preserves the right Gram and the sum of all entries. Thus the squared distance to \(2J\) is the same on both sides. Both targets satisfy the hypotheses of Theorem~\ref{thm:box} with \(E_1>E_J=247/250\). Their common determinant is \(5183/2500\). The threshold comparison from Theorem~\ref{thm:floor} follows from
+\[
+ 4(K_1)_{12}(K_1)_{21}-\operatorname{tr}K_1
+ <\frac{7199}{2500}
+ <2\sqrt{\frac{5183}{2500}}
+ <\frac{72}{25}
+ =4(K_0)_{12}(K_0)_{21}-\operatorname{tr}K_0 .
+\]
+The two attainable losses are consequently \(247/250\) and \(278301/262450\), a difference of \(47501/656125\).
+\end{proof}
+
+In particular all singular values, including their sum, agree across the pair. The difference comes from the positions of the exact factors relative to the fixed entrywise cells. The corresponding fixed-grid distortion is sensitive to target orientation even after optimizing the inner basis.
+
+\section{An unreachable entrywise nearest code}
+
+\begin{proposition}
+\label{prop:one}
+For \(0<e\le1/20\) set \(K_e=\mats{3/2+e}{3/2-e}{3/2-e}{1/2+e}\). Then
+\[
+ \Dalg(K_e)=4(1/2-e)^2,\qquad
+ \Datt(K_e)=4(1/2-e)^2+2e.
+\]
+Its unique nearest alphabet element is also its entrywise nearest integer matrix.
+\end{proposition}
+
+\begin{proof}
+The entrywise choice is \(Z=\mats{2}{1}{1}{1}=U^2\) with \(U=\mats{1}{1}{1}{0}\). Every ternary representation of \(Z\) reduces to \((U,U)\) by a simultaneous signed permutation of the inner channels. The entry \(Z_{11}=2\) requires the first row and first column of the two factors to have matching unit signs, which we normalize to be positive. Each off-diagonal \(1\) then requires a \(1\) and a \(0\) in the remaining row or column, with the ones on the same channel to give \(Z_{22}=1\).
+
+A realizing pair would therefore have the form
+\[
+ X=\mat{x}{y}{z}{w},\qquad Y=\mat{u}{v}{r}{s},
+ \qquad x,y,z,u,v,r>1/2,\quad |w|,|s|\le1/2 .
+\]
+Since \(\det K_e=5e-3/2<0\), one factor has positive determinant. Transposing the symmetric target exchanges their roles and preserves their normalized cells. Assume \(\det X>0\). Then \(w>0,\ y>w,\ x>z\). Using \(a,b,c,d\) for the entries of \(K_e\),
+\[
+  a-c=(x-z)u+(y-w)r
+  \quad\Longrightarrow\quad
+  (x-z)+(y-w)<2(a-c),\qquad y<1/2+2(a-c).
+\]
+As \(b=xv+ys\), we have \(v<2b+y\). With \(s<v\) this implies
+\[
+ b-d=(x-z)v+(y-w)s
+ < 2(a-c)\bigl(2b+1/2+2(a-c)\bigr)
+ =14e+8e^2.
+\]
+This contradicts \(b-d=1-2e>14e+8e^2\). Any change to the unique entrywise nearest code costs at least \(2e\) in squared error. Taking \(X=I\) and \(Y=K_e\) gives \(J\), which makes only such a minimum-cost change.
+\end{proof}
+
+\section{A saturated symmetric ray}
+
+The threshold yields an exact formula at and beyond the decoded endpoint. For \(K=\mats{M}{2}{2}{M}\) with \(M>2\), the nearest alphabet product \(2J\) gives \(2(M-2)^2\). The additional attainable error is
+\[
+ \Datt(K)-\Dalg(K)=
+ \begin{cases}
+ 0,&2<M<17/4,\\
+ 2M-2,&17/4\le M\le5,\\
+ 8,&M\ge5 .
+ \end{cases}
+\]
+Indeed, \(\gamma(K)>1/4\) is equivalent to \(M<17/4\) by Theorem~\ref{thm:floor}. In any other code product, keeping both diagonal entries \(2\) forces the off-diagonals to agree in \(\{0,-2\}\), at additional cost at least \(8\). Keeping both off-diagonals \(2\) forces the diagonal entries to agree in \(\{0,-2\}\), at cost at least \(8M-8\). In the remaining case both a diagonal and an off-diagonal drop to \(1\) or less, at cost at least \(2M-2\). For \(17/4\le M\le5\), the factors \(X=\mats{1}{1}{7/2}{0}\), \(Y=X^{-1}K\) round to a product \(\mats{2}{2}{1}{1}\). For \(M\ge5\), the factors \(X=\mats{1}{1}{1}{-1}\), \(Y=XK/2\) round to a product \(2I\). The boundary value at \(17/4\) uses the stated tie convention.
+
+\section{A determinant bound in arbitrary dimension}
+
+For a positive invertible \(n\times n\) matrix \(K\) with constant row sum \(m>0\), let \(\gamma_n(K)\) be the supremum of \(\min_{i,j,k}X_{ij}Y_{jk}\) over positive \(n\times n\) factors with \(XY=K\). Such factors exist, for example by taking \(X=I+\epsilon J\) and \(Y=X^{-1}K\) for small \(\epsilon>0\). For fixed signed endpoint grids the all-maximum rounded product requires each channel minimum to exceed the product of the endpoint thresholds when either boundary is excluded. Conversely that condition on one factorization suffices by the independent channel rescaling used in Theorem~\ref{thm:floor}.
+
+\begin{theorem}[A sharp bound for constant row sums]
+\label{thm:det}
+For \(n\ge2\),
+\[
+ \gamma_n(K)\le
+ \frac{m}{n^2}\left(1-|\det(K/m)|^{1/(2n-2)}\right)^2 .
+\]
+For \(K=(M-S)I+SJ\) with \(M>S>0\), the bound is attained and
+\[
+ \gamma_n(K)=
+ \left(\frac{\sqrt{M+(n-1)S}-\sqrt{M-S}}{n}\right)^2 .
+\]
+\end{theorem}
+
+\begin{proof}
+Write a positive factorization as \(K/m=AB\) with positive row-stochastic factors, using \(A=X\operatorname{diag}(Y\mathbf 1)/m\) and \(B=\operatorname{diag}(Y\mathbf 1)^{-1}Y\). Let \(u_j=\min_i A_{ij}\), \(v_j=\min_k B_{jk}\), with \(U=\sum_j u_j\), \(V=\sum_j v_j\). The minimum channel entry before normalization is \(t=m\min_j u_jv_j\). Goldberg's bound gives \(|\det A|\le(1-U)^{n-1}\) \cite{goldberg}. To see this, subtract the common row \(u^\top\) and divide by \(1-U\) to obtain a row-stochastic matrix. The common-row term is zero on the quotient by \(\mathbf 1\), and the induced action on that quotient is scaled by \(1-U\). The normalized matrix has determinant of absolute value at most one by Hadamard's inequality.
+
+In \(B\), each row is the sum of \(v_j\mathbf 1^\top\) and \(d_jP_{j:}\) for \(d_j=1-nv_j\ge0\) and a row-stochastic \(P\). Expand the determinant over choices of these two terms in each row. Terms with two common rows vanish. Any determinant with one row \(\mathbf 1^\top\) and remaining rows from \(P\) has absolute value at most one, by writing those remaining rows as convex combinations of coordinate rows and using multilinearity. Therefore
+\[
+ |\det B|\le \prod_j d_j+\sum_i v_i\prod_{j\ne i} d_j
+ = \frac1n\sum_i\prod_{j\ne i}d_j
+ \le(1-V)^{n-1}.
+\]
+The last inequality is Maclaurin's inequality for the elementary symmetric mean of order \(n-1\). By Cauchy--Schwarz, \(UV\ge (\sum_j\sqrt{u_jv_j})^2\ge n^2 t/m\). Also \((1-U)(1-V)\le(1-\sqrt{UV})^2\). Combining the determinant bounds and solving for \(t\) proves the upper bound.
+
+For the specified \(K\), its eigenvalue on \(\mathbf 1\) is \(m=M+(n-1)S\), and the other \(n-1\) eigenvalues are \(M-S\). The positive square root
+\[
+ H=\sqrt{M-S}\,I+
+ \frac{\sqrt m-\sqrt{M-S}}{n}J
+\]
+has off-diagonal entry \(h=(\sqrt m-\sqrt{M-S})/n\). The choice \(X=Y=H\) gives minimum channel entry \(h^2\), the asserted upper bound.
+\end{proof}
+
+For \(n\ge3\), equality in the general bound additionally characterizes \(K\) up to permutation. The optimum is attained whenever it is positive, since the positive rank-one summands with entries at least \(t>0\) lie in a compact box and obey closed rank-one conditions. At equality Maclaurin's inequality forces all \(v_j\) equal. Equality in the product estimates forces \(U=V\) and all \(u_jv_j\) equal, giving \(u_j=v_j=U/n\). Both row-stochastic residual matrices now have determinant of absolute value one. Each row must be a coordinate vector by equality in Hadamard's inequality, and the coordinates must be distinct. Multiplying the two residual permutations and adding the common rows gives
+\[
+ K/m=\kappa P+(1-\kappa)J/n,\qquad
+ \kappa=|\det(K/m)|^{1/(n-1)},
+\]
+for a permutation \(P\). Conversely these permuted two-level targets attain the bound by permuting the external rows of an attaining symmetric factorization.
+
+\section{Unit-ternary gaps in dimensions two and higher}
+
+The preceding symmetric family has a large positive diagonal. A family with a depressed diagonal gives a separation on the unit-ternary grid for every \(n\ge2\). Write \(\A_n\) and \(\F_n(K)\) for the alphabet and attainable set defined as in two dimensions, with \(n\times n\) factors.
+
+\begin{theorem}[Reachability with a depressed diagonal]
+\label{thm:depressed}
+Take \(K=qJ-\delta I\), where \(n\ge2\) and \(0<\delta<q\), and let \(m=nq-\delta\). Then
+\[
+ \gamma_n(K)=\left(\frac{\sqrt m-\sqrt{(n-1)\delta}}{n}\right)^2 .
+\]
+For an open endpoint product threshold \(0<t<q/n\), the all-maximum product is attainable exactly when \(\delta<(\sqrt{q-t}-\sqrt{t(n-1)})^2\). For the ternary rule take \(t=1/4\).
+\end{theorem}
+
+\begin{proof}
+Normalize a positive factorization into \(K/m=AB\) as in Theorem~\ref{thm:det}. As \(A\mathbf1=\mathbf1\), we have \(B=(qJ-\delta A^{-1})/m\). Let \(u_i=\min_j A_{ji}\), \(s_i=\sum_j A_{ji}\), and \(r_i=\max_j (A^{-1})_{ij}\). The least product in channel \(i\) is \(u_i(q-\delta r_i)\). Let \(t>0\) be the minimum across the channels. Then \(r_i\le(q-t/u_i)/\delta\). Each row of \(A^{-1}\) sums to one, so \(r_i\ge1/n\) and \(qu_i>t\).
+
+The \(i\)-th row of \(A^{-1}\) has dot \(1-u_i\) against the nonnegative vector \(A_{:i}-u_i\mathbf1\), so \(r_i(s_i-nu_i)\ge1-u_i\). It follows that
+\[
+ s_i-nu_i\ge\delta\,f(u_i),\qquad f(u)=\frac{u-u^2}{qu-t}.
+\]
+This \(f\) is convex on \(u>t/q\), as is seen by writing it as \(-u/q+(q-t)/q^2+t(q-t)/(q^2(qu-t))\). Here \(t<q/n\) follows from \(qu_i>t\) and \(U=\sum_i u_i<1\). Sum over \(i\), use \(\sum_i s_i=n\), and apply Jensen. Rearranging gives
+\[
+ t\le\frac{U}{n}\left(q-\delta\frac{1-U/n}{1-U}\right).
+\]
+For \(x=1-U\) and \(d=(n-1)\delta\), the right side is \((m+d-mx-d/x)/n^2\). Its maximum is \((\sqrt m-\sqrt d)^2/n^2\) at \(x=\sqrt{d/m}\in(0,1)\). Conversely, at this \(U\) take \(A=(1-U)I+(U/n)J\). Its column floors are \(U/n\), and the maximum of each inverse row is \((1-U/n)/(1-U)\). Then \(B=(qJ-\delta A^{-1})/m\) is positive and the expression for \(t\) is an equality. Finally \(\sqrt{nq-\delta}>n\sqrt t+\sqrt{(n-1)\delta}\) rearranges to \((\sqrt\delta+\sqrt{(n-1)t})^2<q-t\), yielding the reachability test.
+\end{proof}
+
+\begin{lemma}[A ternary alphabet inequality]
+\label{lem:alphabet}
+For \(u,v\in\{-1,0,1\}^n\) and \(D=J-uv^\top\),
+\[
+ \|D\|_F^2 \ge \tfrac34 n\,\operatorname{tr}D.
+\]
+The same bound holds for \(D=nJ-Z\) with \(Z\in\A_n\).
+\end{lemma}
+
+\begin{proof}
+Let \(a,b,p,q,c\) be the means of the entries of \(u,v,u^2,v^2,uv\), respectively, with the last three products taken elementwise. Expanding the inequality gives \(G=1-8ab+4pq+3c\ge0\). If \(ab\le0\), Cauchy--Schwarz gives \(G\ge1+4w^2-3w\ge7/16\) for \(w=\sqrt{pq}\). Otherwise negate both vectors if necessary to make \(a,b>0\).
+
+If \(8b+4q\ge3\), replacing a negative \(u_i\) by zero changes \(G\) by \((-8b-4q+3v_i)/n\le0\). The symmetric argument applies if \(8a+4p\ge3\). Thus either case reduces to a binary \(u\), swapping the two vectors if needed. For binary \(u\), minimize the contribution \(4av_i^2-8av_i+3u_iv_i\) separately at each \(i\). The minimum is \(-4a\) on the zeros and \(\min(0,3-4a,12a-3)\) on the ones. This gives the nonnegative lower bound
+\[
+ G\ \ge\
+ \begin{cases}
+ 1-7a+16a^2,&0\le a\le1/4,\\
+ (1-2a)^2,&1/4\le a\le3/4,\\
+ 1-a,&3/4\le a\le1.
+ \end{cases}
+\]
+
+If both sign-removal tests fail, put \(h=\sqrt{ab}\). Cauchy--Schwarz gives \(8h+4w\le3\) and \(c\ge-w\), while \(h\le w\) because \(a\le p\), \(b\le q\). For \(w\le1/4\), using \(h\le w\) gives \(G\ge(1-4w)(1+w)\ge0\). For \(w\ge1/4\), using \(h\le(3-4w)/8\) gives \(G\ge2w^2-1/8\ge0\).
+
+For an alphabet element \(Z\), sum the single-channel deficits \(J-uv^\top\). They have nonnegative entries, so the cross terms in the squared Frobenius norm are nonnegative and the trace is additive.
+\end{proof}
+
+\begin{corollary}[An explicit in-range ternary family]
+\label{cor:alln}
+For every \(n\ge2\), let
+\[
+ \delta=\frac{7n}{20},\qquad \lambda=1-\frac1{100n},\qquad K=\lambda(nJ-\delta I).
+\]
+The target is invertible and all entries lie strictly between \(0\) and \(n\). Its unique nearest alphabet element is \(nJ\), which is unattainable. The optimized squared error exceeds the alphabet error by at least \(7n/150\).
+\end{corollary}
+
+\begin{proof}
+For \(t=1/4\), the unscaled target lies beyond the threshold of Theorem~\ref{thm:depressed}. In the comparison with \(n(1+t)-2t-2\sqrt{t(n-1)(n-t)}\), the positive quantity \(n(1+t)-2t-\delta=9n/10-1/2\) has square strictly less than \(4t(n-1)(n-t)\), since their difference is \(n(19n-35)/100>0\). Downward scaling preserves unreachability because scaling one positive factor up by \(1/\lambda\) would preserve its strict endpoint condition.
+
+For any other \(Z\in\A_n\), put \(D=nJ-Z\ne0\). Its additional error compared with \(nJ\) is
+\[
+ \|D\|_F^2-2n(1-\lambda)\sum_{i,j}D_{ij}-2\lambda\delta\operatorname{tr}D
+ \ \ge\ \tfrac{7}{150}\|D\|_F^2.
+\]
+Here \(\sum_{i,j}D_{ij}\le\|D\|_F^2\) by nonnegative integer entries, and Lemma~\ref{lem:alphabet} bounds the trace term. A nonzero single-channel deficit has at least \(n\) nonzero entries. If a coefficient is zero, a whole row or column contributes. If both factors use only signs, a nonconstant right sign vector gives a deficit in every row. With a constant right sign vector, any deficit occupies a whole row. Summing nonnegative channels preserves this lower bound on the count. Thus \(\|D\|_F^2\ge n\), proving both conclusions.
+\end{proof}
+
+\subsection{Exact in-range losses near the depressed-diagonal threshold}
+
+\begin{theorem}[An open region of exact ternary distortion]
+\label{thm:localn}
+For each \(n\ge3\), put \(\delta=n/4+1/6\), \(\epsilon=1/(100n^2)\) and \(K_\epsilon=(n-\epsilon)J-\delta I\). Then
+\[
+ \Dalg(K_\epsilon)=n\delta^2+2n\delta\epsilon+n^2\epsilon^2,\qquad
+ \Datt(K_\epsilon)=\Dalg(K_\epsilon)+n-2\delta-2n\epsilon .
+\]
+An open neighborhood of this strictly in-range target has alphabet optimum \(nJ\) and attainable optimum equal to the best product obtained by lowering one row or one column of \(nJ\) by one.
+\end{theorem}
+
+\begin{proof}
+First consider \(K_0=nJ-\delta I\). Here \(0<\delta<n/3\), and \(\delta\) is strictly beyond the \(t=1/4\) reachability threshold. Indeed, the squared threshold comparison
+\[
+ [n(1-1/4)-\delta]^2-(n-1)\delta
+ = (7-3n)/36<0
+\]
+uses \(n(1-1/4)-\delta>0\). Therefore \(nJ\) is unattainable.
+
+For one nonzero channel deficit \(D=J-uv^\top\) write \(s=\operatorname{tr}D\). The error penalty of that channel relative to \(nJ\) is \(\|D\|_F^2-2\delta s\). It is at least \(n-2\delta\), with equality only for a full row or column of unit deficits. To see this, if \(s\ge4\), Lemma~\ref{lem:alphabet} gives
+\(\|D\|_F^2\ge3ns/4\ge n+(2n/3)(s-1)\). If \(s\) is zero or one, any nonzero deficit has at least \(n\) nonzero entries. With \(s=2\) or \(3\), suppose first that all affected diagonal entries are one. Each affected diagonal forces a zero coefficient on its left or right factor, so the union of the resulting zero rows or columns gives at least \(ns-\lfloor s^2/4\rfloor\) unit deficits. This is at least \(n+(2n/3)(s-1)\) for \(n\ge3\).
+
+If instead one diagonal deficit is two, its two cross entries with any unaffected diagonal have one sign mismatch, of squared cost four. For \(s=2\) the diagonal and these cross entries cost at least \(4n\). For \(s=3\), the additional affected diagonal forces a whole zero row or zero column, disjoint from the preceding comparison with unaffected diagonal indices, giving total at least \(5n-4\). These bounds again exceed \(n+(2n/3)(s-1)\). Since \(\delta<n/3\), all cases with \(s>1\) have strictly greater penalty than \(n-2\delta\). A tie with \(s=1\) must have exactly \(n\) unit deficits and no twos. Such a defect requires a zero coefficient, hence one full row or column. Multiple nonzero channels cannot tie because cross terms are nonnegative and each channel's penalty is positive. This identifies the sole alphabet winner \(nJ\) and all its runners-up.
+
+We now realize a one-column drop with strict rounding cells. Use \(U=1/2\) and positive
+\[
+ u_0=\frac1{2n},\qquad
+ u_i=u_0+\frac1{8n^2}\ (i>1),\qquad
+ u_1=u_0-\frac{n-1}{8n^2}.
+\]
+Set \(A=I/2+\mathbf1 u^\top\), so \(A^{-1}=2I-2\mathbf1u^\top\), and put \(mB=nJ-\delta A^{-1}\). The minimum product in column \(i\) of \(A\) times the corresponding diagonal entry of \(mB\) is
+\(g(u_i)=u_i(n-2\delta+2\delta u_i)\).
+The common reference value is \(g(u_0)=1/4-(n-2)/(24n^2)\). Since \(g'(u)>n/2-1/3\) for \(u>0\), \(g(u_i)>1/4\) when \(i>1\), and \(0<g(u_1)<1/4\). Every off-diagonal product \(u_i(mB)_{ij}\) for \(i\ne j\) exceeds \(nu_i\ge nu_1>3/8\). Also each diagonal product is the minimum in its row of \(mB\) after multiplying by \(u_i\).
+
+Choose \(x_1=3/5\) and \(x_i=1/4+g(u_i)\) for \(i>1\), and factor \(K_0=XY\) by
+\[
+ X=A\operatorname{diag}(x_i/u_i),\qquad
+ Y=\operatorname{diag}(u_i/x_i)\,mB .
+\]
+All entries of \(X\) exceed \(1/2\). Every entry of \(Y\) exceeds \(1/2\) except \(Y_{11}\in(0,1/2)\). Thus the rounded product is \(nJ-\mathbf1 e_1^\top\). Simultaneously permuting the external rows and columns preserves \(K_0\) and yields any single-column drop. Transposition yields all row drops.
+
+For \(K_\epsilon\), keep \(A\) and replace \(mB\) in \(Y\) by \((n-\epsilon)J-\delta A^{-1}\). Each product floor is reduced by \(u_i\epsilon\). For \(i>1\) the argument for \(g\) gives \(g(u_i)-1/4>1/(48n)>2\epsilon\). In particular \(2(g(u_i)-u_i\epsilon)>1/4+g(u_i)=x_i\). The off-diagonal products for row one remain larger than \(3/10\). All the asserted cells remain strict, so all row and column drops are again attained.
+
+At \(K_0\) the excess penalty of each nonrunner single-channel deficit over a runner is a positive multiple of \(1/6\), since \(2\delta=(3n+2)/6\). At \(K_\epsilon\) that difference changes by at most \(4\epsilon n^2=1/25\), since a single-channel deficit has entries bounded by two. Thus runners still minimize the positive single-channel penalty, now \(n-2\delta-2n\epsilon\). Nonnegative cross terms extend this comparison to any number of altered channels. This also proves \(nJ\) remains the unique alphabet optimum.
+
+The exclusion at \(K_0\) holds even with minima at least \(1/4\), because \(\delta\) strictly exceeds the reachability threshold. With \(\delta\) fixed, decreasing \(q\) from \(n\) to \(n-\epsilon\) strictly decreases \(\gamma_n\) by Theorem~\ref{thm:depressed}. The exclusion at \(K_\epsilon\) is stable because positive rank-one summands with floors at least \(1/4\) lie in bounded boxes with closed constraints under limits of targets. Each attaining real factorization is in strict cells, so it persists by keeping \(X\) fixed and solving for \(Y\). Together with the strict comparisons against other alphabet products, these facts give the claimed neighborhood.
+\end{proof}
+
+\subsection{Gram-matched ternary gaps in dimensions three and higher}
+
+\begin{corollary}
+For each \(n\ge3\) on the unit-ternary grids, there are two rational positive in-range targets with equal right Grams, the same unique nearest alphabet product and the same distance to it, but different attainable errors.
+\end{corollary}
+
+\begin{proof}
+Use a rational \(r>0\) to set \(q=n/4+(n-1)(r+r^2)\), \(\delta=(n-1)r^2\), and \(K=qJ-\delta I\). Then \(m=nq-\delta=(n/2+(n-1)r)^2\). Thus \(\gamma_n(K)=1/4\) by Theorem~\ref{thm:depressed}. Choose \(r\) to give \(q\) sufficiently close to \(n\) from below. In the limit, \(\delta\) is the ternary threshold from Theorem~\ref{thm:depressed}, which is less than \(n/3\) by the comparison in Theorem~\ref{thm:localn}. Hence \(0<\delta<n/3\) and \(K\) lies strictly inside the output range for such rational \(r\). The deficit bound from Lemma~\ref{lem:alphabet}, together with \(\sum D_{ij}\le\|D\|_F^2\), gives a positive error gap against every nonzero deficit \(D\) when \(2(n-q)+8\delta/(3n)<1\). Thus the unique nearest product is \(nJ\).
+
+Choose a rational orthogonal \(O\) arbitrarily close to \(I\) that fixes \(\mathbf1\) and has all entries strictly below one. Such \(O\) are given by the Cayley transform \((I+\eta T)(I-\eta T)^{-1}\) for small nonzero rational \(\eta\), where \(T\) is the rational skew-symmetric matrix with a unit directed cycle and its negative reverse. Then \(T\mathbf1=0\) and no coordinate vector is in its kernel. The diagonal entries of \(O\) are strictly below one, and smallness ensures the same for its off-diagonals. The rotated target \(K'=OK=qJ-\delta O\) preserves the right Gram, row sum, and distance to \(nJ\). Its strict entry and alphabet margins persist for sufficiently small \(\eta\).
+
+For \(K'\) use the same \(A=(1-U)I+(U/n)J\) as in the attaining factorization of \(K/m\) from Theorem~\ref{thm:depressed}. Now \(A^{-1}O=(O-(U/n)J)/(1-U)\). Its row maxima are strictly smaller than those of \(A^{-1}\), so the new \(B=(qJ-\delta A^{-1}O)/m\) has strictly larger row minima than the original. All its channel minima exceed \(1/4\). Finally multiply the two targets by a common rational slightly smaller than one. This puts \(1/4\) strictly between their two optimal channel floors while preserving the Gram equality, strict entry range and nearest-product comparisons. The all-maximum product is attainable on exactly one side for either tie convention at the endpoint.
+\end{proof}
+
+For a numerical example in dimension three, take \(r=2/3\), giving \(q=107/36\) and \(\delta=8/9\). Use the circulant rotation with first row \((992,32,-31)/993\) and scale both targets by \(999/1000\). The common alphabet loss is \(40607649/16000000\), attained on the rotated target. The unrotated attainable optimum is \(57239649/16000000\). The exact replay below verifies the strict factor cells and the complete single-channel comparison for this pair.
+
+\section{Scope and exact replay}
+
+Sao et al.\ ask which invariants govern product error under finite-rate schemes and how codebook geometry enters a sharp converse \cite{sao}. Here the model has two fixed coefficient grids and deterministic squared product error. The admissible decisions include all invertible changes of the inner basis, with no charge for the real transform. The results give an exact converse on a four-dimensional sector and a sharp all-maximum reachability test on a symmetric family. Product-aware rounding with adjacent-level choices starts from fixed factors \cite{productaware}. In floating-point rank-one quantization, Gribonval, Mary, and Ricciétti compare reciprocal factor scaling with optimizing both rounded factors and exhibit a loss difference numerically \cite{rankone}. The rank-two nonnegative factorization parametrization of Lindy, Noferini, and Van Dooren describes the ambient positive factorizations \cite{lindy}. The objective here concerns the minimum entry across those individual channels and the resulting distortion on integer grids. Rate accounting for the transform, adapted codebooks, and stochastic rounding change the attainable set or the error objective.
+
+The accompanying standard-library replays enumerate all \(6{,}561\) two-dimensional ternary factor pairs and their \(313\) distinct products. They check alphabet minimizers, relevant factor orbits, rational realizing factors, and worked examples using exact fractions. The replay certifies three rational optimal witnesses for targets where the exploratory solver returned an unknown verdict. For the larger examples, the exact discrete comparison enumerates one-channel deficits, whose nonnegative cross terms extend the comparison to all factor pairs. The reachability obstructions and the region formulas above are continuous proofs.
+
+\begin{thebibliography}{9}
+\bibitem{scalar} Sufficient Work, \emph{Fixed-Grid Quantization of Scalar Contractions}, working draft, 2026.
+\bibitem{sao} P. Sao et al., \emph{A Nuclear-Norm Lower Bound for Dithered Scalar Quantization of Matrix Products}, \href{https://arxiv.org/html/2609.05641v1\#S10}{arXiv:2609.05641}, Open Problem 4, 2026.
+\bibitem{productaware} P. Sao et al., \emph{Product-Aware Deterministic Rounding for Quantized Matrix Multiplication}, \href{https://arxiv.org/abs/2609.31641}{arXiv:2609.31641}, 2026.
+\bibitem{rankone} R. Gribonval, T. Mary, and E. Ricciétti, \emph{Optimal Quantization of Rank-One Matrices in Floating-Point Arithmetic---With Applications to Butterfly Factorizations}, \href{https://tmary.perso.lip6.fr/doc/rank1quant.pdf}{author manuscript}, \S4.
+\bibitem{lindy} E. Lindy, V. Noferini, and P. Van Dooren, \emph{On Rank-2 Nonnegative Matrix Factorizations and Their Variants}, \href{https://arxiv.org/html/2507.20612v1\#S2.SS3}{arXiv:2507.20612}, \S2.3, 2025.
+\bibitem{goldberg} K. Goldberg, \emph{Upper Bounds for the Determinant of a Row Stochastic Matrix}, J. Res. NBS B 70B, 157--158, 1966. \href{https://nvlpubs.nist.gov/nistpubs/jres/70B/jresv70Bn2p157_A1b.pdf}{Theorem 1}.
+\end{thebibliography}
+\end{document}
