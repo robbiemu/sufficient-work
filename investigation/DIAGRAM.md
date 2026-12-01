@@ -18,7 +18,7 @@ flowchart TD
   n5["C1 · When does Frequent Directions pay for calibration?<br/>Open"]:::open
   n2 --> n5
   n6["C3a · When do coarse BF16 moments certify a deferred scale winner?<br/>Open"]:::open
-  n14 --> n6
+  n17 --> n6
   n7["C1a · Can a fixed pilot basis avoid repeated sketch factorizations?<br/>Open"]:::open
   n5 --> n7
   n8["T1 · When does a low-rank direction repay cutoff checks?<br/>Open"]:::open
@@ -27,22 +27,36 @@ flowchart TD
   n4 --> n9
   n10["C2 · Can sketch intervals certify actual rounding decisions?<br/>Open"]:::open
   n2 --> n10
-  n11["T3 · When do partial backward passes save time?<br/>Open"]:::open
-  n4 --> n11
-  n12["T1a · Can a label-aware range bound repay cutoff checks?<br/>Open"]:::open
-  n8 --> n12
-  n13["T2a · When can class blocks save a shared fallback pass?<br/>Open"]:::open
-  n9 --> n13
-  n14["C3 · What information suffices for activation scale choice?<br/>Open"]:::open
-  n2 --> n14
-  n15["C2a · What retained covariance information extends the rounding pre…<br/>Open"]:::open
-  n10 --> n15
+  n11["T3a · Can a prior reverse pass certify cutoff decisions after train…<br/>Open"]:::open
+  n12 --> n11
+  n12["T3 · When do partial backward passes save time?<br/>Open"]:::open
+  n4 --> n12
+  n13["T1a · Can a label-aware range bound repay cutoff checks?<br/>Open"]:::open
+  n8 --> n13
+  n14["T2a · When can class blocks save a shared fallback pass?<br/>Open"]:::open
+  n9 --> n14
+  n15["T2b · Which summaries can certify a cutoff without reading the full…<br/>Open"]:::open
+  n9 --> n15
+  n16["T1b · Can a mean validation gradient admit a tighter shared screen?<br/>Open"]:::open
+  n8 --> n16
+  n17["C3 · What information suffices for activation scale choice?<br/>Open"]:::open
+  n2 --> n17
+  n18["C2a · What retained covariance information extends the rounding pre…<br/>Open"]:::open
+  n10 --> n18
+  n19["T2c · When can low-dimensional moments certify the joint partition?<br/>Open"]:::open
+  n9 --> n19
+  n20["T2d · When does a faster head product preserve strict decisions?<br/>Open"]:::open
+  n9 --> n20
   n5 -.-> n8
-  n12 -.-> n9
-  n15 -.-> n5
+  n13 -.-> n9
+  n18 -.-> n5
   n7 -.-> n8
-  n1 -.-> n13
-  n14 -.-> n3
+  n1 -.-> n14
+  n17 -.-> n3
+  n16 -.-> n14
+  n15 -.-> n1
+  n15 -.-> n19
+  n14 -.-> n20
   classDef open fill:#deebff,color:#142f4e,stroke:#4275ad
   classDef review fill:#fff0cf,color:#502e07,stroke:#a86c18
   classDef resolved fill:#dcf5e7,color:#143e2a,stroke:#38805c

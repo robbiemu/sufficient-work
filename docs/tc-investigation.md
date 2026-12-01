@@ -41,3 +41,5 @@ The follow-up kept the pinned checkpoint and added 96 disjoint test parents per 
 A separate directed-rounding T2 audit pins the previously observed FP32 mismatch to an exact positive score between $4.66355\times10^{-12}$ and $4.72716\times10^{-12}$. The real-arithmetic interval is independent of the GPU FP32 and FP64 comparisons. [Cutoff audit](../records/5a15a336-0425-4313-aca3-3dc269303cd3.md)
 
 The records include exact witness commands, the matched timing ledgers and the bounds' assumptions. The map keeps the questions open for further checked evidence.
+
+The separate T follow-up develops class-row lower bounds, mean-gradient and checkpoint certificates, and matched CPU and CUDA comparisons. [T follow-up](t-follow-up.md)
