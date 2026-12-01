@@ -22,7 +22,7 @@ flowchart TD
   n7["K1 · When can cache summaries certify fewer reads?<br/>Open"]:::open
   n1 --> n7
   n8["C3a · When do coarse BF16 moments certify a deferred scale winner?<br/>Open"]:::open
-  n41 --> n8
+  n43 --> n8
   n9["K2b1 · How sharp is the transition out of zero key reads?<br/>Open"]:::open
   n21 --> n9
   n10["K2 · How many raw KV reads are necessary without metadata?<br/>Open"]:::open
@@ -36,11 +36,11 @@ flowchart TD
   n14["T2 · Can class blocks certify a cutoff before full logits?<br/>Open"]:::open
   n4 --> n14
   n15["K4d1 · Does four-candidate E8 encoding save certified value-page rea…<br/>Open"]:::open
-  n31 --> n15
+  n32 --> n15
   n16["K3 · Can we certify the attention mass of unopened index regions?<br/>Open"]:::open
   n1 --> n16
   n17["K4c1 · Can vector page certificates exploit cancellation?<br/>Open"]:::open
-  n29 --> n17
+  n30 --> n17
   n18["K2a · How early can a safe sampler stop on a flat cache?<br/>Open"]:::open
   n10 --> n18
   n19["K4 · What read budgets suffice on decoder traces?<br/>Open"]:::open
@@ -52,89 +52,93 @@ flowchart TD
   n22["H1 · Can sign selection be near-linear for any supplied Hadamard?<br/>Open"]:::open
   n3 --> n22
   n23["T3a · Can a prior reverse pass certify cutoff decisions after train…<br/>Open"]:::open
-  n28 --> n23
-  n24["K4d2 · When can a different lattice basis speed the certified value …<br/>Open"]:::open
-  n31 --> n24
-  n25["K4a · Can certified key retrieval read fewer bytes than a full key …<br/>Open"]:::open
-  n19 --> n25
-  n26["K4a2 · Can mixed-radix BF16 key ranks close 46% backing-read gaps?<br/>Open"]:::open
-  n25 --> n26
-  n27["K4b · When does packing preserve selective read savings?<br/>Open"]:::open
-  n19 --> n27
-  n28["T3 · When do partial backward passes save time?<br/>Open"]:::open
-  n4 --> n28
-  n29["K4c · Do value summaries save bytes at a certified tolerance?<br/>Open"]:::open
-  n19 --> n29
-  n30["ReKV · Can mixed-state RefineKV re-scoring repay its cost?<br/>Open"]:::open
-  n45 --> n30
-  n31["K4d · Do exact key scans with certified value reads cut decode traf…<br/>Open"]:::open
-  n19 --> n31
-  n32["K1b2 · Can bounded page lookahead retain the savings of global page …<br/>Open"]:::open
-  n45 --> n32
-  n33["T1a · Can a label-aware range bound repay cutoff checks?<br/>Open"]:::open
-  n12 --> n33
-  n34["H2 · Can one shared mask reliably control low-bit layer-output err…<br/>Open"]:::open
-  n3 --> n34
-  n35["K4e · Which selectors meet a group tolerance at fixed budgets?<br/>Open"]:::open
-  n19 --> n35
-  n36["H2a · Can fast shared signs target clipped loss directly?<br/>Open"]:::open
+  n29 --> n23
+  n24["T1c · When do output-layer scores recover the full-gradient top-k?<br/>Open"]:::open
+  n12 --> n24
+  n25["K4d2 · When can a different lattice basis speed the certified value …<br/>Open"]:::open
+  n32 --> n25
+  n26["K4a · Can certified key retrieval read fewer bytes than a full key …<br/>Open"]:::open
+  n19 --> n26
+  n27["K4a2 · Can mixed-radix BF16 key ranks close 46% backing-read gaps?<br/>Open"]:::open
+  n26 --> n27
+  n28["K4b · When does packing preserve selective read savings?<br/>Open"]:::open
+  n19 --> n28
+  n29["T3 · When do partial backward passes save time?<br/>Open"]:::open
+  n4 --> n29
+  n30["K4c · Do value summaries save bytes at a certified tolerance?<br/>Open"]:::open
+  n19 --> n30
+  n31["ReKV · Can mixed-state RefineKV re-scoring repay its cost?<br/>Open"]:::open
+  n47 --> n31
+  n32["K4d · Do exact key scans with certified value reads cut decode traf…<br/>Open"]:::open
+  n19 --> n32
+  n33["K1b2 · Can bounded page lookahead retain the savings of global page …<br/>Open"]:::open
+  n47 --> n33
+  n34["T1a · Can a label-aware range bound repay cutoff checks?<br/>Open"]:::open
+  n12 --> n34
+  n35["C4 · What is the sharp finite-rate error of a scalar contraction o…<br/>Open"]:::open
+  n2 --> n35
+  n36["H2 · Can one shared mask reliably control low-bit layer-output err…<br/>Open"]:::open
   n3 --> n36
-  n37["T2a · When can class blocks save a shared fallback pass?<br/>Open"]:::open
-  n14 --> n37
-  n38["T2b · Which summaries can certify a cutoff without reading the full…<br/>Open"]:::open
-  n14 --> n38
-  n39["T1b · Can a mean validation gradient admit a tighter shared screen?<br/>Open"]:::open
-  n12 --> n39
-  n40["K1b1 · Which shared value-page selections fit the remaining 48% read…<br/>Open"]:::open
-  n45 --> n40
-  n41["C3 · What information suffices for activation scale choice?<br/>Open"]:::open
-  n2 --> n41
-  n42["C2a · What retained covariance information extends the rounding pre…<br/>Open"]:::open
-  n20 --> n42
-  n43["T2c · When can low-dimensional moments certify the joint partition?<br/>Open"]:::open
-  n14 --> n43
-  n44["H2b · How much can adaptive four-bit scaling limit rounding error?<br/>Open"]:::open
-  n3 --> n44
-  n45["K1b · When do mixed moments pay for their reads?<br/>Open"]:::open
-  n7 --> n45
-  n46["K4a1 · Can selective key refinement retain the savings of certified …<br/>Open"]:::open
-  n25 --> n46
-  n47["T2d · When does a faster head product preserve strict decisions?<br/>Open"]:::open
-  n14 --> n47
-  n46 -.-> n31
-  n40 -.-> n15
-  n32 -.-> n40
-  n26 -.-> n46
-  n26 -.-> n40
-  n40 -.-> n16
-  n46 -.-> n24
-  n15 -.-> n32
-  n16 -.-> n32
-  n32 -.-> n46
-  n46 -.-> n40
+  n37["K4e · Which selectors meet a group tolerance at fixed budgets?<br/>Open"]:::open
+  n19 --> n37
+  n38["H2a · Can fast shared signs target clipped loss directly?<br/>Open"]:::open
+  n3 --> n38
+  n39["T2a · When can class blocks save a shared fallback pass?<br/>Open"]:::open
+  n14 --> n39
+  n40["T2b · Which summaries can certify a cutoff without reading the full…<br/>Open"]:::open
+  n14 --> n40
+  n41["T1b · Can a mean validation gradient admit a tighter shared screen?<br/>Open"]:::open
+  n12 --> n41
+  n42["K1b1 · Which shared value-page selections fit the remaining 48% read…<br/>Open"]:::open
+  n47 --> n42
+  n43["C3 · What information suffices for activation scale choice?<br/>Open"]:::open
+  n2 --> n43
+  n44["C2a · What retained covariance information extends the rounding pre…<br/>Open"]:::open
+  n20 --> n44
+  n45["T2c · When can low-dimensional moments certify the joint partition?<br/>Open"]:::open
+  n14 --> n45
+  n46["H2b · How much can adaptive four-bit scaling limit rounding error?<br/>Open"]:::open
+  n3 --> n46
+  n47["K1b · When do mixed moments pay for their reads?<br/>Open"]:::open
+  n7 --> n47
+  n48["K4a1 · Can selective key refinement retain the savings of certified …<br/>Open"]:::open
+  n26 --> n48
+  n49["T2d · When does a faster head product preserve strict decisions?<br/>Open"]:::open
+  n14 --> n49
+  n48 -.-> n32
+  n42 -.-> n15
+  n33 -.-> n42
+  n27 -.-> n48
+  n27 -.-> n42
+  n42 -.-> n16
+  n48 -.-> n25
+  n15 -.-> n33
+  n16 -.-> n33
+  n33 -.-> n48
+  n48 -.-> n42
   n10 -.-> n7
-  n21 -.-> n35
-  n7 -.-> n29
+  n21 -.-> n37
+  n7 -.-> n30
   n17 -.-> n14
   n6 -.-> n12
-  n41 -.-> n36
-  n5 -.-> n36
-  n34 -.-> n22
-  n7 -.-> n31
-  n31 -.-> n27
-  n1 -.-> n25
-  n1 -.-> n45
-  n16 -.-> n25
-  n33 -.-> n14
-  n42 -.-> n6
+  n43 -.-> n38
+  n5 -.-> n38
+  n36 -.-> n22
+  n7 -.-> n32
+  n32 -.-> n28
+  n1 -.-> n26
+  n1 -.-> n47
+  n16 -.-> n26
+  n34 -.-> n14
+  n44 -.-> n6
   n11 -.-> n12
-  n1 -.-> n37
-  n41 -.-> n3
-  n39 -.-> n37
-  n38 -.-> n1
-  n38 -.-> n43
-  n37 -.-> n47
-  n30 -.-> n19
+  n1 -.-> n39
+  n43 -.-> n3
+  n41 -.-> n39
+  n40 -.-> n1
+  n40 -.-> n45
+  n39 -.-> n49
+  n31 -.-> n19
   classDef open fill:#deebff,color:#142f4e,stroke:#4275ad
   classDef review fill:#fff0cf,color:#502e07,stroke:#a86c18
   classDef resolved fill:#dcf5e7,color:#143e2a,stroke:#38805c
