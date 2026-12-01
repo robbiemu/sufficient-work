@@ -4,7 +4,7 @@ The earlier T replay found little room for paying per-query screening costs befo
 
 | Question | Result | Evidence |
 | --- | --- | --- |
-| What must a head screen retain? | At a strict zero cutoff, a bounded-logit family requires one in sixteen class rows in the declared observation model, despite both normalizers and weighted centroids. For bounded feature product with a free normalizer, inverse-margin row scaling is sharp in order. | [Class-row proof](../records/2883cbc9-e333-4110-8309-3e234f575d07.md) · [Independent review](../records/a868efc2-6505-49b7-9ead-961b8fcb82af.md) |
+| What must a head screen retain? | In the deterministic named-row model, a bounded-logit family at a strict zero cutoff requires one in sixteen class rows in the worst case, even with both normalizers and weighted centroids. With a bounded feature inner product, named validation probabilities and an exact cached candidate normalizer, inverse-margin row scaling is sharp in order. | [Class-row proof](../records/2883cbc9-e333-4110-8309-3e234f575d07.md) · [Independent review](../records/a868efc2-6505-49b7-9ead-961b8fcb82af.md) |
 | Can fixed mixed moments close the gap? | Relative uniform approximation controls the ambiguity of fixed smooth summaries. Low-rank partition moments suffice on exact small-radius controls. Even with free projected sums, the online residual envelope certifies zero pairs on the public model panels. | [Smooth-summary proof](../records/c62ffe3b-5f0e-4c26-9ef7-1e87d3a88936.md) · [Moment experiment](../records/72789763-b1d1-485e-8a81-088d1e33a172.md) |
 | Can shared class probes repay their setup? | Compacted shared staging beats shared FP32 dense in 31 of 32 initial tuned bundle comparisons. For four or sixteen queries, it wins 11 of 16 tuned comparisons against the fastest tested dense scorer with zero observed FP64 disagreements. | [Shared pivot results](../records/d9afdea2-9872-456c-acba-c515310bd8e6.md) |
 | Does the mean validation gradient yield a stronger screen? | Combining the pivot contributions preserves cancellation. Grouped screening wins all 16 tuned comparisons even against the fastest tested dense scorer. | [Aggregate alignment](../records/a8714f86-1f02-4030-89f5-ebd8e24758ac.md) |
@@ -24,13 +24,15 @@ Each count compares screen time, including its plan, with the fastest tested den
 
 On GPT-2/WikiText with sixteen independent queries at offset 0 and the tuned cutoff, staging took 17.73 ms and agreed with FP64. The fastest dense variant took 7.20 ms with 113 differing decisions. The fastest dense variant with zero disagreements took 20.07 ms. [Staging details](../records/d9afdea2-9872-456c-acba-c515310bd8e6.md)
 
+The guarded dense precision replays are experimental screens with stated backend arithmetic assumptions and FP64 fallback for unresolved decisions. The exact-real termination argument for rational inputs uses symbolic tie detection and adaptive outward evaluation. [Numerical assumptions and exact tie argument](../records/93584212-7563-4bc4-8d28-c224fb8a32e5.md)
+
 ## Cross-branch findings
 
 The K-to-T weighted centroid preserves a first joint moment. The new exact families preserve this moment, both normalizers, and the candidate-logit marginal while changing the strict cutoff result. The missing quantity is the mixed exponential partition. Geometry can certify the cutoff when it controls that quantity or bounds its effect at the requested margin. [Row-probe and summary proof](../records/2883cbc9-e333-4110-8309-3e234f575d07.md)
 
 T1's factorization into feature products and validation residuals transfers to T2 in two ways. A set of independent cutoff decisions can share candidate logits and a dense fallback. A single cutoff on alignment with the mean validation gradient can also share the signed contribution before bounding the tail. In Qwen/CPython at the tuned sixteen-direction cutoff, that scalar screen took 7.21 ms including the measured plan versus 25.25 ms for packed dense, accepting 30 of 1,152 candidates and deferring 31. [Scalar cutoff replay](../records/a8714f86-1f02-4030-89f5-ebd8e24758ac.md)
 
-T3 exhibits a different cost boundary. For width 384 at the median cutoff after one update, the energy certificate defers just 6–14 of 597 examples. It still loses on the fully charged trajectory. At width 192, its scalar maximum variant ran 1.025–1.049× as fast by the full-to-method median ratio at the upper cutoff, winning all 63 paired timing samples across three seeds on Spark CPU. [Direct trajectory](../records/b5176338-ee9f-43f1-895d-0a97d56e7a8e.md)
+For width 384 at the median cutoff after one update, the T3 energy certificate defers just 6–14 of 597 examples. Fresh full scoring is faster on the fully charged trajectory. At width 192 and the upper cutoff, the scalar maximum variant won all 63 paired timing trials across three seeds on Spark CPU, with ratios of full scoring time to reuse time between 1.025 and 1.049 across the seed medians. [Direct trajectory](../records/b5176338-ee9f-43f1-895d-0a97d56e7a8e.md)
 
 ## Reproduce
 
