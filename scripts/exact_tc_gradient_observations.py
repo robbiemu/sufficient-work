@@ -74,6 +74,28 @@ def squared_orientation_maxima(matrix):
     return (a + d) ** 2 + (c - b) ** 2, (a - d) ** 2 + (b + c) ** 2
 
 
+def same_subspace_opposite_embeddings():
+    first_embedding, second_embedding = (0, 1), (0, -1)
+    first_visible, second_visible = (1, 0), (-1, 0)
+    direction = (1, 2)
+    visible_gap = dot(first_visible, direction) - dot(second_visible, direction)
+    first_pullback = dot(first_embedding, direction)
+    second_pullback = dot(second_embedding, direction)
+    normalizer_squared = norm_sq(direction) * 2
+    assert normalizer_squared == 10
+    assert second_embedding == scale(-1, first_embedding)
+    assert pair_penalty_sq(1, -1, abs(first_pullback), abs(second_pullback)) == 16
+    assert pair_penalty_sq(1, 1, abs(first_pullback), abs(second_pullback)) == 0
+    gaps = []
+    for latent_sign in (-1, 1):
+        first = add(first_visible, scale(latent_sign, first_embedding))
+        second = add(second_visible, scale(latent_sign, second_embedding))
+        assert norm_sq(first) == norm_sq(second) == 2
+        gaps.append(dot(first, direction) - dot(second, direction))
+    assert gaps == [visible_gap - 4, visible_gap + 4] == [-2, 6]
+    print("Same subspace with opposite embeddings: exact gap extrema -2/sqrt(10) and 6/sqrt(10).")
+
+
 def distinct_supports():
     first_frame = ((1, 0, 0, 0), (0, 1, 0, 0))
     second_frame = ((0, 0, 1, 0), (0, F(3, 5), 0, F(4, 5)))
@@ -915,6 +937,7 @@ def fixed_set_annular():
 
 def main():
     print("Rank-two orientation")
+    same_subspace_opposite_embeddings()
     distinct_supports()
     orientation_regression()
 
