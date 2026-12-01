@@ -20,6 +20,9 @@
     "1d48e13f-6d1f-4412-97b6-c9caf50d4070": "K1",
     "2f86ab1f-4fe5-4a17-a2ca-7eb7e9899b1a": "K1a",
     "f0247384-8ea4-4c67-8838-c8d20451306c": "K1b",
+    "dc564b62-7a89-406d-ba42-b9a8fa821d73": "K1b1",
+    "b7586bd9-adb8-49fa-8a8b-1e2288f169b1": "K1b2",
+    "a595f4a2-f8d7-40b1-809e-8f879e21c343": "ReKV",
     "265b8204-fb91-4604-9d94-8c483145970e": "K2",
     "5b015514-8f1a-47da-b4d2-267a80b4a701": "K2a",
     "68eda7bf-19a5-4766-892f-561aac875c07": "K2b",
@@ -27,10 +30,14 @@
     "4a3f1fea-5093-48ff-9bec-50b9d2affce3": "K3",
     "655f7c95-d8c8-4345-ba06-c03bf711e926": "K4",
     "7461a2a8-ef42-45f8-835d-0510f1ce557c": "K4a",
+    "f550fc5f-0ca7-40db-8cc3-f02ddb02107f": "K4a1",
+    "84f5b5fd-08c2-4309-a81d-15ac965df9a1": "K4a2",
     "93448af4-8554-4638-9990-e8fc20e06f10": "K4b",
     "a38c6a72-33c6-4328-a737-1945c2c6a49d": "K4c",
     "51989f3b-366b-45fd-876b-9afb579867e7": "K4c1",
     "a80c8950-568f-4503-9c30-443017642a57": "K4d",
+    "42d9af46-702d-4957-a1dc-a7d807b44415": "K4d1",
+    "729285c2-9c37-4383-9298-8cc3f481be4c": "K4d2",
     "c7a638d4-3632-4f34-9ce2-5c767287fdf5": "K4e",
     "6a4393e6-ff85-476e-85d5-4e6aa305c9b8": "C",
     "08066a75-d0df-4c1e-bcc3-255b45902e0a": "C1",
@@ -58,6 +65,83 @@
     "6dff740b-dd0d-44be-bf30-596f94b5c0b2": "T3a"
   },
   "links": [
+    {
+      "origin": "f550fc5f-0ca7-40db-8cc3-f02ddb02107f",
+      "target": "a80c8950-568f-4503-9c30-443017642a57",
+      "relation": "Lattice values and selective keys",
+      "reason": "The same fixed 79-byte value representation is certified with full reconstructed keys. The joint replay recomputes the exact-key refinements it needs.",
+      "source": "records/f9914a0e-e7ee-4e28-a654-a68aba5b1b69.md"
+    },
+    {
+      "origin": "dc564b62-7a89-406d-ba42-b9a8fa821d73",
+      "target": "42d9af46-702d-4957-a1dc-a7d807b44415",
+      "relation": "Page charges and encoder choices",
+      "reason": "The global search holds the certified page charges fixed. A new encoder changes those charges and needs the same read test.",
+      "source": "records/bd3a0507-9ad9-41ec-ab1a-9b588f1dc7fa.md"
+    },
+    {
+      "origin": "b7586bd9-adb8-49fa-8a8b-1e2288f169b1",
+      "target": "dc564b62-7a89-406d-ba42-b9a8fa821d73",
+      "relation": "Global and bounded selection",
+      "reason": "The unsealed tail raises the initial mass floor and brings bounded selection close to the global two-choice result. The three-choice comparison measures the cost of more limited lookahead.",
+      "source": "records/e861616c-f235-449e-9c97-1704e47954d5.md"
+    },
+    {
+      "origin": "84f5b5fd-08c2-4309-a81d-15ac965df9a1",
+      "target": "f550fc5f-0ca7-40db-8cc3-f02ddb02107f",
+      "relation": "Exact refinement bytes",
+      "reason": "The native mixed-radix reader reconstructs the same BF16 keys. Narrow and progressive bins change both the first read and the subsequent refinement and reread bill.",
+      "source": "records/5fb73d28-60ef-47ea-9f68-8689368b2d73.md"
+    },
+    {
+      "origin": "84f5b5fd-08c2-4309-a81d-15ac965df9a1",
+      "target": "dc564b62-7a89-406d-ba42-b9a8fa821d73",
+      "relation": "Joint key and value page upgrades",
+      "reason": "The same interval certificate can choose a mixed-radix key upgrade or a value-payload upgrade using page residual witnesses.",
+      "source": "records/1c169dc8-9122-4a35-9344-786c2215bfb6.md"
+    },
+    {
+      "origin": "dc564b62-7a89-406d-ba42-b9a8fa821d73",
+      "target": "4a3f1fea-5093-48ff-9bec-50b9d2affce3",
+      "relation": "Which value associations matter in an unread page?",
+      "reason": "Even exact attention mass can leave a sharp ambiguity when the only retained key–value associations are low-degree mixed moments.",
+      "source": "records/819bd48d-30a9-4dfd-8664-33089660eea4.md"
+    },
+    {
+      "origin": "f550fc5f-0ca7-40db-8cc3-f02ddb02107f",
+      "target": "729285c2-9c37-4383-9298-8cc3f481be4c",
+      "relation": "Readable radius witnesses and direct value bodies",
+      "reason": "Separate synopsis and coordinate arenas preserve lattice points and calibrated radius classes. Their charged header and body costs drive new key-read decisions.",
+      "source": "records/53129cfd-86db-408e-8a2b-7881af6fb511.md"
+    },
+    {
+      "origin": "42d9af46-702d-4957-a1dc-a7d807b44415",
+      "target": "b7586bd9-adb8-49fa-8a8b-1e2288f169b1",
+      "relation": "Mean-only and E8 pages on a device",
+      "reason": "The Metal replay applies the same value tiers, defers the common inverse transform, and compares combined score and value time with a matched dense kernel.",
+      "source": "records/7cad9b2a-3e58-43b1-ad8f-f32867320cf1.md"
+    },
+    {
+      "origin": "4a3f1fea-5093-48ff-9bec-50b9d2affce3",
+      "target": "b7586bd9-adb8-49fa-8a8b-1e2288f169b1",
+      "relation": "Knowing the causal tail",
+      "reason": "The anchor study uses exact local pairs outside the prefill and measures how calibration-token reuse limits the value of its unopened-prefix certificate.",
+      "source": "records/0d1be908-3ce5-4164-9d05-2dc79468634a.md"
+    },
+    {
+      "origin": "b7586bd9-adb8-49fa-8a8b-1e2288f169b1",
+      "target": "f550fc5f-0ca7-40db-8cc3-f02ddb02107f",
+      "relation": "Bound both key and value state",
+      "reason": "The streaming page certificate uses compact mass intervals and prices both cold reads. Releasing a value page when its key becomes exact reduces rereads at a fixed cache capacity.",
+      "source": "records/9e160720-8841-4283-b2cb-76ed76c6a316.md"
+    },
+    {
+      "origin": "f550fc5f-0ca7-40db-8cc3-f02ddb02107f",
+      "target": "dc564b62-7a89-406d-ba42-b9a8fa821d73",
+      "relation": "Apply spectral bounds to uncertain key weights",
+      "reason": "The weighted Gram of the represented values bounds the output contribution of key-box uncertainty near the stopping threshold. It composes with the existing page residual bound.",
+      "source": "records/83db1086-d250-4897-bf5d-25e9c2535a9b.md"
+    },
     {
       "origin": "265b8204-fb91-4604-9d94-8c483145970e",
       "target": "1d48e13f-6d1f-4412-97b6-c9caf50d4070",
@@ -211,6 +295,13 @@
       "relation": "Dense precision at the fallback boundary",
       "reason": "Prospective and equal-read controls distinguish safe abstention and inherited full-head cutoff errors.",
       "source": "records/93584212-7563-4bc4-8d28-c224fb8a32e5.md"
+    },
+    {
+      "origin": "a595f4a2-f8d7-40b1-809e-8f879e21c343",
+      "target": "655f7c95-d8c8-4345-ba06-c03bf711e926",
+      "relation": "Read costs across re-scoring rounds",
+      "reason": "The matched comparison tests whether updating a useful page order avoids enough reads to pay for state transfers and repeated selection.",
+      "source": "records/a595f4a2-f8d7-40b1-809e-8f879e21c343.md"
     }
   ],
   "decisions": {},

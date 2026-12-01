@@ -1,0 +1,1933 @@
+{
+  "arithmetic_audit": {
+    "arbitrary_rank_rows": 1293,
+    "crossing_prefixes": 11,
+    "finite_bf16_rows": 259,
+    "malformed_conditions": 10,
+    "radius_tags": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rank_probe_branches": {
+      "direct": 2999,
+      "escape": 2173
+    },
+    "seed": 128612,
+    "sharp_fixed2_bound": {
+      "budget": 1509,
+      "canonical_witness_hex": "0100e2d5b071a5792169b9d3a2c49cdf9c58d88bbabf56260b778130eac23ed0c16877b12e8c54534f33d8a5ec59c16dcd1019d5b3c7e0f9ecba04efca6e606ad74910e41de0fc42f8bd3f419e952c",
+      "maximum_unary_quotient_sum": 314,
+      "minimum_cost_at_maximum": 1500,
+      "minimum_cost_for_one_more": 1510,
+      "wire_bound_per_row": 99,
+      "witness_half_norm_sq": 3000
+    }
+  },
+  "compiler": "Apple LLVM 21.0.0 (clang-2100.4.1.1)",
+  "gmp": "6.3.0",
+  "machine": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "protocol": "Prepared CPU kernels with supplied historical normalized six-head weights. Fused outputs match canonical exactly. Timed direct decode allocates binary64 values and tag output; canonical decode reuses its binary64 buffer. File trials use actual positioned reads in a warm temporary file and compare values with the canonical input. Cold line spans are a layout model.",
+  "radius_calibration_sha256": "295e21b99405d1c946c74cfa644951b85a554a3315e9c2f4894ae392421ec8e9",
+  "repeats": 5,
+  "single_thread_environment": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "streams": [
+    {
+      "canonical_sha256": "068a0b4af65d77085cbb17b52886fa2a740166363651cda2408296d918d66a9f",
+      "canonical_timing": {
+        "decode": {
+          "cpu_s": {
+            "max": 0.20114500000000002,
+            "median": 0.18837,
+            "min": 0.176047
+          },
+          "wall_s": {
+            "max": 0.288634958,
+            "median": 0.267483584,
+            "min": 0.251385792
+          }
+        },
+        "pack_from_bf16": {
+          "cpu_s": {
+            "max": 0.5956710000000001,
+            "median": 0.5861780000000001,
+            "min": 0.5697650000000001
+          },
+          "wall_s": {
+            "max": 0.8589881250000001,
+            "median": 0.851202458,
+            "min": 0.807762834
+          }
+        },
+        "weighted_dense_bf16": {
+          "cpu_s": {
+            "max": 0.004314,
+            "median": 0.0017840000000000002,
+            "min": 0.0017410000000000001
+          },
+          "wall_s": {
+            "max": 0.011308167000000001,
+            "median": 0.002229125,
+            "min": 0.001742709
+          }
+        },
+        "weighted_lattice": {
+          "cpu_s": {
+            "max": 0.223557,
+            "median": 0.20852900000000002,
+            "min": 0.179929
+          },
+          "wall_s": {
+            "max": 0.31192362500000004,
+            "median": 0.29500375,
+            "min": 0.255103625
+          }
+        }
+      },
+      "cohort": "follow-up",
+      "decoded_f64_le_sha256": "4de2bcf606005e90552f6b3002c1511db46e8b7248820977fdc01b72e4b8454e",
+      "file_reads": {
+        "1": {
+          "formats": {
+            "canonical": {
+              "mean_cold_128_line_bytes": 208.0,
+              "mean_pread_bytes": 79.0,
+              "mean_syscalls": 1.0,
+              "median_cpu_us_per_call": 18.0,
+              "median_wall_us_per_call": 18.625000000000004
+            },
+            "residue": {
+              "mean_cold_128_line_bytes": 606.0,
+              "mean_pread_bytes": 113.8125,
+              "mean_syscalls": 4.0,
+              "median_cpu_us_per_call": 11.000000000000002,
+              "median_wall_us_per_call": 11.459
+            }
+          },
+          "requests": 128
+        },
+        "128": {
+          "formats": {
+            "canonical": {
+              "mean_cold_128_line_bytes": 10112.0,
+              "mean_pread_bytes": 10112.0,
+              "mean_syscalls": 1.0,
+              "median_cpu_us_per_call": 1193.5000000000002,
+              "median_wall_us_per_call": 1195.208
+            },
+            "residue": {
+              "mean_cold_128_line_bytes": 10760.0,
+              "mean_pread_bytes": 10632.0,
+              "mean_syscalls": 2.0,
+              "median_cpu_us_per_call": 58.0,
+              "median_wall_us_per_call": 58.375
+            }
+          },
+          "requests": 16
+        }
+      },
+      "formats": {
+        "adaptive254": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.0047,
+              "median": 0.004674,
+              "min": 0.004662
+            },
+            "wall_s": {
+              "max": 0.004703042,
+              "median": 0.004675625,
+              "min": 0.004663375
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.0058390000000000004,
+              "median": 0.0058260000000000004,
+              "min": 0.005821000000000001
+            },
+            "wall_s": {
+              "max": 0.0058415,
+              "median": 0.0058277500000000005,
+              "min": 0.005822833
+            }
+          },
+          "wire_bytes": 1360896,
+          "wire_sha256": "fa4f76d55be3059da80606ca6cd2993829a987cae7590ecee8b4a63ddf66137e"
+        },
+        "adaptive79": {
+          "canonical_escapes": 15543,
+          "decode": {
+            "cpu_s": {
+              "max": 0.17786200000000002,
+              "median": 0.17306300000000002,
+              "min": 0.163714
+            },
+            "wall_s": {
+              "max": 0.259522417,
+              "median": 0.236604167,
+              "min": 0.221124708
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.178296,
+              "median": 0.174069,
+              "min": 0.164725
+            },
+            "wall_s": {
+              "max": 0.26670466600000003,
+              "median": 0.24446479100000001,
+              "min": 0.238118875
+            }
+          },
+          "wire_bytes": 1315584,
+          "wire_sha256": "d3b16b93dec02efd68c0e50133d90a82f40d05599f8b85f09c6c16aa919e1aec"
+        },
+        "adaptive82": {
+          "canonical_escapes": 2807,
+          "decode": {
+            "cpu_s": {
+              "max": 0.037225,
+              "median": 0.031697,
+              "min": 0.029243
+            },
+            "wall_s": {
+              "max": 0.07846600000000001,
+              "median": 0.053584458,
+              "min": 0.029247583
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.042640000000000004,
+              "median": 0.038400000000000004,
+              "min": 0.029873
+            },
+            "wall_s": {
+              "max": 0.05931370800000001,
+              "median": 0.054949292000000004,
+              "min": 0.0298775
+            }
+          },
+          "wire_bytes": 1348352,
+          "wire_sha256": "aba12b9ed125ae70d63dca2dfcd55bc11afc9fab674af8d9377fa63eb71f6552"
+        },
+        "adaptive84": {
+          "canonical_escapes": 3,
+          "decode": {
+            "cpu_s": {
+              "max": 0.012071,
+              "median": 0.006044000000000001,
+              "min": 0.004741
+            },
+            "wall_s": {
+              "max": 0.01564025,
+              "median": 0.008505958000000001,
+              "min": 0.0047449580000000005
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.0059440000000000005,
+              "median": 0.005926000000000001,
+              "min": 0.0059050000000000005
+            },
+            "wall_s": {
+              "max": 0.018792375,
+              "median": 0.0059292500000000005,
+              "min": 0.005907334
+            }
+          },
+          "wire_bytes": 1360896,
+          "wire_sha256": "1dfa011e0c9fd8712195e3709fdd1176ec66ab305251875857dbdea0b3070026"
+        },
+        "adaptive88": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.009669,
+              "median": 0.004736000000000001,
+              "min": 0.004704000000000001
+            },
+            "wall_s": {
+              "max": 0.011889875000000001,
+              "median": 0.004834833,
+              "min": 0.0047165
+            }
+          },
+          "pack_from_bf16": {
+            "cpu_s": {
+              "max": 0.488507,
+              "median": 0.47844000000000003,
+              "min": 0.45177
+            },
+            "wall_s": {
+              "max": 0.696547833,
+              "median": 0.687853209,
+              "min": 0.661282916
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.009326000000000001,
+              "median": 0.005873000000000001,
+              "min": 0.0058720000000000005
+            },
+            "wall_s": {
+              "max": 0.010990542,
+              "median": 0.0058855420000000006,
+              "min": 0.005873792
+            }
+          },
+          "wire_bytes": 1360896,
+          "wire_sha256": "fa4f76d55be3059da80606ca6cd2993829a987cae7590ecee8b4a63ddf66137e"
+        },
+        "adaptive96": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.004713,
+              "median": 0.0046830000000000005,
+              "min": 0.004675
+            },
+            "wall_s": {
+              "max": 0.004718334,
+              "median": 0.004685,
+              "min": 0.004677667
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.008657,
+              "median": 0.005884,
+              "min": 0.005863
+            },
+            "wall_s": {
+              "max": 0.018729625,
+              "median": 0.0061825000000000005,
+              "min": 0.005864542
+            }
+          },
+          "wire_bytes": 1360896,
+          "wire_sha256": "fa4f76d55be3059da80606ca6cd2993829a987cae7590ecee8b4a63ddf66137e"
+        },
+        "fixed254": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.010151,
+              "median": 0.004701,
+              "min": 0.00468
+            },
+            "wall_s": {
+              "max": 0.018760875,
+              "median": 0.0047037500000000005,
+              "min": 0.004684209
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.011872,
+              "median": 0.005915,
+              "min": 0.005849
+            },
+            "wall_s": {
+              "max": 0.020643542,
+              "median": 0.005917959,
+              "min": 0.005850333
+            }
+          },
+          "wire_bytes": 1362688,
+          "wire_sha256": "2e9ba1273219a8d658e25026d3ca3559d4d28b7c86123113a8346f6cf2e2a270"
+        },
+        "fixed79": {
+          "canonical_escapes": 15580,
+          "decode": {
+            "cpu_s": {
+              "max": 0.191278,
+              "median": 0.172409,
+              "min": 0.169847
+            },
+            "wall_s": {
+              "max": 0.2689825,
+              "median": 0.24594125000000003,
+              "min": 0.23247679200000002
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.198697,
+              "median": 0.18247200000000002,
+              "min": 0.16811
+            },
+            "wall_s": {
+              "max": 0.28511308300000004,
+              "median": 0.24775675000000003,
+              "min": 0.23331175
+            }
+          },
+          "wire_bytes": 1313536,
+          "wire_sha256": "a37bc60e82a21bc89d834c98c7739beafbf009b7641584cc4b4d9b373323e54a"
+        },
+        "fixed82": {
+          "canonical_escapes": 4748,
+          "decode": {
+            "cpu_s": {
+              "max": 0.060018,
+              "median": 0.052866,
+              "min": 0.04936
+            },
+            "wall_s": {
+              "max": 0.11097375000000001,
+              "median": 0.07063345800000001,
+              "min": 0.05433675
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.060229000000000005,
+              "median": 0.054957000000000006,
+              "min": 0.054096000000000005
+            },
+            "wall_s": {
+              "max": 0.106131583,
+              "median": 0.071458958,
+              "min": 0.06519862500000001
+            }
+          },
+          "wire_bytes": 1344896,
+          "wire_sha256": "bab29bbab6c8c7dfb4b78b69def7245ef2d7a58fbb3123fda06bfe038e8d459c"
+        },
+        "fixed84": {
+          "canonical_escapes": 11,
+          "decode": {
+            "cpu_s": {
+              "max": 0.005104,
+              "median": 0.004881,
+              "min": 0.004862
+            },
+            "wall_s": {
+              "max": 0.0051075,
+              "median": 0.004882875,
+              "min": 0.0048654580000000005
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.010636000000000001,
+              "median": 0.006771,
+              "min": 0.0060490000000000006
+            },
+            "wall_s": {
+              "max": 0.037853458,
+              "median": 0.006773417,
+              "min": 0.0060735830000000005
+            }
+          },
+          "wire_bytes": 1362560,
+          "wire_sha256": "555549c9bb410876650a775d81f7a56654eac1adc8755cc84599a42917a00641"
+        },
+        "fixed88": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.008683,
+              "median": 0.006498,
+              "min": 0.004693
+            },
+            "wall_s": {
+              "max": 0.012375458,
+              "median": 0.0065580410000000006,
+              "min": 0.004695709
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.007871000000000001,
+              "median": 0.005857,
+              "min": 0.005837
+            },
+            "wall_s": {
+              "max": 0.019674417,
+              "median": 0.005858250000000001,
+              "min": 0.005839625
+            }
+          },
+          "wire_bytes": 1362688,
+          "wire_sha256": "2e9ba1273219a8d658e25026d3ca3559d4d28b7c86123113a8346f6cf2e2a270"
+        },
+        "fixed96": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.008104,
+              "median": 0.0047,
+              "min": 0.004662
+            },
+            "wall_s": {
+              "max": 0.022989167,
+              "median": 0.004702833,
+              "min": 0.004665458
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.012105000000000001,
+              "median": 0.005863,
+              "min": 0.005838
+            },
+            "wall_s": {
+              "max": 0.037408667,
+              "median": 0.00586575,
+              "min": 0.0058395420000000005
+            }
+          },
+          "wire_bytes": 1362688,
+          "wire_sha256": "2e9ba1273219a8d658e25026d3ca3559d4d28b7c86123113a8346f6cf2e2a270"
+        }
+      },
+      "group": 0,
+      "layer": 5,
+      "output_f64_le_sha256": "9f95a9704cf5e32376d8f8615dc79ff433aa51f4b9ff52ca339e69bfac0709f8",
+      "prompt": "pg19-test-5956",
+      "radius_tag_counts": [
+        7276,
+        6172,
+        2821,
+        117
+      ],
+      "radius_tags_sha256": "f3fede5aee45dcf940725379cae56d23d16b10de8e79dd569dbf251928759033",
+      "rows": 16386,
+      "source": "finite",
+      "source_layer_sha256": "c5ed53e2f3a7e11d61e70c0fdd3430553b311d847fb177ff2d2f6a19e7e2b9ea",
+      "weights_f64_le_sha256": "ef03825344b945dfbf352988faae77a8985f340c807ba074cca1cf87a4ffb1d6",
+      "workload": "pg19"
+    },
+    {
+      "canonical_sha256": "35da536f5a9ec8bbf625c2894f00e7334e5dbe2c51c90e71fcb280539224069b",
+      "canonical_timing": {
+        "decode": {
+          "cpu_s": {
+            "max": 0.190727,
+            "median": 0.186143,
+            "min": 0.159759
+          },
+          "wall_s": {
+            "max": 0.28593054100000004,
+            "median": 0.27288737500000004,
+            "min": 0.21730333300000002
+          }
+        },
+        "pack_from_bf16": {
+          "cpu_s": {
+            "max": 0.627368,
+            "median": 0.595573,
+            "min": 0.55051
+          },
+          "wall_s": {
+            "max": 0.9220160420000001,
+            "median": 0.832154625,
+            "min": 0.7790113750000001
+          }
+        },
+        "weighted_dense_bf16": {
+          "cpu_s": {
+            "max": 0.004288,
+            "median": 0.002452,
+            "min": 0.0017230000000000001
+          },
+          "wall_s": {
+            "max": 0.004347834,
+            "median": 0.002493542,
+            "min": 0.0017253750000000001
+          }
+        },
+        "weighted_lattice": {
+          "cpu_s": {
+            "max": 0.19514800000000002,
+            "median": 0.183344,
+            "min": 0.16243200000000002
+          },
+          "wall_s": {
+            "max": 0.31415529200000003,
+            "median": 0.24760425000000003,
+            "min": 0.221637083
+          }
+        }
+      },
+      "cohort": "follow-up",
+      "decoded_f64_le_sha256": "1f8164c3867273613bb6a2d3e12b51d834dfa2c9c80cac808b9da4c562136eae",
+      "file_reads": {
+        "1": {
+          "formats": {
+            "canonical": {
+              "mean_cold_128_line_bytes": 211.0,
+              "mean_pread_bytes": 79.0,
+              "mean_syscalls": 1.0,
+              "median_cpu_us_per_call": 22.000000000000004,
+              "median_wall_us_per_call": 22.4795
+            },
+            "residue": {
+              "mean_cold_128_line_bytes": 594.0,
+              "mean_pread_bytes": 110.3671875,
+              "mean_syscalls": 4.0,
+              "median_cpu_us_per_call": 11.000000000000002,
+              "median_wall_us_per_call": 11.583
+            }
+          },
+          "requests": 128
+        },
+        "128": {
+          "formats": {
+            "canonical": {
+              "mean_cold_128_line_bytes": 10112.0,
+              "mean_pread_bytes": 10112.0,
+              "mean_syscalls": 1.0,
+              "median_cpu_us_per_call": 1302.0000000000002,
+              "median_wall_us_per_call": 1313.7705
+            },
+            "residue": {
+              "mean_cold_128_line_bytes": 10280.0,
+              "mean_pread_bytes": 10152.0,
+              "mean_syscalls": 2.0,
+              "median_cpu_us_per_call": 67.50000000000001,
+              "median_wall_us_per_call": 68.291
+            }
+          },
+          "requests": 16
+        }
+      },
+      "formats": {
+        "adaptive254": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.0103,
+              "median": 0.004704000000000001,
+              "min": 0.004629
+            },
+            "wall_s": {
+              "max": 0.011579500000000001,
+              "median": 0.007293333000000001,
+              "min": 0.00466875
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.008664,
+              "median": 0.005812,
+              "min": 0.005775000000000001
+            },
+            "wall_s": {
+              "max": 0.012880833000000001,
+              "median": 0.006231958,
+              "min": 0.005779333
+            }
+          },
+          "wire_bytes": 1286656,
+          "wire_sha256": "dd3c30096af93f2ba530aa5deb82b83b9d569e6b8571b7012a76b75898382167"
+        },
+        "adaptive79": {
+          "canonical_escapes": 1475,
+          "decode": {
+            "cpu_s": {
+              "max": 0.034384000000000005,
+              "median": 0.024808,
+              "min": 0.017431000000000002
+            },
+            "wall_s": {
+              "max": 0.048113583,
+              "median": 0.045276042,
+              "min": 0.017434500000000002
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.032161,
+              "median": 0.026131,
+              "min": 0.020607
+            },
+            "wall_s": {
+              "max": 0.050685917000000004,
+              "median": 0.03287225,
+              "min": 0.031183959
+            }
+          },
+          "wire_bytes": 1284608,
+          "wire_sha256": "aeca4da1e68832116eb24e727c481c343161fef4ad2a65700bace8c3e0342220"
+        },
+        "adaptive82": {
+          "canonical_escapes": 1,
+          "decode": {
+            "cpu_s": {
+              "max": 0.006625000000000001,
+              "median": 0.004606000000000001,
+              "min": 0.004592000000000001
+            },
+            "wall_s": {
+              "max": 0.013408833,
+              "median": 0.004610625,
+              "min": 0.00459475
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.015139000000000001,
+              "median": 0.006399,
+              "min": 0.0057740000000000005
+            },
+            "wall_s": {
+              "max": 0.0179455,
+              "median": 0.008527625,
+              "min": 0.0057756660000000005
+            }
+          },
+          "wire_bytes": 1286656,
+          "wire_sha256": "616ab2cbecb76f1d431ca884e528362908004ae88f35c1793f9d80a42a14a19c"
+        },
+        "adaptive84": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.0083,
+              "median": 0.004636,
+              "min": 0.004601
+            },
+            "wall_s": {
+              "max": 0.009922584,
+              "median": 0.005220417000000001,
+              "min": 0.0046035
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.011977000000000002,
+              "median": 0.008113,
+              "min": 0.005739
+            },
+            "wall_s": {
+              "max": 0.016142041,
+              "median": 0.009641917,
+              "min": 0.00574075
+            }
+          },
+          "wire_bytes": 1286656,
+          "wire_sha256": "dd3c30096af93f2ba530aa5deb82b83b9d569e6b8571b7012a76b75898382167"
+        },
+        "adaptive88": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.009073000000000001,
+              "median": 0.004808000000000001,
+              "min": 0.004608
+            },
+            "wall_s": {
+              "max": 0.017240042,
+              "median": 0.009283625,
+              "min": 0.004610250000000001
+            }
+          },
+          "pack_from_bf16": {
+            "cpu_s": {
+              "max": 0.47747,
+              "median": 0.47250800000000004,
+              "min": 0.460639
+            },
+            "wall_s": {
+              "max": 0.5501700420000001,
+              "median": 0.540276834,
+              "min": 0.517530416
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.005744,
+              "median": 0.005724000000000001,
+              "min": 0.00572
+            },
+            "wall_s": {
+              "max": 0.0057475,
+              "median": 0.0057271250000000004,
+              "min": 0.005722375
+            }
+          },
+          "wire_bytes": 1286656,
+          "wire_sha256": "dd3c30096af93f2ba530aa5deb82b83b9d569e6b8571b7012a76b75898382167"
+        },
+        "adaptive96": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.005027,
+              "median": 0.004633,
+              "min": 0.004606000000000001
+            },
+            "wall_s": {
+              "max": 0.013250209,
+              "median": 0.005405625000000001,
+              "min": 0.004633666000000001
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.005757,
+              "median": 0.0057410000000000004,
+              "min": 0.00572
+            },
+            "wall_s": {
+              "max": 0.005862583,
+              "median": 0.005744,
+              "min": 0.005722625
+            }
+          },
+          "wire_bytes": 1286656,
+          "wire_sha256": "dd3c30096af93f2ba530aa5deb82b83b9d569e6b8571b7012a76b75898382167"
+        },
+        "fixed254": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.004690000000000001,
+              "median": 0.004684000000000001,
+              "min": 0.004679
+            },
+            "wall_s": {
+              "max": 0.004694083,
+              "median": 0.0046865000000000006,
+              "min": 0.004680084
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.007704000000000001,
+              "median": 0.005895,
+              "min": 0.0058460000000000005
+            },
+            "wall_s": {
+              "max": 0.024533958,
+              "median": 0.005897917000000001,
+              "min": 0.00584825
+            }
+          },
+          "wire_bytes": 1296896,
+          "wire_sha256": "4d376d24449d38298ae05baa1747983b04322d78706a7b8e0e3f62347e8fc42f"
+        },
+        "fixed79": {
+          "canonical_escapes": 1935,
+          "decode": {
+            "cpu_s": {
+              "max": 0.033055,
+              "median": 0.023995000000000002,
+              "min": 0.022241
+            },
+            "wall_s": {
+              "max": 0.061171708000000005,
+              "median": 0.03475525,
+              "min": 0.022245959000000003
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.039851000000000004,
+              "median": 0.030023,
+              "min": 0.022893
+            },
+            "wall_s": {
+              "max": 0.065726042,
+              "median": 0.037012667,
+              "min": 0.02289675
+            }
+          },
+          "wire_bytes": 1290112,
+          "wire_sha256": "fb49b3ed96d1e6429928b9243f9358ef41937fa755494dc8d9ead8b4dfdfefa7"
+        },
+        "fixed82": {
+          "canonical_escapes": 5,
+          "decode": {
+            "cpu_s": {
+              "max": 0.008391000000000001,
+              "median": 0.004785,
+              "min": 0.0047480000000000005
+            },
+            "wall_s": {
+              "max": 0.008538792,
+              "median": 0.004786167,
+              "min": 0.004749959000000001
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.008058000000000001,
+              "median": 0.005913000000000001,
+              "min": 0.0058980000000000005
+            },
+            "wall_s": {
+              "max": 0.025216750000000003,
+              "median": 0.0059153750000000005,
+              "min": 0.0058996660000000005
+            }
+          },
+          "wire_bytes": 1296896,
+          "wire_sha256": "ac2ebee1ca03ba7df107ea4abe184662d3e9fe4f59221b905252fd435ad867b6"
+        },
+        "fixed84": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.008978,
+              "median": 0.006043000000000001,
+              "min": 0.0046960000000000005
+            },
+            "wall_s": {
+              "max": 0.026670083,
+              "median": 0.009484209,
+              "min": 0.004699292
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.011124,
+              "median": 0.008667000000000001,
+              "min": 0.005874000000000001
+            },
+            "wall_s": {
+              "max": 0.011170083,
+              "median": 0.008831042,
+              "min": 0.005875625000000001
+            }
+          },
+          "wire_bytes": 1296896,
+          "wire_sha256": "4d376d24449d38298ae05baa1747983b04322d78706a7b8e0e3f62347e8fc42f"
+        },
+        "fixed88": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.011749,
+              "median": 0.007368,
+              "min": 0.004724
+            },
+            "wall_s": {
+              "max": 0.027398500000000003,
+              "median": 0.007584083,
+              "min": 0.004728917
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.012049,
+              "median": 0.008862,
+              "min": 0.0058720000000000005
+            },
+            "wall_s": {
+              "max": 0.014631000000000002,
+              "median": 0.009253084,
+              "min": 0.005873458000000001
+            }
+          },
+          "wire_bytes": 1296896,
+          "wire_sha256": "4d376d24449d38298ae05baa1747983b04322d78706a7b8e0e3f62347e8fc42f"
+        },
+        "fixed96": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.005461000000000001,
+              "median": 0.0047220000000000005,
+              "min": 0.004693
+            },
+            "wall_s": {
+              "max": 0.011715083000000001,
+              "median": 0.0056114170000000005,
+              "min": 0.0046968750000000005
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.010932,
+              "median": 0.0072250000000000005,
+              "min": 0.005861000000000001
+            },
+            "wall_s": {
+              "max": 0.022978125000000002,
+              "median": 0.008325542,
+              "min": 0.005863458
+            }
+          },
+          "wire_bytes": 1296896,
+          "wire_sha256": "4d376d24449d38298ae05baa1747983b04322d78706a7b8e0e3f62347e8fc42f"
+        }
+      },
+      "group": 0,
+      "layer": 1,
+      "output_f64_le_sha256": "7cdd8be668792253ddb8ab079c21efeccda550a4b12224ab9e1b995677f6d9e9",
+      "prompt": "ruler-niah_multikey_1-seed-14",
+      "radius_tag_counts": [
+        7220,
+        6220,
+        2719,
+        90
+      ],
+      "radius_tags_sha256": "4a9ffa7eae35d0ee55b642102366b98481f277a7beebcbae60c3ac1fd81f76b9",
+      "rows": 16249,
+      "source": "finite",
+      "source_layer_sha256": "cc100f370a283c090bebe05f5d98af45d0419a03a644ef1f0bef0f1fffdbdb21",
+      "weights_f64_le_sha256": "1f50d18fb6450fcef7dc610890ed4e6ea9151ca403df03f457104546b5ead836",
+      "workload": "ruler"
+    },
+    {
+      "canonical_sha256": "a1d82abcb1956648d52c0051e3fe804980fe1719b1ad6c32995bcc501fa49d24",
+      "canonical_timing": {
+        "decode": {
+          "cpu_s": {
+            "max": 0.253782,
+            "median": 0.213956,
+            "min": 0.194171
+          },
+          "wall_s": {
+            "max": 0.298077042,
+            "median": 0.24002641700000002,
+            "min": 0.21073633400000003
+          }
+        },
+        "pack_from_bf16": {
+          "cpu_s": {
+            "max": 0.652085,
+            "median": 0.6022390000000001,
+            "min": 0.585727
+          },
+          "wall_s": {
+            "max": 0.791266792,
+            "median": 0.710093125,
+            "min": 0.681356375
+          }
+        },
+        "weighted_dense_bf16": {
+          "cpu_s": {
+            "max": 0.0017620000000000001,
+            "median": 0.001742,
+            "min": 0.0017350000000000002
+          },
+          "wall_s": {
+            "max": 0.001763959,
+            "median": 0.001743959,
+            "min": 0.001736333
+          }
+        },
+        "weighted_lattice": {
+          "cpu_s": {
+            "max": 0.236073,
+            "median": 0.21491700000000002,
+            "min": 0.20437100000000002
+          },
+          "wall_s": {
+            "max": 0.26839629200000004,
+            "median": 0.25039695900000003,
+            "min": 0.22745979100000002
+          }
+        }
+      },
+      "cohort": "original",
+      "decoded_f64_le_sha256": "cef72d677cc88dfbcaa64d7a2f0a9bc08d177cd7fb0a95f92e30191cb12a0aad",
+      "file_reads": {
+        "1": {
+          "formats": {
+            "canonical": {
+              "mean_cold_128_line_bytes": 208.0,
+              "mean_pread_bytes": 79.0,
+              "mean_syscalls": 1.0,
+              "median_cpu_us_per_call": 20.0,
+              "median_wall_us_per_call": 20.375
+            },
+            "residue": {
+              "mean_cold_128_line_bytes": 607.0,
+              "mean_pread_bytes": 113.890625,
+              "mean_syscalls": 4.0,
+              "median_cpu_us_per_call": 11.000000000000002,
+              "median_wall_us_per_call": 11.708
+            }
+          },
+          "requests": 128
+        },
+        "128": {
+          "formats": {
+            "canonical": {
+              "mean_cold_128_line_bytes": 10112.0,
+              "mean_pread_bytes": 10112.0,
+              "mean_syscalls": 1.0,
+              "median_cpu_us_per_call": 2656.0000000000005,
+              "median_wall_us_per_call": 2752.7080000000005
+            },
+            "residue": {
+              "mean_cold_128_line_bytes": 10760.0,
+              "mean_pread_bytes": 10632.0,
+              "mean_syscalls": 2.0,
+              "median_cpu_us_per_call": 186.50000000000003,
+              "median_wall_us_per_call": 188.729
+            }
+          },
+          "requests": 16
+        }
+      },
+      "formats": {
+        "adaptive254": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.011859000000000001,
+              "median": 0.009298,
+              "min": 0.005072
+            },
+            "wall_s": {
+              "max": 0.022501166000000003,
+              "median": 0.014023792,
+              "min": 0.009934750000000001
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.005895,
+              "median": 0.005868,
+              "min": 0.005835000000000001
+            },
+            "wall_s": {
+              "max": 0.005897208,
+              "median": 0.005869667,
+              "min": 0.005837500000000001
+            }
+          },
+          "wire_bytes": 1360768,
+          "wire_sha256": "90fa05eb1609ee5d3d6c4a8276c538e1230ada4e5bbeb8cc3b74ed32164088dc"
+        },
+        "adaptive79": {
+          "canonical_escapes": 15457,
+          "decode": {
+            "cpu_s": {
+              "max": 0.18725,
+              "median": 0.169751,
+              "min": 0.151727
+            },
+            "wall_s": {
+              "max": 0.286640167,
+              "median": 0.250128375,
+              "min": 0.204448125
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.190482,
+              "median": 0.173606,
+              "min": 0.16101500000000002
+            },
+            "wall_s": {
+              "max": 0.27570683300000004,
+              "median": 0.25870116600000004,
+              "min": 0.21140729200000002
+            }
+          },
+          "wire_bytes": 1313920,
+          "wire_sha256": "f6a2ec8e9e181c2358d1421e9b7e57188ae031252ed6ff0e32cde47ebc9a2ba8"
+        },
+        "adaptive82": {
+          "canonical_escapes": 2825,
+          "decode": {
+            "cpu_s": {
+              "max": 0.035443,
+              "median": 0.029784,
+              "min": 0.027891000000000003
+            },
+            "wall_s": {
+              "max": 0.067279375,
+              "median": 0.045206041,
+              "min": 0.027896958000000003
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.043949,
+              "median": 0.03914,
+              "min": 0.035557000000000005
+            },
+            "wall_s": {
+              "max": 0.06289858300000001,
+              "median": 0.057990042000000006,
+              "min": 0.048454542
+            }
+          },
+          "wire_bytes": 1348480,
+          "wire_sha256": "79133c317a504a44ec526c34302634726273e7c39ba6806eea169433582c2e04"
+        },
+        "adaptive84": {
+          "canonical_escapes": 4,
+          "decode": {
+            "cpu_s": {
+              "max": 0.004831,
+              "median": 0.004728,
+              "min": 0.004706
+            },
+            "wall_s": {
+              "max": 0.004835166,
+              "median": 0.004729625,
+              "min": 0.00470675
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.012146,
+              "median": 0.009524000000000001,
+              "min": 0.005993
+            },
+            "wall_s": {
+              "max": 0.028624125,
+              "median": 0.015669166,
+              "min": 0.005996208
+            }
+          },
+          "wire_bytes": 1360768,
+          "wire_sha256": "20c73f8c01b06170e4521a71315a3f8d770578e66308aa9507e3d8848700c7a2"
+        },
+        "adaptive88": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.011613,
+              "median": 0.009513,
+              "min": 0.0057220000000000005
+            },
+            "wall_s": {
+              "max": 0.02327875,
+              "median": 0.014183125000000001,
+              "min": 0.0061798750000000005
+            }
+          },
+          "pack_from_bf16": {
+            "cpu_s": {
+              "max": 0.488153,
+              "median": 0.473928,
+              "min": 0.44255300000000003
+            },
+            "wall_s": {
+              "max": 0.7103923750000001,
+              "median": 0.685435625,
+              "min": 0.624268459
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.008293,
+              "median": 0.005873000000000001,
+              "min": 0.005835000000000001
+            },
+            "wall_s": {
+              "max": 0.016297000000000002,
+              "median": 0.0058745,
+              "min": 0.005836958000000001
+            }
+          },
+          "wire_bytes": 1360768,
+          "wire_sha256": "90fa05eb1609ee5d3d6c4a8276c538e1230ada4e5bbeb8cc3b74ed32164088dc"
+        },
+        "adaptive96": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.006207000000000001,
+              "median": 0.004707,
+              "min": 0.004679
+            },
+            "wall_s": {
+              "max": 0.021116833,
+              "median": 0.004709125000000001,
+              "min": 0.004680834
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.006764,
+              "median": 0.005862,
+              "min": 0.005834000000000001
+            },
+            "wall_s": {
+              "max": 0.015076791,
+              "median": 0.005864833000000001,
+              "min": 0.005835791000000001
+            }
+          },
+          "wire_bytes": 1360768,
+          "wire_sha256": "90fa05eb1609ee5d3d6c4a8276c538e1230ada4e5bbeb8cc3b74ed32164088dc"
+        },
+        "fixed254": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.011818,
+              "median": 0.009322,
+              "min": 0.004713
+            },
+            "wall_s": {
+              "max": 0.018390375,
+              "median": 0.01077325,
+              "min": 0.004715167
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.012272,
+              "median": 0.0058850000000000005,
+              "min": 0.005860000000000001
+            },
+            "wall_s": {
+              "max": 0.016086458,
+              "median": 0.005892666,
+              "min": 0.005862375
+            }
+          },
+          "wire_bytes": 1363328,
+          "wire_sha256": "511e95ed22a19d5dbd400e237e540938b1007cfb552b9169d31cc4d96eab3f7f"
+        },
+        "fixed79": {
+          "canonical_escapes": 15495,
+          "decode": {
+            "cpu_s": {
+              "max": 0.22046000000000002,
+              "median": 0.191725,
+              "min": 0.170966
+            },
+            "wall_s": {
+              "max": 0.37707537500000005,
+              "median": 0.23791050000000002,
+              "min": 0.212769375
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.19098,
+              "median": 0.18701700000000002,
+              "min": 0.17045400000000002
+            },
+            "wall_s": {
+              "max": 0.29504629200000004,
+              "median": 0.24241620900000002,
+              "min": 0.21055741700000002
+            }
+          },
+          "wire_bytes": 1312512,
+          "wire_sha256": "f7641b5934affcc8461f5dddb3415546a9ca0ea464ea61df50eb94b357e5c612"
+        },
+        "fixed82": {
+          "canonical_escapes": 4962,
+          "decode": {
+            "cpu_s": {
+              "max": 0.087438,
+              "median": 0.055353000000000006,
+              "min": 0.051023000000000006
+            },
+            "wall_s": {
+              "max": 0.130886208,
+              "median": 0.08349175,
+              "min": 0.059620333000000005
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.08550500000000001,
+              "median": 0.057210000000000004,
+              "min": 0.049008
+            },
+            "wall_s": {
+              "max": 0.11700558400000001,
+              "median": 0.083994125,
+              "min": 0.049012042000000006
+            }
+          },
+          "wire_bytes": 1344512,
+          "wire_sha256": "40a0515066ea20e64e01af735a2d552c7462baee27bbc13f4dd105e064d3f93d"
+        },
+        "fixed84": {
+          "canonical_escapes": 15,
+          "decode": {
+            "cpu_s": {
+              "max": 0.008042,
+              "median": 0.007928000000000001,
+              "min": 0.0050940000000000004
+            },
+            "wall_s": {
+              "max": 0.027126375,
+              "median": 0.008091833,
+              "min": 0.005100584
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.006188000000000001,
+              "median": 0.006064,
+              "min": 0.005935
+            },
+            "wall_s": {
+              "max": 0.006190542,
+              "median": 0.006065500000000001,
+              "min": 0.005935667
+            }
+          },
+          "wire_bytes": 1363328,
+          "wire_sha256": "0cd9ed532dd1a3445a2683bf4e01915c03f19953a28d20bafea3ea33b08c2976"
+        },
+        "fixed88": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.008721000000000001,
+              "median": 0.004678,
+              "min": 0.004668
+            },
+            "wall_s": {
+              "max": 0.015156375000000001,
+              "median": 0.0046825,
+              "min": 0.0046707910000000005
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.010701,
+              "median": 0.005887000000000001,
+              "min": 0.005869
+            },
+            "wall_s": {
+              "max": 0.0268205,
+              "median": 0.005931917,
+              "min": 0.005871334000000001
+            }
+          },
+          "wire_bytes": 1363328,
+          "wire_sha256": "511e95ed22a19d5dbd400e237e540938b1007cfb552b9169d31cc4d96eab3f7f"
+        },
+        "fixed96": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.010781,
+              "median": 0.004725,
+              "min": 0.004679
+            },
+            "wall_s": {
+              "max": 0.019989459,
+              "median": 0.004730834000000001,
+              "min": 0.004680667
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.015087000000000001,
+              "median": 0.007836000000000001,
+              "min": 0.005856
+            },
+            "wall_s": {
+              "max": 0.024899291,
+              "median": 0.007863,
+              "min": 0.005859250000000001
+            }
+          },
+          "wire_bytes": 1363328,
+          "wire_sha256": "511e95ed22a19d5dbd400e237e540938b1007cfb552b9169d31cc4d96eab3f7f"
+        }
+      },
+      "group": 0,
+      "layer": 5,
+      "output_f64_le_sha256": "4ccccdf205177d4c95c623bf5297f4abcec44719580c5921107ce23a147a2933",
+      "prompt": "pg19-test-3890",
+      "radius_tag_counts": [
+        7205,
+        6326,
+        2753,
+        101
+      ],
+      "radius_tags_sha256": "656101950f716162f4a984a970291e7175b9a4e9aefb3889280cfe2767536978",
+      "rows": 16385,
+      "source": "finite",
+      "source_layer_sha256": "e19b5eca02392a86091f2aeba99d6103674987d7bb8360d6986d2a06bfb927bf",
+      "weights_f64_le_sha256": "d4fe74b919ce2d6b62b7f0738d0cbc34870015a4eebb73fc2e58323b4642a39e",
+      "workload": "pg19"
+    },
+    {
+      "canonical_sha256": "be8d5a11f61525ccac980f2ce7aea2889294e3ba568792b886a15687e432c07a",
+      "canonical_timing": {
+        "decode": {
+          "cpu_s": {
+            "max": 0.21033300000000002,
+            "median": 0.196935,
+            "min": 0.17666300000000001
+          },
+          "wall_s": {
+            "max": 0.331353,
+            "median": 0.27384183300000003,
+            "min": 0.256215917
+          }
+        },
+        "pack_from_bf16": {
+          "cpu_s": {
+            "max": 0.581519,
+            "median": 0.563478,
+            "min": 0.541778
+          },
+          "wall_s": {
+            "max": 0.8629247080000001,
+            "median": 0.828884291,
+            "min": 0.791158
+          }
+        },
+        "weighted_dense_bf16": {
+          "cpu_s": {
+            "max": 0.001773,
+            "median": 0.0017610000000000002,
+            "min": 0.001721
+          },
+          "wall_s": {
+            "max": 0.0024325840000000002,
+            "median": 0.0017629170000000001,
+            "min": 0.001725958
+          }
+        },
+        "weighted_lattice": {
+          "cpu_s": {
+            "max": 0.214426,
+            "median": 0.18608000000000002,
+            "min": 0.18391200000000002
+          },
+          "wall_s": {
+            "max": 0.29647595800000004,
+            "median": 0.27699725000000003,
+            "min": 0.26332475
+          }
+        }
+      },
+      "cohort": "original",
+      "decoded_f64_le_sha256": "5ac709f119974c20ffba7f1a1a1d853736c50ef2d4965b72ae182df83de0e108",
+      "file_reads": {
+        "1": {
+          "formats": {
+            "canonical": {
+              "mean_cold_128_line_bytes": 211.0,
+              "mean_pread_bytes": 79.0,
+              "mean_syscalls": 1.0,
+              "median_cpu_us_per_call": 19.0,
+              "median_wall_us_per_call": 19.145500000000002
+            },
+            "residue": {
+              "mean_cold_128_line_bytes": 588.0,
+              "mean_pread_bytes": 110.5,
+              "mean_syscalls": 4.0,
+              "median_cpu_us_per_call": 11.000000000000002,
+              "median_wall_us_per_call": 11.25
+            }
+          },
+          "requests": 128
+        },
+        "128": {
+          "formats": {
+            "canonical": {
+              "mean_cold_128_line_bytes": 10112.0,
+              "mean_pread_bytes": 10112.0,
+              "mean_syscalls": 1.0,
+              "median_cpu_us_per_call": 2195.5000000000005,
+              "median_wall_us_per_call": 2937.7710000000006
+            },
+            "residue": {
+              "mean_cold_128_line_bytes": 10280.0,
+              "mean_pread_bytes": 10152.0,
+              "mean_syscalls": 2.0,
+              "median_cpu_us_per_call": 111.00000000000001,
+              "median_wall_us_per_call": 111.56250000000001
+            }
+          },
+          "requests": 16
+        }
+      },
+      "formats": {
+        "adaptive254": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.009062,
+              "median": 0.004451,
+              "min": 0.004431
+            },
+            "wall_s": {
+              "max": 0.012139958000000001,
+              "median": 0.0044527080000000005,
+              "min": 0.0044335
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.005525,
+              "median": 0.005518,
+              "min": 0.005515
+            },
+            "wall_s": {
+              "max": 0.0055272920000000005,
+              "median": 0.005519708000000001,
+              "min": 0.005516291
+            }
+          },
+          "wire_bytes": 1242112,
+          "wire_sha256": "15f5642b869894f6c31ef3aa044974b51be2ec194059495974383647b526e695"
+        },
+        "adaptive79": {
+          "canonical_escapes": 1440,
+          "decode": {
+            "cpu_s": {
+              "max": 0.030696,
+              "median": 0.024261,
+              "min": 0.017965000000000002
+            },
+            "wall_s": {
+              "max": 0.042272083,
+              "median": 0.039579834,
+              "min": 0.026025583
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.036037,
+              "median": 0.024774,
+              "min": 0.017422
+            },
+            "wall_s": {
+              "max": 0.047213291000000004,
+              "median": 0.035097083,
+              "min": 0.017424958
+            }
+          },
+          "wire_bytes": 1239296,
+          "wire_sha256": "0cbbed8f3fe388a1c36f15d805121f9f498105e6a28cb214e7b7847cad486bd0"
+        },
+        "adaptive82": {
+          "canonical_escapes": 1,
+          "decode": {
+            "cpu_s": {
+              "max": 0.010762,
+              "median": 0.008107000000000001,
+              "min": 0.0044740000000000005
+            },
+            "wall_s": {
+              "max": 0.016775500000000002,
+              "median": 0.010956334,
+              "min": 0.004477500000000001
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.01463,
+              "median": 0.006501000000000001,
+              "min": 0.005564
+            },
+            "wall_s": {
+              "max": 0.024033958,
+              "median": 0.006560792,
+              "min": 0.005567666000000001
+            }
+          },
+          "wire_bytes": 1242112,
+          "wire_sha256": "7b0015bdfbd801198da67a37859985c7d1c515e3b0557a58e7e9ea35311d4b34"
+        },
+        "adaptive84": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.004418,
+              "median": 0.004417,
+              "min": 0.00441
+            },
+            "wall_s": {
+              "max": 0.004420917,
+              "median": 0.004419,
+              "min": 0.00441125
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.005555,
+              "median": 0.00553,
+              "min": 0.005516
+            },
+            "wall_s": {
+              "max": 0.005558291,
+              "median": 0.0055320000000000005,
+              "min": 0.005518
+            }
+          },
+          "wire_bytes": 1242112,
+          "wire_sha256": "15f5642b869894f6c31ef3aa044974b51be2ec194059495974383647b526e695"
+        },
+        "adaptive88": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.004444,
+              "median": 0.0044080000000000005,
+              "min": 0.0044020000000000005
+            },
+            "wall_s": {
+              "max": 0.004448375,
+              "median": 0.0044094170000000005,
+              "min": 0.004403708
+            }
+          },
+          "pack_from_bf16": {
+            "cpu_s": {
+              "max": 0.46858900000000003,
+              "median": 0.44919800000000004,
+              "min": 0.435045
+            },
+            "wall_s": {
+              "max": 0.700380125,
+              "median": 0.631648333,
+              "min": 0.610759291
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.009946,
+              "median": 0.0055130000000000005,
+              "min": 0.005509
+            },
+            "wall_s": {
+              "max": 0.025291833000000003,
+              "median": 0.005514792,
+              "min": 0.005509875
+            }
+          },
+          "wire_bytes": 1242112,
+          "wire_sha256": "15f5642b869894f6c31ef3aa044974b51be2ec194059495974383647b526e695"
+        },
+        "adaptive96": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.004464,
+              "median": 0.004435000000000001,
+              "min": 0.004407
+            },
+            "wall_s": {
+              "max": 0.0044683330000000005,
+              "median": 0.004437125,
+              "min": 0.00440925
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.005533000000000001,
+              "median": 0.005531,
+              "min": 0.005514000000000001
+            },
+            "wall_s": {
+              "max": 0.005535792,
+              "median": 0.005532625,
+              "min": 0.0055155000000000004
+            }
+          },
+          "wire_bytes": 1242112,
+          "wire_sha256": "15f5642b869894f6c31ef3aa044974b51be2ec194059495974383647b526e695"
+        },
+        "fixed254": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.005798,
+              "median": 0.004576,
+              "min": 0.0045320000000000004
+            },
+            "wall_s": {
+              "max": 0.011381,
+              "median": 0.005000791,
+              "min": 0.004535708
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.010887,
+              "median": 0.006556,
+              "min": 0.005669
+            },
+            "wall_s": {
+              "max": 0.016247750000000002,
+              "median": 0.013387666000000001,
+              "min": 0.006064
+            }
+          },
+          "wire_bytes": 1251584,
+          "wire_sha256": "506e6b1ff5acb3f536d8fffa19fb1340280e0d65836fa736f6a8ae5d7cca792d"
+        },
+        "fixed79": {
+          "canonical_escapes": 1891,
+          "decode": {
+            "cpu_s": {
+              "max": 0.037793,
+              "median": 0.027868,
+              "min": 0.023435
+            },
+            "wall_s": {
+              "max": 0.067848042,
+              "median": 0.038063,
+              "min": 0.023439541
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.033587,
+              "median": 0.030149000000000002,
+              "min": 0.022927000000000003
+            },
+            "wall_s": {
+              "max": 0.054349,
+              "median": 0.043805375,
+              "min": 0.022931125
+            }
+          },
+          "wire_bytes": 1244032,
+          "wire_sha256": "5b4d2018ce11f4a9f2ad5781b8a2372041c86ab808404d8aae0f0ff83d766f39"
+        },
+        "fixed82": {
+          "canonical_escapes": 2,
+          "decode": {
+            "cpu_s": {
+              "max": 0.004673,
+              "median": 0.004646,
+              "min": 0.004581
+            },
+            "wall_s": {
+              "max": 0.005158416000000001,
+              "median": 0.004674125,
+              "min": 0.004583125
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.013806,
+              "median": 0.011567000000000001,
+              "min": 0.005730000000000001
+            },
+            "wall_s": {
+              "max": 0.029925333000000002,
+              "median": 0.013376250000000001,
+              "min": 0.005733167
+            }
+          },
+          "wire_bytes": 1251584,
+          "wire_sha256": "6f3827f3061d886b4bc20faf3879c59fe5f2c9f29ec2fd29b3bbf65cb9fb9146"
+        },
+        "fixed84": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.009770000000000001,
+              "median": 0.004921,
+              "min": 0.0045390000000000005
+            },
+            "wall_s": {
+              "max": 0.019566375,
+              "median": 0.007806666,
+              "min": 0.004542166
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.009911000000000001,
+              "median": 0.006074,
+              "min": 0.0056560000000000004
+            },
+            "wall_s": {
+              "max": 0.016747,
+              "median": 0.008344458,
+              "min": 0.005659625000000001
+            }
+          },
+          "wire_bytes": 1251584,
+          "wire_sha256": "506e6b1ff5acb3f536d8fffa19fb1340280e0d65836fa736f6a8ae5d7cca792d"
+        },
+        "fixed88": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.011325,
+              "median": 0.004843,
+              "min": 0.004515
+            },
+            "wall_s": {
+              "max": 0.015850542000000002,
+              "median": 0.0048568330000000005,
+              "min": 0.004518042
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.011158000000000001,
+              "median": 0.006174000000000001,
+              "min": 0.005655
+            },
+            "wall_s": {
+              "max": 0.036304959000000005,
+              "median": 0.006215583,
+              "min": 0.005657292
+            }
+          },
+          "wire_bytes": 1251584,
+          "wire_sha256": "506e6b1ff5acb3f536d8fffa19fb1340280e0d65836fa736f6a8ae5d7cca792d"
+        },
+        "fixed96": {
+          "canonical_escapes": 0,
+          "decode": {
+            "cpu_s": {
+              "max": 0.009487,
+              "median": 0.004528,
+              "min": 0.004514000000000001
+            },
+            "wall_s": {
+              "max": 0.009768208,
+              "median": 0.0045298330000000005,
+              "min": 0.004516083000000001
+            }
+          },
+          "weighted": {
+            "cpu_s": {
+              "max": 0.009038000000000001,
+              "median": 0.005691000000000001,
+              "min": 0.005653
+            },
+            "wall_s": {
+              "max": 0.025646083,
+              "median": 0.008909542000000001,
+              "min": 0.005655125
+            }
+          },
+          "wire_bytes": 1251584,
+          "wire_sha256": "506e6b1ff5acb3f536d8fffa19fb1340280e0d65836fa736f6a8ae5d7cca792d"
+        }
+      },
+      "group": 0,
+      "layer": 1,
+      "output_f64_le_sha256": "2c33bd8b477bca9a9d5b7944f57f51124c2a7a8141f7b97edc51e8d0f29cff8e",
+      "prompt": "ruler-niah_multikey_1-seed-06",
+      "radius_tag_counts": [
+        7040,
+        5923,
+        2632,
+        80
+      ],
+      "radius_tags_sha256": "a8ec646d66755d2bf262414aa710ac7fcfa23b525bf70ca67a0d56a0ac7f77cc",
+      "rows": 15675,
+      "source": "finite",
+      "source_layer_sha256": "019986cc61fa8892f9d2ecfd36997e85a53eec162280fce8eeefad880a0cb254",
+      "weights_f64_le_sha256": "6f493df6908909b68bf50b33a418c4d48da051272aa710959e51835149cfde16",
+      "workload": "ruler"
+    }
+  ]
+}

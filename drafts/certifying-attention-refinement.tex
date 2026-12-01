@@ -1,0 +1,485 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\coshfn}{cosh}
+\DeclareMathOperator{\tanhfn}{tanh}
+
+\title{Certifying Attention While Refining Keys and Values}
+\author{}
+\date{Working draft}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A decoder can obtain more precise keys or more accurate values when
+its current attention output cannot be certified. We give a page
+certificate that applies throughout these refinements and characterize
+the worst-case output ambiguity after observing a fixed degree of
+score--value moments. In a targeted 16K Qwen2.5 decoder replay, all
+compared policies use the same packed representations and the same
+per-head error tolerance. Replacing the rowwise value bound with a page
+residual bound raises the number of groups within 44\% of dense
+historical reads from 43 to 87 out of 106. Allowing the reader to
+interleave key and value refinements raises it to 90. For a separate
+exact-expansion reader, we derive incremental updates for RefineKV's
+mixed-state score. Re-scoring changes the next batch but saves no raw
+reads under the aggregate 5\% certificate on the pinned panels,
+including 7,168 groups at 16K and 96 fresh continuation groups. An
+order-independent bound explains why even ideal ordering has little
+room to help with these summaries.
+\end{abstract}
+
+\section{Problem and scope}
+
+At one decode step let \(q_h\) be query head \(h\) and let \(k_i,v_i\)
+be its visible keys and values, including the current local pair. Heads
+in one grouped-query attention group share the same keys and values.
+With any common score shift \(c_h\), write
+\[
+ w_{hi}=\exp(q_h^\top k_i/\sqrt{d_k}-c_h),\qquad
+ Z_h=\sum_i w_{hi},\qquad y_h=\frac{\sum_i w_{hi}v_i}{Z_h}.
+\]
+We compare against this dense output on the same inputs. The target is
+\(\|\widehat y_h-y_h\|_2\le\varepsilon V_{\max}\) for every head in
+the group, where \(V_{\max}=\max_i\|v_i\|_2\) and the experiments use
+\(\varepsilon=0.05\). All-zero values give a zero output, so we take
+\(V_{\max}>0\) below. A page read is shared across the group. The
+output guarantee concerns a single attention call.
+
+Queries may refine approximate key scores into tighter intervals or
+replace a value representative by finer stored values. We count
+historical cache bytes, including metadata, refinements and
+completion. Each original BF16 key and value row in our main model
+has 256 bytes, so the dense historical denominator is 512 bytes per
+row. Logical reads, line-rounded reads, and scratch transfers are
+distinct from measured device time. In the RefineKV comparison, the
+exact suffix includes the current pair on both sides of the byte
+comparison.
+
+RefineKV uses a risk score to choose which compressed clusters to
+expand, and asks whether the remaining clusters can be re-scored
+cheaply after expansion changes their normalizer \cite[Sec.~7]{refinekv}.
+Li's perturbed retrieval method certifies a sampling estimate and
+raises a related question about replacing the initial key scan by an
+index with a missed-mass guarantee \cite[Sec.~7 and App.~A.9]{li}.
+
+\section{A certificate for key and value refinements}
+
+Fix one head and suppress \(h\). The reader has weight intervals
+\(\ell_i\le w_i\le u_i\) and currently visible value
+representatives \(p_i\). On page \(C\), write
+\[
+ e_i=v_i-p_i,\qquad \mu_C=|C|^{-1}\sum_{i\in C}e_i.
+\]
+Let \(E_C\) be the matrix with rows \(e_i-\mu_C\). A stored witness for
+the chosen representation gives \(M_C\ge\|\mu_C\|_2\) and
+\(S_C\ge\|E_C\|_{\mathrm{op}}\). The same page can have a witness
+for a mean-only representation and a second witness for the decoded
+lattice rows.
+
+\begin{proposition}[Page residual under weight intervals]
+\label{prop:page}
+Set \(P_C=I-\mathbf 1\mathbf 1^\top/|C|\). For any scalar \(t\),
+\[
+\begin{split}
+ \left\|\sum_{i\in C} w_i e_i\right\|_2
+ &\le M_C\sum_{i\in C}u_i+S_C\|P_Cw_C\|_2\\
+ &\le M_C\sum_{i\in C}u_i+
+   S_C\|\max(t\mathbf 1-\ell_C,u_C-t\mathbf 1)\|_2.
+\end{split}
+\]
+If rowwise bounds \(r_i\ge\|e_i\|_2\) are available, the minimum with
+\(\sum_{i\in C}u_i r_i\) is also valid.
+\end{proposition}
+
+\begin{proof}
+The residual numerator is
+\(\mu_C\sum_{i\in C}w_i+E_C^\top w_C\). Centering gives
+\(E_C^\top\mathbf1=0\), so the second term depends on \(P_Cw_C\).
+Projection contracts the norm and annihilates \(t\mathbf1\).
+The interval endpoints enclose the distance from each \(w_i\) to \(t\).
+The separate rowwise bound follows by the triangle inequality.
+\end{proof}
+
+For the actual vector \(x\) proposed for return,
+\[
+ Z(y-x)=\sum_i w_i(p_i-x)+\sum_C\sum_{i\in C}w_i e_i .
+\]
+For example, if \(\widetilde w_i\) is a midpoint and \(\rho_i\)
+encloses \(|w_i-\widetilde w_i|\), the represented term has bound
+\[
+ \left\|\sum_i\widetilde w_i(p_i-x)\right\|_2+
+ \sum_i\rho_i\|p_i-x\|_2 .
+\]
+The replay uses outward arithmetic for the represented term, the
+page bounds, the reductions, and a lower endpoint for \(ZV_{\max}\).
+A refinement replaces the changed page's contribution using the
+new key interval or value representation. The global guard rechecks
+the actual output for all heads. A cheap estimate can order candidate
+reads since acceptance uses the updated certificate.
+Appendix~\ref{app:spectral} derives a bound that can tighten the
+key-weight term when the represented values are already available.
+
+\section{How much association can moments retain?}
+
+When keys or their score distribution are available, the remaining
+difficulty can be the association between scores and values. Consider
+a reader given the score multiset in a compact interval \(I\) of width
+\(W\), the scale \(V_{\max}\), and mixed moments
+\(m_j=\sum_i s_i^jv_i\) through integer degree \(r\ge 0\). The score
+multiset also determines \(Z=\sum_i e^{s_i}\).
+
+\begin{theorem}[Worst-case ambiguity from fixed-degree moments]
+\label{thm:moments}
+With the supremum over arbitrary finite real histories, the minimax
+normalized output error from these observations is
+\[
+ \mathcal E_r(W)=
+ \min_{p\in\mathcal P_r}\max_{s\in I}|1-e^{-s}p(s)| ,
+\]
+where \(\mathcal P_r\) consists of polynomials of degree at most \(r\).
+The lower bound also holds for algorithms measured in expected
+normalized error.
+\end{theorem}
+
+\begin{proof}
+For \(p(s)=\sum_jp_js^j\), return \(\sum_jp_jm_j/Z\). Its normalized
+error is bounded by the maximum relative approximation error on \(I\).
+For \(W>0\), the functions in \(e^{-s}\mathcal P_r\) form a Chebyshev
+space. The residual of a best approximant alternates with magnitude
+\(\mathcal E_r(W)\) at \(r+2\) ordered points \(s_i\) \cite{deboor}.
+Choose
+\(a_i=\pm1/\prod_{j\ne i}(s_i-s_j)\), with one common sign so that
+each \(a_i\) has the residual's sign. Lagrange interpolation gives
+\(\sum_i a_i s_i^j=0\) for \(j\le r\) and therefore
+\[
+ \sum_i a_i e^{s_i}
+  =\mathcal E_r(W)\sum_i |a_i|e^{s_i}.
+\]
+For a parameter \(L>0\), put \(\lceil L|a_i|\rceil\) rows at each
+\(s_i\) and give them values with signed magnitude
+\(L a_i/\lceil L|a_i|\rceil\) in one fixed unit direction. Compare with
+the history that negates every value. Their scale, score multiset,
+and observed moments are identical. Half of the distance between
+the outputs tends to \(\mathcal E_r(W)\), and the common scale
+tends to one. The two histories require expected error at least
+half the separation for one of the two choices. When \(W=0\) the
+zeroth moment determines the output.
+\end{proof}
+
+There are also explicit 128-row BF16 witnesses. For \(n=r+1\le7\),
+use \(\binom nj\) rows at score \((2j-n)h\), with values
+\(\theta(-1)^{n-j}e_1\) for one page sign \(\theta\in\{-1,1\}\).
+Repeat the \(2^n\) rows to fill the page. Finite differences
+annihilate all observed moments. The key and value multisets agree
+across the two histories. Their half-separation is \(\tanhfn(h)^n\),
+since the signed exponential sum and its denominator are
+proportional to \((e^h-e^{-h})^n\) and \((e^h+e^{-h})^n\).
+A width-128 BF16 query with first coordinate 16 and integer
+keys with first coordinate \(2j-n\) realizes \(h=\sqrt 2\).
+For degree one the ambiguity radius on this page is about \(0.789\).
+Tighter score regions can reduce the ambiguity that the same
+polynomial moments leave.
+
+\section{Decoder replays}
+
+The main experiments use pinned original and follow-up 16K
+Qwen2.5-1.5B-Instruct traces from PG-19 and RULER. Every result here
+uses a shared read schedule for the six heads in a group. The
+106-group panel consists of the identities that an earlier
+retrospective portfolio left above 44\% of dense logical reads.
+Table~\ref{tab:joint} isolates the effects of the page witness and
+interleaving on that panel. The policies share the key representation,
+value rows and target.
+
+\begin{table}[ht]
+\centering
+\caption{Prior 44\% misses recovered on the matched 106-group panel.}
+\label{tab:joint}
+\begin{tabular}{lr}
+\toprule
+Read policy and certificate & Groups within 44\%\\
+\midrule
+Selective keys and rowwise value bound & 43\\
+All represented values with page residual witnesses & 87\\
+Interleaved exact-key and value-page refinements & 90\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The reader that frees a packed value tile once its key state becomes
+exact recovered 75 of those 106 with 64 retained key tiles and 64
+retained value tiles. Its warmed peak on the measured query was
+3.59 MB. It still retains compact mass endpoints with space linear
+in history length. On a different retained-state configuration,
+charging transfers for just those endpoints raised median backing
+from 42.74\% to 63.74\% of dense. Precision completion can materialize
+decoded values.
+
+One fixed staged reader was evaluated on all 7,168 groups.
+Replanning with the actual tight suffix offsets in a 128-byte
+line meter brings 7,110 groups within 44\% of dense reads. The
+original independent-record model counted 7,113. Applying the
+corrected meter to the original decisions without replanning
+counts 6,632. The line meter expresses demand at the recorded
+offsets with retained query state. Near 32K, the same 64 retained
+key tiles cover 208 of 224 groups at 44\%. Increasing to 128 tiles
+covers all 224, with 3.17 MB of explicit query state at p95.
+The retrospective portfolio
+covers 7,166 at 44\% on logical bytes. That total selects a policy
+after replay for each identity. The one member originally backed
+only by exact-layout repricing now also has a direct replay witness.
+
+The near-32K control compares the effect of omitting mass and the
+effect of omitting output contributions. A true-score and true-value
+oracle needed only 16.01\% of historical rows on PG-19 and 8.61\% on
+RULER at p95 for the 5\% output tolerance. A charged chronological
+page-moment reader opened every page. The oracle's row count excludes
+the work of choosing and certifying the prefix. The measured
+shape of this gap motivates a value-aware index over tighter regions.
+To distinguish score uncertainty from lost value association, a future
+index control can cross packed and exact mass bounds with packed and
+exact residual bounds while holding the proposed output and page mask
+fixed.
+
+A verified spectral check of the unresolved key weights recovered
+eight of ten remaining 44\% misses in the retrospective portfolio.
+Appendix~\ref{app:spectral} gives the derivation, replay, and reason
+for leaving the check out of the fixed staged reader.
+
+The current device measurements concern a packed attention kernel
+and exclude the host mask preparation and directed verification.
+In the near-32K batch-eight comparison, the packed operation took
+1.080 ms and dense MLX took 0.923 ms.
+
+\section{Mixed-state re-scoring}
+
+For the exact-expansion experiment, let \(a_C=|C|e^{s_C}\) be
+a closed cluster's approximate mass, \(b_C=\coshfn(\delta_C)\)
+for its logit deviation bound, and \(z_C\) the mass obtained by
+opening it. Use a common shift for all masses in one head.
+Let \(U\) and \(O\) be the closed and opened cluster sets and
+define
+\[
+ Z=\sum_{C\in U}a_C+\sum_{C\in O}z_C,\qquad
+ T=\sum_{C\in U}a_C b_C+\sum_{C\in O}z_C .
+\]
+Keep the weights of any already exact tail in both totals.
+Writing
+\(A_C=V_{\max}a_C(b_C-1)\) and
+\(B_C=a_CV_C\tanhfn(\delta_C/2)\), where
+\(V_C=\max_{i\in C}\|v_i\|_2\), RefineKV's Eq.~4
+becomes \(R_C=A_C/T+B_C/Z\) on each closed cluster \cite{refinekv}.
+Opening \(C\) updates \(Z\) by \(z_C-a_C\), updates \(T\) by
+\(z_C-a_Cb_C\), and removes \(A_C,B_C\) from their running sums.
+The total bound is \(2\sum_{C\in U}R_C\).
+With the totals and both coefficient sums retained, each opened
+cluster takes constant real-arithmetic work per head to update the
+certificate once its mass \(z_C\) is known. A fresh scoring pass
+uses constant work per head and unopened cluster and needs no new
+dot products with closed keys. Finding the next shared batch still
+requires selection over the updated scores.
+
+At exact centroids, Jensen's inequality and the chord bound for the
+exponential give \(a_C\le z_C\le a_Cb_C\). Thus \(Z\) is nondecreasing
+and \(T\) is nonincreasing with expansions. The aggregate first term
+of the bound is \(2V_{\max}(1-Z/T)\), and both aggregate terms are
+nonincreasing. An individual remaining score can grow when \(T\)
+shrinks, so a cached ordering can change even as the bound improves.
+Within one head it suffices to compare \(A_C+(T/Z)B_C\).
+
+\paragraph{A necessary number of opens.}
+RefineKV reports that its box-based Eq.~4 exceeds the trivial
+\(2V_{\max}\) bound on over 99\% of heads in a Llama-3.1-8B
+RULER-128K diagnostic \cite[App.~C.4.1]{refinekv}. We ask how
+far opening clusters can tighten that certificate, even if the
+reader can choose the best opening order.
+For a fixed head, define \(m_C=a_C(b_C-1)\),
+\(\beta_C=B_C/V_{\max}\), and \(g_C=z_C-a_C\).
+After any \(k\) opens, the remaining mass margin is at least \(M_k\),
+the sum of the smallest \(P-k\) values of \(m_C\) across \(P\)
+clusters. The remaining distortion sum is at least the analogous
+\(D_k\) for \(\beta_C\). The mixed mass is at most \(Z_k\), the initial
+mixed mass plus the \(k\) largest gains \(g_C\). The normalized Eq.~4
+certificate after any such opens is at least
+\[
+ 2\left(\frac{M_k}{Z_k+M_k}+\frac{D_k}{Z_k}\right).
+\]
+Indeed \(T=Z+\sum_{C\in U}m_C\), and the two terms increase with
+the remaining sums and decrease with \(Z\). Taking the maximum
+over heads still gives a necessary bound for a shared selection.
+The relaxation lets each term use its own favorable set of opens.
+
+We evaluated this floor in binary64 on the 672-group context ladder
+with 32-row prompt pages and a known exact suffix. Granting true
+page-mass gains to the floor and using RefineKV's coordinate box
+requires all pages on 666 of 672 groups. In the six remaining groups,
+first rule out any page whose closure alone violates the budget. The
+aggregate bound is monotone under exact expansion, so every admissible
+closed set is a subset of the pages that pass this test. Enumerating
+those subsets in binary64 raises the number forced to open every page
+to 668 of 672. The other four can leave at most four pages closed.
+Supplying the exact maximum logit deviation on each page still leaves
+a near-32K p95 raw-row floor of 93.65\% on PG-19 and 90.19\% on RULER.
+These floors concern this aggregate certificate and page partition.
+
+\paragraph{Matched replay.}
+The fixed order, two and four total ranking passes, and re-scoring
+after every batch share the same initial ranking, exact suffix, page
+representation, batch sizes, and global stopping rule. The two-pass
+reader re-scores at half the prompt pages. The four-pass reader does
+so at each quarter. We separately replicate the published one-shot
+GQA-any selection rule with no anchors and thresholds 0.01 and 0.1
+\cite[Secs.~4--5]{refinekv}. That rule produces a page mask. Issuing
+the output at our tolerance also requires the aggregate certificate,
+outward arithmetic allowances, and a charged completion on failure.
+
+The 16K census covers 7,168 groups. The 672-group context ladder
+includes a subset of those groups and extends the comparison to 8K
+and near 32K. The 96 near-32K continuation groups come from actual
+single-token forwards along greedy generation with dense attention.
+All six tested policies read the full cache in each panel under the
+5\% contract. Both bounded re-scoring readers change their next batch
+on every group. At 16K their p95 logical traffic is 113.06\% and
+113.83\% of dense, compared with 112.09\% for the fixed order. The
+ledger charges headers, coefficient and selection transfers, and
+completion, with retained totals. Kernel timing and internal sort
+traffic are outside that ledger.
+
+Actual error can be small before the aggregate bound passes. At the
+29th of 32 batch checkpoints, the fixed-order 16K p95 certificate
+was 2.0082. The p95 measured error over the same panel was 0.0026.
+Table~\ref{tab:rescore} reports the maximum normalized head error in
+each group at the three-quarter checkpoint. The one-shot mask at
+threshold 0.01 also has observed error at most 0.05 on 7,085 of the
+7,168 census groups before charged fallback. Under the strict aggregate
+certificate both forms of re-scoring incur extra traffic without
+avoiding raw reads. Tighter summaries or a different stopping
+certificate would have to create room for savings first.
+
+\begin{table}[ht]
+\centering
+\caption{P95 measured normalized error at about 75\% of raw prompt
+pages. No prefix at this checkpoint passes the aggregate certificate.}
+\label{tab:rescore}
+\begin{tabular}{lrrrr}
+\toprule
+Panel & Fixed & Two passes & Four passes & Every batch\\
+\midrule
+16K census & 0.0091 & 0.0109 & 0.0124 & 0.0145\\
+Context ladder & 0.0069 & 0.0079 & 0.0102 & 0.0177\\
+Greedy continuations & 0.0043 & 0.0053 & 0.0059 & 0.0238\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Reproduction scope}
+
+The working evidence, commands, per-identity read bills, and contributor
+disclosures are linked in \href{https://github.com/robbiemu/sufficient-work/pull/7}{the accompanying research draft PR}.
+The moment theorem concerns arbitrary finite histories with the stated
+observations. The replay claims concern the pinned operator inputs and
+their byte accounting. Claims about time per token require a serving
+measurement at the same error tolerance, with the cache layout and
+retained state made explicit.
+
+\begin{thebibliography}{3}
+
+\bibitem{refinekv}
+K.~Lian, J.~Zhai, and A.~Liu.
+RefineKV: Query-Adaptive KV Cache Compression via Attention-Error Bounds.
+\href{https://arxiv.org/abs/2611.28171}{arXiv:2611.28171}, 2026.
+
+\bibitem{li}
+R.~Li.
+Certified Sparse Attention via Perturbed Retrieval.
+\href{https://arxiv.org/abs/2610.24991}{arXiv:2610.24991}, 2026.
+
+\bibitem{deboor}
+C.~de Boor.
+Approximation Theory, Math/CS 887 lecture notes, Theorem~42.
+\href{https://pages.cs.wisc.edu/~deboor/887/notes.pdf}{University of Wisconsin--Madison}, 2003.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Spectral check for unresolved key weights}
+\label{app:spectral}
+
+\subsection{Bound and verification}
+
+For the proposed output \(x\), put \(d_i=p_i-x\) using the
+visible representative \(p_i\). Let \(\delta_i=w_i-\widetilde w_i\)
+with \(|\delta_i|\le\rho_i\), \(R=\sum_i\rho_i\), and
+\(G=\sum_i\rho_i d_i d_i^\top\). The key-weight numerator error satisfies
+\begin{equation}
+\left\|\sum_i\delta_i d_i\right\|_2
+ \le \sqrt{R\,\lambda_{\max}(G)} .
+\label{eq:spectral-key}
+\end{equation}
+For unit \(u\), Cauchy--Schwarz bounds \(\sum_i\rho_i|u^\top d_i|\)
+by \(\sqrt{R}\sqrt{u^\top G u}\). Taking the supremum over \(u\)
+gives \eqref{eq:spectral-key}. The reader normalizes by a lower
+endpoint for \(ZV_{\max}\), takes the minimum with its existing key
+bound, and adds the numerical and page-value terms. The query-time
+Gram bounds weight uncertainty. The stored \(S_C\) in
+Proposition~\ref{prop:page} bounds centered value residuals at sealing.
+
+For a symmetric binary64 estimate \(\widehat G\) with entry errors
+at most \(\eta\), any shift \(\alpha\) and Cholesky candidate \(L\) give
+\[
+\lambda_{\max}(G)\le
+ \alpha+\|\alpha I-\widehat G-LL^\top\|_\infty+d_v\eta,
+\]
+where \(d_v\) is the value width and \(\|\cdot\|_\infty\) is the
+maximum absolute row sum. Subtracting \(LL^\top\succeq 0\) gives
+the one-sided bound. The replay encloses the residual row sums
+outward and keeps the existing key bound if the enclosure fails.
+The
+\href{https://github.com/robbiemu/sufficient-work/blob/bd1ca111c637983d541c0000ce7943564b55d3fd/records/83db1086-d250-4897-bf5d-25e9c2535a9b.md}{spectral replay record}
+gives the entrywise allowance, numerical domain, fixtures, and commands.
+
+\subsection{Targeted replay and cost}
+
+The 16K replay pairs the compact-mean policy with its spectral
+variant on the ten prior 44\% logical-read misses and four
+preselected controls. With the same layout and batching, the
+variant tries the check once the group bound is at most 0.08 and the
+other error terms leave room on a failing head. It brings eight
+misses within budget and lowers median logical reads from 44.27\%
+to 43.61\% of dense. With a split budget, all ten still exceed 44\%.
+All four controls fit in both comparisons. Every output passed
+an independent directed dense check. Median process CPU inside the
+extra check was 73 ms per query. Total median CPU fell from 1.242 s
+to 1.069 s alongside fewer refinement reads in the compact-mean policy.
+
+For \(n\) visible rows, the full Gram takes \(O(nd_v^2)\) arithmetic
+and its verification \(O(d_v^3)\). At 16K and \(d_v=128\), two
+temporary arrays occupy about 32 MiB per attempted head before
+matrix workspace. Applying \eqref{eq:spectral-key} to the 2,048
+largest triangle charges and bounding the remaining rows separately
+kept the same 44\% decisions on three groups. Mean process CPU per
+attempted head fell from 4.17 ms to 2.37 ms. Selection still scans
+all mass radii and stored value norms. The
+\href{https://github.com/robbiemu/sufficient-work/blob/bd1ca111c637983d541c0000ce7943564b55d3fd/artifacts/kv_decoder_spectral_key_subset_16k.json}{subset replay}
+covers one of the eight recoveries.
+
+\paragraph{Why the fixed staged reader leaves it out.}
+The staged reader prices a bounded cache of packed tiles. The
+spectral replay assumes resident decoded representatives and key
+intervals. A serving comparison must charge those accesses, scratch,
+and verification. Full-panel costs and latency remain open, so the
+recoveries enter the retrospective portfolio and the fixed policy's
+line-read census uses the staged reader alone.
+
+\end{document}

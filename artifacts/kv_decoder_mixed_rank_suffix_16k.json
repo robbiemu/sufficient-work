@@ -1,0 +1,377 @@
+{
+  "bin_bits": 8,
+  "radices_per_group": 8,
+  "group_scope": "adjacent columns within a row",
+  "row_width": 128,
+  "record_rows": 128,
+  "record_alignment_bytes": 128,
+  "numpy_version": "2.4.6",
+  "numeric_audit": {
+    "synthetic_boundary_words": 79,
+    "distinct_finite_words_at_full_range": 65280,
+    "synthetic_wide_group_bits": 128,
+    "uint64_product_boundary_cases": 3,
+    "uint64_bit_length_boundary_cases": 189,
+    "invalid_payload_cases": 4,
+    "record_boundary_directory_slots": 5,
+    "raw_tail_rows": 3
+  },
+  "extreme_savings_profiles": {
+    "least_compact_saving": {
+      "cohort": "follow-up",
+      "workload": "ruler",
+      "prompt": "ruler-niah_multikey_1-seed-13",
+      "layer": "15",
+      "position": "16255",
+      "group": "1",
+      "key_bytes_saved_per_historical_token": 2.351522608428176,
+      "power_of_two_bin_fraction": 0.5677039736793155,
+      "singleton_bin_fraction": 0.20959085131448413,
+      "zero_saving_group_fraction": 0.22386920262896826
+    },
+    "most_compact_saving": {
+      "cohort": "original",
+      "workload": "pg19",
+      "prompt": "pg19-test-3754",
+      "layer": "3",
+      "position": "16384",
+      "group": "0",
+      "key_bytes_saved_per_historical_token": 4.2139892578125,
+      "power_of_two_bin_fraction": 0.3810439109802246,
+      "singleton_bin_fraction": 0.07331514358520508,
+      "zero_saving_group_fraction": 0.043155670166015625
+    }
+  },
+  "results": {
+    "all": {
+      "query_groups": 7168,
+      "query_groups_with_raw_tail": 6272,
+      "sealed_key_counts_at_largest_prefix": {
+        "all_power_of_two_groups": 5032328,
+        "coded_words": 3721396224,
+        "groups_saving_0_bits": 55056391,
+        "groups_saving_1_bits": 175555492,
+        "groups_saving_2_bits": 166003818,
+        "groups_saving_3_bits": 60181800,
+        "groups_saving_4_bits": 8007592,
+        "groups_saving_5_bits": 366539,
+        "groups_saving_6_bits": 2896,
+        "groups_saving_7_bits": 0,
+        "mixed_bits": 8364833912,
+        "mixed_groups": 465174528,
+        "ordinary_bits": 9086822879,
+        "power_of_two_bins_including_singletons": 1767845860,
+        "product_exceeds_uint64_groups": 15510,
+        "roundtripped_real_records": 64,
+        "roundtripped_real_words": 1048576,
+        "sealed_coded_records": 227136,
+        "sealed_raw_records": 0,
+        "sealed_records": 227136,
+        "singleton_cardinality_bins": 528354279,
+        "verified_layers": 896
+      },
+      "key_bytes_per_historical_token": {
+        "ordinary_key_bytes": {
+          "min": 162.469482421875,
+          "p50": 171.54507607046276,
+          "p95": 176.0985047299359,
+          "max": 177.62195642887656
+        },
+        "mixed_key_bytes": {
+          "min": 160.07305908203125,
+          "p50": 168.54853376578177,
+          "p95": 172.32425999389685,
+          "max": 173.43766400195275
+        },
+        "ordinary_key_128_bytes": {
+          "min": 162.9375,
+          "p50": 172.0506545831435,
+          "p95": 176.62203234665853,
+          "max": 178.12363458839323
+        },
+        "mixed_key_128_bytes": {
+          "min": 160.6015625,
+          "p50": 169.05208933693092,
+          "p95": 172.83320109856575,
+          "max": 173.92909013242203
+        },
+        "compact_saving_bytes": {
+          "min": 2.351522608428176,
+          "p50": 3.014164169602381,
+          "p95": 3.874238602104227,
+          "max": 4.2139892578125
+        },
+        "padded_saving_bytes": {
+          "min": 2.2921846153846155,
+          "p50": 3.0241801513566724,
+          "p95": 3.868045297882816,
+          "max": 4.2265625
+        }
+      }
+    },
+    "follow-up/pg19": {
+      "query_groups": 1792,
+      "query_groups_with_raw_tail": 1344,
+      "sealed_key_counts_at_largest_prefix": {
+        "all_power_of_two_groups": 1271676,
+        "coded_words": 939524096,
+        "groups_saving_0_bits": 13906630,
+        "groups_saving_1_bits": 44177534,
+        "groups_saving_2_bits": 41903949,
+        "groups_saving_3_bits": 15296377,
+        "groups_saving_4_bits": 2060352,
+        "groups_saving_5_bits": 94932,
+        "groups_saving_6_bits": 738,
+        "groups_saving_7_bits": 0,
+        "mixed_bits": 2118825254,
+        "mixed_groups": 117440512,
+        "ordinary_bits": 2301420313,
+        "power_of_two_bins_including_singletons": 444824763,
+        "product_exceeds_uint64_groups": 3868,
+        "roundtripped_real_records": 16,
+        "roundtripped_real_words": 262144,
+        "sealed_coded_records": 57344,
+        "sealed_raw_records": 0,
+        "sealed_records": 57344,
+        "singleton_cardinality_bins": 132478954,
+        "verified_layers": 224
+      },
+      "key_bytes_per_historical_token": {
+        "ordinary_key_bytes": {
+          "min": 162.63665771484375,
+          "p50": 171.32791229506907,
+          "p95": 175.76345660930062,
+          "max": 177.61298590346007
+        },
+        "mixed_key_bytes": {
+          "min": 160.1751708984375,
+          "p50": 168.38325407695416,
+          "p95": 172.00213596973026,
+          "max": 173.43766400195275
+        },
+        "ordinary_key_128_bytes": {
+          "min": 163.1484375,
+          "p50": 171.83706103614549,
+          "p95": 176.30173939578884,
+          "max": 178.12363458839323
+        },
+        "mixed_key_128_bytes": {
+          "min": 160.65625,
+          "p50": 168.88812938663412,
+          "p95": 172.4789454412303,
+          "max": 173.92909013242203
+        },
+        "compact_saving_bytes": {
+          "min": 2.39982913284921,
+          "p50": 3.045314368635985,
+          "p95": 3.87995117485505,
+          "max": 4.19427490234375
+        },
+        "padded_saving_bytes": {
+          "min": 2.3355098553731617,
+          "p50": 3.042689851330323,
+          "p95": 3.882338581716099,
+          "max": 4.203125
+        }
+      }
+    },
+    "follow-up/ruler": {
+      "query_groups": 1792,
+      "query_groups_with_raw_tail": 1792,
+      "sealed_key_counts_at_largest_prefix": {
+        "all_power_of_two_groups": 1259701,
+        "coded_words": 924844032,
+        "groups_saving_0_bits": 13788993,
+        "groups_saving_1_bits": 43831705,
+        "groups_saving_2_bits": 41167704,
+        "groups_saving_3_bits": 14783687,
+        "groups_saving_4_bits": 1944409,
+        "groups_saving_5_bits": 88298,
+        "groups_saving_6_bits": 708,
+        "groups_saving_7_bits": 0,
+        "mixed_bits": 2069344995,
+        "mixed_groups": 115605504,
+        "ordinary_bits": 2248086543,
+        "power_of_two_bins_including_singletons": 441491046,
+        "product_exceeds_uint64_groups": 3926,
+        "roundtripped_real_records": 16,
+        "roundtripped_real_words": 262144,
+        "sealed_coded_records": 56448,
+        "sealed_raw_records": 0,
+        "sealed_records": 56448,
+        "singleton_cardinality_bins": 132799473,
+        "verified_layers": 224
+      },
+      "key_bytes_per_historical_token": {
+        "ordinary_key_bytes": {
+          "min": 163.58736997599556,
+          "p50": 171.71791629555892,
+          "p95": 176.64459351344698,
+          "max": 177.42011688711165
+        },
+        "mixed_key_bytes": {
+          "min": 161.21234689481136,
+          "p50": 168.65705666894482,
+          "p95": 172.59726752415534,
+          "max": 173.24001722758877
+        },
+        "ordinary_key_128_bytes": {
+          "min": 164.01994214316488,
+          "p50": 172.20787054019206,
+          "p95": 177.13624615384614,
+          "max": 177.9383498431059
+        },
+        "mixed_key_128_bytes": {
+          "min": 161.7273342770973,
+          "p50": 169.14918659692364,
+          "p95": 173.09028247892178,
+          "max": 173.74860025841383
+        },
+        "compact_saving_bytes": {
+          "min": 2.351522608428176,
+          "p50": 2.9996000719368197,
+          "p95": 3.8682008368200838,
+          "max": 4.2000369298947495
+        },
+        "padded_saving_bytes": {
+          "min": 2.2921846153846155,
+          "p50": 2.9926782747800407,
+          "p95": 3.8596923076923075,
+          "max": 4.2222906024986155
+        }
+      }
+    },
+    "original/pg19": {
+      "query_groups": 1792,
+      "query_groups_with_raw_tail": 1344,
+      "sealed_key_counts_at_largest_prefix": {
+        "all_power_of_two_groups": 1251015,
+        "coded_words": 939524096,
+        "groups_saving_0_bits": 13678820,
+        "groups_saving_1_bits": 44041843,
+        "groups_saving_2_bits": 42098681,
+        "groups_saving_3_bits": 15446830,
+        "groups_saving_4_bits": 2078272,
+        "groups_saving_5_bits": 95344,
+        "groups_saving_6_bits": 722,
+        "groups_saving_7_bits": 0,
+        "mixed_bits": 2123810711,
+        "mixed_groups": 117440512,
+        "ordinary_bits": 2307184546,
+        "power_of_two_bins_including_singletons": 443469630,
+        "product_exceeds_uint64_groups": 3790,
+        "roundtripped_real_records": 16,
+        "roundtripped_real_words": 262144,
+        "sealed_coded_records": 57344,
+        "sealed_raw_records": 0,
+        "sealed_records": 57344,
+        "singleton_cardinality_bins": 131320295,
+        "verified_layers": 224
+      },
+      "key_bytes_per_historical_token": {
+        "ordinary_key_bytes": {
+          "min": 162.469482421875,
+          "p50": 171.48521559939854,
+          "p95": 176.07843017578125,
+          "max": 177.62195642887656
+        },
+        "mixed_key_bytes": {
+          "min": 160.07305908203125,
+          "p50": 168.4664937665025,
+          "p95": 172.00707921396315,
+          "max": 173.40873863428328
+        },
+        "ordinary_key_128_bytes": {
+          "min": 162.9375,
+          "p50": 171.98816063228475,
+          "p95": 176.56438423044062,
+          "max": 178.12363458839323
+        },
+        "mixed_key_128_bytes": {
+          "min": 160.6015625,
+          "p50": 168.9728113652399,
+          "p95": 172.52581471988282,
+          "max": 173.91346799292123
+        },
+        "compact_saving_bytes": {
+          "min": 2.395984621956429,
+          "p50": 3.0703670929220115,
+          "p95": 3.9007018614586513,
+          "max": 4.2139892578125
+        },
+        "padded_saving_bytes": {
+          "min": 2.3355098553731617,
+          "p50": 3.077843217903626,
+          "p95": 3.87476350320415,
+          "max": 4.2265625
+        }
+      }
+    },
+    "original/ruler": {
+      "query_groups": 1792,
+      "query_groups_with_raw_tail": 1792,
+      "sealed_key_counts_at_largest_prefix": {
+        "all_power_of_two_groups": 1249936,
+        "coded_words": 917504000,
+        "groups_saving_0_bits": 13681948,
+        "groups_saving_1_bits": 43504410,
+        "groups_saving_2_bits": 40833484,
+        "groups_saving_3_bits": 14654906,
+        "groups_saving_4_bits": 1924559,
+        "groups_saving_5_bits": 87965,
+        "groups_saving_6_bits": 728,
+        "groups_saving_7_bits": 0,
+        "mixed_bits": 2052852952,
+        "mixed_groups": 114688000,
+        "ordinary_bits": 2230131477,
+        "power_of_two_bins_including_singletons": 438060421,
+        "product_exceeds_uint64_groups": 3926,
+        "roundtripped_real_records": 16,
+        "roundtripped_real_words": 262144,
+        "sealed_coded_records": 56000,
+        "sealed_raw_records": 0,
+        "sealed_records": 56000,
+        "singleton_cardinality_bins": 131755557,
+        "verified_layers": 224
+      },
+      "key_bytes_per_historical_token": {
+        "ordinary_key_bytes": {
+          "min": 163.21683901442614,
+          "p50": 171.57701201842085,
+          "p95": 176.35464114832536,
+          "max": 177.4101396665231
+        },
+        "mixed_key_bytes": {
+          "min": 160.83626962849482,
+          "p50": 168.62411153727805,
+          "p95": 172.4552950587656,
+          "max": 173.23220328554729
+        },
+        "ordinary_key_128_bytes": {
+          "min": 163.71351972424358,
+          "p50": 172.0996675501843,
+          "p95": 176.88089314194576,
+          "max": 177.8989724973851
+        },
+        "mixed_key_128_bytes": {
+          "min": 161.35222775437254,
+          "p50": 169.1110700013253,
+          "p95": 172.9536,
+          "max": 173.704159488063
+        },
+        "compact_saving_bytes": {
+          "min": 2.3516923076923075,
+          "p50": 2.9984922944272667,
+          "p95": 3.8740923076923077,
+          "max": 4.200625558534406
+        },
+        "padded_saving_bytes": {
+          "min": 2.3000615384615384,
+          "p50": 2.996984361653773,
+          "p95": 3.8756846575173856,
+          "max": 4.207838631431125
+        }
+      }
+    }
+  }
+}
