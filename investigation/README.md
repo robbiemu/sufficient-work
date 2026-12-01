@@ -23,8 +23,11 @@
       - [K4e · Which selectors meet a group tolerance at fixed budgets?](c7a638d4-3632-4f34-9ce2-5c767287fdf5.md) · Open
   - [C · Deterministic sketches for quantization calibration](6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) · Exploratory · Open
     - [C1 · When does Frequent Directions pay for calibration?](08066a75-d0df-4c1e-bcc3-255b45902e0a.md) · Open
+      - [C1a · Can a fixed pilot basis avoid repeated sketch factorizations?](2dbc4fcf-ff4c-4819-a053-ce87a57a4d1a.md) · Open
     - [C2 · Can sketch intervals certify actual rounding decisions?](6750bb57-7218-4663-887e-8d6c189ef682.md) · Open
+      - [C2a · What retained covariance information extends the rounding prefix?](e43f7303-397c-41ae-b761-b8ff66e7d86e.md) · Open
     - [C3 · What information suffices for activation scale choice?](e3d781c3-9286-4798-9297-3328c593925c.md) · Open
+      - [C3a · When do coarse BF16 moments certify a deferred scale winner?](2284ad62-ae84-4518-8bea-feb36bcd84a7.md) · Open
   - [H · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
     - [H1a · Can finite arithmetic preserve fast shared signs?](068b1c63-d838-4d70-9789-ab8253dd52e7.md) · Open
     - [H1 · Can sign selection be near-linear for any supplied Hadamard?](6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md) · Open
@@ -33,5 +36,12 @@
     - [H2b · How much can adaptive four-bit scaling limit rounding error?](ed8eaa41-5305-43aa-80b7-9de1b4adb832.md) · Open
   - [T · Deterministic training-data selection](b5b93d2d-6e5b-4679-92be-417d295592cf.md) · Exploratory · Open
     - [T1 · When does a low-rank direction repay cutoff checks?](2e927923-1d2b-4fd9-b4ff-840597589515.md) · Open
+      - [T1a · Can a label-aware range bound repay cutoff checks?](bd4a1ea4-9e51-4ee2-861b-ae2299412628.md) · Open
+      - [T1b · Can a mean validation gradient admit a tighter shared screen?](d454ffa1-a8bd-4a5a-b8ac-a623e7e78fb0.md) · Open
     - [T2 · Can class blocks certify a cutoff before full logits?](3c4605f7-1785-4f1b-a895-3c2d9100d227.md) · Open
+      - [T2a · When can class blocks save a shared fallback pass?](d06bfa1c-cd00-40df-8936-39b4f2ac29be.md) · Open
+      - [T2b · Which summaries can certify a cutoff without reading the full head?](d12fd8dd-6690-4556-bb77-945a4f6e8d53.md) · Open
+      - [T2c · When can low-dimensional moments certify the joint partition?](e65f8699-49ff-4c10-a873-50b0712ca5fd.md) · Open
+      - [T2d · When does a faster head product preserve strict decisions?](fb1b77f6-13da-4d19-9342-60b74adb781a.md) · Open
     - [T3 · When do partial backward passes save time?](99bac845-f277-4b27-a29a-ff307af8481c.md) · Open
+      - [T3a · Can a prior reverse pass certify cutoff decisions after training updates?](6dff740b-dd0d-44be-bf30-596f94b5c0b2.md) · Open
