@@ -7,12 +7,14 @@ import struct
 import numpy as np
 
 from kv_cert_intervals import distance_upper, down, norm_bounds, up
-from kv_e8_short import SCALE_MIN_EXPONENT, SHORT_BYTES
+from kv_e8_short import SCALE_MIN_EXPONENT, SHORT_BYTES, ShortChoice
 from replay_kv_lossless_exponents import RECORD
 from replay_kv_selective_lattice import LATTICE_FACTOR, lattice_scales
 
 
 LEVELS = np.array([3 / 4, 13 / 16, 7 / 8, 1.])
+CALIBRATED_LEVELS_V1 = np.array([897, 915, 936, 1024]) / 1024
+CALIBRATED_LEVELS_V1.flags.writeable = False
 PREFIX_FACTOR = down(449 / 10000)
 RADIUS_MIN_EXPONENT = -255
 RADIUS_MAX_EXPONENT = 255
@@ -133,6 +135,7 @@ class ShortRows:
     words: np.ndarray
     page_classes: np.ndarray
     grid_ok: np.ndarray
+    choice: ShortChoice
 
     @classmethod
     def from_bytes(cls, raw, payload, codec, choice):
@@ -145,7 +148,7 @@ class ShortRows:
         encoded_scale = payload.view("<u2")[:, 0]
         grid_ok = (encoded_scale == 0) | (encoded_scale >= MIN_GRID_WORD)
         return cls(payload, decoded, norm_hi, residual, words,
-                   short_page_classes(residual, norm_lo), grid_ok)
+                   short_page_classes(residual, norm_lo), grid_ok, choice)
 
 
 @dataclass
@@ -180,6 +183,24 @@ def descriptor(policy):
     return struct.pack("<4sBBB9x", b"HE8V", 1, POLICIES.index(policy), 7)
 
 
+def validate_configuration(policy, choice, calibrated_levels):
+    """Require the decoder settings registered for the version-one formats."""
+    # The scale coefficients apply only to encoding. The stored scale and
+    # these three settings determine the restored short coordinates.
+    if policy.encoder and (
+        choice is None or (choice.codec, choice.ratio, choice.rotate) != ("e8_shell", 4, True)
+    ):
+        raise ValueError("value stream requires the version-one signed Hadamard E8 shell with ratio 4")
+    if policy.calibrated and not np.array_equal(calibrated_levels, CALIBRATED_LEVELS_V1):
+        raise ValueError("value stream requires the version-one calibrated lattice-radius endpoints")
+
+
+def validate_descriptor(header, policy, choice, calibrated_levels):
+    if header != descriptor(policy):
+        raise ValueError("value stream descriptor does not match the requested format")
+    validate_configuration(policy, choice, calibrated_levels)
+
+
 def short_selection(policy, lower_norm, short, long_scales=None):
     if not policy.encoder:
         return np.zeros(len(lower_norm), dtype=bool)
@@ -203,6 +224,7 @@ class Layout:
 
     @classmethod
     def append(cls, policy, lower_norm, long, short):
+        validate_configuration(policy, short.choice if policy.encoder else None, long.calibrated_levels)
         n = len(lower_norm)
         if n > np.iinfo(np.uint32).max:
             raise ValueError("a stream exceeds the 32-bit row directory")
@@ -244,7 +266,7 @@ class Layout:
             s = before_tail + int(keep[full*RECORD:].sum())
         else:
             s = 0
-        levels = long.calibrated_levels if self.policy.calibrated else LEVELS
+        levels = CALIBRATED_LEVELS_V1 if self.policy.calibrated else LEVELS
         if self.policy.rank_witness:
             classes = self.classes[:n - s]
         else:
@@ -314,6 +336,7 @@ def encode_columns(words, policy, short_codec, long_codec, choice, calibrated_le
     from kv_selective_lattice_points import exact_codes
     from replay_kv_decoder_headroom import expand_bf16
 
+    validate_configuration(policy, choice, calibrated_levels)
     raw = expand_bf16(words)
     lo, hi = norm_bounds(raw)
     short = None
@@ -330,7 +353,7 @@ def encode_columns(words, policy, short_codec, long_codec, choice, calibrated_le
     # which will actually be written to the long payload stream.
     lp = long_codec.pack(words[~selected])
     if policy.rank_witness:
-        levels = calibrated_levels if policy.calibrated else LEVELS
+        levels = CALIBRATED_LEVELS_V1 if policy.calibrated else LEVELS
         lr = distance_upper(raw[~selected], long_codec.decode(lp))
         scales = np.ascontiguousarray(lp[:, :2]).view("<u2").ravel()
         lp = put_classes(lp, classes_for(lr, scales, levels))
@@ -348,8 +371,7 @@ def encode_columns(words, policy, short_codec, long_codec, choice, calibrated_le
 def decode_columns(columns, n, cap_hi, policy, short_codec, long_codec, choice, calibrated_levels):
     """Decode a visible chronological prefix directly from the seven independent backing columns."""
     header, tags, directory, short_payload, long_payload, words, page = columns
-    if header != descriptor(policy):
-        raise ValueError("value stream descriptor does not match the requested format")
+    validate_descriptor(header, policy, choice, calibrated_levels)
     keep = np.zeros(n, bool)
     full = n // RECORD
     if policy.encoder:
@@ -364,7 +386,7 @@ def decode_columns(columns, n, cap_hi, policy, short_codec, long_codec, choice, 
     else:
         classes = np.full(n-s, 3, dtype=np.uint8)
     scales = np.ascontiguousarray(lp[:, :2]).view("<u2").ravel()
-    levels = calibrated_levels if policy.calibrated else LEVELS
+    levels = CALIBRATED_LEVELS_V1 if policy.calibrated else LEVELS
     point = np.empty((n, 128))
     radius = np.empty(n)
     point[~keep] = long_codec.decode(lp)

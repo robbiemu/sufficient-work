@@ -7,7 +7,7 @@ import numpy as np
 from kv_boxed_value_pages import mass_stats, page_error, plus_hi
 from kv_capped_staging import BudgetPolicy, MassStore, SparseKeyTiles
 from kv_cert_intervals import norm_bounds, scores
-from kv_guarded_e8_values import decode_columns, descriptor, radius_values
+from kv_guarded_e8_values import decode_columns, radius_values, validate_configuration, validate_descriptor
 from replay_kv_adaptive_rank_values import eligible
 from replay_kv_boxed_value_pages import PAGE, POLICY, SCHEMA_BYTES
 from replay_kv_decoder_headroom import expand_bf16
@@ -117,8 +117,7 @@ class RecordValues:
         self.n, self.full, self.cap_hi = n, n // PAGE, cap_hi
         self.capacity, self.codec_args = capacity, codec_args
         h, tags, directory, self.short_backing, self.long_backing, _, short_pages = columns
-        if h != descriptor(POLICY):
-            raise ValueError("the compact reader expects the calibrated short-page mixture")
+        validate_descriptor(h, POLICY, *codec_args[2:])
         self.h = h
         self.tags = memoryview(tags)[: (n + 7) // 8].tobytes()
         self.directory = np.frombuffer(directory, "<u4", count=self.full).copy()
@@ -181,6 +180,8 @@ def run(query, packed, tail, local, cap, n, header, columns, codec_args, policy)
     heads, width = query.shape
     cap_lo, cap_hi = cap
     if cap_hi == 0.0:
+        # The zero certificate reads only the norm summary.
+        validate_configuration(POLICY, *codec_args[2:])
         return Certificate.zero(heads, width), {"backing_bytes": NORM_BYTES, "zero": True}
     full = n // PAGE
     blocks = full + 1

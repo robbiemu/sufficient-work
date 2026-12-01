@@ -16,7 +16,7 @@ from kv_boxed_value_pages import CompactMeans, Headers, boxed_certificate, plus_
 from kv_capped_staging import BIN_BYTES, BudgetPolicy, SparseKeyTiles
 from kv_cert_intervals import down, norm_bounds
 from kv_cert_reference import dense_reference_bounds, reference_error_bounds
-from kv_guarded_e8_values import BY_NAME, decode_columns, encode_columns, radius_values
+from kv_guarded_e8_values import BY_NAME, decode_columns, encode_columns, radius_values, validate_descriptor
 from kv_mixed_rank_native import pack_keys
 from replay_kv_adaptive_rank_values import eligible
 import replay_kv_channel_rank_suffix as rank_reader
@@ -37,6 +37,7 @@ SCHEMA_BYTES = len(SCHEMA)
 
 class Windows:
     def __init__(self, columns, n, cap, short, long, choice, levels):
+        validate_descriptor(columns[0], POLICY, choice, levels)
         self.columns = columns
         self.cap = cap
         self.codecs = short, long, choice, levels

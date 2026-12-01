@@ -1,6 +1,6 @@
 """Bounded bin retention and directed compact mass state for 79-byte attention."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -19,6 +19,7 @@ from replay_kv_streaming_lattice import (
 
 
 BIN_BYTES = WIDTH * (RECORD + 4)
+RANK_METERS = ("packed-offsets", "independent-records")
 
 
 @dataclass(frozen=True)
@@ -28,12 +29,21 @@ class BudgetPolicy:
     precision: str = "f64"
     retention: str = "peak"
     meter_postpass: bool = True
+    rank_meter: str = "independent-records"
 
     def __post_init__(self):
         if self.budget not in (44, 46, 48) or self.records < 0:
             raise ValueError("unsupported budget or bin count")
         if self.precision not in ("f16", "f32", "f64") or self.retention not in ("peak", "balanced"):
             raise ValueError("unsupported interval or bin policy")
+        if self.rank_meter not in RANK_METERS:
+            raise ValueError("unsupported suffix rank meter")
+
+
+def packed_rank_line_bytes(offsets):
+    """Charge each tight suffix span separately, including shared lines on later reads."""
+    start, stop = offsets[:-1].astype(np.int64), offsets[1:].astype(np.int64)
+    return np.where(stop > start, line_bytes(stop, ALIGNMENT) - (start // ALIGNMENT) * ALIGNMENT, 0)
 
 
 def outward_cast(bound, dtype, *, upper):
@@ -106,8 +116,10 @@ class SparseKeyTiles:
         self.streams = list(base_lengths(n, self.n_records, coded_records, 8))
         self.streams[3] = (self.bits * WIDTH//8)*RECORD*coded_records
         self.offsets = packed.suffix.offsets[:self.n_records + 1].copy()
+        self.suffix = replace(packed.suffix, offsets=self.offsets)
         self.rank_lengths = np.diff(self.offsets.astype(np.int64))
-        self.rank_aligned = line_bytes(self.rank_lengths, ALIGNMENT)
+        self.rank_aligned = (packed_rank_line_bytes(self.offsets) if policy.rank_meter == "packed-offsets"
+                             else line_bytes(self.rank_lengths, ALIGNMENT))
         self.cache = {}
         self.cache_peak = self.cache_written = 0
         self.misses = []
@@ -168,7 +180,7 @@ class SparseKeyTiles:
             tile = self.fields(b)
             self.misses.append(b)
         lower, upper = self.bounds(tile)
-        known = self.packed.suffix.read(b, lower, upper)
+        known = self.suffix.read(b, lower, upper)
         self.rank += int(self.rank_lengths[b])
         self.padded_rank += int(self.rank_aligned[b])
         return scores(query, expand_bf16(known))
@@ -368,7 +380,8 @@ def run_capped(query, packed, tail, values, cap, policy, *, key_tiles=None):
     local_norm = norm_bounds(values.current)[1]
     vector = None
 
-    pivot = padded_at_pivot = reopened = mass_peak = 0
+    pivot = padded_at_pivot = mass_peak = 0
+    reopened = []
     padded_value_ranks = 0
     repeat_values = np.asarray([values.repeat_rank_padded(b) for b in range(keys.n_records)], dtype=np.int64)
     first_value_passed = False
@@ -405,10 +418,12 @@ def run_capped(query, packed, tail, values, cap, policy, *, key_tiles=None):
                 pivot = sum(map(len, keys.batches))
                 padded_at_pivot = padded_base + keys.padded_rank + keys.cold
                 break
-            keys.batches.append(batch)
+            keys.batches.append([])
             opened[batch] = True
             for b in batch:
-                update_stats(b, keys.exact(query, b))
+                interval = keys.exact(query, b)
+                keys.batches[-1].append(b)
+                update_stats(b, interval)
         vector = VectorSum(heads, True)
         padded_value_ranks += values.full_rank_padded
         for b in range(count):
@@ -422,7 +437,7 @@ def run_capped(query, packed, tail, values, cap, policy, *, key_tiles=None):
         while True:
             result, norms = criterion(stats, vector, cap, knot, widest, False)
             if certify_bound(result):
-                first_value_passed = reopened == 0
+                first_value_passed = not reopened
                 break
             if opened.all():
                 raise ExactCompletionNeeded("all exact records exhausted")
@@ -434,13 +449,15 @@ def run_capped(query, packed, tail, values, cap, policy, *, key_tiles=None):
                 batch = []
             if not batch:
                 batch = pick(stats, result, norms, opened)[:4].tolist()
-            keys.batches.append(batch)
+            keys.batches.append([])
             opened[batch] = True
             for b in batch:
                 old = pending.get(b)
-                w = pending.put(b, weights(keys.exact(query, b), shift))
+                interval = keys.exact(query, b)
+                keys.batches[-1].append(b)
+                w = pending.put(b, weights(interval, shift))
                 point = values.read(b)
-                reopened += 1
+                reopened.append(b)
                 padded_value_ranks += int(repeat_values[b])
                 radius, _ = header(b)
                 caps = norm_bounds(point)[1]
@@ -451,13 +468,21 @@ def run_capped(query, packed, tail, values, cap, policy, *, key_tiles=None):
         reason = str(exc)
         # Trailing fallback charges a new full read of stored keys and ranks.
         extra = 0 if key_tiles is None else keys.completion_planes
-        completion_key = keys.base + extra + sum(packed.suffix.storage_cost(keys.n_records))
-        aligned_completion_key = keys.aligned_base + extra + sum(
-            packed.suffix.storage_cost(keys.n_records, line=ALIGNMENT, pad_records=True))
+        completion_key = keys.base + extra + sum(keys.suffix.storage_cost())
+        completion_packed = packed
+        if policy.rank_meter == "packed-offsets":
+            # The exact decoder fetches records separately, even in a full pass.
+            # Reread the directory into the existing query buffer for this scan.
+            np.copyto(keys.offsets, packed.suffix.offsets[:keys.n_records + 1])
+            completion_packed = replace(packed, suffix=keys.suffix)
+            aligned_suffix = line_bytes(directory_bytes, ALIGNMENT) + int(packed_rank_line_bytes(keys.offsets).sum())
+        else:
+            aligned_suffix = sum(keys.suffix.storage_cost(line=ALIGNMENT, pad_records=True))
+        aligned_completion_key = keys.aligned_base + extra + aligned_suffix
         decoded = np.concatenate([values.read(b) for b in range(count)])
         padded_value_ranks += values.full_rank_padded
         v = Values(decoded, None, None, cap_lo, cap_hi)
-        result = precision_output(query, tail[-1], tail[:-1], packed, n, v)
+        result = precision_output(query, tail[-1], tail[:-1], completion_packed, n, v)
         if not certify_bound(result):
             raise ArithmeticError("precision completion failed")
     header_charge = values.header_bytes
@@ -475,11 +500,18 @@ def run_capped(query, packed, tail, values, cap, policy, *, key_tiles=None):
              "cache_bytes": keys.cache_peak, "cache_writes": keys.cache_written, "block_statistics_bytes": stats.nbytes,
              "vector_accumulator_bytes": (0 if vector is None else 5 * heads * WIDTH * 8),
              "directory_bytes": directory_bytes}
+    physical_suffix = {}
+    if policy.rank_meter == "packed-offsets":
+        physical_suffix = {"suffix_offsets": keys.offsets.tolist(),
+                           "completion_key_bytes": completion_key,
+                           "completion_key_line_bytes": aligned_completion_key}
+        if reason:
+            physical_suffix["reopened_value_ids"] = reopened
     return result, {
         "logical": int(logical), "padded": int(padded), "completion": reason,
         "cold_records": keys.misses, "batches": keys.batches, "bin_bits": keys.bits, "bin_tile_bytes": keys.bin_bytes, "base_bytes": keys.base, "aligned_base_bytes": keys.aligned_base,
         "rank_bytes": keys.rank, "padded_rank_bytes": keys.padded_rank, "value_ranks": total_ranks, "padded_value_ranks": padded_value_ranks,
-        "reopened_value_records": reopened, "padded_at_pivot": padded_at_pivot,
+        "reopened_value_records": len(reopened), "padded_at_pivot": padded_at_pivot,
         "pivot_records": pivot, "certified_at_first_value_pass": first_value_passed,
-        "fast_possible_under_cap": padded_base <= cap_bytes, **sizes,
+        "fast_possible_under_cap": padded_base <= cap_bytes, **sizes, **physical_suffix,
     }

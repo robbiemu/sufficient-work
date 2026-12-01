@@ -12,17 +12,22 @@ import io
 import json
 from pathlib import Path
 from time import process_time
+from types import SimpleNamespace
 
 import numpy as np
 
 from analyze_kv_lattice_frontier import IDENTITY, identity, read_groups
-from kv_capped_staging import BIN_BYTES, BudgetPolicy, LatticeTiles, MassStore, SplitRadiusTiles, run_capped
+from kv_capped_staging import (
+    BIN_BYTES, RANK_METERS, BudgetPolicy, LatticeTiles, MassStore, SplitRadiusTiles,
+    SparseKeyTiles, packed_rank_line_bytes, run_capped,
+)
 from kv_cert_intervals import distance_upper, norm_bounds
 from kv_cert_reference import dense_reference_bounds, reference_error_bounds
 from kv_lattice_native import NativeLatticeCodec
-from kv_mixed_rank_native import NativeMixedRanks, pack_keys
+from kv_mixed_rank_native import NativeMixedRanks, NativeMixedSuffix, aligned_rank_streams, pack_keys
 from kv_progressive_key_plane import ProgressiveKeyTiles
 from kv_trace_provenance import cohort_manifest, prompt_layer_hashes, verified_layer
+from replay_kv_channel_rank_suffix import ALIGNMENT, RECORD, WIDTH
 from replay_kv_decoder_certificates import independent_dense
 from replay_kv_decoder_headroom import expand_bf16
 from replay_kv_mixed_rank_suffix import pack_reference, unpack_reference
@@ -213,6 +218,9 @@ def replay_stream(task):
             key_packs[(bits, True)] = pack_keys(
                 key_words[:nmax], mixed_library=args.key_library, ordinary=ordinary, bits=bits)
             pack_elapsed[f"{bits}/mixed_incremental"] = process_time() - started
+    if args.rank_meter == "packed-offsets":
+        for fmt, packed in key_packs.items():
+            key_packs[fmt] = replace(packed, suffix=aligned_rank_streams(packed.suffix))
 
     plane_wire = None
     if PLANE_QUOTAS.keys() & set(args.variants):
@@ -229,7 +237,7 @@ def replay_stream(task):
         methods = {}
         for name in args.variants:
             chosen, mixed_mode = VARIANTS[name]
-            policy = replace(chosen, budget=args.budget)
+            policy = replace(chosen, budget=args.budget, rank_meter=args.rank_meter)
             if name.endswith("-tags"):
                 backing = tagged.query_view(n, raw[n])
             else:
@@ -272,6 +280,8 @@ def replay_stream(task):
                 "observed": errors.tolist(), "directed": None if directed is None else directed.tolist(),
                 "explicit_state_bytes": int(state), "head_output_sha256": sha256(cert.output.tobytes()).hexdigest(),
             }
+            if args.rank_meter == "packed-offsets":
+                methods[name]["rank_meter"] = args.rank_meter
         output.append({**dict(zip(IDENTITY, key, strict=True)), "context": local.get("nominal_context_length", 16384),
                        "origin": root, "source_layer_sha256": hashes[filename], "dense_bytes": 512*n, "uncovered_44": frontier,
                                               "retention_floor": floor, "key_pack_cpu_seconds": pack_elapsed,
@@ -319,8 +329,71 @@ def fixtures(args):
                 pass
             else:
                 raise ArithmeticError("accepted truncated mixed record")
+
+    first = np.full((128, 128), 0xbf80, dtype=np.uint16)
+    source = []
+    encoded = []
+    for count in (8, 1024, 0, 1016):
+        last = first.copy()
+        last.ravel()[:count] += 1
+        words = last ^ np.uint16(0x8000)
+        payload, bits = native.encode(words, first, last)
+        if bits != count:
+            raise ArithmeticError("fixture rank size is not exact")
+        source.append(words)
+        encoded.append(payload)
+    offsets = np.r_[0, np.cumsum([len(payload) for payload in encoded])].astype("<u4")
+    tight = aligned_rank_streams(NativeMixedSuffix(np.concatenate(encoded), offsets, 0, native))
+    if tuple(tight.offsets) != (0, 1, 129, 129, 256):
+        raise ArithmeticError("fixture did not create the intended tight offsets")
+    lines = packed_rank_line_bytes(tight.offsets)
+    if tuple(lines) != (128, 256, 0, 128) or tight.storage_cost(line=128) != (128, 256):
+        raise ArithmeticError("misaligned, empty or exact-end rank span was mischarged")
+    lower = expand_bf16(first ^ np.uint16(0x8000))
+    charged = 0
+    for record in (1, 0, 1, 2, 3):
+        if not np.array_equal(tight.read(record, lower, expand_bf16(source[record])), source[record]):
+            raise ArithmeticError("decode changed the source in the aligned backing stream")
+        charged += lines[record]
+    if charged != 768:
+        raise ArithmeticError("a shared backing line or repeated record was not charged again")
+    near_limit = np.array([2**32 - 130, 2**32 - 1], dtype="<u4")
+    if packed_rank_line_bytes(near_limit)[0] != 256:
+        raise ArithmeticError("rank metering overflowed a uint32 directory offset")
+
+    dummy_keys = SimpleNamespace(raw_tag=np.zeros(4, dtype=bool), fields=SimpleNamespace(bits=8), suffix=tight)
+    bins_only = BudgetPolicy(records=0)
+    modeled = SparseKeyTiles(dummy_keys, None, 512, bins_only)
+    physical = SparseKeyTiles(dummy_keys, None, 512, replace(bins_only, rank_meter="packed-offsets"))
+    opened = np.array([True, False, True, True, True])
+    stats = np.ones((5, 1, 9))
+    bound = SimpleNamespace(upper=np.ones(1))
+    allowance = physical.bin_bytes + 128
+    if (modeled.plans(stats, bound, np.ones(1), opened, allowance) != [1]
+            or physical.plans(stats, bound, np.ones(1), opened, allowance)):
+        raise ArithmeticError("the planner did not honor the extra line at the tight offset")
+
+    key_source = np.random.default_rng(1734).uniform(60, 140, size=(2 * RECORD, WIDTH)).astype(np.float32)
+    key_words = (key_source.view(np.uint32) >> 16).astype(np.uint16)
+    fallback_keys = pack_keys(key_words, mixed_library=args.key_library)
+    fallback_keys = replace(fallback_keys, suffix=aligned_rank_streams(fallback_keys.suffix))
+    value_words = np.zeros_like(key_words)
+    value_words[:, 0] = 0x3f80
+    lattice = lattice_codec(args.lattice_library)
+    payload = lattice.pack(value_words)
+    scales = np.ascontiguousarray(payload[:, :2]).view("<u2").ravel()
+    backing = LatticeTiles(scales, payload[:, 2:], expand_bf16(value_words[0]), lattice.decode)
+    _, reads = run_capped(np.ones((1, WIDTH)), fallback_keys, np.zeros((1, WIDTH), dtype=np.uint16),
+                          backing, (1., 1.), physical.policy)
+    start, middle, stop = reads["suffix_offsets"]
+    completion_reread = reads["completion_key_line_bytes"] - reads["aligned_base_bytes"]
+    if (reads["completion"] != "fixed-shift range" or start != 0 or not 0 < middle < stop <= ALIGNMENT
+            or completion_reread != 3 * ALIGNMENT):
+        raise ArithmeticError("full completion did not reread the directory and both short ranks")
     print(json.dumps({"directed_mass_endpoints": checked, "physical_mixed_records": 26,
-                      "includes_wide_radices": True, "includes_zero_bits": True}))
+                      "includes_wide_radices": True, "includes_zero_bits": True,
+                      "tight_offset_fixture_charged_bytes": int(charged), "tight_offset_plan_changed": True,
+                      "tight_offset_completion_reread_bytes": completion_reread}))
 
 
 def json_scalar(value):
@@ -342,6 +415,8 @@ def main():
     parser.add_argument("--context", type=int, choices=(8192, 16384, 32768), help="select one context in the ladder")
     parser.add_argument("--variants", nargs="+", choices=tuple(VARIANTS), default=("ordinary-full", "mixed48-f32"))
     parser.add_argument("--budget", type=int, choices=(44, 46, 48), default=44)
+    parser.add_argument("--rank-meter", choices=RANK_METERS, default="packed-offsets",
+                        help="measure aligned spans at tight offsets, or reproduce the historical record model")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--audit-per-prompt", type=int, default=1)
     parser.add_argument("--limit", type=int)

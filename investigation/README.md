@@ -9,6 +9,7 @@
     - [K1 · When can cache summaries certify fewer reads?](1d48e13f-6d1f-4412-97b6-c9caf50d4070.md) · Open
       - [K1a · How many raw page reads can association metadata save?](2f86ab1f-4fe5-4a17-a2ca-7eb7e9899b1a.md) · Open
       - [K1b · When do mixed moments pay for their reads?](f0247384-8ea4-4c67-8838-c8d20451306c.md) · Open
+        - [ReKV · Can mixed-state RefineKV re-scoring repay its cost?](a595f4a2-f8d7-40b1-809e-8f879e21c343.md) · Open
         - [K1b2 · Can bounded page lookahead retain the savings of global page selection?](b7586bd9-adb8-49fa-8a8b-1e2288f169b1.md) · Open
         - [K1b1 · Which shared value-page selections fit the remaining 48% read budget?](dc564b62-7a89-406d-ba42-b9a8fa821d73.md) · Open
     - [K2 · How many raw KV reads are necessary without metadata?](265b8204-fb91-4604-9d94-8c483145970e.md) · Open

@@ -7,9 +7,11 @@ import json
 import tracemalloc
 from collections import OrderedDict
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
 from time import process_time
+from unittest import TestCase
 
 import numpy as np
 from kv_boxed_value_pages import Headers
@@ -25,7 +27,7 @@ from kv_compact_boxed_state import (
 )
 from kv_guarded_e8_values import decode_columns, encode_columns
 from kv_mixed_rank_native import pack_keys
-from replay_kv_boxed_value_pages import POLICY, Windows, growing, planned
+from replay_kv_boxed_value_pages import PAGE, POLICY, Windows, growing, planned
 from replay_kv_decoder_headroom import expand_bf16
 from replay_kv_guarded_e8_values import RADIUS_CALIBRATION, codecs, read_input
 from replay_kv_selective_lattice import (
@@ -51,7 +53,7 @@ def serving_format(args):
 def prepare(words, codec_args):
     raw = expand_bf16(words)
     columns = encode_columns(words, POLICY, *codec_args)
-    cap_hi = norm_bounds(raw)[1].max()
+    cap_hi = norm_bounds(raw)[1].max(initial=0.0)
     point, _, _ = decode_columns(columns, len(words), cap_hi, POLICY, *codec_args)
     return columns, Headers.build(raw, point)
 
@@ -119,6 +121,57 @@ def run_stream(args, rows, measured):
     return name
 
 
+def check_fresh_histories(fmt, mixed_library):
+    # Zero logits give the uniform-attention case from review. The first
+    # value is one and all remaining values, including the current row, are half.
+    query = np.zeros((6, 128))
+    vals = np.full((PAGE + 1, 128), 0x3f00, dtype=np.uint16)
+    vals[0] = 0x3f80
+    raw = expand_bf16(vals)
+    lo, hi = norm_bounds(raw)
+    f32 = np.random.default_rng(1).normal(size=vals.shape).astype(np.float32)
+    keys = (f32.view(np.uint32) >> 16).astype(np.uint16)
+    policy = PHASED[1]
+    require_error = TestCase().assertRaisesRegex
+    short, long, choice, levels = fmt
+    wrong_levels = levels.copy()
+    wrong_levels[0] = np.nextafter(wrong_levels[0], 0.0)
+    mismatches = (
+        (replace(choice, rotate=False), levels, "signed Hadamard E8 shell"),
+        (choice, wrong_levels, "calibrated lattice-radius endpoints"),
+    )
+    for n in (0, 1, PAGE - 1, PAGE):
+        columns, header = prepare(vals[:n], fmt)
+        if len(columns[0]) != 16:
+            raise ArithmeticError("the version-one descriptor changed size")
+        cap = lo[: n + 1].max(), hi[: n + 1].max()
+        tail = keys[n // PAGE * PAGE : n + 1]
+        ref = dense_reference_bounds(query, expand_bf16(keys[: n + 1]), raw[: n + 1])
+        for bits in (5, 6, 7, 8):
+            packed = pack_keys(keys[:n], mixed_library=mixed_library, bits=bits)
+            if packed.fields.low_byte.shape != (n // PAGE, PAGE, 128 * bits // 8):
+                raise ArithmeticError("fresh key history has the wrong packed bin shape")
+            cert, _ = run(query, packed, tail, raw[n], cap, n, header, columns, fmt, policy)
+            error = reference_error_bounds(cert.output, ref)[1]
+            if np.any(error > cert.upper) or np.any(cert.upper > 0.05):
+                raise ArithmeticError("fresh compact history failed the independent certificate check")
+        if n == PAGE - 1 and (not columns[3] or not columns[4]):
+            raise ArithmeticError("the configuration fixture needs both short and long rows")
+        if n in (0, PAGE - 1, PAGE):
+            # Include pathways that can certify before either payload is read.
+            current, query_cap = (raw[n], cap) if n else (np.zeros(128), (0.0, 0.0))
+            for bad_choice, bad_levels, message in mismatches:
+                bad_fmt = short, long, bad_choice, bad_levels
+                with require_error(ValueError, message):
+                    encode_columns(vals[:n], POLICY, *bad_fmt)
+                with require_error(ValueError, message):
+                    decode_columns(columns, n, cap[1], POLICY, *bad_fmt)
+                with require_error(ValueError, message):
+                    Windows(columns, n, cap[1], *bad_fmt)
+                with require_error(ValueError, message):
+                    run(query, packed, tail, current, query_cap, n, header, columns, bad_fmt, policy)
+
+
 def forced(args):
     rng = np.random.default_rng(808166)
 
@@ -133,6 +186,7 @@ def forced(args):
     raw = expand_bf16(v)
     cap = tuple(x.max() for x in norm_bounds(raw))
     fmt = serving_format(args)
+    check_fresh_histories(fmt, args.mixed_library)
     cols, header = prepare(v[:n], fmt)
     zero_cols, zero_header = prepare(np.zeros_like(v[:n]), fmt)
     packed = pack_keys(k[:n], mixed_library=args.mixed_library)

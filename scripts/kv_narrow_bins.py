@@ -12,7 +12,8 @@ from replay_kv_refined_key_scan import bf16_words
 
 def pack_indices(codes, bits):
     expanded = (codes[..., None] >> np.arange(bits, dtype=np.uint16)) & 1
-    return np.packbits(expanded.reshape(*codes.shape[:-1], -1), axis=-1, bitorder="little")
+    flattened = expanded.reshape(*codes.shape[:-1], codes.shape[-1] * bits)
+    return np.packbits(flattened, axis=-1, bitorder="little")
 
 
 def unpack_indices(payload, bits):

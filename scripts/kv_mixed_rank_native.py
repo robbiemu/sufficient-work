@@ -9,7 +9,7 @@ import numpy as np
 from kv_bf16_rank_suffix import RankSuffix, bf16_bin_orders
 from kv_narrow_bins import NarrowBins
 from replay_kv_channel_bins import ChannelBins, bin_endpoints
-from replay_kv_channel_rank_suffix import RankedKeys, RECORD, WIDTH
+from replay_kv_channel_rank_suffix import ALIGNMENT, RankedKeys, RECORD, WIDTH
 
 
 class NativeMixedRanks:
@@ -70,6 +70,21 @@ class NativeMixedSuffix(RankSuffix):
             raise IndexError("mixed suffix record is outside the directory")
         start, stop = self.offsets[record:record + 2]
         return self.codec.decode(self.payload[start:stop], *bf16_bin_orders(lower, upper))
+
+
+def aligned_rank_streams(suffix):
+    """Give the tight payload and uint32 directory separate aligned stream origins."""
+    def aligned_copy(array):
+        padded_size = (array.nbytes + ALIGNMENT - 1) // ALIGNMENT * ALIGNMENT
+        storage = np.zeros(padded_size + ALIGNMENT - 1, dtype=np.uint8)
+        start = -storage.ctypes.data % ALIGNMENT
+        view = storage[start:start + array.nbytes].view(array.dtype)
+        np.copyto(view, array)
+        if view.size and view.ctypes.data % ALIGNMENT:
+            raise ArithmeticError("rank stream origin is unaligned")
+        return view
+
+    return replace(suffix, payload=aligned_copy(suffix.payload), offsets=aligned_copy(suffix.offsets))
 
 
 def pack_keys(words, *, mixed_library=None, ordinary=None, bits=8):

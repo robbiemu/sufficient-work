@@ -100,7 +100,7 @@ class ProgressiveKeyTiles(SparseKeyTiles):
         tile, _ = self.cache.pop(b)
         plane = self.planes.pop(b) if b in self.planes else self.read_plane(b)
         lower, upper = self.fine_bounds(tile, plane)
-        known = self.packed.suffix.read(b, lower, upper)
+        known = self.suffix.read(b, lower, upper)
         self.rank += int(self.rank_lengths[b])
         self.padded_rank += int(self.direct_rank[b])
         return scores(query, expand_bf16(known))

@@ -22,7 +22,7 @@ flowchart TD
   n7["K1 · When can cache summaries certify fewer reads?<br/>Open"]:::open
   n1 --> n7
   n8["C3a · When do coarse BF16 moments certify a deferred scale winner?<br/>Open"]:::open
-  n40 --> n8
+  n41 --> n8
   n9["K2b1 · How sharp is the transition out of zero key reads?<br/>Open"]:::open
   n21 --> n9
   n10["K2 · How many raw KV reads are necessary without metadata?<br/>Open"]:::open
@@ -36,7 +36,7 @@ flowchart TD
   n14["T2 · Can class blocks certify a cutoff before full logits?<br/>Open"]:::open
   n4 --> n14
   n15["K4d1 · Does four-candidate E8 encoding save certified value-page rea…<br/>Open"]:::open
-  n30 --> n15
+  n31 --> n15
   n16["K3 · Can we certify the attention mass of unopened index regions?<br/>Open"]:::open
   n1 --> n16
   n17["K4c1 · Can vector page certificates exploit cancellation?<br/>Open"]:::open
@@ -54,7 +54,7 @@ flowchart TD
   n23["T3a · Can a prior reverse pass certify cutoff decisions after train…<br/>Open"]:::open
   n28 --> n23
   n24["K4d2 · When can a different lattice basis speed the certified value …<br/>Open"]:::open
-  n30 --> n24
+  n31 --> n24
   n25["K4a · Can certified key retrieval read fewer bytes than a full key …<br/>Open"]:::open
   n19 --> n25
   n26["K4a2 · Can mixed-radix BF16 key ranks close 46% backing-read gaps?<br/>Open"]:::open
@@ -65,73 +65,76 @@ flowchart TD
   n4 --> n28
   n29["K4c · Do value summaries save bytes at a certified tolerance?<br/>Open"]:::open
   n19 --> n29
-  n30["K4d · Do exact key scans with certified value reads cut decode traf…<br/>Open"]:::open
-  n19 --> n30
-  n31["K1b2 · Can bounded page lookahead retain the savings of global page …<br/>Open"]:::open
-  n44 --> n31
-  n32["T1a · Can a label-aware range bound repay cutoff checks?<br/>Open"]:::open
-  n12 --> n32
-  n33["H2 · Can one shared mask reliably control low-bit layer-output err…<br/>Open"]:::open
-  n3 --> n33
-  n34["K4e · Which selectors meet a group tolerance at fixed budgets?<br/>Open"]:::open
-  n19 --> n34
-  n35["H2a · Can fast shared signs target clipped loss directly?<br/>Open"]:::open
-  n3 --> n35
-  n36["T2a · When can class blocks save a shared fallback pass?<br/>Open"]:::open
-  n14 --> n36
-  n37["T2b · Which summaries can certify a cutoff without reading the full…<br/>Open"]:::open
+  n30["ReKV · Can mixed-state RefineKV re-scoring repay its cost?<br/>Open"]:::open
+  n45 --> n30
+  n31["K4d · Do exact key scans with certified value reads cut decode traf…<br/>Open"]:::open
+  n19 --> n31
+  n32["K1b2 · Can bounded page lookahead retain the savings of global page …<br/>Open"]:::open
+  n45 --> n32
+  n33["T1a · Can a label-aware range bound repay cutoff checks?<br/>Open"]:::open
+  n12 --> n33
+  n34["H2 · Can one shared mask reliably control low-bit layer-output err…<br/>Open"]:::open
+  n3 --> n34
+  n35["K4e · Which selectors meet a group tolerance at fixed budgets?<br/>Open"]:::open
+  n19 --> n35
+  n36["H2a · Can fast shared signs target clipped loss directly?<br/>Open"]:::open
+  n3 --> n36
+  n37["T2a · When can class blocks save a shared fallback pass?<br/>Open"]:::open
   n14 --> n37
-  n38["T1b · Can a mean validation gradient admit a tighter shared screen?<br/>Open"]:::open
-  n12 --> n38
-  n39["K1b1 · Which shared value-page selections fit the remaining 48% read…<br/>Open"]:::open
-  n44 --> n39
-  n40["C3 · What information suffices for activation scale choice?<br/>Open"]:::open
-  n2 --> n40
-  n41["C2a · What retained covariance information extends the rounding pre…<br/>Open"]:::open
-  n20 --> n41
-  n42["T2c · When can low-dimensional moments certify the joint partition?<br/>Open"]:::open
-  n14 --> n42
-  n43["H2b · How much can adaptive four-bit scaling limit rounding error?<br/>Open"]:::open
-  n3 --> n43
-  n44["K1b · When do mixed moments pay for their reads?<br/>Open"]:::open
-  n7 --> n44
-  n45["K4a1 · Can selective key refinement retain the savings of certified …<br/>Open"]:::open
-  n25 --> n45
-  n46["T2d · When does a faster head product preserve strict decisions?<br/>Open"]:::open
-  n14 --> n46
-  n45 -.-> n30
-  n39 -.-> n15
-  n31 -.-> n39
-  n26 -.-> n45
-  n26 -.-> n39
-  n39 -.-> n16
-  n45 -.-> n24
-  n15 -.-> n31
-  n16 -.-> n31
-  n31 -.-> n45
-  n45 -.-> n39
+  n38["T2b · Which summaries can certify a cutoff without reading the full…<br/>Open"]:::open
+  n14 --> n38
+  n39["T1b · Can a mean validation gradient admit a tighter shared screen?<br/>Open"]:::open
+  n12 --> n39
+  n40["K1b1 · Which shared value-page selections fit the remaining 48% read…<br/>Open"]:::open
+  n45 --> n40
+  n41["C3 · What information suffices for activation scale choice?<br/>Open"]:::open
+  n2 --> n41
+  n42["C2a · What retained covariance information extends the rounding pre…<br/>Open"]:::open
+  n20 --> n42
+  n43["T2c · When can low-dimensional moments certify the joint partition?<br/>Open"]:::open
+  n14 --> n43
+  n44["H2b · How much can adaptive four-bit scaling limit rounding error?<br/>Open"]:::open
+  n3 --> n44
+  n45["K1b · When do mixed moments pay for their reads?<br/>Open"]:::open
+  n7 --> n45
+  n46["K4a1 · Can selective key refinement retain the savings of certified …<br/>Open"]:::open
+  n25 --> n46
+  n47["T2d · When does a faster head product preserve strict decisions?<br/>Open"]:::open
+  n14 --> n47
+  n46 -.-> n31
+  n40 -.-> n15
+  n32 -.-> n40
+  n26 -.-> n46
+  n26 -.-> n40
+  n40 -.-> n16
+  n46 -.-> n24
+  n15 -.-> n32
+  n16 -.-> n32
+  n32 -.-> n46
+  n46 -.-> n40
   n10 -.-> n7
-  n21 -.-> n34
+  n21 -.-> n35
   n7 -.-> n29
   n17 -.-> n14
   n6 -.-> n12
-  n40 -.-> n35
-  n5 -.-> n35
-  n33 -.-> n22
-  n7 -.-> n30
-  n30 -.-> n27
+  n41 -.-> n36
+  n5 -.-> n36
+  n34 -.-> n22
+  n7 -.-> n31
+  n31 -.-> n27
   n1 -.-> n25
-  n1 -.-> n44
+  n1 -.-> n45
   n16 -.-> n25
-  n32 -.-> n14
-  n41 -.-> n6
+  n33 -.-> n14
+  n42 -.-> n6
   n11 -.-> n12
-  n1 -.-> n36
-  n40 -.-> n3
-  n38 -.-> n36
-  n37 -.-> n1
-  n37 -.-> n42
-  n36 -.-> n46
+  n1 -.-> n37
+  n41 -.-> n3
+  n39 -.-> n37
+  n38 -.-> n1
+  n38 -.-> n43
+  n37 -.-> n47
+  n30 -.-> n19
   classDef open fill:#deebff,color:#142f4e,stroke:#4275ad
   classDef review fill:#fff0cf,color:#502e07,stroke:#a86c18
   classDef resolved fill:#dcf5e7,color:#143e2a,stroke:#38805c
