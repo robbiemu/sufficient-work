@@ -152,6 +152,7 @@ The last row is positive. The centered cosine is \(1\) for one completion and gr
 
 \section{Trained checkpoint replay}\label{sec:empirical}
 
+Both tables use unnormalized head and full-gradient dot-product scores.
 We fit three classifiers of widths \(64,48,48,32,10\) on 900 examples from the scikit-learn digits fixture \cite{digits}, reserving 597 candidates and 300 validation examples. Each seed uses four validation panels, consisting of all 300 examples, the first 16, the examples labeled zero, and the examples labeled seven. With \(k\in\{1,5,16,64\}\) this gives 48 cases per body weighting. An explicit per-example autograd score agrees with the independently computed mean-direction Jacobian-vector product. Reflected validation gradients attain the predicted lowest across-cutoff pair margin while preserving their Gram. Spark's CPU and GPU give the same decision counts in FP64.
 
 \begin{center}
