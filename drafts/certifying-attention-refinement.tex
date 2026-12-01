@@ -175,8 +175,14 @@ half the separation for one of the two choices. When \(W=0\) the
 zeroth moment determines the output.
 \end{proof}
 
-There are also explicit 128-row BF16 witnesses. For \(n=r+1\le7\),
-use \(\binom nj\) rows at score \((2j-n)h\), with values
+The accompanying Lean formalization checks the alternating extrema and the
+explicit Lagrange weights. A separate checked proof by finite-dimensional
+duality gives the same sharp bound. Its finite-sample construction provides
+a starting point for studying summaries built from other score features.
+\href{https://github.com/robbiemu/sufficient-work/blob/main/lean/KVReads/Research/README.md}{See the research proof guide.}
+
+There are also explicit 128-row BF16 witnesses. For \(h\ge0\) and
+\(n=r+1\le7\), use \(\binom nj\) rows at score \((2j-n)h\), with values
 \(\theta(-1)^{n-j}e_1\) for one page sign \(\theta\in\{-1,1\}\).
 Repeat the \(2^n\) rows to fill the page. Finite differences
 annihilate all observed moments. The key and value multisets agree
@@ -185,7 +191,8 @@ since the signed exponential sum and its denominator are
 proportional to \((e^h-e^{-h})^n\) and \((e^h+e^{-h})^n\).
 A width-128 BF16 query with first coordinate 16 and integer
 keys with first coordinate \(2j-n\) realizes \(h=\sqrt 2\).
-For degree one the ambiguity radius on this page is about \(0.789\).
+For degree one this pair of BF16 histories has half-separation about
+\(0.789\).
 Tighter score regions can reduce the ambiguity that the same
 polynomial moments leave.
 

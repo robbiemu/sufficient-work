@@ -1,10 +1,24 @@
-# Walsh sign selection in Lean
+# Lean formalizations
+
+The proofs use one pinned Lake project. Each manuscript has its own build target and proof guide.
+
+| Manuscript | Lake target | Proof guide |
+| --- | --- | --- |
+| Fast deterministic Walsh sign selection | `WalshSigns` | [Walsh sign selection](#walsh-sign-selection-in-lean) |
+| Certifying Attention While Refining Keys and Values | `KVReads.AttentionRefinement` | [Attention refinement](KVReads/AttentionRefinement/README.md) |
+| Incremental Re-scoring and Read-Budget Bounds for RefineKV | `KVReads.RefineKV` | [RefineKV](KVReads/RefineKV/README.md) |
+
+## Research proofs
+
+The separate `KVReads.Research.ScoreFeatures` target retains a finite-duality proof for studying alternatives to polynomial moments. [Score-feature proof guide](KVReads/Research/README.md)
+
+## Walsh sign selection in Lean
 
 This package checks the deterministic construction in *Fast deterministic Walsh sign selection for low-bit quantization*, manuscript revision `d426bd17fe910c4fd6619d364b43b1b64c8772a4`. The TeX SHA-256 is `2496738b5de80563a107f83983ad98ada52fc09dc961887ff5cc736a1e7f4ee5`. [Pinned manuscript](https://github.com/robbiemu/sufficient-work/blob/d426bd17fe910c4fd6619d364b43b1b64c8772a4/drafts/deterministic-walsh-sign-selection.tex)
 
 `WalshSigns.sharedWalshSigns` is the main statement. The bank has type `Fin m → Bits k → ℝ`, with `Bits k = Fin k → ZMod 2` and $d=2^k$. One call to `runWalsh` returns the common mask and every signed transform of the original rows. Bit zero decodes to $+1$, and bit one to $-1$. The theorem includes zero rows and $d=1$. [Main theorem](WalshSigns/Theorem.lean) · [Representation](WalshSigns/Definitions.lean)
 
-## Manuscript correspondence
+### Manuscript correspondence
 
 | Manuscript step | Checked declarations | Source |
 | --- | --- | --- |
@@ -23,7 +37,7 @@ The selector visits dyadic blocks in postorder. Both child products are cached, 
 
 For $m>0$, the checked work allowance is $35md(k+1)$ unit-cost real operations, including comparisons, `cosh` evaluations, normalization, temperature setup, and restoration of the output. The checked working-space allowance is $452md$ slots in a postorder buffer model. Slots cover scalar values, bits, indices, tags, and references. The input and output bank count toward the allowance. These bounds concern the exact-real operation and buffer models. The archived Python implementation uses level-order merges and floating-point score arithmetic, so its selected mask can differ. The Qwen results and wall-clock timings come from the recorded experiments. [Work model](WalshSigns/Cost.lean) · [Space model](WalshSigns/Space.lean) · [Archived selector](../scripts/replay_hadamard_signs.py)
 
-## Reproduce the checks
+### Reproduce the checks
 
 `lean-toolchain` pins Lean 4.36.0. The Lake manifest pins Mathlib 4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` and locks its dependencies. From this directory, `lake exe cache get` can fetch the dependency build cache before running these commands.
 
