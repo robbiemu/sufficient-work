@@ -132,6 +132,8 @@ def token_projection_replay():
 def get_one_sided(scores, floors, norms, k):
     """Solve top-k with a full-norm oracle and one-sided magnitude bounds."""
     n = len(scores)
+    if k == n:
+        return set(range(n)), set()
     pos = [i for i, q in enumerate(scores) if q > 0]
     zero = [i for i, q in enumerate(scores) if not q]
     neg = [i for i, q in enumerate(scores) if q < 0]
@@ -173,6 +175,9 @@ def signed_query_replay():
                 instances += 1
     # Positive always beats zero and zero always beats negative under unbounded norms.
     assert get_one_sided([Q(1), Q(0), Q(-1)], [Q(1)] * 3, [Q(10**12)] * 3, 2)[1] == set()
+    assert get_one_sided([Q(1), Q(0), Q(-1)], [Q(1)] * 3, [Q(10**12)] * 3, 3) == (
+        {0, 1, 2}, set()
+    )
     return {"cases": instances}
 
 
@@ -206,9 +211,9 @@ def upper_envelope(a, h2, beta, cap, epsilon=Q(0)):
     """Maximum using signed squared scores, with an endpoint flag and a witness radius."""
     if not h2:
         assert a == 0
+        if cap == 0:
+            return Q(0), True, Q(0)
         if not epsilon:
-            if cap == 0:
-                raise ValueError("Zero gradient has no ordinary cosine")
             return beta * beta, True, Q(1) if cap is None else cap
         radius = epsilon if cap is None else min(epsilon, cap)
         return (beta * radius / epsilon) ** 2, True, radius
@@ -252,6 +257,7 @@ def joint_envelope_replay():
     assert upper_envelope(Q(1), Q(1), Q(1), Q(3), Q(5, 3)) == (Q(49, 25), True, Q(4, 3))
     assert upper_envelope(Q(0), Q(0), Q(3), Q(2), Q(4)) == (Q(9, 4), True, Q(2))
     assert upper_envelope(Q(0), Q(0), Q(2), Q(2)) == (Q(4), True, Q(2))
+    assert upper_envelope(0, 0, 1, 0) == (Q(0), True, Q(0))
     assert upper_envelope(Q(0), Q(1), Q(3), None) == (Q(9), False, None)
     assert upper_envelope(Q(0), Q(1), Q(0), None) == (Q(0), True, Q(0))
     assert upper_envelope(Q(-4), Q(1), Q(0), None) == (Q(0), False, None)
@@ -467,8 +473,15 @@ def centered_sweep_replay():
     checked = all_set_bounds(lo, hi, {0}, Q(4), [2 * x for x in p], [Q(1), Q(1), Q(30)],
                              [abs(x - 2) for x in p])
     assert checked[:2] == (Q(3), Q(3, 5))
+
+    # These two admissible updates are orthogonal despite their large integer coordinates.
+    x = 2**53 + 1
+    boundary = all_set_bounds([0, 1, -1], [0, 1, 0], {0}, x*x,
+                              [x*x, x*x, -2*x*x], [x, x, 0], [0, 0, 3*x])
+    assert isinstance(boundary[0], Q) and boundary == (0, -1, 1)
     return {"threshold_objective_checks": scalar_support_cases, "three_row_dot_lower": checked[0],
-            "three_row_cosine_lower": checked[1], "separate_centered_cauchy_dot_lower": -117}
+            "three_row_cosine_lower": checked[1], "separate_centered_cauchy_dot_lower": -117,
+            "orthogonal_integer_dot_lower": boundary[0]}
 
 
 def strict_centered_witness():

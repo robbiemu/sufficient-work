@@ -1,5 +1,8 @@
 """Linear-storage threshold sweep for centered top-k alignment bounds."""
 
+from fractions import Fraction
+from numbers import Rational
+
 
 class OrderedWeights:
     def __init__(self, weights):
@@ -70,8 +73,19 @@ def supports(lower, upper, k, objectives):
 
 def all_set_bounds(lower, upper, selected, centered_norm2, dots, residual_radii,
                    projected_distances):
-    """Return lower bounds valid across every compatible full top set."""
+    """Bound every compatible full top set, preserving rational arithmetic."""
     k = len(selected)
+    weights = dots, residual_radii, projected_distances
+    exact = isinstance(centered_norm2, Rational) and all(
+        isinstance(value, Rational) for vector in weights for value in vector
+    )
+    if exact:
+        # Convert fixed-width integer components before the sweep can overflow them.
+        centered_norm2 = Fraction(int(centered_norm2.numerator), int(centered_norm2.denominator))
+        dots, residual_radii, projected_distances = (
+            [Fraction(int(value.numerator), int(value.denominator)) for value in vector]
+            for vector in weights
+        )
     names = range(len(lower))
     sign = [-1 if i in selected else 1 for i in names]
     objectives = ([-x for x in dots],
@@ -82,9 +96,18 @@ def all_set_bounds(lower, upper, selected, centered_norm2, dots, residual_radii,
     dot_lower, ratio_lower, count = None, None, 0
     for _, support in supports(lower, upper, k, objectives):
         loss, residual, distance = (a + b for a, b in zip(base, support))
-        lower_dot = centered_norm2 - loss / k - (residual / (2 * k)) ** 2
-        half_diff_sq = (residual ** 2 + distance ** 2) / (4 * k * k)
-        positive_ratio = lower_dot / (lower_dot + 2 * half_diff_sq) if lower_dot > 0 else -1
+        denominator = 4 * k * k
+        if exact:
+            numerator = denominator * centered_norm2 - 4 * k * loss - residual ** 2
+            lower_dot = numerator / denominator
+            positive_ratio = (
+                numerator / (numerator + 2 * (residual ** 2 + distance ** 2))
+                if numerator > 0 else -1
+            )
+        else:
+            lower_dot = centered_norm2 - loss / k - (residual / (2 * k)) ** 2
+            half_diff_sq = (residual ** 2 + distance ** 2) / denominator
+            positive_ratio = lower_dot / (lower_dot + 2 * half_diff_sq) if lower_dot > 0 else -1
         dot_lower = lower_dot if dot_lower is None else min(dot_lower, lower_dot)
         ratio_lower = positive_ratio if ratio_lower is None else min(ratio_lower, positive_ratio)
         count += 1
