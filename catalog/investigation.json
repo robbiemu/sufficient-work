@@ -15,13 +15,139 @@
       }
     ]
   },
+  "short_labels": {
+    "6ff60e91-f7a4-4257-ba96-5232ea94e392": "K",
+    "1d48e13f-6d1f-4412-97b6-c9caf50d4070": "K1",
+    "2f86ab1f-4fe5-4a17-a2ca-7eb7e9899b1a": "K1a",
+    "f0247384-8ea4-4c67-8838-c8d20451306c": "K1b",
+    "265b8204-fb91-4604-9d94-8c483145970e": "K2",
+    "5b015514-8f1a-47da-b4d2-267a80b4a701": "K2a",
+    "68eda7bf-19a5-4766-892f-561aac875c07": "K2b",
+    "25430c3f-da34-43eb-a0b6-62f8f7270aa3": "K2b1",
+    "4a3f1fea-5093-48ff-9bec-50b9d2affce3": "K3",
+    "655f7c95-d8c8-4345-ba06-c03bf711e926": "K4",
+    "7461a2a8-ef42-45f8-835d-0510f1ce557c": "K4a",
+    "93448af4-8554-4638-9990-e8fc20e06f10": "K4b",
+    "a38c6a72-33c6-4328-a737-1945c2c6a49d": "K4c",
+    "51989f3b-366b-45fd-876b-9afb579867e7": "K4c1",
+    "a80c8950-568f-4503-9c30-443017642a57": "K4d",
+    "c7a638d4-3632-4f34-9ce2-5c767287fdf5": "K4e",
+    "6a4393e6-ff85-476e-85d5-4e6aa305c9b8": "C",
+    "08066a75-d0df-4c1e-bcc3-255b45902e0a": "C1",
+    "6750bb57-7218-4663-887e-8d6c189ef682": "C2",
+    "e3d781c3-9286-4798-9297-3328c593925c": "C3",
+    "15d93018-1e73-431d-bac2-851c9bfe3fc3": "H",
+    "6dac2fa9-bbf1-4653-a1f9-b65ad102e9da": "H1",
+    "068b1c63-d838-4d70-9789-ab8253dd52e7": "H1a",
+    "c75afd13-1451-47a0-9fdb-85c52ca1ef92": "H2",
+    "cb9fc5ac-2045-4eef-9178-3a6cf8594631": "H2a",
+    "ed8eaa41-5305-43aa-80b7-9de1b4adb832": "H2b",
+    "b5b93d2d-6e5b-4679-92be-417d295592cf": "T",
+    "2e927923-1d2b-4fd9-b4ff-840597589515": "T1",
+    "3c4605f7-1785-4f1b-a895-3c2d9100d227": "T2",
+    "99bac845-f277-4b27-a29a-ff307af8481c": "T3",
+    "bd4a1ea4-9e51-4ee2-861b-ae2299412628": "T1a",
+    "d06bfa1c-cd00-40df-8936-39b4f2ac29be": "T2a",
+    "2dbc4fcf-ff4c-4819-a053-ce87a57a4d1a": "C1a",
+    "e43f7303-397c-41ae-b761-b8ff66e7d86e": "C2a",
+    "2284ad62-ae84-4518-8bea-feb36bcd84a7": "C3a",
+    "d454ffa1-a8bd-4a5a-b8ac-a623e7e78fb0": "T1b",
+    "d12fd8dd-6690-4556-bb77-945a4f6e8d53": "T2b",
+    "e65f8699-49ff-4c10-a873-50b0712ca5fd": "T2c",
+    "fb1b77f6-13da-4d19-9342-60b74adb781a": "T2d",
+    "6dff740b-dd0d-44be-bf30-596f94b5c0b2": "T3a"
+  },
   "links": [
+    {
+      "origin": "265b8204-fb91-4604-9d94-8c483145970e",
+      "target": "1d48e13f-6d1f-4412-97b6-c9caf50d4070",
+      "relation": "Omitted mass",
+      "reason": "The same minimax output ball applies when page summaries supply the bound on unread mass.",
+      "source": "records/0452669c-87c1-458b-a643-717498245374.md"
+    },
+    {
+      "origin": "68eda7bf-19a5-4766-892f-561aac875c07",
+      "target": "c7a638d4-3632-4f34-9ce2-5c767287fdf5",
+      "relation": "Separate key and value costs",
+      "reason": "The replay includes a full key scan followed by selective value fetches.",
+      "source": "records/c7a638d4-3632-4f34-9ce2-5c767287fdf5.md"
+    },
+    {
+      "origin": "1d48e13f-6d1f-4412-97b6-c9caf50d4070",
+      "target": "a38c6a72-33c6-4328-a737-1945c2c6a49d",
+      "relation": "Page certificates on traces",
+      "reason": "The paired replay measures whether tighter bounds repay their metadata reads.",
+      "source": "records/a38c6a72-33c6-4328-a737-1945c2c6a49d.md"
+    },
+    {
+      "origin": "51989f3b-366b-45fd-876b-9afb579867e7",
+      "target": "3c4605f7-1785-4f1b-a895-3c2d9100d227",
+      "relation": "Bounds on unseen weighted terms",
+      "reason": "Both tests bound a signed score using interval masses, with uncertainty determined by what can be read cheaply.",
+      "source": "records/46d671dc-b29e-4546-b9c5-48de2f816e4b.md"
+    },
     {
       "origin": "08066a75-d0df-4c1e-bcc3-255b45902e0a",
       "target": "2e927923-1d2b-4fd9-b4ff-840597589515",
       "relation": "Spectral residual certificates",
       "reason": "In both comparisons a low-dimensional summary can certify a decision, and the measured crossover depends on the exact batched baseline.",
       "source": "records/03a2c08e-6e4f-473b-a07d-8a053f824642.md"
+    },
+    {
+      "origin": "e3d781c3-9286-4798-9297-3328c593925c",
+      "target": "cb9fc5ac-2045-4eef-9178-3a6cf8594631",
+      "relation": "Fixed scalar grids",
+      "reason": "Predeclared quantizer boundaries make exact calibration summaries and separable transformed-loss checks possible.",
+      "source": "records/e377198a-e707-42aa-988b-bedc55b1c3b6.md"
+    },
+    {
+      "origin": "068b1c63-d838-4d70-9789-ab8253dd52e7",
+      "target": "cb9fc5ac-2045-4eef-9178-3a6cf8594631",
+      "relation": "Walsh shift averaging",
+      "reason": "The dyadic shift identity applies to cosh for crest control and to a cosine expansion of fixed-grid squared loss.",
+      "source": "records/e377198a-e707-42aa-988b-bedc55b1c3b6.md"
+    },
+    {
+      "origin": "c75afd13-1451-47a0-9fdb-85c52ca1ef92",
+      "target": "6dac2fa9-bbf1-4653-a1f9-b65ad102e9da",
+      "relation": "Peak and rounding error",
+      "reason": "The exact INT4 witness shows that a lower peak can increase rounding error on the same input.",
+      "source": "records/bab11aa6-4f29-4606-a507-d74f97b1f837.md#exact-witnesses-and-scope"
+    },
+    {
+      "origin": "1d48e13f-6d1f-4412-97b6-c9caf50d4070",
+      "target": "a80c8950-568f-4503-9c30-443017642a57",
+      "relation": "Separate key and value traffic",
+      "reason": "The box ambiguity forces key observations even when all values are supplied. Exact-key policies use the full normalization to control value error.",
+      "source": "records/70ddf397-70d8-48da-8f66-9c54d2867a22.md"
+    },
+    {
+      "origin": "a80c8950-568f-4503-9c30-443017642a57",
+      "target": "93448af4-8554-4638-9990-e8fc20e06f10",
+      "relation": "128-token records",
+      "reason": "Separate value reads and whole KV page policies share the need to charge complete physical records and intermediates.",
+      "source": "records/236282ca-a4f3-40d5-ac4e-8a0aaeb7657b.md"
+    },
+    {
+      "origin": "6ff60e91-f7a4-4257-ba96-5232ea94e392",
+      "target": "7461a2a8-ef42-45f8-835d-0510f1ce557c",
+      "relation": "The remaining key scan",
+      "reason": "The key comparison holds the value representation fixed and charges the index and raw refinements to isolate key traffic.",
+      "source": "records/7461a2a8-ef42-45f8-835d-0510f1ce557c.md"
+    },
+    {
+      "origin": "6ff60e91-f7a4-4257-ba96-5232ea94e392",
+      "target": "f0247384-8ea4-4c67-8838-c8d20451306c",
+      "relation": "Joint key–value summaries",
+      "reason": "The mixed moments retain information about which values are associated with the keys. The decoder replay tests when that information saves raw value reads after charging the summary and temporary traffic.",
+      "source": "records/2f4dda95-e2c6-48d8-bed2-d087fe5fc81c.md"
+    },
+    {
+      "origin": "4a3f1fea-5093-48ff-9bec-50b9d2affce3",
+      "target": "7461a2a8-ef42-45f8-835d-0510f1ce557c",
+      "relation": "Key-byte comparison",
+      "reason": "The region index and per-key summaries can be compared against the same exact key scan with value traffic accounted for separately.",
+      "source": "records/4a3f1fea-5093-48ff-9bec-50b9d2affce3.md"
     },
     {
       "origin": "bd4a1ea4-9e51-4ee2-861b-ae2299412628",
@@ -91,7 +217,15 @@
   "featured": [
     {
       "question": "6ff60e91-f7a4-4257-ba96-5232ea94e392",
-      "label": "Primary candidate"
+      "label": "Primary candidate",
+      "branch_context": {
+        "framing": "How much of a growing KV cache must a decoder read to produce an attention output within a stated tolerance of dense attention on the same inputs?",
+        "label": "Related published open problem",
+        "summary": "Li asks whether a sublinear index can certify how much attention mass its retrieval misses. This branch studies what observations suffice for an output-error certificate in a growing KV cache, charging index reads and checking against dense attention.",
+        "sources": [
+          {"citation": "Li, §7", "source": "https://arxiv.org/html/2610.24991v1#S7"}
+        ]
+      }
     },
     {
       "question": "6a4393e6-ff85-476e-85d5-4e6aa305c9b8",
@@ -101,20 +235,22 @@
         "label": "Related published open problem",
         "summary": "Sao et al. ask which properties of the inputs govern finite-rate error for quantized matrix products when clipping or correlated rounding matters. This branch fixes a calibration objective, such as GPTQ's layer reconstruction loss, and asks which summaries can certify losses or grid choices at lower cost.",
         "sources": [
-          {
-            "citation": "Sao et al., Open Problem 4",
-            "source": "https://arxiv.org/html/2609.05641v1#S10"
-          },
-          {
-            "citation": "GPTQ, §3",
-            "source": "https://arxiv.org/html/2210.17323v2#S3"
-          }
+          {"citation": "Sao et al., Open Problem 4", "source": "https://arxiv.org/html/2609.05641v1#S10"},
+          {"citation": "GPTQ, §3", "source": "https://arxiv.org/html/2210.17323v2#S3"}
         ]
       }
     },
     {
       "question": "15d93018-1e73-431d-bac2-851c9bfe3fc3",
-      "label": "Exploratory"
+      "label": "Exploratory",
+      "branch_context": {
+        "framing": "Can one shared sign mask reliably control actual low-bit layer-output error at a competitive calibration cost? Can deterministic selection attain the peak guarantee in near-linear time for an arbitrary supplied Hadamard matrix?",
+        "label": "Related published open problem",
+        "summary": "Sao et al.'s Open Problem 2 asks for a near-linear deterministic algorithm attaining the finite-bank peak bound of Theorem 7.1. The verified algorithm covers Sylvester–Walsh, and the arbitrary supplied-matrix case remains open.",
+        "sources": [
+          {"citation": "Sao et al., Open Problem 2", "source": "https://arxiv.org/html/2609.05641v1#S10"}
+        ]
+      }
     },
     {
       "question": "b5b93d2d-6e5b-4679-92be-417d295592cf",
@@ -124,34 +260,9 @@
         "label": "Related published question",
         "summary": "Zhang et al. propose developing diagnostics to predict when output-layer gradients preserve full-gradient rankings or update directions. This branch fixes a score and cutoff and asks whether cheap summaries can certify individual decisions, with exact evaluation for ambiguous examples.",
         "sources": [
-          {
-            "citation": "LESSER, §6",
-            "source": "https://arxiv.org/html/2610.03702v1#S6"
-          }
+          {"citation": "LESSER, §6", "source": "https://arxiv.org/html/2610.03702v1#S6"}
         ]
       }
     }
-  ],
-  "short_labels": {
-    "6ff60e91-f7a4-4257-ba96-5232ea94e392": "K",
-    "6a4393e6-ff85-476e-85d5-4e6aa305c9b8": "C",
-    "08066a75-d0df-4c1e-bcc3-255b45902e0a": "C1",
-    "6750bb57-7218-4663-887e-8d6c189ef682": "C2",
-    "e3d781c3-9286-4798-9297-3328c593925c": "C3",
-    "15d93018-1e73-431d-bac2-851c9bfe3fc3": "H",
-    "b5b93d2d-6e5b-4679-92be-417d295592cf": "T",
-    "2e927923-1d2b-4fd9-b4ff-840597589515": "T1",
-    "3c4605f7-1785-4f1b-a895-3c2d9100d227": "T2",
-    "99bac845-f277-4b27-a29a-ff307af8481c": "T3",
-    "bd4a1ea4-9e51-4ee2-861b-ae2299412628": "T1a",
-    "d06bfa1c-cd00-40df-8936-39b4f2ac29be": "T2a",
-    "2dbc4fcf-ff4c-4819-a053-ce87a57a4d1a": "C1a",
-    "e43f7303-397c-41ae-b761-b8ff66e7d86e": "C2a",
-    "2284ad62-ae84-4518-8bea-feb36bcd84a7": "C3a",
-    "d454ffa1-a8bd-4a5a-b8ac-a623e7e78fb0": "T1b",
-    "d12fd8dd-6690-4556-bb77-945a4f6e8d53": "T2b",
-    "e65f8699-49ff-4c10-a873-50b0712ca5fd": "T2c",
-    "fb1b77f6-13da-4d19-9342-60b74adb781a": "T2d",
-    "6dff740b-dd0d-44be-bf30-596f94b5c0b2": "T3a"
-  }
+  ]
 }

@@ -1,0 +1,42 @@
+name: Lean verification
+'on':
+  pull_request:
+    paths:
+      - 'lean/**'
+      - '.github/workflows/lean.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'lean/**'
+      - '.github/workflows/lean.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lean
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Lean and the Mathlib cache
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
+        with:
+          lake-package-directory: lean
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-github-cache: 'false'
+          use-mathlib-cache: 'true'
+      - name: Build Lean targets
+        run: lake --wfail build WalshSigns WalshSigns.Prefix.Replay WalshSigns.ExactReplay.Main
+      - name: Audit proof axioms
+        run: lake env lean -DwarningAsError=true CheckAxioms.lean
+      - name: Run prefix replay
+        run: lake env lean -DwarningAsError=true WalshSigns/Prefix/Replay.lean
+      - name: Compare exact replay with the Python reference
+        run: lake env lean --run WalshSigns/ExactReplay/Main.lean | python3 WalshSigns/ExactReplay/reference.py --check

@@ -1,0 +1,618 @@
+{
+  "schema": 1,
+  "cohort": "follow-up",
+  "original_manifest": {
+    "path": "artifacts/kv_decoder_trace_manifest_16k.json",
+    "sha256": "1e18ae78bd0b7637d70c920a172aff012d186b9010782c535325d592ebc75f20"
+  },
+  "model_snapshot": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "nominal_history_length": 16384,
+  "selection": {
+    "pg19": "Next eight eligible test books by numeric ID after the original 12, with at least 16388 tokens from the book start.",
+    "ruler": "Seeds 12 through 19, one prompt per generator invocation. The same base template and 128-token generation allowance apply."
+  },
+  "sources": {
+    "pg19": {
+      "project": "https://github.com/google-deepmind/pg19",
+      "object_list": "https://storage.googleapis.com/storage/v1/b/deepmind-gutenberg/o?prefix=test%2F&maxResults=120",
+      "source_split": "test"
+    },
+    "ruler": {
+      "source": "https://github.com/NVIDIA/RULER/tree/c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a",
+      "essay_source": "https://github.com/gkamradt/needle-in-a-haystack/tree/78774ab3e2ce64051713ca784d521ac4df5ac64e/needlehaystack/PaulGrahamEssays",
+      "source_split": "test",
+      "target_max_seq_length": 16384,
+      "tokens_reserved_for_generation": 128,
+      "seed_prompt_index": 0,
+      "haystack": "The verified prefix is the original downloader's 49 repository essays in filename order. All generator searches are inside that prefix. Its website-derived suffix is beyond the search bounds.",
+      "generator_revision": "c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a",
+      "generator_file_sha256": {
+        "scripts/data/synthetic/niah.py": "e9cada0a7660d274fe73a1338a90a7087e17b630169f1aaf14a8d3221c6805b5",
+        "scripts/data/synthetic/constants.py": "6296e901d495ec6200dc3f68993ea13d8282e3c0dbe1a8c47967f111105d1fde",
+        "scripts/data/synthetic/json/PaulGrahamEssays_URLs.txt": "9862c06b4303b7bb6fe4c4a88671c51d2d36ec65757db54730c703d9cf474099",
+        "scripts/synthetic.yaml": "34bc71dcacdc41a829a170f04b528fbf48d62c616338005ab4991680fbf8cb0b",
+        "scripts/data/template.py": "2e82d85152212136fffcd5624b158a2c75fd5036ec1c537f4b21eeb78fd18069",
+        "scripts/data/tokenizer.py": "c2e4bfab607eef87a86334558303c1811bc8e93f22a5c4b129f302726d2357a4",
+        "scripts/data/manifest_utils.py": "ecac79322f28ce9a12388b12e35d560ecb7cdad6b9888467a5a13b0eff2db91e"
+      },
+      "task": "niah_multikey_1",
+      "task_args": {
+        "type_haystack": "essay",
+        "type_needle_k": "words",
+        "type_needle_v": "numbers",
+        "num_needle_k": 4,
+        "num_needle_v": 1,
+        "num_needle_q": 1
+      },
+      "model_template_type": "base",
+      "prompt_text": "input + answer_prefix",
+      "essay_repository_revision": "78774ab3e2ce64051713ca784d521ac4df5ac64e",
+      "essay_text_prefix_sha256": "b3a70ebc054f2eab5057baf3c4b7e857711472be8086240a516fd29b648ad857",
+      "essay_text_prefix_words": 111877,
+      "punkt_tab_english_sha256": {
+        "abbrev_types.txt": "92a3e070f43d9b4c5534758ca40ad7343b04e7e29bfe0c2eb658a39445a4f779",
+        "collocations.tab": "8e2da1225e4dd2cc9dba261ee231ccb134859e21b46006e7f472c5ee269af0cf",
+        "ortho_context.tab": "4bbcca25ed3d3f06c02402abf8419b9f033b8adc06e7b482eca4e45f81a5dc4c",
+        "sent_starters.txt": "f3f8535483e1dba487241b764945168123bca3209a9645e59acd1225dc76edac"
+      },
+      "versions": {
+        "numpy": "2.5.5",
+        "transformers": "5.24.1",
+        "tokenizers": "0.23.3",
+        "nltk": "3.9.1",
+        "wonderwords": "2.2.0",
+        "pyyaml": "6.0.4"
+      }
+    }
+  },
+  "tokenization": "UTF-8, add_special_tokens=False, no chat or padding tokens",
+  "query_convention": "Teacher-forced causal prefill over the supplied tokens. Use the final four token positions and leave all positions zero-based.",
+  "counts": {
+    "pg19": {
+      "evaluation": 8
+    },
+    "ruler": {
+      "evaluation": 8
+    }
+  },
+  "capture": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "checkpoint_sha256": {
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+      "config.json": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+      "model.safetensors": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+    },
+    "capture_script_sha256": "1298bec099c036e00eb2a3acbeafbe7c86802a66de6891d6dc00f5c8e2637fee",
+    "backend": "MLX Metal, fused causal scaled dot-product attention, one sequence per forward",
+    "device": "Apple M3 Max",
+    "macos": "27.2.1",
+    "python": "3.12.10",
+    "mlx": "0.32.5",
+    "numpy": "2.5.5",
+    "layers": 28,
+    "query_heads": 12,
+    "kv_heads": 2,
+    "head_dim": 128,
+    "q_head_to_kv_head": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "dtype": "unquantized BF16, stored as little-endian uint16 bit patterns",
+    "rope": "half-split Qwen2 rotation, float32 trig rounded to BF16 before applying to Q and K",
+    "positions": "zero-based; for query p, historical K/V are [0,p) and the local pair is at p",
+    "layout": {
+      "q": [
+        "query_position",
+        "query_head",
+        "head_dimension"
+      ],
+      "k": [
+        "position",
+        "kv_head",
+        "head_dimension"
+      ],
+      "v": [
+        "position",
+        "kv_head",
+        "head_dimension"
+      ],
+      "query_positions": [
+        "query_position"
+      ]
+    }
+  },
+  "scripts": {
+    "prepare": {
+      "path": "scripts/prepare_kv_decoder_prompts.py",
+      "sha256": "8502922d1281070b6e487114dbc69cd7b8019f83aca143fb1e1d6061f1386a55",
+      "sha256_at_initial_input_preparation": "54d809b654a98a6e5f15c50d69db522b5c30824d2316fa7043e9a909a70373a3"
+    },
+    "capture": {
+      "path": "scripts/capture_kv_decoder_traces.py",
+      "sha256": "1298bec099c036e00eb2a3acbeafbe7c86802a66de6891d6dc00f5c8e2637fee"
+    }
+  },
+  "digest_conventions": {
+    "token_ids_sha256_le_u32": "SHA-256 of the unsigned 32-bit little-endian token IDs in sequence order.",
+    "layers_sha256": "SHA-256 of 28 concatenated binary SHA-256 digests for layer_00.npz through layer_27.npz."
+  },
+  "capture_runtime": {
+    "layer_file_bytes": 7493166464,
+    "peak_mlx_active_bytes": 6038045716,
+    "median_prompt_seconds": 7.418787916481961
+  },
+  "validation": {
+    "verified_layer_files": 448,
+    "layer_files_reproduced_byte_for_byte_by_prompt": {
+      "pg19-test-5770": 28,
+      "ruler-niah_multikey_1-seed-12": 28
+    },
+    "ruler_prompt_token_arrays_regenerated_byte_for_byte": 8,
+    "shape_and_relative_l2_checks": {
+      "pg19-test-5770": {
+        "first_layer_16k_qkv_sample_relative_l2_vs_torch": {
+          "q": 0.0,
+          "k": 0.0,
+          "v": 0.0
+        },
+        "full_16k_prefill_last_four_attention_rows_relative_l2_vs_numpy_fp64": 0.001360719319206991,
+        "short_48_token_mlx_vs_torch_sdpa_maximum_relative_l2_over_layers": {
+          "q": 0.008664641473471037,
+          "k": 0.011497997237254441,
+          "v": 0.022451888980984772
+        }
+      },
+      "ruler-niah_multikey_1-seed-12": {
+        "first_layer_16k_qkv_sample_relative_l2_vs_torch": {
+          "q": 0.0,
+          "k": 0.0,
+          "v": 2.2483611696831246e-07
+        },
+        "full_16k_prefill_last_four_attention_rows_relative_l2_vs_numpy_fp64": 0.0012537523547523708,
+        "short_48_token_mlx_vs_torch_sdpa_maximum_relative_l2_over_layers": {
+          "q": 0.009925106739745983,
+          "k": 0.009581498345100511,
+          "v": 0.018714574595678754
+        }
+      }
+    }
+  },
+  "prompts": [
+    {
+      "id": "pg19-test-5770",
+      "workload": "pg19",
+      "split": "evaluation",
+      "split_index": 0,
+      "source_token_offset": 0,
+      "length": 16388,
+      "query_positions": [
+        16384,
+        16385,
+        16386,
+        16387
+      ],
+      "query_token_ids": [
+        1483,
+        369,
+        3807,
+        3793
+      ],
+      "token_ids_sha256_le_u32": "2b89fbf0e00822172239b63ff12070b8b821a38b93aa1c1eb3fe942285cc16d1",
+      "book_id": 5770,
+      "source_url": "https://storage.googleapis.com/deepmind-gutenberg/test/5770.txt?generation=1568646215164405",
+      "source_sha256": "1f04507f01f6d19e871095037ff4742745bda5a1583ee792f6a386d1228b32ff",
+      "source_full_token_length": 61707,
+      "layers_sha256": "dad6027edf1cab0f3c18423e10caa6b23dd0475aa416f36c0cfc6b2ff6f8edd0"
+    },
+    {
+      "id": "pg19-test-5956",
+      "workload": "pg19",
+      "split": "evaluation",
+      "split_index": 1,
+      "source_token_offset": 0,
+      "length": 16388,
+      "query_positions": [
+        16384,
+        16385,
+        16386,
+        16387
+      ],
+      "query_token_ids": [
+        429,
+        518,
+        319,
+        55271
+      ],
+      "token_ids_sha256_le_u32": "30b99ecb6660e949fb57470a0336e07afd666ad662e1a2380a2aedf184cda603",
+      "book_id": 5956,
+      "source_url": "https://storage.googleapis.com/deepmind-gutenberg/test/5956.txt?generation=1568646215477983",
+      "source_sha256": "c1c1981b187036d4a00f0ba9c2fd65c06c43663a4593a1ce7bd01bbe8125bd19",
+      "source_full_token_length": 63206,
+      "layers_sha256": "4b7fcdaab8c029fe0117a0f82258219ea19a3c9cd9fa10b2b078429bfe23eca4"
+    },
+    {
+      "id": "pg19-test-5962",
+      "workload": "pg19",
+      "split": "evaluation",
+      "split_index": 2,
+      "source_token_offset": 0,
+      "length": 16388,
+      "query_positions": [
+        16384,
+        16385,
+        16386,
+        16387
+      ],
+      "query_token_ids": [
+        4302,
+        17825,
+        57741,
+        11
+      ],
+      "token_ids_sha256_le_u32": "d44834da15081e31dfaf04bfc152b450099d94a0c2333bf802e364d41080def9",
+      "book_id": 5962,
+      "source_url": "https://storage.googleapis.com/deepmind-gutenberg/test/5962.txt?generation=1568646215499659",
+      "source_sha256": "c19a6febe9781833f02598cf157fc1c45b65d8994f2674e88410cd00eea7ad6d",
+      "source_full_token_length": 118412,
+      "layers_sha256": "362de897416a85f0ef8a193f63f9a0aeb56854d1dc6dae68ba273935e1e8064f"
+    },
+    {
+      "id": "pg19-test-6412",
+      "workload": "pg19",
+      "split": "evaluation",
+      "split_index": 3,
+      "source_token_offset": 0,
+      "length": 16388,
+      "query_positions": [
+        16384,
+        16385,
+        16386,
+        16387
+      ],
+      "query_token_ids": [
+        804,
+        315,
+        17970,
+        504
+      ],
+      "token_ids_sha256_le_u32": "4bea99300cd2e6624348de962e265078696821e7fe417c9a77b6b51e9076be3e",
+      "book_id": 6412,
+      "source_url": "https://storage.googleapis.com/deepmind-gutenberg/test/6412.txt?generation=1568646215812450",
+      "source_sha256": "11c74dd875e9e5659b587ce8705acea74227ca19ed0afa184ab9f450d9dd3a95",
+      "source_full_token_length": 207060,
+      "layers_sha256": "bf76f7a0c874c970553504d19433fcfc93ab5b4de8e2ba4153590cc2f63a718e"
+    },
+    {
+      "id": "pg19-test-6941",
+      "workload": "pg19",
+      "split": "evaluation",
+      "split_index": 4,
+      "source_token_offset": 0,
+      "length": 16388,
+      "query_positions": [
+        16384,
+        16385,
+        16386,
+        16387
+      ],
+      "query_token_ids": [
+        56739,
+        80475,
+        31327,
+        13
+      ],
+      "token_ids_sha256_le_u32": "2ec8066fb9f2c28e7fd1db939efaaa07d113f9041be876e53a431ce81f3b75c5",
+      "book_id": 6941,
+      "source_url": "https://storage.googleapis.com/deepmind-gutenberg/test/6941.txt?generation=1568646215602843",
+      "source_sha256": "1f7197a758f44b85bd0b279387c74753fe8c5afdcd9531ec9247c4fd5cedd0ca",
+      "source_full_token_length": 258152,
+      "layers_sha256": "2db21b82930d20417f91d55d2a66c50db3d69a407be0669dcb71eb10ea1123bf"
+    },
+    {
+      "id": "pg19-test-7412",
+      "workload": "pg19",
+      "split": "evaluation",
+      "split_index": 5,
+      "source_token_offset": 0,
+      "length": 16388,
+      "query_positions": [
+        16384,
+        16385,
+        16386,
+        16387
+      ],
+      "query_token_ids": [
+        892,
+        498,
+        1231,
+        2058
+      ],
+      "token_ids_sha256_le_u32": "56dd03e9ac72b09f396d2248df089c1371c596f5575e87fe37bd5c2be53a7154",
+      "book_id": 7412,
+      "source_url": "https://storage.googleapis.com/deepmind-gutenberg/test/7412.txt?generation=1568646215908606",
+      "source_sha256": "2dd3367161538f4a6546ea30c18e772160c84927710bebba3e7f5ea8a6ffd42b",
+      "source_full_token_length": 221375,
+      "layers_sha256": "eb590f60c186b9b8ebab89a810014a252a37cb0df8ec323493835244e94d8c79"
+    },
+    {
+      "id": "pg19-test-7987",
+      "workload": "pg19",
+      "split": "evaluation",
+      "split_index": 6,
+      "source_token_offset": 0,
+      "length": 16388,
+      "query_positions": [
+        16384,
+        16385,
+        16386,
+        16387
+      ],
+      "query_token_ids": [
+        389,
+        279,
+        2115,
+        319
+      ],
+      "token_ids_sha256_le_u32": "cb5e93e71469c23a58e93602a0b3525d946c7fc8cd228cdfed77536f01cec6fb",
+      "book_id": 7987,
+      "source_url": "https://storage.googleapis.com/deepmind-gutenberg/test/7987.txt?generation=1568646215581015",
+      "source_sha256": "cae86a95f8467d55800af340ee360c83a97f0ee35536ad9ff4d9a0132617fd2a",
+      "source_full_token_length": 252361,
+      "layers_sha256": "b5262d5a6c433b5ca257aa9a247ce9abf82b433b43c8cacad06660e087e17dd3"
+    },
+    {
+      "id": "pg19-test-8197",
+      "workload": "pg19",
+      "split": "evaluation",
+      "split_index": 7,
+      "source_token_offset": 0,
+      "length": 16388,
+      "query_positions": [
+        16384,
+        16385,
+        16386,
+        16387
+      ],
+      "query_token_ids": [
+        374,
+        7010,
+        323,
+        6319
+      ],
+      "token_ids_sha256_le_u32": "54ad895ac0ae297b3560bc088fb5b0bea8503ce2198d6bd3d17b67bb7ad579aa",
+      "book_id": 8197,
+      "source_url": "https://storage.googleapis.com/deepmind-gutenberg/test/8197.txt?generation=1568646215582617",
+      "source_sha256": "68d02bd36db0180bf70c7f95afc54541f588618b25c59a39cc60018f51070ca3",
+      "source_full_token_length": 32779,
+      "layers_sha256": "7c864bc974d575c31eb8389f22c0b8e1dd30f5bc7058eed481751135fe7bd77f"
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-12",
+      "workload": "ruler",
+      "split": "evaluation",
+      "split_index": 0,
+      "source_token_offset": 0,
+      "length": 16254,
+      "query_positions": [
+        16250,
+        16251,
+        16252,
+        16253
+      ],
+      "query_token_ids": [
+        279,
+        3897,
+        1467,
+        374
+      ],
+      "token_ids_sha256_le_u32": "2f911d1073f095277c9deb2a6c0c9c33537b011478b0d0dd752a3545584ebe29",
+      "generator_seed": 12,
+      "generator_jsonl_sha256": "92e106f938c448b55d799acad6be3fc46de62e5765ee6d923dfb6c9a2b7f3c44",
+      "generated_prompt_utf8_sha256": "fbfad52e749886dad9b3378127a9204a6deb6e557519d330d640d69c54f2ff44",
+      "generator_reported_total_length": 16382,
+      "haystack_search_upper_bound_words": 32083,
+      "layers_sha256": "1f49d4926a6e1158b632c33551e045a9eeabd79dea731478217ccc37a93e2430"
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-13",
+      "workload": "ruler",
+      "split": "evaluation",
+      "split_index": 1,
+      "source_token_offset": 0,
+      "length": 16256,
+      "query_positions": [
+        16252,
+        16253,
+        16254,
+        16255
+      ],
+      "query_token_ids": [
+        279,
+        3897,
+        1467,
+        374
+      ],
+      "token_ids_sha256_le_u32": "d1c259f383057f74c8737110fd9d416a57fbae138f92e09a7da163f85dd451d1",
+      "generator_seed": 13,
+      "generator_jsonl_sha256": "a80ba8fa3c0b4d2b575c4ee473fbf8c0a04d2b82db166d099812dac00fc01bf8",
+      "generated_prompt_utf8_sha256": "c6c7b1425f25627233e2f21a6cf08ca54cac6e8fe5caf829e7ccae0c851af4c9",
+      "generator_reported_total_length": 16384,
+      "haystack_search_upper_bound_words": 32464,
+      "layers_sha256": "7a842bda2623686befd26c458d6e302af094875739857b9ec59d0d72d3da22da"
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-14",
+      "workload": "ruler",
+      "split": "evaluation",
+      "split_index": 2,
+      "source_token_offset": 0,
+      "length": 16253,
+      "query_positions": [
+        16249,
+        16250,
+        16251,
+        16252
+      ],
+      "query_token_ids": [
+        279,
+        3897,
+        1467,
+        374
+      ],
+      "token_ids_sha256_le_u32": "830aaa0224f116cfc076f8700ff704f5007ec4934b32d60af2e0f4538aae230c",
+      "generator_seed": 14,
+      "generator_jsonl_sha256": "a688c2c40e76b15e053554301a4d2efd95c2f6a265cfc39fe1506b78f42d6a83",
+      "generated_prompt_utf8_sha256": "04afab998a7c872827edc710c2c4aa94e1edb05bc8ba005f7f526d3a102ac31f",
+      "generator_reported_total_length": 16381,
+      "haystack_search_upper_bound_words": 32336,
+      "layers_sha256": "d7c5a97cfae8b347183b9a012ef371ded414ffa82c092e4d5d9bb2f39c688414"
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-15",
+      "workload": "ruler",
+      "split": "evaluation",
+      "split_index": 3,
+      "source_token_offset": 0,
+      "length": 16256,
+      "query_positions": [
+        16252,
+        16253,
+        16254,
+        16255
+      ],
+      "query_token_ids": [
+        279,
+        3897,
+        1467,
+        374
+      ],
+      "token_ids_sha256_le_u32": "1d4f0d46858d7f9645518bac1c69a712b6ff2a13fb3ed08a8b2d53f7ff1558c5",
+      "generator_seed": 15,
+      "generator_jsonl_sha256": "fd07445e48f66722cfe200658d5d60d02c8c916ef6a8b0d88b733a834d589940",
+      "generated_prompt_utf8_sha256": "d686107c01984bb0a1a45783fa61b223bbe563584611624186bd608b69fcb580",
+      "generator_reported_total_length": 16384,
+      "haystack_search_upper_bound_words": 32083,
+      "layers_sha256": "e211c054f99b530ffbd5474b31fc7b4c754274d64f736d9e7b263f94786b887f"
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-16",
+      "workload": "ruler",
+      "split": "evaluation",
+      "split_index": 4,
+      "source_token_offset": 0,
+      "length": 16251,
+      "query_positions": [
+        16247,
+        16248,
+        16249,
+        16250
+      ],
+      "query_token_ids": [
+        279,
+        3897,
+        1467,
+        374
+      ],
+      "token_ids_sha256_le_u32": "b6aaf441d6a155d8f2ee4d1d98d4b4532b41d4d45264083d9e71e3ad7cf39f84",
+      "generator_seed": 16,
+      "generator_jsonl_sha256": "b36de1b7bce9d2d8f58344a85963d5138d0516f6c71a6ef9b4277f5ddcb4bd42",
+      "generated_prompt_utf8_sha256": "30be798e45ff644445891f2f49c7277d1df7a26c935cbcd34186ff2c8276dfb2",
+      "generator_reported_total_length": 16379,
+      "haystack_search_upper_bound_words": 32000,
+      "layers_sha256": "950a3bf1a597c5985106569068623f287b435e81ff26c2d43135d8f53219c8b7"
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-17",
+      "workload": "ruler",
+      "split": "evaluation",
+      "split_index": 5,
+      "source_token_offset": 0,
+      "length": 16255,
+      "query_positions": [
+        16251,
+        16252,
+        16253,
+        16254
+      ],
+      "query_token_ids": [
+        279,
+        3897,
+        1467,
+        374
+      ],
+      "token_ids_sha256_le_u32": "ce4b591378b9edcaa71a9626f8d161853667a03d1b28d64e751cf75c3f0f93c2",
+      "generator_seed": 17,
+      "generator_jsonl_sha256": "1316cf4d2f235336f6b9072b09d955d1df839bfb49044fb51da7757e59026bba",
+      "generated_prompt_utf8_sha256": "312bf81f50bca209bc154c04e060696dbffd07a00f4aa602a23370f053972a3a",
+      "generator_reported_total_length": 16383,
+      "haystack_search_upper_bound_words": 32422,
+      "layers_sha256": "bbcdc70a32eb8d5b499b0a9f64a09ef743d670debad7388cf2c046caa728d60e"
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-18",
+      "workload": "ruler",
+      "split": "evaluation",
+      "split_index": 6,
+      "source_token_offset": 0,
+      "length": 16251,
+      "query_positions": [
+        16247,
+        16248,
+        16249,
+        16250
+      ],
+      "query_token_ids": [
+        279,
+        3897,
+        1467,
+        374
+      ],
+      "token_ids_sha256_le_u32": "c3e85eef9c922c893e40b82fd712f70d7540fa863a4a77de26a5def9c58c6a9c",
+      "generator_seed": 18,
+      "generator_jsonl_sha256": "4b264357e02b25f7c342a145ca83aab6850251d40407713170ccfc832640b924",
+      "generated_prompt_utf8_sha256": "10704edb86c6c4e9eca21d21a11cc8bd2adfaccc9418d55ee4d92bc2b6587472",
+      "generator_reported_total_length": 16379,
+      "haystack_search_upper_bound_words": 32336,
+      "layers_sha256": "90a57adf5f54632d14a389063af136ad5b5bcd6fe35ef8d2eaf2a632b688dea9"
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-19",
+      "workload": "ruler",
+      "split": "evaluation",
+      "split_index": 7,
+      "source_token_offset": 0,
+      "length": 16253,
+      "query_positions": [
+        16249,
+        16250,
+        16251,
+        16252
+      ],
+      "query_token_ids": [
+        279,
+        3897,
+        1467,
+        374
+      ],
+      "token_ids_sha256_le_u32": "52da8b4f56b8eaa649b97a4afd056b16064c1d7b1d4a82d9224916cd91443a88",
+      "generator_seed": 19,
+      "generator_jsonl_sha256": "c19ebaca2804658ac76516aacaec32fa788b8adde22e64a56d101e0abe998822",
+      "generated_prompt_utf8_sha256": "da921c1b4485e1c83d827534e8d9e9c2a7613dbf3d6fb2cb7b325cf88f748284",
+      "generator_reported_total_length": 16381,
+      "haystack_search_upper_bound_words": 32379,
+      "layers_sha256": "afbdce22020077a809006bb09dfb2c0083f9c9adc424ef715137c967e647cfec"
+    }
+  ]
+}
