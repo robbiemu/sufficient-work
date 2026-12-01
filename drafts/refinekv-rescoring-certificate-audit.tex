@@ -1,0 +1,303 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newcommand{\snapshot}{https://github.com/robbiemu/sufficient-work/blob/e37ab865c48e084cd2ea15d6982dfcb860e9c173}
+\newcommand{\evidence}[2]{\href{\snapshot/#1}{#2}}
+
+\title{Incremental Re-scoring and Read-Budget Bounds for RefineKV}
+\author{}
+\date{Companion working draft}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When an attention reader expands a cache page, the scores of the
+remaining pages depend on the new mixture of exact and represented
+keys and values. We show how to maintain RefineKV's aggregate
+certificate using constant real-arithmetic work per head and
+expansion once the new exact mass is known. We give a lower bound
+on the read budget needed to pass that certificate under any
+opening order. The audit can identify cases where better ordering
+has little room to save reads. On a 672-group Qwen2.5-1.5B context
+ladder, the bound requires every prompt page on 666 groups.
+Enumerating the remaining cases raises this to 668 in binary64.
+In a matched operator replay, bounded re-scoring changes the next
+batch on every group and incurs extra logical traffic without
+saving raw reads at the tested 5\% error tolerance.
+\end{abstract}
+
+\section{Choosing when to re-score}
+
+RefineKV represents contiguous prompt clusters by their mean keys
+and values until a per-cluster risk score calls for exact expansion.
+The published reader scores the clusters once. Its future-work
+question asks whether the reader can cheaply re-score the
+remaining clusters after expansions change the normalizer
+\cite[Sec.~7]{refinekv}. The paper already reports that its
+box-based aggregate bound often exceeds \(2V_{\max}\) on a
+Llama-3.1-8B RULER-128K diagnostic \cite[App.~C.4.1]{refinekv}.
+We ask how far exact expansion can tighten this aggregate bound
+and whether changing the order can save enough reads to pay for
+the extra selection.
+
+The incremental update below keeps the certificate current as
+pages open. The ordering audit gives a lower bound on the cost of
+passing it, even with full knowledge of the page masses. If that
+cost fills the read budget, the next experiment can target the
+summaries or the certificate. If the cost leaves room, a matched
+replay can measure how much of that room a ranking actually uses.
+
+\section{Maintain the certificate after each expansion}
+
+Fix a query head and use one common shift for the logits \(s_i\).
+The dense masses are \(e^{s_i}\), and \(v_i\) is the original
+value vector at row \(i\). Write \(V_C=\max_{i\in C}\|v_i\|_2\)
+and \(V_{\max}=\max_i\|v_i\|_2>0\). For a prompt page \(C\), let
+\[
+ \bar s_C=|C|^{-1}\sum_{i\in C}s_i,\qquad
+ a_C=|C|e^{\bar s_C},\qquad z_C=\sum_{i\in C}e^{s_i}.
+\]
+A closed page contributes its centroid mass \(a_C\) and mean
+value. An open page contributes the exact masses and values of
+its rows. An already exact local suffix contributes mass
+\(Z_{\mathrm{suffix}}\) throughout. Let \(\delta_C\) enclose
+\(\max_{i\in C}|s_i-\bar s_C|\). Cache
+\[
+ m_C=a_C(\cosh\delta_C-1),\qquad
+ d_C=a_C\frac{V_C}{V_{\max}}\tanh(\delta_C/2)
+\]
+for each closed page. With \(S\) the set of open pages, define
+\[
+ Z=Z_{\mathrm{suffix}}+\sum_{C\notin S}a_C+\sum_{C\in S}z_C,
+ \qquad M=\sum_{C\notin S}m_C,\qquad D=\sum_{C\notin S}d_C .
+\]
+
+\begin{proposition}[Incremental exact expansion]
+\label{prop:update}
+The per-head RefineKV Eq.~4 certificate, normalized by the largest
+original value norm, is
+\begin{equation}
+ E(S)=2\left(\frac{M}{Z+M}+\frac{D}{Z}\right).
+ \label{eq:aggregate}
+\end{equation}
+Opening \(C\) adds \(g_C=z_C-a_C\) to \(Z\) and removes \(m_C,d_C\)
+from \(M,D\). At exact centroids \(0\le g_C\le m_C\), so \(E(S)\)
+is nonincreasing under expansion. The update costs constant
+real-arithmetic work per head after obtaining \(z_C\).
+\end{proposition}
+
+\begin{proof}
+Treat exact rows as singleton clusters with zero deviation in
+Eq.~4 \cite[Sec.~3.2]{refinekv}. The denominator with the
+\(\cosh\) factors is \(Z+M\), and the two numerators sum to
+\(M\) and \(D\) after normalization. Opening \(C\) gives the
+stated substitutions. Jensen's inequality gives \(z_C\ge a_C\).
+For \(\delta_C>0\), the chord through the exponential at
+\(-\delta_C,\delta_C\) has intercept \(\cosh\delta_C\).
+Averaging that chord over the centered logits gives
+\(z_C\le a_C\cosh\delta_C\). For \(\delta_C=0\) both are equalities.
+Since \(Z\) is nondecreasing and \(M,D\) are nonincreasing, both
+terms in \eqref{eq:aggregate} are nonincreasing.
+\end{proof}
+
+The normalized risk of a remaining page is
+\(m_C/(Z+M)+d_C/Z\). Within one head its order is the order of
+\(m_C+\lambda d_C\), where \(\lambda=(Z+M)/Z\) falls as pages open.
+Page rankings can therefore change. In a group of \(H\) heads,
+the update costs \(O(H)\) per open page once its exact masses
+have been computed. A fresh pass scores all \(U\) unopened pages
+in \(O(HU)\) arithmetic from the cached coefficients and still
+has to select the next shared batch. The storage and traffic of
+those coefficients matter to the read budget.
+
+\section{Bound what any ordering can save}
+
+Let there be \(P\) prompt pages. For a given head, let
+\(M_k\) and \(D_k\) be the sums of the smallest \(P-k\) values
+of \(m_C\) and \(d_C\), respectively. Let \(Z_k^+\) be the
+initial mixed mass \(Z_0\) plus the \(k\) largest gains \(g_C\).
+
+\begin{proposition}[Opening-count lower bound]
+\label{prop:floor}
+Every set \(S\) of \(k\) open pages has normalized bound
+\begin{equation}
+ E(S)\ \ge\ L_k
+ =2\left(\frac{M_k}{Z_k^++M_k}+\frac{D_k}{Z_k^+}\right).
+ \label{eq:floor}
+\end{equation}
+If the maximum \(L_k\) over the heads sharing a cache exceeds the
+tolerance, a shared set of \(k\) opens cannot pass Eq.~4.
+\end{proposition}
+
+\begin{proof}
+Any remaining \(P-k\) pages have sums at least \(M_k,D_k\), and
+any \(k\) openings give \(Z\le Z_k^+\). The right side of
+\eqref{eq:aggregate} increases with \(M,D\) and decreases with \(Z\).
+\end{proof}
+
+The three sorted lists let us evaluate all \(k\) with prefix sums
+in \(O(P\log P)\) work per head. They give each quantity its own
+favorable choice, so a floor below the tolerance leaves feasibility
+undecided. Exact gains require an offline full read.
+One can use \(m_C\) in place of \(g_C\) as a looser upper bound on
+the attainable mass, since Proposition~\ref{prop:update} gives
+\(g_C\le m_C\).
+
+If the count relaxation leaves a few cases unresolved, consider
+each page alone in the closed set with every other page open.
+When that page alone makes any head fail, every passing closed
+set must omit it by monotonicity. Enumerating subsets of the
+surviving pages gives the minimum number of opens when that
+search is small.
+
+\paragraph{Additive read prices.}
+Let page \(C\) cost \(c_C>0\) bytes to open, charged once for
+the shared group. For a budget \(b\ge0\), let
+\[
+ F_b(w)=\max_{0\le x_C\le1,\,\sum_C c_Cx_C\le b}\,
+                  \sum_C w_Cx_C .
+\]
+For each of \(w=m,d,g\), take pages in decreasing order of
+\(w_C/c_C\), splitting the final page if needed. Transferring
+budget from a lower ratio to a higher ratio cannot reduce the
+objective, which gives this fractional optimum. A feasible
+whole-page set is also feasible for the relaxation. In
+\eqref{eq:floor} we can therefore substitute
+\[
+ M_0-F_b(m),\qquad D_0-F_b(d),\qquad Z_0+F_b(g)
+\]
+for \(M_k,D_k,Z_k^+\), respectively. The maximum over heads
+again bounds every shared set within budget. Unit prices and an
+integer budget recover the count formula. Charge fixed suffix and
+metadata costs separately when translating this additive page budget
+to a total read bill. The replay below uses the count audit.
+
+Consider two pages of two and eight rows at unit cost per row, with
+one exact zero-logit suffix row. The short page has zero logits.
+The long page has four logits at \(\log 2\) and four at \(-\log 2\).
+All values are the same unit vector. Then \(Z_0=11\) and only the
+long page contributes \((m_C,d_C,g_C)=(2,8/3,2)\). An allowance of
+one page gives \(L_1=0\), since that allowance admits the long
+page. An allowance of two rows buys at most one quarter of it in
+each relaxation, giving the positive floor
+\(2[(3/2)/13+2/(23/2)]=173/299\). The budget therefore cannot
+certify a tolerance of 0.05 under Eq.~4. The exact output is the
+same for every open set in this example.
+
+\section{Matched decoder replay}
+
+We replay pinned Qwen2.5-1.5B-Instruct inputs from PG-19 and RULER
+with 32-row chronological prompt pages, including a short final
+page where needed. The exact suffix includes the current pair.
+One shared selection must pass the per-head tolerance
+\(0.05V_{\max}\) for all six heads. The replay includes the
+7,168-group 16K census, a 672-group context ladder from 8K to
+near 32K, and 96 near-32K groups captured during greedy
+continuations under dense attention. The ladder includes 224
+census groups. The continuation panel uses four prompts, three
+layers, four positions, and two KV groups.
+
+\paragraph{How restrictive is the certificate?}
+With the published coordinate box and true mass gains, the
+teacher-forced ladder audit forces every page open on 666 of
+672 groups. The singleton check and subset enumeration resolve
+the other six. In total, 668 need every page and the four
+exceptions can leave 1, 1, 1, and 4 pages closed, respectively.
+These counts evaluate the exact-centroid formulas in binary64
+on the pinned inputs. Supplying the true maximum logit deviation
+instead of the coordinate box still gives near-32K p95 floors of
+93.65\% of historical raw rows on PG-19 and 90.19\% on RULER.
+The floor concerns Eq.~4, this partition, and the prescribed
+tolerance.
+\evidence{artifacts/kv_refinekv_order_floor.json}{Per-group floors}
+and
+\evidence{artifacts/kv_refinekv_order_floor_exceptions.json}{subset audit}.
+
+\paragraph{What do additional rankings buy?}
+The fixed, two-pass, four-pass, and every-batch schedules share
+the same initial ranking, expansion checkpoints, and global
+stopping check. The two-pass schedule re-scores once at the
+midpoint, and the four-pass schedule re-scores at the three
+quarter boundaries. We also evaluate the published one-shot
+GQA-any selection rule at 0.01 and 0.1, with exact completion
+charged when its mixed output fails the global check
+\cite[Secs.~4--5]{refinekv}.
+
+Both bounded schedules change the next selected batch in every
+group. All six policies read every raw page under this certificate.
+Table~\ref{tab:traffic} compares the sequential policies. It counts
+headers, coefficient transfers, selection handoffs, and completion,
+using the visible BF16 cache at 512 bytes per token as the raw
+dense reference. Internal sort traffic and kernel launches are
+outside the ledger.
+
+\begin{table}[ht]
+\centering
+\caption{P95 charged logical bytes as a percentage of a raw dense read.}
+\label{tab:traffic}
+\begin{tabular}{lrrrr}
+\toprule
+Panel & Fixed & Two passes & Four passes & Every batch\\
+\midrule
+16K census & 112.09 & 113.06 & 113.83 & 124.59\\
+Context ladder & 112.10 & 113.07 & 113.84 & 124.60\\
+Greedy continuations & 112.09 & 113.06 & 113.83 & 124.58\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At the 29th of 32 expansion checkpoints, the fixed-order census
+has p95 measured normalized output error 0.0026 and p95
+certificate 2.0082. These are separate quantiles over the same
+groups. The one-shot 0.01 mask has measured error at most 0.05
+on 7,085 of 7,168 census groups before exact completion. The
+measured errors and the order-independent floor together identify
+the stopping certificate as the constraint on read savings in
+this replay. RefineKV's task-quality and decode-time protocol at
+longer contexts remains a separate empirical question.
+
+\FloatBarrier
+\section{Numerics and reproduction}
+
+The replay encloses rounded centroids and the actual returned
+vector with outward arithmetic. Nominal ranking uses the scaled
+identity \(\cosh\delta-1=\tfrac12e^\delta
+[\operatorname{expm1}(-\delta)]^2\) to preserve small positive
+coefficients. It is checked against a separate evaluation of Eq.~4.
+The pinned ledgers include selected read sizes, issued bounds, and
+errors against dense attention. Ten preselected group instances
+also supply independent integer/Decimal reference comparisons.
+The
+\evidence{artifacts/kv_decoder_context_ladder_manifest.json}{context
+ladder}
+and
+\evidence{artifacts/kv_decoder_fresh_continuation_manifest.json}{continuation
+manifest}
+pin these inputs for reruns.
+
+The \evidence{records/78e6b93f-ef22-410c-b229-067e2866f381.md}{replay
+record} lists commands, per-query data, and the numerical regression.
+The \evidence{records/3adaabe6-1af9-4d0d-a9cd-a1767006e45e.md}{floor
+record} gives the context ladder and its exact-real derivation.
+The \evidence{artifacts/kv_decoder_refinekv_rescore.json}{charged
+summary} also reports the fixed-budget and one-shot comparisons.
+The \evidence{drafts/certifying-attention-refinement.tex}{companion
+K* draft} develops the joint key--value reader and the spectral
+check under its separate layout and read accounting.
+
+\begin{thebibliography}{1}
+
+\bibitem{refinekv}
+K.~Lian, J.~Zhai, and A.~Liu.
+RefineKV: Query-Adaptive KV Cache Compression via Attention-Error Bounds.
+\href{https://arxiv.org/abs/2611.28171v1}{arXiv:2611.28171v1}, 2026.
+
+\end{thebibliography}
+\end{document}
