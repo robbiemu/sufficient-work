@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
-"""Compare the CPU screen to direct 90-digit residual contractions on small heads."""
+"""Check CPU cutoff decisions and boundary diagnostics on small heads."""
 
+from argparse import Namespace
+from contextlib import redirect_stdout
 from decimal import Decimal as D, localcontext
+from io import StringIO
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
+import numpy as np
 import torch
 from torch.nn.functional import linear
 
+import replay_tc_t2_dense_precision as dense_precision
 import replay_tc_t2_signed_labels as replay
+from replay_tc_mean_gradient import diagnostic
 
 
 def decimals(row):
@@ -162,6 +170,54 @@ def audit_old_boxes():
     return records
 
 
+@torch.inference_mode()
+def audit_cpu_fp16_dense_guard():
+    w = torch.tensor([[1024., 0.], [1024., 0.25]])
+    x = torch.tensor([[1., 1.]])
+    v = torch.tensor([[1., 0.]])
+    y = vy = torch.tensor([0])
+    cutoff = 0.53
+    exact = decimal_scores(x, y, v, vy, w, None)[0][0]
+    assert exact > D.from_float(cutoff)
+    logits = dense_precision.low_logits(x.half(), w.half(), None)
+    assert logits.dtype == torch.float32
+    assert torch.equal(logits, torch.tensor([[1024., 1024.25]]))
+
+    with TemporaryDirectory() as temp:
+        trace, reference = Path(temp) / "head.npz", Path(temp) / "cutoffs.jsonl"
+        np.savez(trace, W=w.numpy(), candidate_h=x.numpy(), candidate_labels=y.numpy(),
+                 validation_h=v.numpy(), validation_labels=vy.numpy())
+        reference.write_text(json.dumps(dict(method="dense", q=1, offset=0, cut="review",
+                                             query_ids=[0], thresholds=[cutoff])) + "\n")
+        output = StringIO()
+        with redirect_stdout(output):
+            dense_precision.run(Namespace(trace=trace, reference=reference, device="cpu", queries=[1],
+                                          offsets=[0], batches=[1], repeats=1, mean_reference=False))
+    result = next(row for row in map(json.loads, output.getvalue().splitlines())
+                  if row.get("method") == "fp16_bound_1")
+    assert result["accepted"] == result["accepted_fp64"] == [1]
+    assert result["early_fp64_disagreements"] == result["fallback_rows"] == 0
+    return dict(exact_score=str(exact), cutoff=cutoff, logits=logits[0].tolist(),
+                **{key: result[key] for key in ("accepted", "accepted_fp64",
+                                                  "early_fp64_disagreements", "fallback_rows")})
+
+
+@torch.inference_mode()
+def audit_mean_support_endpoints():
+    # The first row has exact support [0, 1] with an unattainable lower endpoint.
+    # The second row has a zero feature product and a singleton score of zero.
+    cuts = {"lower": 0.0, "interior": 0.5, "upper": 1.0}
+    score, records = diagnostic(torch.zeros((2, 1)), None, torch.tensor([[1.], [0.]]),
+                                torch.tensor([0, 0]), torch.ones((1, 1)), torch.tensor([0]),
+                                torch.tensor([0]), torch.tensor([1]), cuts)
+    assert score.tolist() == [0.5, 0.0]
+    counts = {row["method"]: row["ideal_pending"] for row in records}
+    assert counts["exact_support"] == {"lower": 0, "interior": 1, "upper": 0}
+    for name in ("independent", "combined", "grouped"):
+        assert counts[name] == {"lower": 1, "interior": 1, "upper": 0}
+    return dict(score=score.tolist(), ideal_pending=counts)
+
+
 def main():
     torch.set_num_threads(1)
     torch.set_float32_matmul_precision("highest")
@@ -170,6 +226,8 @@ def main():
         "intervals": audit_intervals(replay),
         "FP64_targets": audit_fp64_reference(replay),
         "old_boxes": audit_old_boxes(),
+        "cpu_fp16_dense_guard": audit_cpu_fp16_dense_guard(),
+        "mean_support_endpoints": audit_mean_support_endpoints(),
     }
     print(json.dumps(output, indent=2))
 

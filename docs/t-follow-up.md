@@ -6,10 +6,23 @@ The earlier T replay found little room for paying per-query screening costs befo
 | --- | --- | --- |
 | What must a head screen retain? | At a strict zero cutoff, a bounded-logit family requires one in sixteen class rows in the declared observation model, despite both normalizers and weighted centroids. For bounded feature product with a free normalizer, inverse-margin row scaling is sharp in order. | [Class-row proof](../records/2883cbc9-e333-4110-8309-3e234f575d07.md) · [Independent review](../records/a868efc2-6505-49b7-9ead-961b8fcb82af.md) |
 | Can fixed mixed moments close the gap? | Relative uniform approximation controls the ambiguity of fixed smooth summaries. Low-rank partition moments suffice on exact small-radius controls. Even with free projected sums, the online residual envelope certifies zero pairs on the public model panels. | [Smooth-summary proof](../records/c62ffe3b-5f0e-4c26-9ef7-1e87d3a88936.md) · [Moment experiment](../records/72789763-b1d1-485e-8a81-088d1e33a172.md) |
-| Can shared class probes repay their setup? | Compacted shared staging beats FP32 dense in 31 of 32 initial tuned bundle comparisons. It wins four of sixteen tuned comparisons against faster packed dense and none of sixteen at zero. | [Shared pivot results](../records/d9afdea2-9872-456c-acba-c515310bd8e6.md) |
-| Does the mean validation gradient yield a stronger screen? | Combining the pivot contributions before bounding the tail preserves cancellation. Grouped screening beats the fastest tested packed dense scorer in all sixteen tuned comparisons and none at zero. | [Aggregate alignment](../records/a8714f86-1f02-4030-89f5-ebd8e24758ac.md) |
+| Can shared class probes repay their setup? | Compacted shared staging beats shared FP32 dense in 31 of 32 initial tuned bundle comparisons. For four or sixteen queries, it wins 11 of 16 tuned comparisons against the fastest tested dense scorer with zero observed FP64 disagreements. | [Shared pivot results](../records/d9afdea2-9872-456c-acba-c515310bd8e6.md) |
+| Does the mean validation gradient yield a stronger screen? | Combining the pivot contributions preserves cancellation. Grouped screening wins all 16 tuned comparisons even against the fastest tested dense scorer. | [Aggregate alignment](../records/a8714f86-1f02-4030-89f5-ebd8e24758ac.md) |
 | Does faster arithmetic preserve decisions? | Reduced precision can change cutoff decisions. Separating positive label-tail terms repairs a saturation failure in direct FP64. A symbolic test decides exact ties for rational head inputs and a rational cutoff. | [Numerical results](../records/93584212-7563-4bc4-8d28-c224fb8a32e5.md) |
 | Does a saved reverse pass repay its refresh? | The changed-gate interval saves reverse arithmetic. On Spark CPU at width 192, the scalar maximum method repays its complete trajectory at the median and upper cutoffs. Fresh full scoring wins the width-384 trajectories and every CUDA query comparison. | [Checkpoint reuse](../records/b5176338-ee9f-43f1-895d-0a97d56e7a8e.md) |
+
+## Dense timing at matched decision agreement
+
+Each count compares screen time, including its plan, with the fastest tested dense time on the same panel, query bundle and cutoff. Dense timing assumes resident packed weights where applicable. The second comparator limits eligibility to runs with zero recorded disagreements with the FP64 reference. This selection is retrospective on these panels.
+
+| Screen and cutoff | Wins against fastest dense | Wins against fastest dense with zero FP64 disagreements |
+| --- | ---: | ---: |
+| Independent-query staging, tuned | 4/16 | 11/16 |
+| Independent-query staging, zero | 0/16 | 0/16 |
+| Mean-gradient screening, tuned | 16/16 | 16/16 |
+| Mean-gradient screening, zero | 0/16 | 2/16 |
+
+On GPT-2/WikiText with sixteen independent queries at offset 0 and the tuned cutoff, staging took 17.73 ms and agreed with FP64. The fastest dense variant took 7.20 ms with 113 differing decisions. The fastest dense variant with zero disagreements took 20.07 ms. [Staging details](../records/d9afdea2-9872-456c-acba-c515310bd8e6.md)
 
 ## Cross-branch findings
 
@@ -29,6 +42,7 @@ GPU runs used NVIDIA GB10 with PyTorch 2.11.0+cu130 and NumPy 2.3.5 in the fixed
 python3 scripts/audit_tc_t_alignment_independent.py
 python3 scripts/exact_tc_mean_gradient.py
 python3 scripts/audit_tc_t2_rational_ties.py
+python3 scripts/compare_tc_t2_dense_accuracy.py
 ruby scripts/build_map.rb --check
 ```
 

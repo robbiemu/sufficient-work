@@ -122,9 +122,14 @@ def diagnostic(w, b, x, y, v, vy, ids, tail, cuts):
         lo, hi = (torch.cat(z) for z in zip(*intervals[m]))
         containment = torch.maximum(lo-scores,scores-hi).clamp_min(0).amax()
         excess = None if previous is None else float(torch.maximum(previous[0]-lo,hi-previous[1]).clamp_min(0).amax())
+        pending = {}
+        for name, cutoff in cuts.items():
+            # Finite logits give a strict interior score for nonconstant exact support.
+            below = lo < cutoff if m == 'exact_support' else lo <= cutoff
+            pending[name] = int((below & (hi > cutoff)).sum())
         records.append(dict(method=m,mean_width=float((hi-lo).mean()),median_width=float((hi-lo).median()),
                             containment_excess=float(containment),nesting_excess=excess,
-                            ideal_pending={key:int(((lo<=t) & (hi>t)).sum()) for key,t in cuts.items()}))
+                            ideal_pending=pending))
         previous = lo,hi
     return scores,records
 

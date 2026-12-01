@@ -43,7 +43,8 @@ def low_logits(inputs, weights, bias):
     if inputs.device.type == "cuda":
         values = torch.mm(inputs, weights.T, out_dtype=torch.float32)
     else:
-        values = torch.mm(inputs, weights.T).float()
+        # Widen the packed operands before the product to keep FP32 output precision.
+        values = torch.mm(inputs.float(), weights.float().T)
     return values if bias is None else values + bias
 
 
