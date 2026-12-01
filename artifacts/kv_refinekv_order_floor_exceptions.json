@@ -1,0 +1,195 @@
+{
+  "scope": "Binary64 subset enumeration for the exact-centroid Eq. 4 aggregate, Appendix A.7.1 box, shared prefill pages and exact suffix. All threshold margins below concern the six exceptions.",
+  "command": "python scripts/audit_kv_refinekv_order_floor.py --ladder TRACE_ROOT",
+  "floor_sha256": "d0fddfbf495265f16aeac5cfaefb8b08387e5b6533cd5d9cae86ab8308c1e741",
+  "ladder_manifest_sha256": "a6021f784998a51840758618b6a6f9858bc1b2648a474e0af8add5f43e6c5fed",
+  "target": 0.05,
+  "ladder_groups": 672,
+  "all_pages_by_relaxed_floor": 666,
+  "all_pages_after_enumeration": 668,
+  "smallest_passing_margin": 1.175191981531154e-05,
+  "smallest_failing_margin": 0.00013152502639129232,
+  "exceptions": [
+    {
+      "identity": [
+        "original",
+        "pg19",
+        "pg19-test-3608-32768",
+        "0",
+        "32764",
+        "1"
+      ],
+      "source_layer_sha256": "5f1f2d7075f99bf546ea34ae91b6d0cdb27dfee71288b4cb2fd1751556db208d",
+      "relaxed_open_page_floor": 1023,
+      "prefill_pages": 1024,
+      "singleton_admissible_pages": [
+        3,
+        9
+      ],
+      "enumerated_subsets": 4,
+      "passing_subsets": 3,
+      "minimum_open_pages": 1023,
+      "minimum_open_prompt_rows": 32732,
+      "witness_closed_pages_zero_based": [
+        9
+      ],
+      "witness_max_head_bound": 0.01332850267781551,
+      "closest_passing_bound": 0.04279671599820236,
+      "closest_failing_bound": 0.05556272600243527,
+      "passing_margin": 0.007203284001797643,
+      "failing_margin": 0.005562726002435264
+    },
+    {
+      "identity": [
+        "original",
+        "pg19",
+        "pg19-test-3608-32768",
+        "0",
+        "32767",
+        "1"
+      ],
+      "source_layer_sha256": "5f1f2d7075f99bf546ea34ae91b6d0cdb27dfee71288b4cb2fd1751556db208d",
+      "relaxed_open_page_floor": 1023,
+      "prefill_pages": 1024,
+      "singleton_admissible_pages": [
+        9
+      ],
+      "enumerated_subsets": 2,
+      "passing_subsets": 2,
+      "minimum_open_pages": 1023,
+      "minimum_open_prompt_rows": 32732,
+      "witness_closed_pages_zero_based": [
+        9
+      ],
+      "witness_max_head_bound": 0.04663875184873143,
+      "closest_passing_bound": 0.04663875184873143,
+      "closest_failing_bound": 0.11075524952356464,
+      "passing_margin": 0.0033612481512685713,
+      "failing_margin": 0.06075524952356463
+    },
+    {
+      "identity": [
+        "follow-up",
+        "pg19",
+        "pg19-test-5956-32768",
+        "0",
+        "32767",
+        "1"
+      ],
+      "source_layer_sha256": "af981f8c8b4710bb76d10219a2c98919e6df9e385ef85dcc1cb7235858e22979",
+      "relaxed_open_page_floor": 1019,
+      "prefill_pages": 1024,
+      "singleton_admissible_pages": [
+        1,
+        8,
+        9,
+        30,
+        43,
+        45,
+        46,
+        48,
+        49,
+        53,
+        58,
+        59,
+        62,
+        64,
+        65,
+        66,
+        81,
+        82
+      ],
+      "enumerated_subsets": 262144,
+      "passing_subsets": 179,
+      "minimum_open_pages": 1020,
+      "minimum_open_prompt_rows": 32636,
+      "witness_closed_pages_zero_based": [
+        8,
+        46,
+        48,
+        49
+      ],
+      "witness_max_head_bound": 0.03705679076246625,
+      "closest_passing_bound": 0.04998824808018469,
+      "closest_failing_bound": 0.050131525026391295,
+      "passing_margin": 1.175191981531154e-05,
+      "failing_margin": 0.00013152502639129232
+    },
+    {
+      "identity": [
+        "original",
+        "ruler",
+        "ruler-niah_multikey_1-seed-04-32768",
+        "0",
+        "32021",
+        "1"
+      ],
+      "source_layer_sha256": "9ef6cb5f8a675b83d29e43316b249b0bb636a421c9ace92451035e3ca85dcfea",
+      "relaxed_open_page_floor": 1000,
+      "prefill_pages": 1001,
+      "singleton_admissible_pages": [
+        56
+      ],
+      "enumerated_subsets": 2,
+      "passing_subsets": 2,
+      "minimum_open_pages": 1000,
+      "minimum_open_prompt_rows": 31989,
+      "witness_closed_pages_zero_based": [
+        56
+      ],
+      "witness_max_head_bound": 0.040059889676970314,
+      "closest_passing_bound": 0.040059889676970314,
+      "closest_failing_bound": 0.06419602306227534,
+      "passing_margin": 0.009940110323029688,
+      "failing_margin": 0.01419602306227534
+    },
+    {
+      "identity": [
+        "original",
+        "ruler",
+        "ruler-niah_multikey_1-seed-05-32768",
+        "0",
+        "32021",
+        "1"
+      ],
+      "source_layer_sha256": "32c9d594e97ee8d8056fac14717e01c4f278bcc571bb2c948f8e8f51746d24d4",
+      "relaxed_open_page_floor": 1000,
+      "prefill_pages": 1001,
+      "singleton_admissible_pages": [],
+      "enumerated_subsets": 1,
+      "passing_subsets": 1,
+      "minimum_open_pages": 1001,
+      "minimum_open_prompt_rows": 32021,
+      "witness_closed_pages_zero_based": [],
+      "witness_max_head_bound": 0.0,
+      "closest_passing_bound": 0.0,
+      "closest_failing_bound": 0.06402736812011292,
+      "passing_margin": 0.05,
+      "failing_margin": 0.014027368120112918
+    },
+    {
+      "identity": [
+        "follow-up",
+        "ruler",
+        "ruler-niah_multikey_1-seed-13-32768",
+        "0",
+        "32031",
+        "1"
+      ],
+      "source_layer_sha256": "77cec1295954c1d510cd2064ca0aa3c980a21189121bba8aada8caed07d05750",
+      "relaxed_open_page_floor": 1000,
+      "prefill_pages": 1001,
+      "singleton_admissible_pages": [],
+      "enumerated_subsets": 1,
+      "passing_subsets": 1,
+      "minimum_open_pages": 1001,
+      "minimum_open_prompt_rows": 32028,
+      "witness_closed_pages_zero_based": [],
+      "witness_max_head_bound": 0.0,
+      "closest_passing_bound": 0.0,
+      "closest_failing_bound": 0.18276901186165107,
+      "passing_margin": 0.05,
+      "failing_margin": 0.13276901186165108
+    }
+  ]
+}

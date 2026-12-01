@@ -1,0 +1,312 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "ladder_manifest_sha256": "a6021f784998a51840758618b6a6f9858bc1b2648a474e0af8add5f43e6c5fed",
+  "script_sha256": {
+    "capture_kv_fresh_continuations.py": "674b4d74ce17975d8572ad89eeb01d21cc282fa33967db896667335f48c5d368",
+    "capture_kv_decoder_traces.py": "1298bec099c036e00eb2a3acbeafbe7c86802a66de6891d6dc00f5c8e2637fee",
+    "diagnose_kv_generated_anchor_tokens.py": "82e48c9655bd5af7c4f40b4e9ad44cd32bfa6ef0f94896721583e9deee4513db"
+  },
+  "panel_selection": "second pinned 32K ladder evaluation prompt in each origin and workload stratum",
+  "nominal_context_length": 32768,
+  "prefill_token_limit": 32736,
+  "generated_query_offsets": [
+    0,
+    1,
+    3,
+    7
+  ],
+  "layers": [
+    0,
+    13,
+    27
+  ],
+  "layout": {
+    "query_heads": 12,
+    "kv_heads": 2,
+    "dimension": 128
+  },
+  "dtype": "little-endian uint16 bit patterns of unquantized BF16",
+  "generation": "greedy argmax from tied Qwen embedding head, stop before consuming EOS",
+  "checkpoint_sha256": {
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+    "config.json": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+    "model.safetensors": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+  },
+  "backend": "MLX Metal, fused causal attention, unquantized BF16",
+  "device": "Apple M3 Max",
+  "macos": "27.2.1",
+  "python": "3.12.10",
+  "mlx": "0.32.5",
+  "numpy": "2.5.5",
+  "eos_token_id": 151645,
+  "vocab_size": 151936,
+  "short_uncached_check": {
+    "prompt_length": 29,
+    "argmax_ids": [
+      871,
+      1359,
+      14927,
+      92899,
+      871,
+      785,
+      50259,
+      3556
+    ]
+  },
+  "prompts": [
+    {
+      "id": "pg19-test-3608-32768",
+      "cohort": "original",
+      "workload": "pg19",
+      "split": "evaluation",
+      "source_length": 32768,
+      "source_token_ids_sha256_le_u32": "1dcaf33436d1a0acd2265606aaee1bcaf285a3d56f57fc402113bebe46312cb1",
+      "length": 32744,
+      "prefill_length": 32736,
+      "prefill_sha256_le_u32": "d5ae094334eda0b3d068ec0e1ed337bd885eac190fbd71c071149b3fb043d5bf",
+      "generated_ids": [
+        264,
+        2632,
+        5021,
+        11,
+        1221,
+        566,
+        6519,
+        323
+      ],
+      "terminal_token_id": null,
+      "query_positions": [
+        32736,
+        32737,
+        32739,
+        32743
+      ],
+      "queries": [
+        {
+          "generated_token_offset": 0,
+          "position": 32736,
+          "token_id": 264,
+          "prefix_sha256_le_u32_through_local_token": "5d27944211714ec1954361cd6f2067abe07f5330bedb6bee465f52e57e1df77b"
+        },
+        {
+          "generated_token_offset": 1,
+          "position": 32737,
+          "token_id": 2632,
+          "prefix_sha256_le_u32_through_local_token": "72e99ee6ff6c6742bb9f13b5bd89fd5e1f84db2c7345b115020ac7d84cc65db3"
+        },
+        {
+          "generated_token_offset": 3,
+          "position": 32739,
+          "token_id": 11,
+          "prefix_sha256_le_u32_through_local_token": "163b26f12191e30f8d298b471813303ef5f8f3449d0c8ca0e8d1f4e30a3e8cbe"
+        },
+        {
+          "generated_token_offset": 7,
+          "position": 32743,
+          "token_id": 323,
+          "prefix_sha256_le_u32_through_local_token": "f0074b647686d2e776408d7b9a0f9c25a4c699eee7de5001e3516b45d0ce39c0"
+        }
+      ],
+      "token_file_sha256": "528d56a074fd6c891d1f124af7489a3be0679a3c15f2f5919e19e60f642ebeb6",
+      "layer_file_sha256": {
+        "layer_00.npz": "3b46a94a5a738969655af2640f19c99e7963a64c8afb15f43184a8eed6a4ee0a",
+        "layer_13.npz": "df8df0015fdeb26e6710750d788fc549fb1e8a98a3bb0e920ad6bd681fe7ddf1",
+        "layer_27.npz": "adcf949c5a125edda99158ca2bdddc93e10fa6fbd618cafdd49d84e983977720"
+      },
+      "layers_sha256": "3429501537fcb74114395a45bbf83c2970eae6b45b7a7d23cc92619ccaf9ea07",
+      "elapsed_seconds": 18.41073366702767,
+      "mlx_peak_active_bytes": 9155406856
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-05-32768",
+      "cohort": "original",
+      "workload": "ruler",
+      "split": "evaluation",
+      "source_length": 32025,
+      "source_token_ids_sha256_le_u32": "8c9fb0f2af85ed86b34541c6b705eae83301ff1af76122cc3da24e6a2b4699fd",
+      "length": 32033,
+      "prefill_length": 32025,
+      "prefill_sha256_le_u32": "8c9fb0f2af85ed86b34541c6b705eae83301ff1af76122cc3da24e6a2b4699fd",
+      "generated_ids": [
+        220,
+        24,
+        15,
+        24,
+        22,
+        22,
+        17,
+        17
+      ],
+      "terminal_token_id": null,
+      "query_positions": [
+        32025,
+        32026,
+        32028,
+        32032
+      ],
+      "queries": [
+        {
+          "generated_token_offset": 0,
+          "position": 32025,
+          "token_id": 220,
+          "prefix_sha256_le_u32_through_local_token": "963d469f2498aec8a4f44786aa4e26ce94610978e548156d168bd070b94e57b9"
+        },
+        {
+          "generated_token_offset": 1,
+          "position": 32026,
+          "token_id": 24,
+          "prefix_sha256_le_u32_through_local_token": "19fe4a34803caf3570dd5cbb4def980f2e786c0e0256cda02ac32a2a60e44b5c"
+        },
+        {
+          "generated_token_offset": 3,
+          "position": 32028,
+          "token_id": 24,
+          "prefix_sha256_le_u32_through_local_token": "3b7b70a3e20def6e5d388b66cd2e94cce690d4e6fc5aaf6159015c8cdbf8103e"
+        },
+        {
+          "generated_token_offset": 7,
+          "position": 32032,
+          "token_id": 17,
+          "prefix_sha256_le_u32_through_local_token": "81a1513104feb4e1f9e2677e3cebc1690a4c70126d0fd7d3b48bfaf5893b22eb"
+        }
+      ],
+      "token_file_sha256": "31aa79f4dba8881a3c6fb1bceeaa1f7aa6db5c841ac929460f953473ef812719",
+      "layer_file_sha256": {
+        "layer_00.npz": "e8967035b9ec169b5b4f10b73564e2a11ea0cf046005c43e317bbb978b592b8d",
+        "layer_13.npz": "c4eb284604d0d8fcba37acbd62fbee201e2439b8adf8548c99409a45d6d3d77b",
+        "layer_27.npz": "247d6e10ce5203213e44eb3c308266b2b5e607004bb3ffd38444ac1255919cc8"
+      },
+      "layers_sha256": "e5d889742e794466b7867d796bfe2a2a60e41de222d04d97551978d30f388100",
+      "elapsed_seconds": 18.36177008395316,
+      "mlx_peak_active_bytes": 9023908872
+    },
+    {
+      "id": "pg19-test-5956-32768",
+      "cohort": "follow-up",
+      "workload": "pg19",
+      "split": "evaluation",
+      "source_length": 32768,
+      "source_token_ids_sha256_le_u32": "dd2c9c54f234b11314cf93fd58c2646f95a62bc1af2f28feda5a3d15eb61edaa",
+      "length": 32744,
+      "prefill_length": 32736,
+      "prefill_sha256_le_u32": "21b657d8526f352e98322045ddb81a730573a9534962b32e8b8c4d7dee12b2c9",
+      "generated_ids": [
+        1221,
+        1340,
+        1053,
+        11,
+        330,
+        40,
+        3381,
+        319
+      ],
+      "terminal_token_id": null,
+      "query_positions": [
+        32736,
+        32737,
+        32739,
+        32743
+      ],
+      "queries": [
+        {
+          "generated_token_offset": 0,
+          "position": 32736,
+          "token_id": 1221,
+          "prefix_sha256_le_u32_through_local_token": "94f7a5341a69cad1c9281e3fb0192e7bf11cc93003c2111d28ba7fd630d66bdb"
+        },
+        {
+          "generated_token_offset": 1,
+          "position": 32737,
+          "token_id": 1340,
+          "prefix_sha256_le_u32_through_local_token": "022cb4b93911772665784c67b5ce718481195c57727eab7643fbf0ca2f51977f"
+        },
+        {
+          "generated_token_offset": 3,
+          "position": 32739,
+          "token_id": 11,
+          "prefix_sha256_le_u32_through_local_token": "187cae547f27451cd5a129e9d101e11adde298bd6b18b2c50e29af3c76515c39"
+        },
+        {
+          "generated_token_offset": 7,
+          "position": 32743,
+          "token_id": 319,
+          "prefix_sha256_le_u32_through_local_token": "905ddd4db6ef95a469233e350489e89b758a86169a2389ea0f4dd7a165b8e46f"
+        }
+      ],
+      "token_file_sha256": "f100ca4425e2e4e6bb6685e26a4fb0196ade8933c1008f1b8f3be0fe63592796",
+      "layer_file_sha256": {
+        "layer_00.npz": "abf2ce927995c9a779a7b987fb5678ef52f5c5c66834338ce7f2eff65b37ce2e",
+        "layer_13.npz": "f89ea2f440086a7fedbecb0211eca06d0623a696f05d3f73798e6b1a91bd1578",
+        "layer_27.npz": "36ce6fea64a73512143e8418d6ea6ffdb118eed727bf15b5d9ec7536093a0658"
+      },
+      "layers_sha256": "7de2d0872b162999a058e9254b84c1740138d53ea79387573669d3bfb440af45",
+      "elapsed_seconds": 19.928050709015224,
+      "mlx_peak_active_bytes": 9155406856
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-13-32768",
+      "cohort": "follow-up",
+      "workload": "ruler",
+      "split": "evaluation",
+      "source_length": 32032,
+      "source_token_ids_sha256_le_u32": "8cf944e63dc3d5f6fb9deb05c0c2ae85385dcae26b8ce3df9c149e60c34c2448",
+      "length": 32040,
+      "prefill_length": 32032,
+      "prefill_sha256_le_u32": "8cf944e63dc3d5f6fb9deb05c0c2ae85385dcae26b8ce3df9c149e60c34c2448",
+      "generated_ids": [
+        220,
+        20,
+        24,
+        24,
+        22,
+        16,
+        17,
+        21
+      ],
+      "terminal_token_id": null,
+      "query_positions": [
+        32032,
+        32033,
+        32035,
+        32039
+      ],
+      "queries": [
+        {
+          "generated_token_offset": 0,
+          "position": 32032,
+          "token_id": 220,
+          "prefix_sha256_le_u32_through_local_token": "3b1c596c6dfbe55c180c0be05482e3e92941868be6e07a1091df66ca27c1aaa1"
+        },
+        {
+          "generated_token_offset": 1,
+          "position": 32033,
+          "token_id": 20,
+          "prefix_sha256_le_u32_through_local_token": "d8b04fbdc254293a83e53c53bea7ab2da217b63f2e0649189b411bf71a2864e4"
+        },
+        {
+          "generated_token_offset": 3,
+          "position": 32035,
+          "token_id": 24,
+          "prefix_sha256_le_u32_through_local_token": "05b0514e51898090f74ad3fc387a83fb868b86073addd67109d48d0a9ff29b3f"
+        },
+        {
+          "generated_token_offset": 7,
+          "position": 32039,
+          "token_id": 21,
+          "prefix_sha256_le_u32_through_local_token": "01fcfc46cbebbbb9459732c39f7e42b6c18c4c121722feff974aeb0d6997ee23"
+        }
+      ],
+      "token_file_sha256": "446b9a9735ec810d31f0b720e522e0c46d9622ffd08de5ef8b58d66c8b927fc5",
+      "layer_file_sha256": {
+        "layer_00.npz": "acf5ba3d9e8137b196ef287897bab02e79e21458bf4273acadee2f8f28969fce",
+        "layer_13.npz": "126ec895e2a2e370d726b34488d301c30def7381e02eb0aaf4ea7a85c679a4ba",
+        "layer_27.npz": "a1466b040b98742498cdc977fc2768f4819274f081c4c6b7ecd2f8fc2186581d"
+      },
+      "layers_sha256": "74f161a8b190919cfb8b5dd4791ed33a97d751bc10aae4e20c8897144dc7d0d3",
+      "elapsed_seconds": 19.678778500005137,
+      "mlx_peak_active_bytes": 8992123912
+    }
+  ]
+}
