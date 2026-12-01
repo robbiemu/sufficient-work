@@ -1,0 +1,79 @@
+{
+  "denominator": "historical BF16 K/V backing reads, 512 bytes per token",
+  "groups": 7168,
+  "budgets": {
+    "44": {
+      "missed": 962,
+      "feasible_at_all_short_floor": 0,
+      "above_page_floor": 962,
+      "above_floor_median_shortfall_per_sealed_row": 13.347191220238095,
+      "raw_page_reductions_needed": {},
+      "fixed_decision_79_under_budget": 7167,
+      "fixed_decision_100_under_budget": 0,
+      "misses_projected_to_fit_79": 962,
+      "misses_projected_to_fit_100": 0,
+      "misses_79_median_headroom_per_historical_row": 12.975189916746334,
+      "misses_79_min_headroom_per_historical_row": 1.00982666015625
+    },
+    "46": {
+      "missed": 473,
+      "feasible_at_all_short_floor": 14,
+      "above_page_floor": 459,
+      "above_floor_median_shortfall_per_sealed_row": 3.3524169921875,
+      "raw_page_reductions_needed": {
+        "1": 3,
+        "4": 1,
+        "5": 2,
+        "6": 2,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "12": 1,
+        "18": 1,
+        "21": 1
+      },
+      "fixed_decision_79_under_budget": 7168,
+      "fixed_decision_100_under_budget": 6644,
+      "misses_projected_to_fit_79": 473,
+      "misses_projected_to_fit_100": 264,
+      "misses_79_median_headroom_per_historical_row": 21.651022276472382,
+      "misses_79_min_headroom_per_historical_row": 11.24981689453125
+    },
+    "48": {
+      "missed": 35,
+      "feasible_at_all_short_floor": 35,
+      "above_page_floor": 0,
+      "above_floor_median_shortfall_per_sealed_row": null,
+      "raw_page_reductions_needed": {
+        "1": 9,
+        "2": 6,
+        "3": 3,
+        "4": 2,
+        "5": 1,
+        "6": 3,
+        "7": 3,
+        "8": 1,
+        "9": 1,
+        "10": 2,
+        "11": 1,
+        "12": 1,
+        "14": 2
+      },
+      "fixed_decision_79_under_budget": 7168,
+      "fixed_decision_100_under_budget": 7167,
+      "misses_projected_to_fit_79": 35,
+      "misses_projected_to_fit_100": 35,
+      "misses_79_median_headroom_per_historical_row": 25.390309391590897,
+      "misses_79_min_headroom_per_historical_row": 22.083246872139153
+    }
+  },
+  "ledger_sha256": "7fefc29329f39da116a0aa15327e49673330ab3ff5ca79ff1f5dd25205759b3c",
+  "inputs": {
+    "kv_decoder_lattice_finite_groups_16k.csv.gz": "b5f0ae6d755d76e929f89b1d4939f8674af4c074b933c7fc94e717dafd02fb2c",
+    "kv_decoder_coverage_groups_16k.csv.gz": "f5673e7981e333848a7cb5670b99e73105fa03c33942629317f861b4bdfa6b7f",
+    "kv_decoder_page_value_residuals_groups_16k.jsonl.gz": "83adffc38b1a6f0bb57846452c14d7b658ecaeb5b85e357e2832867417725ef4",
+    "kv_decoder_rank_value_composition_groups_16k.csv.gz": "8fa5cec86bd95f3904145d5cbd4451382b9cc9c753df9f8c44e4e20dc5fd8e22",
+    "kv_decoder_query_lattice_groups_16k.csv.gz": "cd1e5604293eff92132ad7737d8442653cfde2f0db305aa66cfda0a0d9d7fd55",
+    "kv_decoder_query_lattice_refinement_groups_16k.csv.gz": "156d8a729ee2f1829899454b773446491a0b86cbaeb94a4d36959fb9e1995165"
+  }
+}

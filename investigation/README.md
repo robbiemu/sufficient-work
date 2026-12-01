@@ -9,6 +9,8 @@
     - [K1 · When can cache summaries certify fewer reads?](1d48e13f-6d1f-4412-97b6-c9caf50d4070.md) · Open
       - [K1a · How many raw page reads can association metadata save?](2f86ab1f-4fe5-4a17-a2ca-7eb7e9899b1a.md) · Open
       - [K1b · When do mixed moments pay for their reads?](f0247384-8ea4-4c67-8838-c8d20451306c.md) · Open
+        - [K1b2 · Can bounded page lookahead retain the savings of global page selection?](b7586bd9-adb8-49fa-8a8b-1e2288f169b1.md) · Open
+        - [K1b1 · Which shared value-page selections fit the remaining 48% read budget?](dc564b62-7a89-406d-ba42-b9a8fa821d73.md) · Open
     - [K2 · How many raw KV reads are necessary without metadata?](265b8204-fb91-4604-9d94-8c483145970e.md) · Open
       - [K2a · How early can a safe sampler stop on a flat cache?](5b015514-8f1a-47da-b4d2-267a80b4a701.md) · Open
       - [K2b · What is the key and value read tradeoff?](68eda7bf-19a5-4766-892f-561aac875c07.md) · Open
@@ -16,10 +18,14 @@
     - [K3 · Can we certify the attention mass of unopened index regions?](4a3f1fea-5093-48ff-9bec-50b9d2affce3.md) · Open
     - [K4 · What read budgets suffice on decoder traces?](655f7c95-d8c8-4345-ba06-c03bf711e926.md) · Open
       - [K4a · Can certified key retrieval read fewer bytes than a full key scan?](7461a2a8-ef42-45f8-835d-0510f1ce557c.md) · Open
+        - [K4a2 · Can mixed-radix BF16 key ranks close 46% backing-read gaps?](84f5b5fd-08c2-4309-a81d-15ac965df9a1.md) · Open
+        - [K4a1 · Can selective key refinement retain the savings of certified lattice values?](f550fc5f-0ca7-40db-8cc3-f02ddb02107f.md) · Open
       - [K4b · When does packing preserve selective read savings?](93448af4-8554-4638-9990-e8fc20e06f10.md) · Open
       - [K4c · Do value summaries save bytes at a certified tolerance?](a38c6a72-33c6-4328-a737-1945c2c6a49d.md) · Open
         - [K4c1 · Can vector page certificates exploit cancellation?](51989f3b-366b-45fd-876b-9afb579867e7.md) · Open
       - [K4d · Do exact key scans with certified value reads cut decode traffic?](a80c8950-568f-4503-9c30-443017642a57.md) · Open
+        - [K4d1 · Does four-candidate E8 encoding save certified value-page reads?](42d9af46-702d-4957-a1dc-a7d807b44415.md) · Open
+        - [K4d2 · When can a different lattice basis speed the certified value codec?](729285c2-9c37-4383-9298-8cc3f481be4c.md) · Open
       - [K4e · Which selectors meet a group tolerance at fixed budgets?](c7a638d4-3632-4f34-9ce2-5c767287fdf5.md) · Open
   - [C · Deterministic sketches for quantization calibration](6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) · Exploratory · Open
     - [C1 · When does Frequent Directions pay for calibration?](08066a75-d0df-4c1e-bcc3-255b45902e0a.md) · Open
