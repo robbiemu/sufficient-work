@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\GL}{\operatorname{GL}}
+\title{Sharp finite-rate error for fixed-grid quantization of scalar contractions}
+\author{}
+\date{Working draft}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We characterize the smallest squared deterministic round-to-nearest error of a scalar contraction over all invertible changes of basis on its contracted index. For arbitrary fixed finite coefficient codebooks containing zero, the optimum is the squared distance to the sumset of attainable coefficient products. We prove that the distance bound is attained even at ties and under saturation. On signed uniform grids the largest in-range output gap is independent of the contraction length. The formula extends to factors with fixed signed copies. A separate exact formula for positive diagonal gauges on ternary grids gives two factorizations with the same product, codebooks, and unsigned data whose optimized errors have an unbounded ratio.
+\end{abstract}
+
+\section{Setting}
+
+Sao et al.\ ask which instance data determine sharp finite-rate lower bounds for contraction quantization when effects such as overload and correlated errors are present \cite[Open Problem 4]{sao}. We study one deterministic setting of that question. Fix codebooks for the two factors and choose a common change of basis in the contracted space before entrywise rounding. Products and sums of code points use exact arithmetic. Values beyond the endpoint code points round to an endpoint. An optimal basis in this model may depend on the two full-precision factors. Any cost to find, store, or apply that basis is outside the distortion objective.
+
+For two fixed vectors \(a,b\in\mathbb R^K\) with \(K\ge 1\), put \(c=a^\top b\). Let \(\mathcal A,\mathcal B\subset\mathbb R\) be finite codebooks, each containing zero and a nonzero element. For each entry, \(Q_{\mathcal A}\) and \(Q_{\mathcal B}\) choose a nearest code point. Either nearest point at a tie is allowed. Define
+\[
+ \mathcal S_K =
+ \left\{\sum_{i=1}^K \alpha_i\beta_i:
+ \alpha_i\in\mathcal A,\ \beta_i\in\mathcal B\right\}.
+\]
+An invertible \(T\) changes the factors to \(a^\top T\) and \(T^{-1}b\) and preserves the exact scalar \(c\).
+
+\section{Exact optimized distortion}
+
+\begin{theorem}\label{thm:sumset}
+For every input pair and each choice of nearest-point tie rules,
+\[
+ \min_{T\in\GL(K,\mathbb R)}
+ \left|Q_{\mathcal A}(a^\top T)Q_{\mathcal B}(T^{-1}b)-c\right|^2
+   =\dist(c,\mathcal S_K)^2 .
+\]
+\end{theorem}
+
+\begin{proof}
+Every quantized product belongs to \(\mathcal S_K\), which gives the lower bound. For \(c\ne0\), all real pairs \(x,y\) with \(x^\top y=c\) are accessible. Map \(y\) to \(b\) and map \(\ker(x^\top)\) isomorphically to \(\ker(a^\top)\). Both pairs give direct-sum decompositions because \(c\ne0\). The resulting map \(T\) is invertible and satisfies \(a^\top T=x^\top\) and \(T^{-1}b=y\).
+
+Take a nearest \(z=\sum_i\alpha_i\beta_i\) in \(\mathcal S_K\). We may pick a representation with \(\beta_k\ne0\) for some \(k\). If every \(\beta_i=0\), then \(z=0\), and we can replace one pair by \((0,\beta_k)\) with \(\beta_k\ne0\). Set \(y_i=\beta_i\) for all \(i\) and \(x_i=\alpha_i\) for \(i\ne k\). Take
+\[
+ s=\sum_{i\ne k}\alpha_i\beta_i,\qquad x_k=\frac{c-s}{\beta_k}.
+\]
+Then \(x^\top y=c\). Rounding fixes every code center and gives
+\[
+ \bigl|s+\beta_k Q_{\mathcal A}(x_k)-c\bigr|
+ =|\beta_k|\bigl|Q_{\mathcal A}(x_k)-x_k\bigr|
+ \le|\beta_k||\alpha_k-x_k|=|z-c|.
+\]
+The lower bound forces equality. The nearest-point inequality holds in outer cells and at every tie.
+
+For \(c=0\) take \(T=tI\) with \(t>0\) small enough that every entry of \(ta\) lies in the interior of the zero cell. The quantized product is then zero.
+\end{proof}
+
+\begin{corollary}[Signed uniform grids]\label{cor:uniform}
+Suppose \(\mathcal A=\delta_A\{-L_A,\ldots,L_A\}\) and
+\(\mathcal B=\delta_B\{-L_B,\ldots,L_B\}\), with positive steps and integer \(L_A,L_B\ge1\). Write \(h=\delta_A\delta_B\), \(L=\min(L_A,L_B)\), and \(M=L_A L_B\).
+The largest consecutive gap in \(\mathcal S_K\) is \(hL\). The worst optimized squared error for \(|c|\le hKM\) is \((hL/2)^2\). For \(|c|>hKM\), the optimized squared error is \((|c|-hKM)^2\).
+These ranges refer to the scalar output. Individual transformed factors may overload.
+\end{corollary}
+
+\begin{proof}
+Without loss of generality let \(L=L_B\). Hold every right code index at \(L\). Sums of \(K\) left code indices cover all integers from \(-KL_A\) to \(KL_A\). Thus every multiple of \(hL\) in the full output range belongs to the sumset. The two largest single products are \(hM\) and \(h(M-L)\). Indeed, for a positive product smaller than the maximum, at least one factor index has magnitude at least one below its maximum. Such a decrease costs at least \(hL\), and that cost is achieved by decreasing the left code index by one. When both maxima are one, the second largest product is zero and the same formula applies. The two largest sums are \(hKM\) and \(h(KM-L)\). Their midpoint attains the claimed in-range error, and the extreme sums determine the error beyond the range.
+\end{proof}
+
+\begin{corollary}[Signed copies]\label{cor:copies}
+Suppose \(A=ua^\top\) and \(B=bv^\top\), with \(u\in\{-1,0,1\}^m\) and \(v\in\{-1,0,1\}^n\). For symmetric codebooks and odd quantizers, the smallest squared Frobenius error over the same inner gauge is
+\[
+ \min_T\|Q_{\mathcal A}(AT)Q_{\mathcal B}(T^{-1}B)-AB\|_F^2
+ =\|u\|_2^2\|v\|_2^2\,\dist(c,\mathcal S_K)^2 .
+\]
+\end{corollary}
+
+\begin{proof}
+Odd quantization preserves the signed-copy structure for each \(T\). The product error is a scalar times \(uv^\top\). Theorem~\ref{thm:sumset} determines the optimal scalar error. For general real \(u,v\), the same statement holds if each nonzero row \(i\) and column \(j\) uses its codebook scaled by \(|u_i|\) and \(|v_j|\), respectively, with scale-compatible odd tie rules. Zero rows and columns are quantized to zero.
+\end{proof}
+
+\section{Diagonal gauges and coordinate association}
+
+The unrestricted gauge in Theorem~\ref{thm:sumset} can rearrange the real contributions to \(c\). A positive diagonal gauge preserves each signed contribution \(p_i=a_i b_i\). On ternary grids those contributions exactly determine the restricted optimum through two counts.
+
+\begin{proposition}[Unit ternary grid]\label{prop:diagonal}
+Use \(\{-1,0,1\}\) on both sides with ties at magnitude \(1/2\) rounded to zero. Let \(N_+=\#\{i:p_i>1/4\}\) and \(N_-=\#\{i:p_i<-1/4\}\). Over all positive diagonal gauges the exact set of rounded outputs is
+\[
+ \{-N_-,-N_-+1,\ldots,N_+\}.
+\]
+The best squared error is the squared distance to that set.
+\end{proposition}
+
+\begin{proof}
+With scaling \(t_i>0\) the product of the transformed magnitudes is \(|p_i|\). Both round to a nonzero value exactly when both exceed \(1/2\), which is feasible exactly when \(|p_i|>1/4\). In that case one can set both magnitudes to \(\sqrt{|p_i|}\). The resulting nonzero contribution has the sign of \(p_i\). Every coordinate can contribute zero by scaling one magnitude into the zero cell or by retaining a zero factor. The scalings are independent across coordinates, so sums of the selectable signed ones give exactly the claimed interval.
+\end{proof}
+
+For a matched pair, take \(A=(1,\ldots,1)\) with nine coordinates. For \(0\le\varepsilon<1/2\), let \(d=(1-\varepsilon)/4\) and set
+\[
+ v_\pm=(1,d,d,d,d,\ \pm3/8,\ \mp1/8,\ \mp1/8,\ \mp1/8)^\top,
+ \qquad B_\pm=[v_\pm,-v_\pm].
+\]
+The two products are both \((2-\varepsilon)[1,-1]\). The factors have the same entrywise magnitudes, singular values, signed distributions within each row of \(B_\pm\), right-factor column Grams, and initial absmax ranges. In the plus case \((N_+,N_-)=(2,0)\). In the minus case \((N_+,N_-)=(1,1)\). The nearest first-column codes are \(2\) and \(1\), respectively, and the second columns give their negatives. The optimized squared errors are \(2\varepsilon^2\) and \(2(1-\varepsilon)^2\), so the ratio is unbounded as \(\varepsilon\) decreases to zero.
+
+The same two optima hold when the unit absmax range has to stay fixed under the gauge. In the plus case choose \(t_6=3/5\) with every other scaling equal to one. This makes both transformed magnitudes at index six exceed \(1/2\), and the first coordinate of each factor retains magnitude one. In the minus case the identity attains its optimum. Both optimizing gauges keep every coefficient in range, so recomputing the grids on these range-preserving gauges gives the same separation.
+
+\paragraph{Matched absmax factors with more levels.}
+For any integer \(L\ge1\) there is also a separation at the supplied factorization. Take \(0\le\varepsilon<1/2\), \(u=1/2+1/(10L)\), and
+\[
+\begin{aligned}
+ A&=(L-2/5,L,(1+\varepsilon)/3,(1+\varepsilon)/3,
+                         (1+\varepsilon)/3),\\
+ v_\pm&=(\pm u,\mp(1-2/(5L))u,L,L,L)^\top,\qquad
+ B_\pm=[v_\pm,-v_\pm].
+\end{aligned}
+\]
+The compensated first two terms cancel, so both products equal \(L(1+\varepsilon)[1,-1]\). Every factor row or column being quantized has absmax \(L\), giving a unit step on \(2L+1\) levels. All original coefficients are in range. The magnitude of the second entry of \(v_\pm\) is \(1/2-1/(10L)-1/(25L^2)\). This is strictly between zero and \(1/2\). Thus the rounded row is \((L,L,0,0,0)\) and the rounded first column is \((\pm1,0,L,L,L)^\top\). The squared errors are \(2L^2\varepsilon^2\) and \(2L^2(2+\varepsilon)^2\). The pair shares the exact product, factor magnitudes, singular values, right-factor column Gram, and signed distributions within each row of \(B_\pm\). These are the errors before any gauge optimization.
+
+\section{Exact replay}
+
+An accompanying rational-arithmetic replay checks 29,880 targets across 60 uniform and nonuniform grid configurations. It constructs an attaining representative under three tie rules and checks 7,425 output midpoints. It also checks the signed-copy formula and the absmax and ternary examples. Scalar attainment permits any choice of nearest point at a tie. The signed-copy and ternary results use their stated tie rules.
+
+\section{Relation to existing bounds}
+
+Gribonval, Mary, and Ricci\'etti use the alphabet of products of two floating-point numbers to characterize the best approximation of a single scalar by such a product. They also use conditional nearest rounding after fixing a scaled factor \cite[Sections 3--4 and Lemmas 4.1--4.2]{gribonval}. The argument for Theorem~\ref{thm:sumset} shows attainment through an inverse pair of scalings for a single term and through a product-preserving basis for an arbitrary number of terms. The sumset model allows finite saturating grids and absolute error. Enumerating the sumset for arbitrary codebooks can be expensive.
+
+The sharp scalar bound uses jointly chosen transformed representatives and exact additive decoding. The setting of Ordentlich and Polyanskiy charges for encoded messages and includes converses for matrix sources with independent input encoders \cite{ordentlich}. Sao et al.'s high-rate calculation uses transform-dependent channel ranges and a no-overload independent-dither model \cite{sao}. A companion treats overload as a separate bias term under independent subtractive dither \cite[Section 9]{gauge}. Their product-aware deterministic rounding analysis studies coordinated choices between adjacent levels at fixed real factor entries \cite[Sections 2--5]{rounding}. Here the transform changes the real factor entries before coefficientwise nearest rounding.
+
+The unrestricted inner-gauge result freezes the ranges before optimizing and requires a single scalar product or the signed-copy factorization in Corollary~\ref{cor:copies}. With freely recomputed absmax ranges a nonzero scalar product can be concentrated in a single coordinate, where the factors are exactly representable. The diagonal separation remains valid under range-preserving scale recomputation. General matrix products and rate accounting for a chosen gauge remain open in this analysis.
+
+\begin{thebibliography}{9}
+\bibitem{sao}
+P. Sao et al. \emph{A Nuclear-Norm Lower Bound for Dithered Scalar Quantization of Matrix Products}.
+\href{https://arxiv.org/html/2609.05641v1\#S10}{arXiv:2609.05641, Open Problem 4}, 2026.
+
+\bibitem{gauge}
+P. Sao et al. \emph{Contraction-Gauge Preconditioning for Quantized Matrix Multiplication}.
+\href{https://arxiv.org/html/2607.18745v1\#S9}{arXiv:2607.18745, Section 9}, 2026.
+
+\bibitem{rounding}
+P. Sao et al. \emph{Product-Aware Deterministic Rounding for Quantized Matrix Multiplication}.
+\href{https://arxiv.org/html/2609.31641v1}{arXiv:2609.31641}, 2026.
+
+\bibitem{gribonval}
+R. Gribonval, T. Mary, and E. Ricci\'etti.
+\emph{Optimal Quantization of Rank-One Matrices in Floating-Point Arithmetic, with Applications to Butterfly Factorizations}.
+Accepted by SIAM Journal on Scientific Computing, 2026.
+\href{https://tmary.perso.lip6.fr/doc/rank1quant.pdf}{Author manuscript}.
+
+\bibitem{ordentlich}
+O. Ordentlich and Y. Polyanskiy.
+\emph{Optimal Quantization for Matrix Multiplication}.
+\href{https://arxiv.org/html/2410.13780v3}{arXiv:2410.13780}.
+\end{thebibliography}
+\end{document}

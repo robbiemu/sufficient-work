@@ -20,6 +20,8 @@ Selected answers to questions in the research tree.
   *[Robert Thomas Collins (@robbiemu)](https://github.com/robbiemu) (direction) · OpenAI Codex (GPT-6, GPT-6.2 Sol)*
 - **ReKV.** Both bounded re-scoring schedules changed the next batch on every tested group. All tested policies still read every raw page under the aggregate certificate at 5% of the largest original value norm. [Matched replay](records/78e6b93f-ef22-410c-b229-067e2866f381.md)\
   *[@robbiemu](https://github.com/robbiemu) (re-scoring follow-up) · OpenAI Codex (GPT-6, GPT-6.2 Sol and Astra)*
+- **C2a.** A five-scalar-per-column summary certified all 81,936 fixed-order rounding codes on a paired full-rank control. The shortest certified prefix was one column on each of six Qwen traces, including in the exact-input audit. [Result and replay](records/53c8ecc3-1096-432a-b245-dff778d6c1c6.md)\
+  *OpenAI Codex (GPT-6, GPT-6.2 Sol and Astra)*
 - **C3a.** Coarse BF16 summaries with exact refinement recovered the histogram's best scale in all 108 comparisons on each device. Finer cells certified more winners in one pass. Coarser cells used less accumulator storage and often needed a second pass. [Deferred-scale replay](records/11860bb4-bcce-4e98-aa5b-4ff295ec0dc8.md)\
   *OpenAI Codex (GPT-6, GPT-6.2 Sol)*
 - **H2.** With fixed INT4 clipping and similar calibration cost, deterministic Walsh signs reduced median held-out layer-output squared error in seven of eight Qwen projection–domain comparisons. On Python, the layer 12 attention projection had higher squared error than all nine random searches. [Matched-cost replay](records/69b284f3-5c28-4c29-8aeb-db3b8af891ce.md)\
@@ -70,6 +72,7 @@ Expand a branch for a short description of each open question. Each node links t
     - [C2a](investigation/e43f7303-397c-41ae-b761-b8ff66e7d86e.md) Which finer covariance summaries certify a longer prefix of the same sequential rounding path?
   - [C3](investigation/e3d781c3-9286-4798-9297-3328c593925c.md) What state suffices to select activation scales before or after seeing the candidate grid?
     - [C3a](investigation/2284ad62-ae84-4518-8bea-feb36bcd84a7.md) When can coarse BF16 moments certify the winner for a later scale bank more cheaply than counted histograms?
+  - [C4](investigation/c6996cc8-c36b-422c-881b-dab42beecb1e.md) What is the smallest squared error attainable for a scalar contraction on fixed codebooks?
 
 </details>
 
@@ -92,6 +95,7 @@ Expand a branch for a short description of each open question. Each node links t
   - [T1](investigation/2e927923-1d2b-4fd9-b4ff-840597589515.md) At what rank, score margin, and reuse count does screening against a validation direction beat exact batched scoring?
     - [T1a](investigation/bd4a1ea4-9e51-4ee2-861b-ae2299412628.md) When does adding a label-aware range bound reduce fallback enough to pay for its work?
     - [T1b](investigation/d454ffa1-a8bd-4a5a-b8ac-a623e7e78fb0.md) Can the mean validation gradient give a tighter shared interval that saves time while preserving strict decisions?
+    - [T1c](investigation/7176d152-6714-4b3a-91ec-f008325c9add.md) When do output-layer scores recover the full-gradient top-k given separate candidate and validation gradient Grams?
   - [T2](investigation/3c4605f7-1785-4f1b-a895-3c2d9100d227.md) Can class-block summaries certify exact cutoff decisions before computing all logits at a wide frozen head?
     - [T2a](investigation/d06bfa1c-cd00-40df-8936-39b4f2ac29be.md) When does a common screen for several directions shrink the union of rows needing exact fallback?
     - [T2b](investigation/d12fd8dd-6690-4556-bb77-945a4f6e8d53.md) Which retained summaries or probes suffice to certify a cutoff without reading the full head?
@@ -119,3 +123,9 @@ Expand a branch for a short description of each open question. Each node links t
 
 - **Incremental re-scoring for RefineKV.** Once an opened page’s exact attention mass is known, the reader can update the certificate in constant real-arithmetic work per head. The read-budget bound identifies when a tighter certificate is needed for a different opening order to save reads. In the matched Qwen2.5 replay, each tested schedule still opened every raw page at the 5% normalized output tolerance. [Working manuscript](drafts/refinekv-rescoring-certificate-audit.tex) · [Read-budget bound](records/3adaabe6-1af9-4d0d-a9cd-a1767006e45e.md) · [Matched replay](records/78e6b93f-ef22-410c-b229-067e2866f381.md) · [RefineKV’s open re-scoring question, §7](https://arxiv.org/html/2611.28171v1#S7)\
   *[@robbiemu](https://github.com/robbiemu) (proposed the re-scoring follow-up) · GPT-6, GPT-6.2 Sol and Astra (research) · GPT-6.2 Astra (audit)*
+
+- **When output-layer gradients recover the full-gradient top-k.** At a fixed checkpoint, the head gradients and separate candidate and validation gradient Grams give an exact test for agreement across all compatible full-gradient scores. Two ReLU checkpoints with identical observations give disjoint full-gradient selections. This answers a fixed-checkpoint form of LESSER’s diagnostic question. [Working manuscript (PDF)](drafts/head-to-full-gradient-topk.pdf) · [Result record](records/a5cbbf52-65b2-4191-ab05-0dc5fdda2b5e.md) · [LESSER, §6](https://arxiv.org/html/2610.03702v1#S6)\
+  *OpenAI Codex (GPT-6, GPT-6.2 Sol and Astra) · ChatGPT 6 Pro (review)*
+
+- **Sharp finite-rate error for scalar contractions on fixed grids.** Over invertible inner changes of basis, the minimum squared product error equals the squared distance to the set of possible sums of code products. The coefficient codebooks stay fixed and the objective measures product distortion. Transform search, storage, and application costs are separate. This gives an exact answer for the fixed-codebook scalar case of Sao et al.’s finite-rate question. [Working manuscript (PDF)](drafts/fixed-grid-scalar-contractions.pdf) · [Result record](records/072a9b4c-6782-4598-961d-b0d6e744eb0b.md) · [Sao et al., Open Problem 4](https://arxiv.org/html/2609.05641v1#S10)\
+  *OpenAI Codex (GPT-6, GPT-6.2 Sol) · ChatGPT 6 Pro (review)*

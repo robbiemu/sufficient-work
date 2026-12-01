@@ -1,0 +1,216 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{When does output-layer selection recover the full-gradient top-\(k\)?}
+\author{}
+\date{Working draft}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+At a fixed checkpoint, we ask whether ranking training examples by their output-layer gradients gives the same top-\(k\) set as ranking by their full gradients against a mean validation gradient. We give a necessary-and-sufficient certificate for agreement across all body-gradient configurations consistent with separate candidate and validation Gram matrices. The missing quantity is the orientation of the validation body mean relative to the candidate differences across the cutoff. Cross-cohort measurements on a subspace give an exact refinement. We construct two trainable ReLU classifiers with identical observed head gradients, separate full-gradient Grams, and full validation gradients, but opposite full-gradient selections. Their centered population batch alignments exceed \(0.99\) in magnitude and have opposite signs. Fixed-checkpoint replays illustrate the distinction between observed and certifiable agreement.
+\end{abstract}
+
+\section{Fixed-checkpoint question}
+
+LESSER identifies preselection diagnostics for when output-layer gradients recover full-gradient rankings or update directions as a direction for further work \cite[Section 6]{lesser}. We consider a pool of \(N\) candidates at one checkpoint. Each candidate gradient \(g_i=(h_i,b_i)\) and validation gradient \(g'_r=(h'_r,b'_r)\) have a head and a body block. Let \(\bar h\) and \(\bar b\) be the arithmetic means of the validation blocks. The head-only dot score is \(h_i^\top\bar h\). The target dot score is \(h_i^\top\bar h+\gamma b_i^\top\bar b\), with positive relative body weight \(\gamma\). The usual full dot score has \(\gamma=1\).
+
+We observe the named head blocks, the candidate body Gram \(G_{ij}=b_i^\top b_j\), and the validation body Gram \(V_{rs}=(b'_r)^\top b'_s\). If within-cohort full Grams are supplied, subtracting the head Grams gives \(G,V\). The cross-cohort body Gram is unknown. Our guarantee quantifies over all body vectors in the common parameter space consistent with these observations. This gives a sufficient guarantee within any more restrictive class of checkpoints. The converse for this uncertainty model allows all Gram completions, and Section~\ref{sec:witness} supplies a separate network counterexample.
+
+\section{The sharp cutoff certificate}
+
+The following statement includes scores divided by known positive candidate normalizers. Choose \(0<k<N\), let \(S\) be the \(k\)-set returned by the head-based procedure, and fix \(d_i>0\). Use \(d_i=1\) for dot scores. For full cosine with \(\gamma=1\), use \(d_i=\|g_i\|\). The positive mean validation norm is common to all scores and can be omitted. Cosine scores require nonzero candidate gradients and a nonzero mean. The head procedure may use its own normalizers when producing \(S\).
+
+For \(i\in S,j\notin S\), define
+\[
+ a_{ij}=\left(\frac{h_i}{d_i}-\frac{h_j}{d_j}\right)^\top\bar h,\qquad
+ D_{ij}^2=\frac{G_{ii}}{d_i^2}+\frac{G_{jj}}{d_j^2}
+                     -\frac{2G_{ij}}{d_i d_j},\qquad
+ \beta^2=\omega^\top V\omega ,
+\]
+where each component of \(\omega\) is the reciprocal of the validation set size. Then \(D_{ij}=\|b_i/d_i-b_j/d_j\|\) and \(\beta=\|\bar b\|\).
+
+\begin{theorem}\label{thm:robust}
+Suppose the body ambient dimension is at least
+\(\max(\operatorname{rank}G,\operatorname{rank}V)\).
+For each \(i\in S,j\notin S\), the smallest possible full-score gap for \(i\) over \(j\) is
+\[
+ a_{ij}-\gamma\beta D_{ij}.
+\]
+The largest is \(a_{ij}+\gamma\beta D_{ij}\). The set \(S\) is the unique top-\(k\) set in every compatible completion if and only if every lower endpoint is strictly positive.
+\end{theorem}
+
+\begin{proof}
+Fix a Gram realization of each cohort in the common ambient space. Put \(v_{ij}=b_i/d_i-b_j/d_j\). The missing term in the gap is \(\gamma v_{ij}^\top\bar b\), whose absolute value is at most \(\gamma D_{ij}\beta\). If both vectors are nonzero, apply one orthogonal map to every validation body vector, sending \(\bar b\) to either of the two vectors \(\pm\beta v_{ij}/D_{ij}\). This preserves all of \(V\) and attains both endpoints. If either vector is zero, the gap is fixed. Strict positivity for every pair gives a unique set in every completion. If any lower endpoint is nonpositive, a completion attains it for that pair, preventing a strict cutoff. The witnesses can be different completions for different pairs.
+\end{proof}
+
+In body dimension one, the attainable gap may have only its two extreme values. The theorem uses those extrema. With a fixed deterministic tie priority the test replaces strict positivity by nonnegativity for each pair where \(i\) wins the tie against \(j\). Ties between two items on the same side of the cutoff are immaterial. A weaker certificate uses upper bounds \(u_i\ge\|b_i\|\), so that \(D_{ij}\le u_i/d_i+u_j/d_j\). This version requires only the validation mean norm and row-norm bounds.
+
+\begin{corollary}[Cross-cohort subspace information]\label{cor:subspace}
+Fix a subspace \(U\) in a realization of the candidate Gram. Suppose the observed data give \(w=P_U\bar b\) and determine the candidate projections onto \(U\) in the same coordinates. Let \(P_{U^\perp}=I-P_U\). The exact endpoints conditional on these observations are
+\[
+ a_{ij}+\gamma v_{ij}^\top w
+ \ \pm\ \gamma\sqrt{\beta^2-\|w\|^2}\,\|P_{U^\perp}v_{ij}\|.
+\]
+The same criterion uses their lower endpoints. The endpoints remain sharp if \(P_U b'_r\) is supplied for every validation example.
+\end{corollary}
+
+\begin{proof}
+Split the bilinear term into its known projection and its orthogonal complement. Rotate every validation body vector by the same orthogonal map that fixes \(U\) pointwise. Its residual mean can realize the two orientations parallel and antiparallel to \(P_{U^\perp}v_{ij}\). A zero residual mean or difference gives coincident endpoints, including when \(U\) is the whole space.
+\end{proof}
+
+For example, take \(U\) to be the span of an independent set of candidate body gradients \(b_p\) indexed by \(J\). Measuring \(t_p=b_p^\top\bar b\) gives the coefficients \(G_{JJ}^{-1}t\) of \(w\) in that basis. For an across-cutoff pair put \(z=G_{Ji}/d_i-G_{Jj}/d_j\). Then the known correction is \(z^\top G_{JJ}^{-1}t\), the squared residual candidate difference is \(D_{ij}^2-z^\top G_{JJ}^{-1}z\), and the squared residual mean is \(\beta^2-t^\top G_{JJ}^{-1}t\). Thus the refinement uses Gram entries and those cross measurements. Its guarantees depend on which subspace is measured. If the full mean parameter gradient is already available, the dot scores themselves can be computed through a Jacobian-vector product of the vector of candidate losses in that direction. Full cosine additionally requires the candidate norms.
+
+\section{Two indistinguishable observed gradient panels}\label{sec:witness}
+
+\begin{proposition}\label{prop:network}
+For every \(k\ge1\), there are two settings of a shared architecture and the same \(2k+2\) labeled inputs for which both head dot and head cosine select the same \(k\) candidates. Full dot and full cosine select that set in one setting and its disjoint complement in the other. Both settings have the same named output features, logits, head gradients, and full validation gradients. The separate full-gradient Gram matrices also agree, as do the input Jacobians and parameter-Jacobian norms of the scalar feature and logits on the panel, and the singular values of the weight matrices.
+\end{proposition}
+
+\paragraph{Architecture and inputs.}
+Write \(L=\log 2\) and let \(z(x)=\operatorname{ReLU}(Bx)\), \(h(x)=Az(x)\), and \(\ell(x)=-\log\operatorname{softmax}(Wh(x)+c)_0\).
+Every coordinate of \(B,A,W,c\) is a separate trainable parameter. At both checkpoints \(A=(a,a)\) with \(a=1/8\), \(W=(-L/2,L/2)^\top\), and \(c=(7L/2,-7L/2)^\top\).
+In dimension \(2k+3\), take \(x_i=e_0+e_i\) for \(1\le i\le 2k+2\). All labels are class zero. The first \(k\) candidates are type \(H\), and the next \(k\) are type \(D\). For \(\epsilon\in\{+1,-1\}\), define column zero of \(B\) as \((1,1)^\top\) and column \(i\) as \((s_i-1+q_i,s_i-1-q_i)^\top\), with
+\[
+\begin{array}{c|rrrr}
+\text{type} & H & D & V_1 & V_2\\
+\hline
+h_i & 4 & 3 & 5 & 6\\
+s_i & 16 & 12 & 20 & 24\\
+q_i & 33\epsilon/4 & -45\epsilon/4 & 35/2 & 21\\
+p_i & 1/9 & 1/17 & 1/5 & 1/3
+\end{array}
+\]
+Both preactivations are at least \(3/4\), so \(z(x_i)=(s_i+q_i,s_i-q_i)^\top\). The feature equals \(h_i=2as_i\). The wrong-class probability is \(p_i=1/(1+2^{7-h_i})\), so all examples are correctly classified.
+
+\paragraph{Matched observations.}
+The head gradient is \(p_i(-h_i,h_i,-1,1)\). The two body gradients are \(Lp_i z_i^\top\) and \(Lp_i A^\top x_i^\top\). Thus
+\[
+ g_i^\top g_j=2p_i p_j \bigl[h_i h_j+1+
+        L^2(s_i s_j+q_i q_j+a^2 x_i^\top x_j)\bigr].
+\]
+Only the candidates' antisymmetric \(A\)-gradient coordinates change sign. The named validation and head gradients and both within-cohort Grams are therefore invariant. The squared feature-parameter Jacobian norm is \(\|z_i\|^2+\|A\|^2\|x_i\|^2\), so it and the per-example logit parameter-Jacobian Gram agree. The input feature Jacobian \(AB\) depends on column sums of \(B\) and also agrees. The matrix \(BB^\top\) is invariant. Its off-diagonal terms depend only on \(q_i^2\) and the centers \(s_i-1\). The changes to each diagonal entry sum to zero by
+\(\sum_{i\text{ candidate}}(s_i-1)q_i=k(15\cdot33-11\cdot45)\epsilon/4=0\).
+The functions differ off the observed panel. For instance, on \(x_H-x_{V_1}\) the two features are \(21/32\) and \(87/32\).
+
+\paragraph{Opposite rankings.}
+The score \(S_E\) of candidate type \(E\) is the dot product against the validation mean. The table gives its constant coefficient and its coefficient of \(t=L^2\). The squared full norms are written the same way.
+\[
+\begin{array}{c|rrr}
+ & \text{constant} & \epsilon=+1:\ \text{coefficient of }t
+                    & \epsilon=-1:\ \text{coefficient of }t\\
+\hline
+ S_H &188/135 &8359/270 &6323/540\\
+ S_D &143/255 &1553/1020 &3932/255\\
+ \|g_H\|^2 &34/81 &3457/432 &3457/432\\
+ \|g_D\|^2 &20/289 &8659/4624 &8659/4624
+\end{array}
+\]
+The head margin is \(1909/2295\). The full margins are \(1909/2295+(270229/9180)t>0\) and \(1909/2295-(34061/9180)t<0\). The signs follow from \(4/9<t<9/16\), for example by bounding the integral of \(1/x\) on \([1,2]\) by its strict midpoint and trapezoid quadratures.
+
+For cosine, all the dot scores are positive and the validation mean norm is a common positive factor, so compare \(S_E^2/\|g_E\|^2\). Using just the constants, the type \(H\) ratio is \(17672/3825>20449/4500\) for type \(D\). Using the same bounds on \(t\) in the full scores, the \((H,D)\) ratios lie in \((46,89)\times(1,3)\) for \(\epsilon=+1\) and \((8,17)\times(48,95)\) for \(\epsilon=-1\). This proves Proposition~\ref{prop:network}.
+
+The ambiguity can be confined to one body coordinate. If every component orthogonal to the antisymmetric \(A\) direction is revealed, the head-plus-revealed \(H-D\) gap is \(1909/2295+(29521/2295)t\). The remaining term takes the two values \(\pm(1127/68)t\). These attain both residual endpoints of Corollary~\ref{cor:subspace}. A nonzero signed cross measurement in that direction determines it.
+
+\section{Centered population minibatch alignment}
+
+At each checkpoint let \(u_H,u_D\) be the two candidate-group full-gradient means, \(\mu=(u_H+u_D)/2\) the pool mean, and \(d=(u_H-u_D)/2\ne0\). The centered full gradient of the head-selected set is \(d\), and that of the full-selected set is \(\epsilon d\). Their cosine is exactly \(\epsilon\).
+
+For a batch size \(1\le b\le k\), sample independently and uniformly without replacement within each of the two selected sets. The two sampled groups are \(H\) and \(E\), with \(E=H\) when \(\epsilon=+1\) and \(E=D\) otherwise. In a given group, every gradient has the same shared part, and only the \(B\)-block term along its private input coordinate \(e_i\) varies. These private terms are mutually orthogonal, of squared norm \(v_E=2a^2tp_E^2\). The difference between a batch mean and its group mean has squared norm \(v_E(1/b-1/k)\), by orthogonality. It is perpendicular to \(d\) because its coefficients sum to zero within the group. Consequently the population version of LESSER's centered Eq.~(5) is
+\[
+ \frac{\epsilon\|d\|^2}
+ {\sqrt{(\|d\|^2+v_H(1/b-1/k))(\|d\|^2+v_E(1/b-1/k))}} .
+\]
+The numerator follows by independence. The head already gives \(\|d\|^2\ge1745/46818\). Together with \(v_E\le v_H<1/4608\), this implies magnitude above \(0.99\) for every such batch size. This calculation uses equal-weight examples and exact population centering. LESSER uses token-averaged batches and estimates the center from reference samples \cite[Section 5 and Appendix F.2]{lesser}.
+
+\paragraph{Certifying alignment with an ambiguous cutoff.}
+Suppose the full candidate Gram is observed and \(F\) is the full-score top-\(k\) with fixed tie priority. For any \(k\)-set \(A\), let \(d_A=k^{-1}\sum_{i\in A}g_i-\mu\) be its centered full update with pool mean \(\mu\). For the head set \(S\), put \(d=d_S\) and \(e_i=d^\top g_i\). Form a bipartite graph between \(S\) and its complement. Include an edge \((i,j)\) exactly when the score-gap interval allows \(j\) to outrank \(i\), using the specified tie priority. A conservative superset also works. Let \(M\) be the maximum weight of a partial matching with weights \(e_i-e_j\), and \(R\) the corresponding maximum with weights \(\|g_i-g_j\|\). Include the empty matching in both maxima. All quantities are determined from the observations.
+
+The sets \(S\setminus F\) and \(F\setminus S\) have the same size. Every pair across them is present in the graph, since \(j\in F\setminus S\) outranks \(i\in S\setminus F\). Pairing the two sets by any bijection gives a matching. Its \(e_i-e_j\) weight is \(k(\|d\|^2-d^\top d_F)\). The same matching and the triangle inequality bound \(\|d-d_F\|\) by \(R/k\). Hence
+\[
+ d^\top d_F\ge L_S=\|d\|^2-M/k,\qquad
+ \|d_F\|\le\|d\|+R/k.
+\]
+When \(L_S>0\), these imply \(\cos(d,d_F)\ge L_S/[\|d\|(\|d\|+R/k)]\). Different graph edges can require different completions, so the matching bound may be conservative. For independent unbiased minibatches the population numerator is also \(d^\top d_F\), with a different denominator involving expected squared batch norms. In particular \(L_S>0\) certifies its sign.
+
+For a concrete case with \(k=1\), add one candidate \(C\) on a fresh input coordinate \(x_C=e_0+e_C\) in Proposition~\ref{prop:network}. Use \(B_{:C}=(31,31)^\top\) and target class one. Then \(h_C=8\), the correct class has probability \(2/3\), and the full score of \(C\) is \(-368/45-(46081/360)t\) in both settings. Reveal all gradient coordinates except the antisymmetric \(A\) direction. The only possible exchange from \(S=\{H\}\) is \(H\) for \(D\). With the new three-candidate center, the shared Gram gives
+\[
+\begin{array}{c|rr}
+ & \text{constant} & \text{coefficient of }t\\
+\hline
+\|d_{\{H\}}\|^2 &546130/210681 &47173411/1123632\\
+\|d_{\{D\}}\|^2 &315880/210681 &27747691/1123632\\
+d_{\{H\}}^\top d_{\{D\}} &415300/210681 &66739499/2247264
+\end{array}
+\]
+The last row is positive. The centered cosine is \(1\) for one completion and greater than \(0.9\) for the other. For the latter bound, squaring and comparing the two sides leaves a quadratic in \(t\) with three positive coefficients.
+
+\section{Trained checkpoint replay}\label{sec:empirical}
+
+Both tables use unnormalized head and full-gradient dot-product scores.
+We fit three classifiers of widths \(64,48,48,32,10\) on 900 examples from the scikit-learn digits fixture \cite{digits}, reserving 597 candidates and 300 validation examples. Each seed uses four validation panels, consisting of all 300 examples, the first 16, the examples labeled zero, and the examples labeled seven. With \(k\in\{1,5,16,64\}\) this gives 48 cases per body weighting. An explicit per-example autograd score agrees with the independently computed mean-direction Jacobian-vector product. Reflected validation gradients attain the predicted lowest across-cutoff pair margin while preserving their Gram. Spark's CPU and GPU give the same decision counts in FP64.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+\(\gamma\) & Observed agreement & Gram certificate & Exact row norms & Forward norm bound\\
+\midrule
+1       & 12 &  0 &  0 & 0\\
+0.01    & 37 & 12 &  9 & 0\\
+0.001   & 45 & 31 & 30 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The final two columns replace candidate differences by sums of exact row norms or sums of upper bounds, respectively. The forward bounds propagate the output residual norm through weight Frobenius norms and ReLU gates, then multiply by the augmented layer-input norms for weight and bias gradients. The replay uses an exact validation body mean norm for all three certificates. It materializes per-example gradients to measure information sufficiency. The cost of acquiring a candidate Gram remains a separate question.
+
+We also select candidate-gradient pivots by the largest remaining squared norm in pivoted Cholesky of the candidate Gram. For each validation panel we reveal the scalar cross dot for each chosen pivot and apply Corollary~\ref{cor:subspace}. One negative upper endpoint certifies that the head-selected set differs from the full selection. At \(\gamma=1\) the two hardware paths gave the following identical counts.
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+Measured pivots & 0 & 1 & 4 & 16 & 64\\
+\midrule
+Certified same      & 0 & 0 & 0  & 1  & 12\\
+Certified different & 0 & 4 & 11 & 24 & 36\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At 64 measured pivots the certificate classifies all 48 cases in this fixture. The measured quantities are against the validation mean, so each pivot contributes one cross dot per panel. This is an information accounting for the chosen checkpoint family. Acquiring the candidate Gram and pivot geometry is a separate cost.
+
+\section{Scope and related work}
+
+The head/body score decomposition appears in LESSER's matched-checkpoint diagnostic \cite[Appendix F.1]{lesser}. RISE analyzes the omitted contribution of non-readout parameters to a full-gradient inner product \cite{rise}. For-Value gives output-layer data-value equivalence under assumptions on feature dynamics \cite[Theorem 1]{forvalue}. The pair extremum is a rank-one case of orthogonal Procrustes \cite{schoenemann}. We apply it to the cutoff with concrete within-cohort observations and construct two shared-network settings with identical observations and different full scores. The results concern a fixed-checkpoint mean-gradient score. Learned distributional conditions, complete post-training selectors, and the effect of selection over a training trajectory are separate questions.
+
+\begin{thebibliography}{9}
+\bibitem{lesser}
+L.\ D. Zhang, E. Wong, S. Goel, and A. Xue.
+\emph{LESSER: Post-Training Data Selection with Output-Layer Gradients}.
+\href{https://arxiv.org/html/2610.03702v1\#S6}{arXiv:2610.03702}, 2026.
+
+\bibitem{forvalue}
+W. Deng et al.
+\emph{For-Value: Efficient Forward-Only Data Valuation for finetuning LLMs and VLMs}.
+\href{https://arxiv.org/html/2508.10180v3}{arXiv:2508.10180}, 2026.
+
+\bibitem{rise}
+Y. Ran et al.
+\emph{Sketching the Readout of Large Language Models for Scalable Data Attribution and Valuation}.
+\href{https://arxiv.org/abs/2604.16197}{arXiv:2604.16197}, 2026.
+
+\bibitem{schoenemann}
+P.\ H. Sch\"onemann.
+\emph{A generalized solution of the orthogonal Procrustes problem}.
+\href{https://doi.org/10.1007/BF02289451}{Psychometrika 31, 1--10}, 1966.
+
+\bibitem{digits}
+scikit-learn. \emph{Optical recognition of handwritten digits, load\_digits}.
+\href{https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html}{Dataset documentation}.
+\end{thebibliography}
+\end{document}
