@@ -165,6 +165,41 @@ def solve(x, y):
     }
 
 
+def check_between_factor_witness():
+    t = F(7, 16)
+    s = 1 - t
+    x = [[F(49, 95), -F(17, 95)], [1, -1]]
+    y = [[F(23, 16), 1], [1, t]]
+    target = [[s, t], [t, s]]
+    if product(x, y) != target:
+        raise ArithmeticError("Incorrect factorization for the t=7/16 witness")
+
+    # Use the explicit manuscript law, without optimizing within either factor.
+    rounded_x = (
+        ([[1, -1], [1, -1]], F(17, 95)),
+        ([[1, 0], [1, -1]], F(32, 95)),
+        ([[0, 0], [1, -1]], F(46, 95)),
+    )
+    rounded_y = (([[1, 1], [1, 0]], 1 - t), ([[1, 1], [1, 1]], t))
+    for factor, law in ((x, rounded_x), (y, rounded_y)):
+        if sum(mass for _, mass in law) != 1 or any(mass < 0 for _, mass in law):
+            raise ArithmeticError("Incorrect factor probabilities for the t=7/16 witness")
+        for i, row in enumerate(factor):
+            for j, entry in enumerate(row):
+                mean = sum(mass * code[i][j] for code, mass in law)
+                if mean != min(1, max(-1, entry)):
+                    raise ArithmeticError("Incorrect clipped marginals for the t=7/16 witness")
+
+    risk = sum(
+        px * py * loss(target, product(u, v))
+        for u, px in rounded_x
+        for v, py in rounded_y
+    )
+    large_r_risk = 4 * t ** 2 + 2 * (1 - 2 * t) * t / s
+    if risk != F(91, 95) or large_r_risk != F(553, 576) or risk >= large_r_risk:
+        raise ArithmeticError("Unexpected exact loss for the t=7/16 witness")
+
+
 def examples():
     center = [["3/4", "1/4"], ["1/4", "3/4"]]
     identity = [[1, 0], [0, 1]]
@@ -196,6 +231,7 @@ def examples():
         observed = (case["deterministic_nearest"], case["independent"], case["correlated"])
         if observed != tuple(F(s) for s in targets):
             raise ArithmeticError("Unexpected exact losses for " + name)
+    check_between_factor_witness()
     return results
 
 
