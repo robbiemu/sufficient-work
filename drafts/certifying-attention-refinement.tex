@@ -125,6 +125,8 @@ A refinement replaces the changed page's contribution using the
 new key interval or value representation. The global guard rechecks
 the actual output for all heads. A cheap estimate can order candidate
 reads since acceptance uses the updated certificate.
+Appendix~\ref{app:spectral} derives a bound that can tighten the
+key-weight term when the represented values are already available.
 
 \section{How much association can moments retain?}
 
@@ -248,15 +250,15 @@ index control can cross packed and exact mass bounds with packed and
 exact residual bounds while holding the proposed output and page mask
 fixed.
 
-A verified spectral key bound recovered eight out of ten selected
-hard cases with a compact mean representation. One attempted head
-used about 32 MiB of temporary arrays at 16K. The corresponding
-dense Gram computation scales quadratically with head width.
-That tradeoff is relevant to an occasional near-threshold
-certificate. The current device measurements concern a packed
-attention kernel and exclude the host mask preparation and
-directed verification. In the near-32K batch-eight comparison,
-the packed operation took 1.080 ms and dense MLX took 0.923 ms.
+A verified spectral check of the unresolved key weights recovered
+eight of ten remaining 44\% misses in the retrospective portfolio.
+Appendix~\ref{app:spectral} gives the derivation, replay, and reason
+for leaving the check out of the fixed staged reader.
+
+The current device measurements concern a packed attention kernel
+and exclude the host mask preparation and directed verification.
+In the near-32K batch-eight comparison, the packed operation took
+1.080 ms and dense MLX took 0.923 ms.
 
 \section{Mixed-state re-scoring}
 
@@ -403,4 +405,76 @@ Approximation Theory, Math/CS 887 lecture notes, Theorem~42.
 \href{https://pages.cs.wisc.edu/~deboor/887/notes.pdf}{University of Wisconsin--Madison}, 2003.
 
 \end{thebibliography}
+
+\clearpage
+\appendix
+\section{Spectral check for unresolved key weights}
+\label{app:spectral}
+
+\subsection{Bound and verification}
+
+For the proposed output \(x\), put \(d_i=p_i-x\) using the
+visible representative \(p_i\). Let \(\delta_i=w_i-\widetilde w_i\)
+with \(|\delta_i|\le\rho_i\), \(R=\sum_i\rho_i\), and
+\(G=\sum_i\rho_i d_i d_i^\top\). The key-weight numerator error satisfies
+\begin{equation}
+\left\|\sum_i\delta_i d_i\right\|_2
+ \le \sqrt{R\,\lambda_{\max}(G)} .
+\label{eq:spectral-key}
+\end{equation}
+For unit \(u\), Cauchy--Schwarz bounds \(\sum_i\rho_i|u^\top d_i|\)
+by \(\sqrt{R}\sqrt{u^\top G u}\). Taking the supremum over \(u\)
+gives \eqref{eq:spectral-key}. The reader normalizes by a lower
+endpoint for \(ZV_{\max}\), takes the minimum with its existing key
+bound, and adds the numerical and page-value terms. The query-time
+Gram bounds weight uncertainty. The stored \(S_C\) in
+Proposition~\ref{prop:page} bounds centered value residuals at sealing.
+
+For a symmetric binary64 estimate \(\widehat G\) with entry errors
+at most \(\eta\), any shift \(\alpha\) and Cholesky candidate \(L\) give
+\[
+\lambda_{\max}(G)\le
+ \alpha+\|\alpha I-\widehat G-LL^\top\|_\infty+d_v\eta,
+\]
+where \(d_v\) is the value width and \(\|\cdot\|_\infty\) is the
+maximum absolute row sum. Subtracting \(LL^\top\succeq 0\) gives
+the one-sided bound. The replay encloses the residual row sums
+outward and keeps the existing key bound if the enclosure fails.
+The
+\href{https://github.com/robbiemu/sufficient-work/blob/bd1ca111c637983d541c0000ce7943564b55d3fd/records/83db1086-d250-4897-bf5d-25e9c2535a9b.md}{spectral replay record}
+gives the entrywise allowance, numerical domain, fixtures, and commands.
+
+\subsection{Targeted replay and cost}
+
+The 16K replay pairs the compact-mean policy with its spectral
+variant on the ten prior 44\% logical-read misses and four
+preselected controls. With the same layout and batching, the
+variant tries the check once the group bound is at most 0.08 and the
+other error terms leave room on a failing head. It brings eight
+misses within budget and lowers median logical reads from 44.27\%
+to 43.61\% of dense. With a split budget, all ten still exceed 44\%.
+All four controls fit in both comparisons. Every output passed
+an independent directed dense check. Median process CPU inside the
+extra check was 73 ms per query. Total median CPU fell from 1.242 s
+to 1.069 s alongside fewer refinement reads in the compact-mean policy.
+
+For \(n\) visible rows, the full Gram takes \(O(nd_v^2)\) arithmetic
+and its verification \(O(d_v^3)\). At 16K and \(d_v=128\), two
+temporary arrays occupy about 32 MiB per attempted head before
+matrix workspace. Applying \eqref{eq:spectral-key} to the 2,048
+largest triangle charges and bounding the remaining rows separately
+kept the same 44\% decisions on three groups. Mean process CPU per
+attempted head fell from 4.17 ms to 2.37 ms. Selection still scans
+all mass radii and stored value norms. The
+\href{https://github.com/robbiemu/sufficient-work/blob/bd1ca111c637983d541c0000ce7943564b55d3fd/artifacts/kv_decoder_spectral_key_subset_16k.json}{subset replay}
+covers one of the eight recoveries.
+
+\paragraph{Why the fixed staged reader leaves it out.}
+The staged reader prices a bounded cache of packed tiles. The
+spectral replay assumes resident decoded representatives and key
+intervals. A serving comparison must charge those accesses, scratch,
+and verification. Full-panel costs and latency remain open, so the
+recoveries enter the retrospective portfolio and the fixed policy's
+line-read census uses the staged reader alone.
+
 \end{document}
