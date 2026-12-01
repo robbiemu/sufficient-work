@@ -297,6 +297,11 @@ shrinks, so a cached ordering can change even as the bound improves.
 Within one head it suffices to compare \(A_C+(T/Z)B_C\).
 
 \paragraph{A necessary number of opens.}
+RefineKV reports that its box-based Eq.~4 exceeds the trivial
+\(2V_{\max}\) bound on over 99\% of heads in a Llama-3.1-8B
+RULER-128K diagnostic \cite[App.~C.4.1]{refinekv}. We ask how
+far opening clusters can tighten that certificate, even if the
+reader can choose the best opening order.
 For a fixed head, define \(m_C=a_C(b_C-1)\),
 \(\beta_C=B_C/V_{\max}\), and \(g_C=z_C-a_C\).
 After any \(k\) opens, the remaining mass margin is at least \(M_k\),
@@ -351,7 +356,7 @@ traffic are outside that ledger.
 
 Actual error can be small before the aggregate bound passes. At the
 29th of 32 batch checkpoints, the fixed-order 16K p95 certificate
-was 2.0082 and the corresponding p95 measured error was 0.0026.
+was 2.0082. The p95 measured error over the same panel was 0.0026.
 Table~\ref{tab:rescore} reports the maximum normalized head error in
 each group at the three-quarter checkpoint. The one-shot mask at
 threshold 0.01 also has observed error at most 0.05 on 7,085 of the

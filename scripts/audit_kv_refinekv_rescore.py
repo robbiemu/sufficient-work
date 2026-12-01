@@ -78,6 +78,28 @@ def audit():
     if any(v["opened_blocks"] for v in short.values()):
         raise AssertionError("zero logits should accept the representatives")
 
+    # In a 128-wide BF16 head these deviations give cosh(delta) rounded to
+    # one, even though cosh(delta) - 1 is positive.
+    tiny_query = np.zeros((6, 128))
+    tiny_query[:, 0] = 1.
+    tiny_keys = np.zeros((2 * PAGE + 1, 128))
+    tiny_keys[:PAGE, 0] = np.tile([-2.**-26, 2.**-26], PAGE // 2)
+    unit_values = np.zeros_like(tiny_keys)
+    unit_values[:, 0] = 1.
+    _, tiny = fixture(tiny_keys[:PAGE+1], unit_values[:PAGE+1], tiny_query, PAGE)
+    if any(v["opened_blocks"] or v["precision_completion"] for v in tiny.values()):
+        raise AssertionError("tiny deviations with constant values should accept every representative")
+
+    # The zero-value first page has only the mass term, which exceeds both
+    # one-shot thresholds when the second page sets the global value scale.
+    scaled_values = np.zeros_like(tiny_keys)
+    scaled_values[PAGE:2*PAGE, 0] = 2.**58
+    _, threshold = fixture(tiny_keys, scaled_values, tiny_query, 2 * PAGE)
+    for mode, result in threshold.items():
+        expected_opens = int(mode in ("tau01", "tau10"))
+        if result["opened_blocks"] != expected_opens or result["precision_completion"]:
+            raise AssertionError("tiny mass term changed a threshold or certified stop")
+
     # Here exp(800) cannot be held at the shared centroid shift. If a block
     # with such a weight is reached, retain its charged read before retrying.
     nwide = 64
@@ -114,6 +136,7 @@ def audit():
         if item["opened_blocks"] != 1 or item["precision_completion"] or not item["skipped_prefix_checks"]:
             raise AssertionError("offline diagnostic replaced an already certified partial result")
     return {"one_in_32_open": partial, "nonrepresentable_short_block_means": short,
+            "tiny_deviation": tiny, "tiny_deviation_thresholds": threshold,
             "out_of_range_on_expansion": late, "out_of_range_at_initial_scoring": cold,
             "large_common_offset": common, "finite_blocks_overflow_total_mass": mass,
             "finite_blocks_overflow_total_numerator": numerator, "out_of_range_after_partial_stop": diagnostic}

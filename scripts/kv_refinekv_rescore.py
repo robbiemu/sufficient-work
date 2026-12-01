@@ -153,9 +153,12 @@ def make_terms(header, q, suffix_keys, vmax):
     exponent = exponent.astype(np.int32)
     unit = np.ldexp(np.ones_like(delta), -exponent)
     offset = exponent * LN2_LO
-    c = .5 * (np.exp(delta - offset) + np.exp(-delta - offset))
+    positive_exp = np.exp(delta - offset)
+    c = .5 * (positive_exp + np.exp(-delta - offset))
     t = a * c
-    ra = vmax * a * np.maximum(0., c - unit)
+    # Subtracting one from rounded cosh(delta) loses small positive margins.
+    scaled_margin = .5 * positive_exp * np.square(np.expm1(-delta))
+    ra = vmax * a * scaled_margin
     rb = a * header.value_hi * np.tanh(delta / 2.)
     al, ah = weight_interval(score_lo, score_hi, shift)
     al, ah = np.maximum(0., down(al * header.counts)), up(ah * header.counts)

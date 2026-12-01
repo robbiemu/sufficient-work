@@ -9,14 +9,16 @@ from hashlib import sha256
 from itertools import combinations
 import json
 from pathlib import Path
+import re
+
+from analyze_kv_lattice_frontier import IDENTITY, RAW_ROW, identity
 
 
 ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts"
-IDENTITY = ("cohort", "workload", "prompt", "layer", "position", "group")
-
-
-def identity(g):
-    return tuple(str(g[k]) for k in IDENTITY)
+DIRECT_WITNESS = "kv_decoder_repriced_group_direct_16k.json"
+DIRECT_POLICY = "exact mixed keys + individually selected raw values"
+LOGICAL_LIMIT = 44
+OUTPUT_TOLERANCE = 0.05
 
 
 def read(path, source):
@@ -32,6 +34,54 @@ def read(path, source):
             raise ValueError(f"duplicate identity in {source}: {k}")
         rows[k] = row
     return rows
+
+
+def validate_direct_witness(witness, ledgers, previous_coverage):
+    query = witness["identity"]
+    if not isinstance(query, dict) or set(query) != set(IDENTITY):
+        raise ValueError("expected the full six-field direct replay identity")
+    key = identity(query)
+    if key not in previous_coverage or key not in ledgers["mixed_keys"]:
+        raise ValueError("direct replay must match an identity in the prior repriced portfolio")
+
+    archive, capped, mixed = (ledgers[name][key] for name in ("archive", "capped", "mixed_keys"))
+    for field in ("source_layer_sha256", "selected_value_rows_sha256"):
+        digest = witness[field]
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError(f"invalid direct replay {field} at {key}")
+    if witness["source_layer_sha256"] != capped["source_layer_sha256"]:
+        raise ValueError(f"direct replay source layer differs from the held-out trace at {key}")
+
+    for field in ("dense_bytes", "logical_bytes", "historical_key_bytes", "historical_value_bytes",
+                  "historical_value_rows", "norm_bytes", "archived_exact_v1_repriced_bytes"):
+        if type(witness[field]) is not int or witness[field] < 0:
+            raise ValueError(f"invalid direct replay {field} at {key}")
+    position = int(key[4])
+    dense = witness["dense_bytes"]
+    if dense != 2 * RAW_ROW * position or dense != int(archive["dense_bytes"]):
+        raise ValueError(f"direct replay uses a different dense denominator at {key}")
+
+    logical = witness["logical_bytes"]
+    key_bytes = witness["historical_key_bytes"]
+    value_bytes = witness["historical_value_bytes"]
+    value_rows = witness["historical_value_rows"]
+    norm_bytes = witness["norm_bytes"]
+    if (value_rows > position or value_bytes != RAW_ROW * value_rows or norm_bytes != 8
+            or key_bytes != mixed["mixed_key_bytes"] or logical != key_bytes + value_bytes + norm_bytes
+            or archive["best_archived_policy"] != "exact_v1"
+            or int(archive["full_key_bytes"]) != mixed["ordinary_key_bytes"]
+            or int(archive["best_archived_backing"]) != mixed["ordinary_key_bytes"] + value_bytes + norm_bytes
+            or logical != witness["archived_exact_v1_repriced_bytes"]):
+        raise ValueError(f"direct replay bill differs from the matched exact_v1 repricing at {key}")
+    if (archive[f"uncovered_{LOGICAL_LIMIT}"] != "1" or 100 * logical > LOGICAL_LIMIT * dense
+            or witness["logical_percent_dense"] != 100 * logical / dense):
+        raise ValueError(f"invalid direct replay {LOGICAL_LIMIT}% budget result at {key}")
+
+    errors = witness["directed_output_error_upper_per_head"]
+    if (not isinstance(errors, list) or len(errors) != 6
+            or any(type(err) not in (int, float) or not 0 <= err < OUTPUT_TOLERANCE for err in errors)):
+        raise ValueError(f"direct replay lacks a qualifying directed error bound for each head at {key}")
+    return key
 
 
 def bill(group, method, field):
@@ -87,6 +137,7 @@ def main():
     parser.add_argument("--residual", help="published compressed-mean residual replay ledger basename")
     parser.add_argument("--arena", help="published split-arena redecision ledger basename")
     parser.add_argument("--spectral", help="published spectral key-uncertainty ledger basename")
+    parser.add_argument("--without-direct-witness", action="store_true", help="reproduce the pre-witness summary")
     args = parser.parse_args()
     names = {
         "archive": "kv_lattice_target_groups_16k.csv.gz",
@@ -108,6 +159,8 @@ def main():
         names["arena"] = args.arena
     if args.spectral:
         names["spectral"] = args.spectral
+    if not args.without_direct_witness:
+        names["mixed_keys"] = "kv_decoder_mixed_rank_suffix_groups_16k.jsonl.gz"
     ledgers = {k: read(args.artifacts / v, k) for k, v in names.items()}
     old = ledgers["archive"]
     if len(old) != 7168 or any(ledgers[key].keys() != old.keys() for key in ("guarded", "capped")):
@@ -163,13 +216,27 @@ def main():
             books[layout][name] = {k: b for k, row in ledgers[source].items()
                                    if (b := bill(row, mode, field)) is not None}
     previous_path = args.artifacts / "kv_lattice_followup_union_16k.json"
-    previous = json.loads(previous_path.read_text())["budgets"]
-    hard = {tuple(row) for row in previous["44"]["compact_misses_after_all_alternatives"]}
+    previous = json.loads(previous_path.read_text())["budgets"][str(LOGICAL_LIMIT)]
+    hard = {tuple(row) for row in previous["compact_misses_after_all_alternatives"]}
     if len(hard) != 106 or not hard <= old.keys() or not hard <= ledgers["boxed"].keys():
         raise ValueError("expected complete verification of the 106 previously unresolved identities")
+    previous_coverage = old.keys() - hard
+    if len(previous_coverage) != previous["union_with_exact_layout_repricing_covers"]:
+        raise ValueError("the earlier repricing union differs from its identity list")
+
+    input_hashes = {name: sha256((args.artifacts / name).read_bytes()).hexdigest()
+                    for name in (*names.values(), previous_path.name)}
+    witness_key = None
+    if not args.without_direct_witness:
+        witness_bytes = (args.artifacts / DIRECT_WITNESS).read_bytes()
+        witness = json.loads(witness_bytes)
+        witness_key = validate_direct_witness(witness, ledgers, previous_coverage)
+        books["logical"][DIRECT_POLICY] = {witness_key: witness["logical_bytes"]}
+        input_hashes[DIRECT_WITNESS] = sha256(witness_bytes).hexdigest()
+
     panels = {
-        "census_44": (set(old), 44),
-        "old_union_44_remaining": (hard, 44),
+        "census_44": (set(old), LOGICAL_LIMIT),
+        "old_union_44_remaining": (hard, LOGICAL_LIMIT),
         "original_46_misses": ({k for k, v in old.items() if v["uncovered_46"] == "1"}, 46),
         "original_48_misses": ({k for k, v in old.items() if v["uncovered_48"] == "1"}, 48),
     }
@@ -179,6 +246,22 @@ def main():
     for layout, variants in books.items():
         for panel, (keep, threshold) in panels.items():
             info, hits = measure_panel(keep, variants, dense, threshold)
+            if panel == "census_44" and layout == "logical" and witness_key is not None:
+                before_witness = set().union(*(cases for policy, cases in hits.items() if policy != DIRECT_POLICY))
+                directly_witnessed = before_witness | hits[DIRECT_POLICY]
+                retrospective = previous_coverage | before_witness
+                info["coverage_provenance"] = {
+                    "covered_before_direct_witness": len(before_witness),
+                    "repricing_only_before_direct_witness": sorted(retrospective - before_witness),
+                    "repricing_only_after_direct_witness": sorted(retrospective - directly_witnessed),
+                    "direct_witness": {
+                        "artifact": DIRECT_WITNESS,
+                        "identity": witness_key,
+                        "logical_bytes": witness["logical_bytes"],
+                        "dense_bytes": witness["dense_bytes"],
+                        "max_directed_output_error_upper": max(witness["directed_output_error_upper_per_head"]),
+                    },
+                }
             if panel == "old_union_44_remaining":
                 by_stratum = defaultdict(int)
                 for k in keep:
@@ -189,8 +272,7 @@ def main():
                     orphan_covers = {k for v in hits.values() for k in v}
                     if keep - uncovered != orphan_covers:
                         raise ArithmeticError("inconsistent exact join")
-                    info["archive_plus_new_retrospective_count"] = int(
-                        previous["44"]["union_with_exact_layout_repricing_covers"]) + len(orphan_covers)
+                    info["archive_plus_new_retrospective_count"] = len(previous_coverage | orphan_covers)
                     info["policies_that_hit_by_identity"] = [
                         {"identity": k, "hit": sorted(name for name, covered in hits.items() if k in covered)}
                         for k in sorted(keep)
@@ -202,8 +284,7 @@ def main():
             res[layout][panel] = info
     args.output.write_text(json.dumps({
         "scope": "retrospective union of measured certified backing bills; presence and paired denominators are explicit",
-        "input_sha256": {name: sha256((args.artifacts / name).read_bytes()).hexdigest()
-                         for name in (*names.values(), previous_path.name)},
+        "input_sha256": input_hashes,
         "panels": res,
     }, indent=2, sort_keys=True, allow_nan=False) + "\n")
 

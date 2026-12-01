@@ -11,6 +11,8 @@
     "kv_decoder_compact_boxed_state_middle_groups_16k.jsonl.gz": "0ee05f3ed197cf2c3e937a61e2d7a784cd065e9065a57714b86a1a01cf521cb4",
     "kv_decoder_guarded_e8_groups_16k.jsonl.gz": "ec18b6cee4435dcb49942b39f6f6f37b2b3d01c18be4d00f045cd36b2c7ccca3",
     "kv_decoder_integrated_capped_groups_16k.jsonl.gz": "d1d01fc80f202d8f14c4a619f8ab187e4d431dbd3da26815cb7109dd0c514aac",
+    "kv_decoder_mixed_rank_suffix_groups_16k.jsonl.gz": "be488178047f9126b7e47997d3199deeb3acfcbc1dcf5cf6e38846b23fbecc54",
+    "kv_decoder_repriced_group_direct_16k.json": "c2a6de27a0b785dd35f0118c75e3b90dbff9a4e4fca2ed1d8ad87fafbb8f1aa1",
     "kv_decoder_residue_capped_groups_16k.jsonl.gz": "6073920d3328d16cdf8b9ad8eb6eda72cd7cbceb9425e83afe20914715a0f8c1",
     "kv_decoder_spectral_key_boxes_16k.json": "f664c09d14ee406e738ebcbc188d26a6537b1da163593a4cca6064664cf5b8ba",
     "kv_decoder_three_value_pages_groups_16k.jsonl.gz": "7859a0e395964d6e431ed889ac74e94bfbdfbaad48953a51c7b6494f5f3e7d15",
@@ -4832,7 +4834,35 @@
     },
     "logical": {
       "census_44": {
-        "covered_by_any_tested_policy": 7165,
+        "coverage_provenance": {
+          "covered_before_direct_witness": 7165,
+          "direct_witness": {
+            "artifact": "kv_decoder_repriced_group_direct_16k.json",
+            "dense_bytes": 8389120,
+            "identity": [
+              "follow-up",
+              "pg19",
+              "pg19-test-5962",
+              "19",
+              "16385",
+              "0"
+            ],
+            "logical_bytes": 3682251,
+            "max_directed_output_error_upper": 0.0056778841020416505
+          },
+          "repricing_only_after_direct_witness": [],
+          "repricing_only_before_direct_witness": [
+            [
+              "follow-up",
+              "pg19",
+              "pg19-test-5962",
+              "19",
+              "16385",
+              "0"
+            ]
+          ]
+        },
+        "covered_by_any_tested_policy": 7166,
         "pairwise": {
           "archive baseline + calibrated tagged 79 + grouped keys": {
             "hit_by_both": 6200,
@@ -4887,6 +4917,12 @@
             "only_first": 0,
             "only_second": 5,
             "paired": 18
+          },
+          "archive baseline + exact mixed keys + individually selected raw values": {
+            "hit_by_both": 0,
+            "only_first": 0,
+            "only_second": 1,
+            "paired": 1
           },
           "archive baseline + global three-tier mask": {
             "hit_by_both": 41,
@@ -5037,6 +5073,12 @@
             "only_first": 0,
             "only_second": 4,
             "paired": 18
+          },
+          "calibrated tagged 79 + grouped keys + exact mixed keys + individually selected raw values": {
+            "hit_by_both": 0,
+            "only_first": 0,
+            "only_second": 1,
+            "paired": 1
           },
           "calibrated tagged 79 + grouped keys + global three-tier mask": {
             "hit_by_both": 72,
@@ -5307,6 +5349,12 @@
             "only_first": 0,
             "only_second": 4,
             "paired": 18
+          },
+          "capped 64 + split tags + exact mixed keys + individually selected raw values": {
+            "hit_by_both": 0,
+            "only_first": 0,
+            "only_second": 1,
+            "paired": 1
           },
           "capped 64 + split tags + global three-tier mask": {
             "hit_by_both": 72,
@@ -5878,6 +5926,12 @@
             "only_second": 4,
             "paired": 18
           },
+          "guarded 66/79 + grouped keys + exact mixed keys + individually selected raw values": {
+            "hit_by_both": 0,
+            "only_first": 0,
+            "only_second": 1,
+            "paired": 1
+          },
           "guarded 66/79 + grouped keys + global three-tier mask": {
             "hit_by_both": 72,
             "only_first": 22,
@@ -6393,6 +6447,12 @@
             "only_first": 0,
             "only_second": 4,
             "paired": 18
+          },
+          "resident + grouped keys + exact mixed keys + individually selected raw values": {
+            "hit_by_both": 0,
+            "only_first": 0,
+            "only_second": 1,
+            "paired": 1
           },
           "resident + grouped keys + global three-tier mask": {
             "hit_by_both": 72,
@@ -7003,6 +7063,12 @@
             "p50_percent_dense": 44.03584642966128,
             "p95_percent_dense": 44.75550121666565,
             "tested": 18
+          },
+          "exact mixed keys + individually selected raw values": {
+            "hits": 1,
+            "p50_percent_dense": 43.893173539060115,
+            "p95_percent_dense": 43.893173539060115,
+            "tested": 1
           },
           "global three-tier mask": {
             "hits": 72,
