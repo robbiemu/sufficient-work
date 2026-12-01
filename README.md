@@ -6,9 +6,101 @@ Algorithms and complexity for machine learning.
 
 **When can an ML algorithm do less work while still giving us a checkable guarantee about the result?**
 
-The primary candidate is [certified KV-cache reads](investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md). The research map also lists exploratory branches in quantization calibration, Hadamard sign selection, and training-data selection.
+The primary candidate is [certified KV-cache reads](investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md). The research tree also tracks exploratory work in quantization calibration, Hadamard sign selection, and training-data selection.
 
-[Root question R](investigation/R.md) · [Research map](investigation/README.md) · [Mermaid diagram](investigation/DIAGRAM.md)
+[Research tree](investigation/README.md) · [Root question R](investigation/R.md) · [Mermaid diagram](investigation/DIAGRAM.md)
+
+## Results at a glance
+
+Selected answers to questions in the research tree.
+
+- **K2.** With only public bounds and whole-pair reads, a deterministic single-head reader may need at least 95% of the pairs to guarantee error within 5% of the allowed value norm, even at equal scores. [Read lower bound](records/432bd29a-e978-4884-a364-d687394bd3c7.md)\
+  *OpenAI Codex (GPT-6, GPT-6.2 Astra)*
+- **K4a1.** The fixed staged reader fit 7,110 of 7,168 pinned 16K groups within 44% of dense reads under the packed-offset line model. Selecting a successful policy retrospectively covered 7,166 groups at 44% on logical bytes. [Fixed-policy replay](records/7697b28c-157f-4341-beeb-c184a265bbe7.md) · [Portfolio](records/643732cf-3302-4e0d-9f79-a0308d89015d.md)\
+  *[Robert Thomas Collins (@robbiemu)](https://github.com/robbiemu) (direction) · OpenAI Codex (GPT-6, GPT-6.2 Sol)*
+- **ReKV.** Both bounded re-scoring schedules changed the next batch on every tested group. All tested policies still read every raw page under the aggregate certificate at 5% of the largest original value norm. [Matched replay](records/78e6b93f-ef22-410c-b229-067e2866f381.md)\
+  *[@robbiemu](https://github.com/robbiemu) (re-scoring follow-up) · OpenAI Codex (GPT-6, GPT-6.2 Sol and Astra)*
+- **C3a.** Coarse BF16 summaries with exact refinement recovered the histogram's best scale in all 108 comparisons on each device. Finer cells certified more winners in one pass. Coarser cells used less accumulator storage and often needed a second pass. [Deferred-scale replay](records/11860bb4-bcce-4e98-aa5b-4ff295ec0dc8.md)\
+  *OpenAI Codex (GPT-6, GPT-6.2 Sol)*
+- **H2.** With fixed INT4 clipping and similar calibration cost, deterministic Walsh signs reduced median held-out layer-output squared error in seven of eight Qwen projection–domain comparisons. On Python, the layer 12 attention projection had higher squared error than all nine random searches. [Matched-cost replay](records/69b284f3-5c28-4c29-8aeb-db3b8af891ce.md)\
+  *OpenAI Codex (GPT-6) · ChatGPT 6 Pro (comparison proposal)*
+- **T2a.** On tested Qwen and GPT-2 bundles, staged class-block screening beat the fastest tested dense scorer in four of 16 cases at tuned cutoffs and in zero of 16 at cutoff zero. [Shared-pivot replay](records/d9afdea2-9872-456c-acba-c515310bd8e6.md)\
+  *OpenAI Codex (GPT-6, GPT-6.2 Astra)*
+
+## Open Questions
+
+Expand a branch for a short description of each open question. Each node links to its evidence and what would settle it.
+
+<details>
+<summary>K · Certified KV-cache reads</summary>
+
+- [K](investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md) Can grouped-query attention read less from a growing cache while certifying its error against dense attention and charging metadata and fallbacks?
+  - [K1](investigation/1d48e13f-6d1f-4412-97b6-c9caf50d4070.md) How much key–value association must a page summary retain to replace raw reads under a stated output tolerance?
+    - [K1a](investigation/2f86ab1f-4fe5-4a17-a2ca-7eb7e9899b1a.md) How many metadata bits per page are needed to read at most half the pages when one public key class is upweighted?
+    - [K1b](investigation/f0247384-8ea4-4c67-8838-c8d20451306c.md) When do first- or second-degree score–value moments beat dense reads once metadata and append work are accounted for?
+      - [ReKV](investigation/a595f4a2-f8d7-40b1-809e-8f879e21c343.md) When can saved reads repay the extra selection passes needed to re-score unopened pages?
+      - [K1b2](investigation/b7586bd9-adb8-49fa-8a8b-1e2288f169b1.md) Can a streaming reader with up to four pages of lookahead recover the savings of global selection?
+      - [K1b1](investigation/dc564b62-7a89-406d-ba42-b9a8fa821d73.md) Which shared value-page sets can certify the remaining groups within 48% of dense reads?
+  - [K2](investigation/265b8204-fb91-4604-9d94-8c483145970e.md) What are the sharp read budgets with only public bounds, including randomized readers and separate key and value accesses?
+    - [K2a](investigation/5b015514-8f1a-47da-b4d2-267a80b4a701.md) How early can an adaptive sampler stop on a flat cache while remaining accurate with high probability on every admissible cache?
+    - [K2b](investigation/68eda7bf-19a5-4766-892f-561aac875c07.md) How do separate caps on key and value reads trade off as the allowed score spread grows?
+      - [K2b1](investigation/25430c3f-da34-43eb-a0b6-62f8f7270aa3.md) At a fixed value-read cap, how many key reads become necessary near the boundary of the zero-key regime?
+  - [K3](investigation/4a3f1fea-5093-48ff-9bec-50b9d2affce3.md) Can an append-only index certify missed attention mass for all shared heads with fewer key-side bytes than a full scan?
+  - [K4](investigation/655f7c95-d8c8-4345-ba06-c03bf711e926.md) Which read budgets meet a stated output tolerance on held-out decoder traces?
+    - [K4a](investigation/7461a2a8-ef42-45f8-835d-0510f1ce557c.md) Can certified key retrieval beat a full BF16 key scan at p95 on both workloads with the same value policy?
+      - [K4a2](investigation/84f5b5fd-08c2-4309-a81d-15ac965df9a1.md) Can mixed-radix BF16 key records recover the original 46% misses with the value choices held fixed?
+      - [K4a1](investigation/f550fc5f-0ca7-40db-8cc3-f02ddb02107f.md) Can selectively opening exact keys preserve the savings from certified lattice values after charging rereads and completion?
+    - [K4b](investigation/93448af4-8554-4638-9990-e8fc20e06f10.md) Do selective 32-token reads still save bytes when they can fetch entire 128-token packed records?
+    - [K4c](investigation/a38c6a72-33c6-4328-a737-1945c2c6a49d.md) Do value centers and radii lower p95 reads enough to repay their metadata in both workloads?
+      - [K4c1](investigation/51989f3b-366b-45fd-876b-9afb579867e7.md) How much can a finite-precision certificate save by retaining directions that let page contributions cancel?
+    - [K4d](investigation/a80c8950-568f-4503-9c30-443017642a57.md) Does scanning all exact keys and fetching values selectively cut device traffic and decode time at matched error?
+      - [K4d1](investigation/42d9af46-702d-4957-a1dc-a7d807b44415.md) Can a four-candidate E8 search or scale refit avoid more raw pages in the same 66-byte format and repay its append work?
+      - [K4d2](investigation/729285c2-9c37-4383-9298-8cc3f481be4c.md) Which parts of lattice encoding or decoding can a different basis speed up while preserving the represented points?
+    - [K4e](investigation/c7a638d4-3632-4f34-9ce2-5c767287fdf5.md) What byte cap lets each selector meet tolerance on all six heads of at least 95% of groups in every workload and context stratum?
+
+</details>
+
+<details>
+<summary>C · Deterministic sketches for quantization calibration</summary>
+
+- [C](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) Can deterministic sketches preserve a specified calibration loss or decision at lower total cost than full-data calibration?
+  - [C1](investigation/08066a75-d0df-4c1e-bcc3-255b45902e0a.md) When does Frequent Directions beat exact Gram or direct scoring for a fixed candidate bank at a certified regret or winner guarantee?
+    - [C1a](investigation/2dbc4fcf-ff4c-4819-a053-ce87a57a4d1a.md) Can a basis fitted once on pilot data replace repeated factorizations and still certify winners at matched state?
+  - [C2](investigation/6750bb57-7218-4663-887e-8d6c189ef682.md) Can sketch intervals and exact fallback recover every full-Gram decision in sequential weight rounding at lower total cost?
+    - [C2a](investigation/e43f7303-397c-41ae-b761-b8ff66e7d86e.md) Which finer covariance summaries certify a longer prefix of the same sequential rounding path?
+  - [C3](investigation/e3d781c3-9286-4798-9297-3328c593925c.md) What state suffices to select activation scales before or after seeing the candidate grid?
+    - [C3a](investigation/2284ad62-ae84-4518-8bea-feb36bcd84a7.md) When can coarse BF16 moments certify the winner for a later scale bank more cheaply than counted histograms?
+
+</details>
+
+<details>
+<summary>H · Deterministic Hadamard sign selection</summary>
+
+- [H](investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md) Can one shared mask control actual low-bit layer error, and can near-linear selection meet the peak guarantee for arbitrary supplied Hadamard matrices?
+  - [H1a](investigation/068b1c63-d838-4d70-9789-ab8253dd52e7.md) Can a finite-arithmetic Walsh implementation select and verify a shared mask at competitive time and memory cost?
+  - [H1](investigation/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md) Can the arbitrary-matrix peak guarantee be attained in near-linear time after accounting for matrix access and preprocessing?
+  - [H2](investigation/c75afd13-1451-47a0-9fdb-85c52ca1ef92.md) Can one mask reliably control held-out layer error and its tails at the same calibration cost as random seed search?
+  - [H2a](investigation/cb9fc5ac-2045-4eef-9178-3a6cf8594631.md) Can a fast deterministic selector match the expected clipped-grid loss of a random shared mask up to a stated additive tolerance?
+  - [H2b](investigation/ed8eaa41-5305-43aa-80b7-9de1b4adb832.md) What worst-case reconstruction and layer-output error can adaptive four-bit scaling guarantee?
+
+</details>
+
+<details>
+<summary>T · Deterministic training-data selection</summary>
+
+- [T](investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md) When can a cheap gradient summary certify which examples cross a cutoff with fewer full score evaluations?
+  - [T1](investigation/2e927923-1d2b-4fd9-b4ff-840597589515.md) At what rank, score margin, and reuse count does screening against a validation direction beat exact batched scoring?
+    - [T1a](investigation/bd4a1ea4-9e51-4ee2-861b-ae2299412628.md) When does adding a label-aware range bound reduce fallback enough to pay for its work?
+    - [T1b](investigation/d454ffa1-a8bd-4a5a-b8ac-a623e7e78fb0.md) Can the mean validation gradient give a tighter shared interval that saves time while preserving strict decisions?
+  - [T2](investigation/3c4605f7-1785-4f1b-a895-3c2d9100d227.md) Can class-block summaries certify exact cutoff decisions before computing all logits at a wide frozen head?
+    - [T2a](investigation/d06bfa1c-cd00-40df-8936-39b4f2ac29be.md) When does a common screen for several directions shrink the union of rows needing exact fallback?
+    - [T2b](investigation/d12fd8dd-6690-4556-bb77-945a4f6e8d53.md) Which retained summaries or probes suffice to certify a cutoff without reading the full head?
+    - [T2c](investigation/e65f8699-49ff-4c10-a873-50b0712ca5fd.md) Can low-dimensional moments certify bounds on the softmax partition sum after accounting for residuals outside the fitted basis?
+    - [T2d](investigation/fb1b77f6-13da-4d19-9342-60b74adb781a.md) Can a faster head matrix product preserve strict decisions near ties with checked arithmetic and exact fallback?
+  - [T3](investigation/99bac845-f277-4b27-a29a-ff307af8481c.md) When does a partial backward pass beat an exact batched pass for per-example gradient norm cutoffs after charging setup and compaction?
+    - [T3a](investigation/6dff740b-dd0d-44be-bf30-596f94b5c0b2.md) How long do bounds from an earlier reverse pass remain useful as training updates the weights?
+
+</details>
 
 ## Contribute
 
@@ -16,3 +108,14 @@ The primary candidate is [certified KV-cache reads](investigation/6ff60e91-f7a4-
 - [Contribute with a pull request](CONTRIBUTING.md#contribute-with-a-pull-request) to add a versioned research record. The [contributor guide](CONTRIBUTING.md) explains evidence, attribution, and review.
 
 [CC BY 4.0 writing and MIT code](LICENSE.md)
+
+## Other Accomplishments
+
+- **Fast deterministic Walsh sign selection for quantization.** A quantization pipeline can bound activation peaks across a fixed calibration bank with one shared sign mask. Selecting the mask and transforming the bank take the same order of arithmetic work as one fast transform per row. This answers the Sylvester–Walsh case of Sao et al.’s near-linear flattening question. [Working manuscript (PDF)](drafts/deterministic-walsh-sign-selection.pdf) · [Lean formalization](lean/README.md) · [INT4 replay](records/69b284f3-5c28-4c29-8aeb-db3b8af891ce.md) · [Sao et al., Open Problem 2](https://arxiv.org/html/2609.05641v1#S10)\
+  *[Robert Thomas Collins (@robbiemu)](https://github.com/robbiemu) (direction) · GPT-6, GPT-6.2 Sol and Astra (research) · GPT-6.2 Astra, ChatGPT 6 Pro (review)*
+
+- **Certified KV-cache reads for long-context decoding.** A decoder can selectively refine keys and values while bounding its output error against dense attention. On 16K Qwen2.5 traces, a fixed reader stayed within 44% of dense modeled cache-line reads on 7,110 of 7,168 groups at a per-head tolerance of 5% of the largest value norm. The reader uses a compact key scan, the step Li’s missed-mass question asks a sublinear index to replace. [Working manuscript](drafts/certifying-attention-refinement.tex) · [Packed-layout replay](records/7697b28c-157f-4341-beeb-c184a265bbe7.md) · [Li’s related open question, §7](https://arxiv.org/html/2610.24991v1#S7)\
+  *[@robbiemu](https://github.com/robbiemu) (lattice idea) · ChatGPT 6 Pro (assessment, initial value suggestions) · GPT-6, GPT-6.2 Sol and Astra (research) · GPT-6.2 Astra (audit)*
+
+- **Incremental re-scoring for RefineKV.** Once an opened page’s exact attention mass is known, the reader can update the certificate in constant real-arithmetic work per head. The read-budget bound identifies when a tighter certificate is needed for a different opening order to save reads. In the matched Qwen2.5 replay, each tested schedule still opened every raw page at the 5% normalized output tolerance. [Working manuscript](drafts/refinekv-rescoring-certificate-audit.tex) · [Read-budget bound](records/3adaabe6-1af9-4d0d-a9cd-a1767006e45e.md) · [Matched replay](records/78e6b93f-ef22-410c-b229-067e2866f381.md) · [RefineKV’s open re-scoring question, §7](https://arxiv.org/html/2611.28171v1#S7)\
+  *[@robbiemu](https://github.com/robbiemu) (proposed the re-scoring follow-up) · GPT-6, GPT-6.2 Sol and Astra (research) · GPT-6.2 Astra (audit)*
