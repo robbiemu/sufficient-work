@@ -21,12 +21,6 @@ Selected answers to questions in the research tree.
 - **H2.** With fixed INT4 clipping and similar calibration cost, deterministic Walsh signs reduced median held-out layer-output squared error in seven of eight Qwen projection–domain comparisons. On Python, the layer 12 attention projection had higher squared error than all nine random searches. [Matched-cost replay](records/69b284f3-5c28-4c29-8aeb-db3b8af891ce.md)
 - **T2a.** On tested Qwen and GPT-2 bundles, staged class-block screening beat the fastest tested dense scorer in four of 16 cases at tuned cutoffs and in zero of 16 at cutoff zero. [Shared-pivot replay](records/d9afdea2-9872-456c-acba-c515310bd8e6.md)
 
-## Other accomplishments
-
-- **Deterministic Walsh sign selection.** One shared sign mask and all transformed rows can be computed for a Sylvester–Walsh bank of $m$ rows of width $d$ in `O(md(1 + log d))` exact-real work. The worst-case peak guarantee and its matching lower bound up to constants are formalized in Lean. [Working manuscript](drafts/deterministic-walsh-sign-selection.pdf) · [Lean formalization](lean/README.md)
-- **K\* · Certifying attention while refining keys and values.** A page certificate remains valid as the reader tightens key intervals or fetches better value representations. A sharp theorem characterizes the output ambiguity left by fixed-degree mixed moments. Appendix A reports the targeted gains of the spectral check and explains why the fixed staged reader leaves it out. [Working manuscript](drafts/certifying-attention-refinement.tex)
-- **ReKV · Incremental re-scoring and read-budget bounds.** Once a page's exact mass is known, the reader can update RefineKV's certificate with constant arithmetic work per head. An ordering audit lower-bounds the reads required by that certificate for any opening order, including pages with unequal additive read costs. [Companion working manuscript](drafts/refinekv-rescoring-certificate-audit.tex)
-
 ## Open Questions
 
 Expand a branch for a short description of each open question. Each node links to its evidence and what would settle it.
@@ -108,3 +102,11 @@ Expand a branch for a short description of each open question. Each node links t
 - [Contribute with a pull request](CONTRIBUTING.md#contribute-with-a-pull-request) to add a versioned research record. The [contributor guide](CONTRIBUTING.md) explains evidence, attribution, and review.
 
 [CC BY 4.0 writing and MIT code](LICENSE.md)
+
+## Other Accomplishments
+
+- **Fast deterministic Walsh sign selection for quantization.** A quantization pipeline can bound activation peaks across a fixed calibration bank with one shared sign mask. Selecting the mask and transforming the bank take the same order of arithmetic work as one fast transform per row. This answers the Sylvester–Walsh case of Sao et al.’s near-linear flattening question. [Working manuscript (PDF)](drafts/deterministic-walsh-sign-selection.pdf) · [Lean formalization](lean/README.md) · [INT4 replay](records/69b284f3-5c28-4c29-8aeb-db3b8af891ce.md) · [Sao et al., Open Problem 2](https://arxiv.org/html/2609.05641v1#S10)
+
+- **Certified KV-cache reads for long-context decoding.** A decoder can selectively refine keys and values while bounding its output error against dense attention. On 16K Qwen2.5 traces, a fixed reader stayed within 44% of dense modeled cache-line reads on 7,110 of 7,168 groups at a per-head tolerance of 5% of the largest value norm. The reader uses a compact key scan, the step Li’s missed-mass question asks a sublinear index to replace. [Working manuscript](drafts/certifying-attention-refinement.tex) · [Packed-layout replay](records/7697b28c-157f-4341-beeb-c184a265bbe7.md) · [Li’s related open question, §7](https://arxiv.org/html/2610.24991v1#S7)
+
+- **Incremental re-scoring for RefineKV.** Once an opened page’s exact attention mass is known, the reader can update the certificate in constant real-arithmetic work per head. The read-budget bound identifies when a tighter certificate is needed for a different opening order to save reads. In the matched Qwen2.5 replay, each tested schedule still opened every raw page at the 5% normalized output tolerance. [Working manuscript](drafts/refinekv-rescoring-certificate-audit.tex) · [Read-budget bound](records/3adaabe6-1af9-4d0d-a9cd-a1767006e45e.md) · [Matched replay](records/78e6b93f-ef22-410c-b229-067e2866f381.md) · [RefineKV’s open re-scoring question, §7](https://arxiv.org/html/2611.28171v1#S7)
