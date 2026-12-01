@@ -34,10 +34,8 @@ theorem witness128 {r : ℕ} (hr : r ≤ 6) {h : ℝ} (hh : 0 ≤ h) (e : E) (he
   unit_rows i := (history_row_norm hh e i).trans he
   unit_scale := (history_scale hh e).trans he
   zero_moments d hd := by
-    refine ⟨history_moment hh e hd, ?_⟩
-    change (∑ i : Row r, ((keyInteger i : ℝ) * h)^d • (-((valueInteger i : ℝ) • e))) = 0
-    simp only [smul_neg, Finset.sum_neg_distrib, smul_smul, ← Finset.sum_smul,
-      signed_moment_zero hd, zero_smul, neg_zero]
+    have hz := history_moment hh e hd
+    exact ⟨hz, by simp only [History.opposite_moment, hz, neg_zero]⟩
   same_scores := rfl
   same_values := history_value_multiset hh e
   same_observations := history_observe hh e

@@ -21,17 +21,27 @@ theorem two_point_radius_le (x y : E) {M : ℝ} (hM : 0 ≤ M) :
   rw [← add_div, ← add_div]
   exact div_le_div_of_nonneg_right (by linarith) hM
 
+/-- At least one of the two indistinguishable histories exceeds a tolerance below
+their normalized half-separation. -/
+theorem lt_normalizedLoss_or_opposite {r : ℕ} {a b t : ℝ}
+    (A : Observation r a b E → E) (H : History a b E)
+    (hobs : H.opposite.observe r = H.observe r) (hM : 0 < H.scale)
+    (hgap : t < ‖H.output‖ / H.scale) :
+    t < normalizedLoss A H ∨ t < normalizedLoss A H.opposite := by
+  have htri := two_point_radius_le (A (H.observe r)) H.output hM.le
+  by_contra! low
+  rcases low with ⟨h₁, h₂⟩
+  simp only [normalizedLoss, History.opposite_output, History.opposite_scale, hobs] at h₁ h₂
+  linarith
+
 theorem exists_hard_history_of_pair {r : ℕ} {a b t : ℝ}
     (A : Observation r a b E → E) (H : History a b E)
     (hobs : H.opposite.observe r = H.observe r) (hM : 0 < H.scale)
     (hgap : t < ‖H.output‖ / H.scale) :
-    ∃ H : History a b E, 0 < H.scale ∧ t < normalizedLoss A H := by
-  have htri := two_point_radius_le (A (H.observe r)) H.output hM.le
-  by_contra! low
-  have h₁ := low H hM
-  have h₂ := low H.opposite (H.opposite_scale.symm ▸ hM)
-  simp only [normalizedLoss, History.opposite_output, History.opposite_scale, hobs] at h₁ h₂
-  linarith
+    ∃ G : History a b E, 0 < G.scale ∧ t < normalizedLoss A G := by
+  rcases lt_normalizedLoss_or_opposite A H hobs hM hgap with h | h
+  · exact ⟨H, hM, h⟩
+  · exact ⟨H.opposite, H.opposite_scale.symm ▸ hM, h⟩
 
 /-- Some polynomial estimator achieves the minimum uniform relative approximation error. -/
 theorem best_polynomial_estimator (r : ℕ) (a b : ℝ) :

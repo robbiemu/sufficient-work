@@ -32,6 +32,9 @@ run_cmd KVReads.auditAxioms #[`KVReads.AttentionRefinement, `KVReads.Moments,
 #print axioms KVReads.Moments.indistinguishable_pair_of_weights
 #print axioms KVReads.Moments.best_polynomial_estimator
 #print axioms KVReads.Moments.indistinguishable_pair
+#print axioms KVReads.Moments.History.opposite_moment
+#print axioms KVReads.Moments.lt_normalizedLoss_or_opposite
+#print axioms KVReads.Moments.lt_expectedLoss_or_opposite
 #print axioms KVReads.Moments.sharpMinimax_isLeast
 #print axioms KVReads.Moments.expected_lower_bound
 #print axioms KVReads.Moments.Parity.card_row
@@ -53,6 +56,7 @@ run_cmd KVReads.auditAxioms #[`KVReads.AttentionRefinement, `KVReads.Moments,
 #print axioms KVReads.AttentionRefinement.DenseSpectral.gram_value
 #print axioms KVReads.AttentionRefinement.DenseSpectral.gram_arithmetic
 #print axioms KVReads.AttentionRefinement.DenseSpectral.witness_value
+#print axioms KVReads.AttentionRefinement.DenseSpectral.witness_arithmetic
 #print axioms KVReads.AttentionRefinement.DenseSpectral.witness_arithmetic_le
 #print axioms KVReads.RefineKV.updatedBound_sound
 #print axioms KVReads.RefineKV.PageTable.countFloor_le_bound_of_card_le

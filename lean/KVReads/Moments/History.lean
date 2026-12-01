@@ -67,16 +67,16 @@ theorem History.normalizer_pos (H : History a b E) : 0 < H.normalizer :=
 omit [NormedSpace ℝ E] in
 @[simp] theorem History.opposite_scale (H : History a b E) : H.opposite.scale = H.scale := norm_neg _
 
+@[simp] theorem History.opposite_moment (H : History a b E) (j : ℕ) :
+    H.opposite.moment j = -H.moment j := by
+  change (∑ i : H.Row, (H.score i : ℝ)^j • (-H.value i)) = -H.moment j
+  simp only [smul_neg, Finset.sum_neg_distrib, moment]
+
 theorem History.opposite_observe (H : History a b E) (hm : ∀ j : Fin (r + 1), H.moment j = 0) :
     H.opposite.observe r = H.observe r := by
-  have hz (j : Fin (r + 1)) : H.opposite.moment j = H.moment j := by
-    have flip : H.opposite.moment j = -H.moment j := by
-      change (∑ i : H.Row, (H.score i : ℝ)^(j : ℕ) • (-H.value i)) = -H.moment j
-      simp only [smul_neg, Finset.sum_neg_distrib, moment]
-    rw [flip, hm j, neg_zero]
-  simp only [observe, opposite_scale]
+  simp only [observe, opposite_scale, opposite_moment]
   congr 1
-  exact funext hz
+  exact funext fun j ↦ by rw [hm j, neg_zero]
 
 def normalizedLoss (A : Observation r a b E → E) (H : History a b E) : ℝ :=
   ‖A (H.observe r) - H.output‖ / H.scale

@@ -1,6 +1,6 @@
 # Certifying attention while refining keys and values in Lean
 
-The proof target is `KVReads.AttentionRefinement`. The manuscript revision is `9484039f2186a0fff81cc112bd3a65110254728c` and the TeX SHA-256 is `ac6ba0cbc6562dfa4efdeb43d6e62707fa09063c4608e6caf2d50de752233bd9`. [Pinned manuscript](https://github.com/robbiemu/sufficient-work/blob/9484039f2186a0fff81cc112bd3a65110254728c/drafts/certifying-attention-refinement.tex)
+The proof target is `KVReads.AttentionRefinement`. The manuscript revision is `7065c5f115edfa8df29a6523495bf7eb07d42fb9` and the TeX SHA-256 is `4acbaddc52f124d1059a856d7fe2f1d5e512b4b643ffd55e34100cb04de3edf6`. [Pinned manuscript](https://github.com/robbiemu/sufficient-work/blob/7065c5f115edfa8df29a6523495bf7eb07d42fb9/drafts/certifying-attention-refinement.tex)
 
 ## Manuscript correspondence
 
@@ -13,12 +13,13 @@ The proof target is `KVReads.AttentionRefinement`. The manuscript revision is `9
 | Prove alternation by improving any residual with too few alternating extrema | `Moments.bestError_alternates_on_interval` | [Alternation](../Moments/Alternation.lean) · [Sign separator](../Moments/Alternation/Separator.lean) · [Small perturbation](../Moments/Alternation/Perturbation.lean) |
 | Use the explicit nodal weights, cancel the moments, and obtain the exponential sum identity | `Moments.signedNodalWeight_eq`, `Moments.signedNodalWeight_spec` | [Lagrange witness](../Moments/Alternation/NodalWeights.lean) |
 | Replicate rows and prove the deterministic and expected lower bounds | `Moments.indistinguishable_pair_of_weights`, `Moments.indistinguishable_pair`, `Moments.sharpMinimax_isLeast`, `Moments.expected_lower_bound` | [Replication](../Moments/Replication.lean) · [Alternating witness](../Moments/Alternation/Witness.lean) · [Minimax](../Moments/Minimax.lean) |
+| Exceed a strict tolerance on one of the two histories | `Moments.lt_normalizedLoss_or_opposite`, `Moments.lt_expectedLoss_or_opposite` | [Deterministic loss](../Moments/Decision.lean) · [Expected loss](../Moments/Expected.lean) |
 | Evaluate the zero-width case from the zeroth moment and the row count | `Moments.bestError_singleton`, `Moments.History.output_eq_zeroth_of_singleton` | [Zero-width error](../Moments/Interval.lean) · [Zeroth moment](../Moments/History.lean) |
 | Explicit 128-row ambiguity from representable BF16 operands | `Moments.Parity.bf16_witness128`, `Moments.Parity.bf16_operand_multisets`, `Moments.Parity.bf16_degree_one_bounds` | [Witness](../Moments/Parity.lean) · [BF16 operands](../Moments/Parity/Operands.lean) |
 | Exact expansion and count floor for mixed-state RefineKV | `RefineKV.updatedBound_sound`, `RefineKV.PageTable.bound_antitone`, `RefineKV.PageTable.countFloor_le_bound_of_card_le`, `RefineKV.Example.surviving_page_risk_increases` | [Shared RefineKV proofs](../RefineKV/README.md) |
 | Appendix A Gram bound and matrix witness | `keyNumerator_le_largestEigenvalue`, `largestEigenvalue_le_gramDefect`, `checkSpectralWitness_sound`, `HeadCertificate.withCheckedSpectralKey_keyCap` | [Gram](SpectralGram.lean) · [Enclosure](SpectralEnclosure.lean) · [Checker](SpectralWitness.lean) · [Guard integration](Spectral.lean) |
 | Spectral subset with a triangle bound on the remaining rows | `keyNumerator_le_subset_spectral`, `HeadCertificate.withSubsetSpectralKey` | [Subset bound](SpectralSubset.lean) · [Guard integration](Spectral.lean) |
-| Exact dense-loop counts for forming the Gram and checking the witness | `DenseSpectral.gram_value`, `DenseSpectral.gram_arithmetic`, `DenseSpectral.witness_value`, `DenseSpectral.witness_arithmetic_le` | [Arithmetic counts](SpectralCost.lean) |
+| Exact dense-loop counts for forming the Gram and checking the witness | `DenseSpectral.gram_value`, `DenseSpectral.gram_arithmetic`, `DenseSpectral.witness_value`, `DenseSpectral.witness_arithmetic` | [Arithmetic counts](SpectralCost.lean) |
 
 The guard uses finite pages with nonempty rows, valid nonnegative weight intervals and residual caps, and a positive lower endpoint for the product of mass and the maximum original value norm. A page replacement updates the sum of stored bounds. If the candidate output changes, the bounds for any affected terms must hold for the new candidate.
 
