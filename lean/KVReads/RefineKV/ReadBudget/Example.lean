@@ -1,6 +1,7 @@
 module
 
 public import KVReads.RefineKV.ReadBudget.Example.Risk
+public import KVReads.RefineKV.ReadBudget.Example.Ranking
 public import KVReads.RefineKV.ReadBudget.Floor
 import Mathlib.Tactic
 
@@ -17,18 +18,9 @@ noncomputable def pages : Bool → Page ℝ
   | false => flat 2 (by decide) 1
   | true => symmetric 4 (by decide) 1
 
-/-- The suffix is one additional zero-logit row of value one. -/
-noncomputable def suffix : Page ℝ := flat 1 (by decide) 1
-
 noncomputable def table : PageTable Bool := tableOfPages pages suffix.exactMass 1
 
 noncomputable def rowPrice (c : Bool) : ℝ := (pages c).rows
-
-theorem suffix_mass_value : suffix.exactMass = 1 ∧ suffix.exactValue = 1 := by
-  constructor
-  · simpa only [suffix, Nat.cast_one] using (flat_coefficients 1 (by decide) 1).2.1
-  · change (∑ i, suffix.rowWeight i * 1) = 1
-    simpa only [mul_one] using suffix.rowWeight_sum
 
 /-- The production table computes the centroid/exact masses and the two error coefficients. -/
 theorem coefficients (c : Bool) :

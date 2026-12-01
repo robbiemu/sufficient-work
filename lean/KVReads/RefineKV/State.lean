@@ -219,20 +219,25 @@ theorem bound_eq_sum_risks (a : PageTable Page) (opened : Finset Page) :
   rw [Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.sum_div]
   rfl
 
+/-- Opening more pages increases the mixed mass weakly and decreases both remaining sums weakly. -/
+theorem totals_order_of_subset {a : PageTable Page} (h : a.Valid) {opened more : Finset Page}
+    (hSub : opened ⊆ more) :
+    (a.totals opened).mass ≤ (a.totals more).mass ∧
+      (a.totals more).margin ≤ (a.totals opened).margin ∧
+      (a.totals more).distortion ≤ (a.totals opened).distortion := by
+  have hc : Finset.univ \ more ⊆ Finset.univ \ opened := Finset.sdiff_subset_sdiff_right _ hSub
+  exact ⟨add_le_add_right
+      (Finset.sum_le_sum_of_subset_of_nonneg hSub fun p _ _ => h.gain_nonneg p) _,
+    Finset.sum_le_sum_of_subset_of_nonneg hc fun p _ _ => h.margin_nonneg p,
+    Finset.sum_le_sum_of_subset_of_nonneg hc fun p _ _ => h.distortion_nonneg p⟩
+
 theorem bound_antitone {a : PageTable Page} (h : a.Valid) {opened more : Finset Page}
     (hSub : opened ⊆ more) :
     (a.totals more).bound ≤ (a.totals opened).bound := by
-  have hc : Finset.univ \ more ⊆ Finset.univ \ opened := by
-    intro p hp
-    exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ p,
-      fun hm => (Finset.mem_sdiff.mp hp).2 (hSub hm)⟩
-  apply Totals.bound_le (totals_mass_pos h opened)
-  · exact Finset.sum_nonneg fun p _ => h.margin_nonneg p
-  · exact Finset.sum_nonneg fun p _ => h.distortion_nonneg p
-  · exact add_le_add_right
-      (Finset.sum_le_sum_of_subset_of_nonneg hSub fun p _ _ => h.gain_nonneg p) _
-  · exact Finset.sum_le_sum_of_subset_of_nonneg hc fun p _ _ => h.margin_nonneg p
-  · exact Finset.sum_le_sum_of_subset_of_nonneg hc fun p _ _ => h.distortion_nonneg p
+  obtain ⟨hMass, hMargin, hDistortion⟩ := totals_order_of_subset h hSub
+  exact Totals.bound_le (totals_mass_pos h opened)
+    (Finset.sum_nonneg fun p _ => h.margin_nonneg p)
+    (Finset.sum_nonneg fun p _ => h.distortion_nonneg p) hMass hMargin hDistortion
 
 /-- The factor multiplying the cached distortion coefficient is nonincreasing
 as more pages are opened. -/
@@ -242,14 +247,7 @@ theorem rankFactor_antitone {a : PageTable Page} (h : a.Valid) {opened more : Fi
       (a.totals opened).rankFactorWith (· + ·) (· / ·) := by
   let old := a.totals opened
   let next := a.totals more
-  have hMass : old.mass ≤ next.mass :=
-    add_le_add_right (Finset.sum_le_sum_of_subset_of_nonneg hSub fun p _ _ => h.gain_nonneg p) _
-  have hClosed : Finset.univ \ more ⊆ Finset.univ \ opened := by
-    intro p hp
-    exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ p,
-      fun hm => (Finset.mem_sdiff.mp hp).2 (hSub hm)⟩
-  have hMargin : next.margin ≤ old.margin :=
-    Finset.sum_le_sum_of_subset_of_nonneg hClosed fun p _ _ => h.margin_nonneg p
+  obtain ⟨hMass, hMargin, _⟩ := totals_order_of_subset h hSub
   have hOldMargin : 0 ≤ old.margin := Finset.sum_nonneg fun p _ => h.margin_nonneg p
   have hOldMass := totals_mass_pos h opened
   have hNewMass := totals_mass_pos h more

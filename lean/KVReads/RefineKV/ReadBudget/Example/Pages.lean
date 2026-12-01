@@ -3,7 +3,7 @@ module
 public import KVReads.RefineKV.Certificate
 import Mathlib.Tactic
 
-/-! Exact centroid pages for the unequal-price example and the surviving-page risk example. -/
+/-! Exact centroid pages and the unit suffix for the certificate examples. -/
 
 @[expose] public section
 
@@ -63,6 +63,15 @@ theorem flat_coefficients (n : ℕ) (hn : 0 < n) (v : ℝ) :
       (flat n hn v).massMargin = 0 ∧ (flat n hn v).distortion 1 = 0 := by
   simp [flat, Page.centroidMass, Page.exactMass, Page.massMargin, Page.distortion, realMean]
   exact Finset.card_fin _
+
+/-- One exact zero-logit row of value one supplies the suffix mass and the global norm cap. -/
+noncomputable def suffix : Page ℝ := flat 1 (by decide) 1
+
+theorem suffix_mass_value : suffix.exactMass = 1 ∧ suffix.exactValue = 1 := by
+  constructor
+  · simpa only [suffix, Nat.cast_one] using (flat_coefficients 1 (by decide) 1).2.1
+  · change (∑ i, suffix.rowWeight i * 1) = 1
+    simpa only [mul_one] using suffix.rowWeight_sum
 
 theorem symmetric_coefficients (k : ℕ) (hk : 0 < k) (v : ℝ) :
     (symmetric k hk v).centroidMass = 2 * k ∧ (symmetric k hk v).exactMass = 5 * k / 2 ∧

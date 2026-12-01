@@ -1,5 +1,6 @@
 module
 
+public import KVReads.Moments.Alternation.Witness
 public import KVReads.Moments.Expected
 public import KVReads.Moments.Interval
 
@@ -10,14 +11,17 @@ the actual maximum value norm, and all score–value moments through degree r. -
 
 namespace KVReads.Moments
 
+open MeasureTheory
+open scoped ENNReal
+
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Some polynomial estimator achieves the minimum uniform relative approximation error. -/
-theorem best_polynomial_estimator (r : ℕ) (a b : ℝ) :
-    ∃ c : Coeff r, ∀ H : History a b E, 0 < H.scale →
-      normalizedLoss (polynomialEstimator c) H ≤ bestError r a b := by
-  obtain ⟨c, hc⟩ := (bestError_isLeast r a b).1
-  exact ⟨c, fun H hM ↦ (polynomialEstimator_le c H hM).trans_eq hc⟩
+theorem exists_hard_history [Nontrivial E] {r : ℕ} {a b t : ℝ}
+    (A : Observation r a b E → E) (ht : 0 ≤ t) (htE : t < bestError r a b) :
+    ∃ H : History a b E, 0 < H.scale ∧ t < normalizedLoss A H := by
+  obtain ⟨e, he⟩ := exists_unit_direction (E := E)
+  obtain ⟨H, _, hobs, hM, hgap⟩ := indistinguishable_pair e he ht htE
+  exact exists_hard_history_of_pair A H hobs hM hgap
 
 /-- Over arbitrary finite, nonempty histories one algorithm attains the stated bound, and every
 algorithm exceeds every smaller nonnegative tolerance on some admissible history. -/
@@ -31,12 +35,15 @@ theorem sharpMinimax [Nontrivial E] (r : ℕ) (a b : ℝ) :
 
 theorem sharpMinimax_isLeast [Nontrivial E] (r : ℕ) (a b : ℝ) :
     IsLeast {t : ℝ | 0 ≤ t ∧ ∃ A : Observation r a b E → E,
-      ∀ H : History a b E, 0 < H.scale → normalizedLoss A H ≤ t} (bestError r a b) := by
-  obtain ⟨upper, lower⟩ := sharpMinimax (E := E) r a b
-  refine ⟨⟨bestError_nonneg, upper⟩, ?_⟩
-  rintro t ⟨ht, A, hA⟩
-  by_contra! hsmall
-  obtain ⟨H, hM, hgap⟩ := lower A t ht hsmall
-  exact hgap.not_ge (hA H hM)
+      ∀ H : History a b E, 0 < H.scale → normalizedLoss A H ≤ t} (bestError r a b) :=
+  sharpMinimax_isLeast_of_hard_history r a b (fun A _ ht htE ↦ exists_hard_history A ht htE)
+
+theorem expected_lower_bound [Nontrivial E] [MeasurableSpace E] [BorelSpace E]
+    {r : ℕ} {a b t : ℝ} (R : Observation r a b E → ProbabilityMeasure E)
+    (ht : 0 ≤ t) (htE : t < bestError r a b) :
+    ∃ H : History a b E, 0 < H.scale ∧ ENNReal.ofReal t < expectedLoss R H := by
+  obtain ⟨e, he⟩ := exists_unit_direction (E := E)
+  obtain ⟨H, _, hobs, hM, hgap⟩ := indistinguishable_pair e he ht htE
+  exact expected_lower_bound_of_pair R ht H hobs hM hgap
 
 end KVReads.Moments

@@ -89,6 +89,19 @@ theorem History.normalizer_from_scores (H : History a b E) :
     (H.scores.map (fun s : Score a b ↦ Real.exp (s : ℝ))).sum = H.normalizer := by
   simp only [History.scores, History.normalizer, Multiset.map_map, Function.comp_def, Finset.sum_map_val]
 
+/-- If every score is the same, the zeroth moment and the known row count give the output. -/
+theorem History.output_eq_zeroth_of_singleton (H : History a a E) :
+    H.output = (Fintype.card H.Row : ℝ)⁻¹ • H.moment 0 := by
+  have hs (i : H.Row) : (H.score i : ℝ) = a :=
+    le_antisymm (H.score i).2.2 (H.score i).2.1
+  have hZ : H.normalizer = (Fintype.card H.Row : ℝ) * Real.exp a := by
+    simp [History.normalizer, hs, nsmul_eq_mul]
+  have hM : H.moment 0 = ∑ i, H.value i := by simp [History.moment]
+  have hcoeff : ((Fintype.card H.Row : ℝ) * Real.exp a)⁻¹ * Real.exp a =
+      (Fintype.card H.Row : ℝ)⁻¹ := by
+    rw [← div_eq_inv_mul, div_mul_cancel_right₀ (Real.exp_ne_zero _)]
+  simp only [History.output, hZ, hs, ← Finset.smul_sum, smul_smul, hcoeff, hM]
+
 private theorem numerator_from_moments (c : Coeff r) (H : History a b E) :
     ∑ j, c j • H.moment j = ∑ i, polyValue c (H.score i) • H.value i := by
   simp only [History.moment, Finset.smul_sum, smul_smul, polyValue, Finset.sum_smul]

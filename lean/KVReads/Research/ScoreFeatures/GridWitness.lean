@@ -1,13 +1,15 @@
 module
 
 public import KVReads.Moments.Approximation
+public import KVReads.Research.ScoreFeatures.FiniteDuality
 
 /-! Finite signed weights with exact null moments and nearly extremal exponential sum. -/
 
 @[expose] public section
 
-namespace KVReads.Moments
+namespace KVReads.Research.ScoreFeatures
 
+open KVReads.Moments
 open scoped BigOperators
 noncomputable section
 
@@ -76,4 +78,4 @@ theorem exists_grid_weights {r : ℕ} {a b t : ℝ} (ht : 0 ≤ t) (htE : t < be
     exact htu.trans_le (hS.trans_eq (by simpa using hd.symm))
 
 end
-end KVReads.Moments
+end KVReads.Research.ScoreFeatures

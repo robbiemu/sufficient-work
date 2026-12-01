@@ -17,6 +17,7 @@ run_cmd KVReads.auditAxioms #[`KVReads.RefineKV, `KVReads.Replay.RefineKV]
 #print axioms KVReads.RefineKV.PageTable.totals_insert
 #print axioms KVReads.RefineKV.PageTable.totalMass_insert_le
 #print axioms KVReads.RefineKV.PageTable.bound_eq_sum_risks
+#print axioms KVReads.RefineKV.PageTable.totals_order_of_subset
 #print axioms KVReads.RefineKV.PageTable.bound_antitone
 #print axioms KVReads.RefineKV.PageTable.rankFactor_antitone
 #print axioms KVReads.RefineKV.Totals.pageRisk_le_iff_rankScore_le
@@ -45,7 +46,11 @@ run_cmd KVReads.auditAxioms #[`KVReads.RefineKV, `KVReads.Replay.RefineKV]
 #print axioms KVReads.RefineKV.Example.zero_error
 #print axioms KVReads.RefineKV.Example.replay_agrees
 #print axioms KVReads.RefineKV.Example.surviving_page_risk_increases
+#print axioms KVReads.RefineKV.Example.ranking_scores
+#print axioms KVReads.RefineKV.Example.row_ranking_reversal
+#print axioms KVReads.RefineKV.Example.ranking_replay_agrees
 #print axioms KVReads.Replay.RefineKV.unequalPriceCertificates
 #print axioms KVReads.Replay.RefineKV.certificateThresholds
 #print axioms KVReads.Replay.RefineKV.rankFlipCertificates
+#print axioms KVReads.Replay.RefineKV.rowRankScores_exact
 #print axioms KVReads.Replay.RefineKV.unequalCountScan_exact

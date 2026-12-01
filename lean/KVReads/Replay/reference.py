@@ -122,6 +122,16 @@ def refinekv_replay():
     z, m, _ = recompute(pages, "A")
     yield f"rank/after-A multiplier={(z + m) / z} order={order('BC')} rank-ops=6"
 
+    rows = {"A": exact_page(2, 2, 0), "B": exact_page(1, 2, Fraction(5, 8)),
+            "C": exact_page(2, 2, 0)}
+
+    def scaled_risks(opened):
+        z, m, _ = recompute(rows, opened)
+        return show((z + m) * (rows[p].margin / (z + m) + rows[p].distortion / z)
+                    for p in "BC")
+
+    yield f"rank/row-scores pages=B,C initial={scaled_risks('')} after-A={scaled_risks('A')}"
+
 
 def parity_replay():
     for degree in range(7):

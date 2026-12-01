@@ -47,32 +47,18 @@ theorem topPages_dominates {pages : Finset Page} {w : Page → ℝ} {k : ℕ}
   exact (List.pairwise_append.mp hPair).2.2 p (List.mem_toFinset.mp hp) q hqDrop
 
 theorem sum_map_pages (w : Page → ℝ) (pages : List Page) (h : pages.Nodup) :
-    (pages.map w).sum = ∑ p ∈ pages.toFinset, w p := by
-  induction pages with
-  | nil => simp
-  | cons p rest ih =>
-    obtain ⟨hp, hd⟩ := List.nodup_cons.mp h
-    have hp' : p ∉ rest.toFinset := by simpa using hp
-    simp only [List.map_cons, List.sum_cons, List.toFinset_cons, Finset.sum_insert hp', ih hd]
+    (pages.map w).sum = ∑ p ∈ pages.toFinset, w p :=
+  (List.sum_toFinset w h).symm
 
 omit [DecidableEq Page] in
 private theorem sum_le_sum_of_equal_card {A B : Finset Page} {w : Page → ℝ}
     (hCard : A.card = B.card) (hEvery : ∀ a ∈ A, ∀ b ∈ B, w a ≤ w b) :
     (∑ p ∈ A, w p) ≤ ∑ p ∈ B, w p := by
-  by_cases hA : A.card = 0
-  · have hB : B.card = 0 := hCard.symm.trans hA
-    rw [Finset.card_eq_zero.mp hA, Finset.card_eq_zero.mp hB]
-  have hPositive : (0 : ℝ) < A.card := by
-    exact_mod_cast Nat.pos_of_ne_zero hA
-  apply (mul_le_mul_iff_right₀ hPositive).1
+  let e := Finset.equivOfCardEq hCard
   calc
-    (A.card : ℝ) * ∑ p ∈ A, w p = ∑ a ∈ A, ∑ _b ∈ B, w a := by
-      rw [Finset.mul_sum, hCard]
-      simp only [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ ∑ _a ∈ A, ∑ b ∈ B, w b := by
-      exact Finset.sum_le_sum fun a ha => Finset.sum_le_sum fun b hb => hEvery a ha b hb
-    _ = (A.card : ℝ) * ∑ p ∈ B, w p := by
-      simp only [Finset.sum_const, nsmul_eq_mul]
+    ∑ p ∈ A, w p = ∑ p : A, w p := (Finset.sum_coe_sort A w).symm
+    _ ≤ ∑ p : A, w (e p) := Finset.sum_le_sum fun p _ => hEvery p p.property (e p) (e p).property
+    _ = ∑ p ∈ B, w p := (e.sum_comp fun p : B => w p).trans (Finset.sum_coe_sort B w)
 
 /-- The `k` largest weights maximize the sum over `k` distinct pages. -/
 theorem sum_le_topPages {pages chosen : Finset Page} {w : Page → ℝ} {k : ℕ}

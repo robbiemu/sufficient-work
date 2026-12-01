@@ -1,6 +1,6 @@
 module
 
-public import KVReads.Moments.Replication
+public import KVReads.Moments.History
 
 /-! The decision lower bound uses the same proposed answer on two indistinguishable histories. -/
 
@@ -10,10 +10,8 @@ namespace KVReads.Moments
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-theorem exists_unit_direction [Nontrivial E] : ∃ e : E, ‖e‖ = 1 := by
-  obtain ⟨z, hz⟩ := exists_ne (0 : E)
-  refine ⟨‖z‖⁻¹ • z, ?_⟩
-  simp [norm_smul, hz]
+theorem exists_unit_direction [Nontrivial E] : ∃ e : E, ‖e‖ = 1 :=
+  exists_norm_eq E zero_le_one
 
 theorem two_point_radius_le (x y : E) {M : ℝ} (hM : 0 ≤ M) :
     ‖y‖ / M + ‖y‖ / M ≤ ‖x - y‖ / M + ‖x - (-y)‖ / M := by
@@ -23,16 +21,36 @@ theorem two_point_radius_le (x y : E) {M : ℝ} (hM : 0 ≤ M) :
   rw [← add_div, ← add_div]
   exact div_le_div_of_nonneg_right (by linarith) hM
 
-theorem exists_hard_history [Nontrivial E] {r : ℕ} {a b t : ℝ}
-    (A : Observation r a b E → E) (ht : 0 ≤ t) (htE : t < bestError r a b) :
+theorem exists_hard_history_of_pair {r : ℕ} {a b t : ℝ}
+    (A : Observation r a b E → E) (H : History a b E)
+    (hobs : H.opposite.observe r = H.observe r) (hM : 0 < H.scale)
+    (hgap : t < ‖H.output‖ / H.scale) :
     ∃ H : History a b E, 0 < H.scale ∧ t < normalizedLoss A H := by
-  obtain ⟨e, he⟩ := exists_unit_direction (E := E)
-  obtain ⟨H, _, hobs, hM, hgap⟩ := indistinguishable_pair e he ht htE
   have htri := two_point_radius_le (A (H.observe r)) H.output hM.le
   by_contra! low
   have h₁ := low H hM
   have h₂ := low H.opposite (H.opposite_scale.symm ▸ hM)
   simp only [normalizedLoss, History.opposite_output, History.opposite_scale, hobs] at h₁ h₂
   linarith
+
+/-- Some polynomial estimator achieves the minimum uniform relative approximation error. -/
+theorem best_polynomial_estimator (r : ℕ) (a b : ℝ) :
+    ∃ c : Coeff r, ∀ H : History a b E, 0 < H.scale →
+      normalizedLoss (polynomialEstimator c) H ≤ bestError r a b := by
+  obtain ⟨c, hc⟩ := (bestError_isLeast r a b).1
+  exact ⟨c, fun H hM ↦ (polynomialEstimator_le c H hM).trans_eq hc⟩
+
+/-- Once every smaller tolerance has a hard history, the polynomial estimator is minimax. -/
+theorem sharpMinimax_isLeast_of_hard_history (r : ℕ) (a b : ℝ)
+    (hard : ∀ (A : Observation r a b E → E) (t : ℝ), 0 ≤ t → t < bestError r a b →
+      ∃ H : History a b E, 0 < H.scale ∧ t < normalizedLoss A H) :
+    IsLeast {t : ℝ | 0 ≤ t ∧ ∃ A : Observation r a b E → E,
+      ∀ H : History a b E, 0 < H.scale → normalizedLoss A H ≤ t} (bestError r a b) := by
+  obtain ⟨c, hc⟩ := best_polynomial_estimator (E := E) r a b
+  refine ⟨⟨bestError_nonneg, polynomialEstimator c, hc⟩, ?_⟩
+  rintro t ⟨ht, A, hA⟩
+  by_contra! hsmall
+  obtain ⟨H, hM, hgap⟩ := hard A t ht hsmall
+  exact hgap.not_ge (hA H hM)
 
 end KVReads.Moments

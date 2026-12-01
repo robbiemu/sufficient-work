@@ -55,36 +55,49 @@ theorem PageTable.countFloors_at (a : PageTable Page) {k : ℕ}
   simp only [List.zip, List.getElem?_zipWith, ranked_prefix_at _ hk]
   rfl
 
-/-- Instrument the three sorts and then scan the same sorted coefficients. -/
+/-- Start with the initial totals and one gain, margin and distortion per page.
+Return all count floors and the number of comparisons in the three sorts. -/
+def countFloorsFromCoefficients {R : Type*} [Zero R] [Add R] [Sub R] [Mul R] [Div R] [OfNat R 2]
+    [LE R] [DecidableLE R] (initial : Totals R) (gains margins distortions : List R) :
+    List R × ℕ :=
+  let ordered (xs : List R) := countedMergeSort xs fun x y => decide (y ≤ x)
+  let g := ordered gains
+  let m := ordered margins
+  let d := ordered distortions
+  (floorScan initial g.1 m.1 d.1, g.2 + m.2 + d.2)
+
+/-- Materialize the coefficient lists from the page table before the sorts. -/
 noncomputable def PageTable.countFloorsWithComparisons (a : PageTable Page) : List ℝ × ℕ :=
-  let ordered (w : Page → ℝ) :=
-    countedMergeSort Finset.univ.toList fun p q => decide (w q ≤ w p)
-  let g := ordered a.gain
-  let m := ordered a.margin
-  let d := ordered a.distortion
-  (floorScan ⟨a.initialMass, ∑ p, a.margin p, ∑ p, a.distortion p⟩
-    (g.1.map a.gain) (m.1.map a.margin) (d.1.map a.distortion), g.2 + m.2 + d.2)
+  let pages := (Finset.univ : Finset Page).toList
+  countFloorsFromCoefficients ⟨a.initialMass, ∑ p, a.margin p, ∑ p, a.distortion p⟩
+    (pages.map a.gain) (pages.map a.margin) (pages.map a.distortion)
 
 omit [DecidableEq Page] in
 theorem PageTable.countFloorsWithComparisons_eq (a : PageTable Page) :
     a.countFloorsWithComparisons.1 = a.countFloors := by
-  simp only [countFloorsWithComparisons, countFloors, countedMergeSort_fst,
-    rankedPages, descendingOrder]
+  have sorted (w : Page → ℝ) :
+      (Finset.univ.toList.map w).mergeSort (fun x y => decide (y ≤ x)) =
+        (rankedPages Finset.univ w).map w :=
+    (List.map_mergeSort (l := Finset.univ.toList) (f := w)
+      (r := fun p q => decide (w q ≤ w p)) (s := fun x y => decide (y ≤ x))
+      (fun _ _ _ _ => rfl)).symm
+  simp only [countFloorsWithComparisons, countFloorsFromCoefficients, countFloors,
+    countedMergeSort_fst, sorted]
 
 omit [DecidableEq Page] in
 theorem PageTable.countFloors_comparisons_le (a : PageTable Page) (depth : ℕ)
     (hDepth : Fintype.card Page ≤ 2 ^ depth) :
     a.countFloorsWithComparisons.2 ≤ 3 * (Fintype.card Page * depth) := by
   have hOne (w : Page → ℝ) :
-      (countedMergeSort Finset.univ.toList (fun p q => decide (w q ≤ w p))).2 ≤
+      (countedMergeSort (Finset.univ.toList.map w) (fun x y => decide (y ≤ x))).2 ≤
         Fintype.card Page * depth := by
-    simpa only [Finset.length_toList, Finset.card_univ] using
-      countedMergeSort_comparisons_le (Finset.univ : Finset Page).toList
-        (fun p q => decide (w q ≤ w p)) depth (by simpa using hDepth)
+    simpa only [List.length_map, Finset.length_toList, Finset.card_univ] using
+      countedMergeSort_comparisons_le (Finset.univ.toList.map w)
+        (fun x y => decide (y ≤ x)) depth (by simpa using hDepth)
   have hg := hOne a.gain
   have hm := hOne a.margin
   have hd := hOne a.distortion
-  simp only [countFloorsWithComparisons]
+  simp only [countFloorsWithComparisons, countFloorsFromCoefficients]
   omega
 
 end KVReads.RefineKV

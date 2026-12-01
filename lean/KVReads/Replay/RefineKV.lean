@@ -85,20 +85,17 @@ def unequalUnitFloor : ℚ :=
 
 /-- Sort once per coefficient and scan every opening count on the same two pages. -/
 def unequalCountScan : List ℚ × ℕ :=
-  let ordered (field : SymmetricPage → ℚ) :=
-    countedMergeSort (unequalPages.map fun p => field (unequalData p)) fun a b => decide (b ≤ a)
-  let g := ordered SymmetricPage.gain
-  let m := ordered SymmetricPage.margin
-  let d := ordered SymmetricPage.distortion
-  (floorScan (initial unequalData unequalPages) g.1 m.1 d.1, g.2 + m.2 + d.2)
+  let coefficients (field : SymmetricPage → ℚ) := unequalPages.map fun p => field (unequalData p)
+  countFloorsFromCoefficients (initial unequalData unequalPages) (coefficients SymmetricPage.gain)
+    (coefficients SymmetricPage.margin) (coefficients SymmetricPage.distortion)
 
 theorem unequalCountScan_exact : unequalCountScan = ([340 / 429, 0, 0], 3) ∧
     unequalCountScan.1 = (List.range 3).map (fun k =>
       floorWith (initial unequalData unequalPages) unequalData (countSaved unequalPages k)) := by
   norm_num [unequalCountScan, unequalPages, unequalData, initial, SymmetricPage.centroidMass,
     SymmetricPage.exactMass, SymmetricPage.gain, SymmetricPage.margin, SymmetricPage.distortion,
-    countedMergeSort, countedMerge, floorScan, floorWith, countSaved, descendingOrder,
-    List.mergeSort, List.MergeSort.Internal.splitInTwo, List.splitAt_eq, List.merge,
+    countFloorsFromCoefficients, countedMergeSort, countedMerge, floorScan, floorWith, countSaved,
+    descendingOrder, List.mergeSort, List.MergeSort.Internal.splitInTwo, List.splitAt_eq, List.merge,
     List.range_succ, Totals.countedBound_eq, Totals.bound, Totals.boundWith]
 
 def rankData : Page → SymmetricPage
@@ -143,6 +140,21 @@ theorem rankFlipCertificates :
     SymmetricPage.distortion, Totals.countedUpdate_eq, Totals.update, Totals.updateWith,
     Totals.countedRankPass_eq, Totals.rankPass, Totals.rankScoresWith, Totals.rankFactorWith,
     descendingOrder, List.mergeSort, List.MergeSort.Internal.splitInTwo, List.splitAt_eq, List.merge]
+
+/-- Row weights 1/2 and 2 correspond to logits −log 2 and +log 2. -/
+def rowRankData : Page → SymmetricPage
+  | .b => ⟨1, 2, 5 / 8⟩
+  | _ => ⟨2, 2, 0⟩
+
+/-- Evaluate the scores of B and C in this order, before and after opening A. -/
+def rowRankScores : List ℚ × List ℚ :=
+  let coefficients := [Page.b, .c].map fun p => ((rowRankData p).margin, (rowRankData p).distortion)
+  let before := initial rowRankData rankPages
+  let after := (openPage before (rowRankData .a)).1
+  (before.rankPass coefficients, after.rankPass coefficients)
+
+theorem rowRankScores_exact : rowRankScores = ([89 / 88, 1], [31 / 32, 1]) := by
+  decide +kernel
 
 end KVReads.Replay.RefineKV
 
@@ -189,3 +201,6 @@ def main : IO Unit := do
   IO.println s!"rank/initial multiplier={multiplier rankBefore} order={showOrder beforeOrder} rank-ops={beforeOps}"
   IO.println s!"rank/tie-reversed-input order={showOrder reversedOrder} rank-ops={reversedOps}"
   IO.println s!"rank/after-A multiplier={multiplier rankAfter} order={showOrder afterOrder} rank-ops={afterOps}"
+  let (rowsBefore, rowsAfter) := rowRankScores
+  IO.println (s!"rank/row-scores pages=B,C initial={String.intercalate "," (rowsBefore.map toString)}" ++
+    s!" after-A={String.intercalate "," (rowsAfter.map toString)}")

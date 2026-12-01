@@ -20,6 +20,16 @@ run_cmd KVReads.auditAxioms #[`KVReads.AttentionRefinement, `KVReads.Moments,
 #print axioms KVReads.AttentionRefinement.replacePage_bound
 #print axioms KVReads.Moments.bestError_polynomial_minimax
 #print axioms KVReads.Moments.bestError_width
+#print axioms KVReads.Moments.bestError_pos
+#print axioms KVReads.Moments.bestError_singleton
+#print axioms KVReads.Moments.History.output_eq_zeroth_of_singleton
+#print axioms KVReads.Moments.bestError_alternates
+#print axioms KVReads.Moments.bestError_alternates_on_interval
+#print axioms KVReads.Moments.exists_separator_of_no_alternation
+#print axioms KVReads.Moments.exists_smaller_residual
+#print axioms KVReads.Moments.signedNodalWeight_eq
+#print axioms KVReads.Moments.signedNodalWeight_spec
+#print axioms KVReads.Moments.indistinguishable_pair_of_weights
 #print axioms KVReads.Moments.best_polynomial_estimator
 #print axioms KVReads.Moments.indistinguishable_pair
 #print axioms KVReads.Moments.sharpMinimax_isLeast

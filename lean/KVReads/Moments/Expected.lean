@@ -21,11 +21,11 @@ noncomputable def expectedLoss (R : Observation r a b E → ProbabilityMeasure E
     (H : History a b E) : ℝ≥0∞ :=
   ∫⁻ z, ENNReal.ofReal (‖z - H.output‖ / H.scale) ∂(R (H.observe r) : Measure E)
 
-theorem expected_lower_bound [BorelSpace E] [Nontrivial E] {t : ℝ}
-    (R : Observation r a b E → ProbabilityMeasure E) (ht : 0 ≤ t) (htE : t < bestError r a b) :
+theorem expected_lower_bound_of_pair [BorelSpace E] {t : ℝ}
+    (R : Observation r a b E → ProbabilityMeasure E) (ht : 0 ≤ t) (H : History a b E)
+    (hobs : H.opposite.observe r = H.observe r) (hM : 0 < H.scale)
+    (hgap : t < ‖H.output‖ / H.scale) :
     ∃ H : History a b E, 0 < H.scale ∧ ENNReal.ofReal t < expectedLoss R H := by
-  obtain ⟨e, he⟩ := exists_unit_direction (E := E)
-  obtain ⟨H, _, hobs, hM, hgap⟩ := indistinguishable_pair e he ht htE
   let μ := (R (H.observe r) : Measure E)
   let loss (y x : E) := ENNReal.ofReal (‖x - y‖ / H.scale)
   let radius := ‖H.output‖ / H.scale

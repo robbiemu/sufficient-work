@@ -1,6 +1,8 @@
 module
 
-public import KVReads.Moments.FiniteDuality
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Topology.ContinuousMap.Compact
+public import Mathlib.Tactic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.RingTheory.Polynomial.DegreeLT
 

@@ -22,7 +22,7 @@ flowchart TD
   n7["K1 · When can cache summaries certify fewer reads?<br/>Open"]:::open
   n1 --> n7
   n8["C3a · When do coarse BF16 moments certify a deferred scale winner?<br/>Open"]:::open
-  n46 --> n8
+  n47 --> n8
   n9["K2b1 · How sharp is the transition out of zero key reads?<br/>Open"]:::open
   n23 --> n9
   n10["K2 · How many raw KV reads are necessary without metadata?<br/>Open"]:::open
@@ -72,11 +72,11 @@ flowchart TD
   n32["K4c · Do value summaries save bytes at a certified tolerance?<br/>Open"]:::open
   n21 --> n32
   n33["ReKV · Can mixed-state RefineKV re-scoring repay its cost?<br/>Open"]:::open
-  n50 --> n33
+  n51 --> n33
   n34["K4d · Do exact key scans with certified value reads cut decode traf…<br/>Open"]:::open
   n21 --> n34
   n35["K1b2 · Can bounded page lookahead retain the savings of global page …<br/>Open"]:::open
-  n50 --> n35
+  n51 --> n35
   n36["T3b · When does staged reverse work repay an exact cosine top-k cer…<br/>Open"]:::open
   n31 --> n36
   n37["T1a · Can a label-aware range bound repay cutoff checks?<br/>Open"]:::open
@@ -89,62 +89,64 @@ flowchart TD
   n21 --> n40
   n41["H2a · Can fast shared signs target clipped loss directly?<br/>Open"]:::open
   n3 --> n41
-  n42["T2a · When can class blocks save a shared fallback pass?<br/>Open"]:::open
-  n14 --> n42
-  n43["T2b · Which summaries can certify a cutoff without reading the full…<br/>Open"]:::open
+  n42["K1b3 · Which score features preserve the most about the values at a …<br/>Open"]:::open
+  n51 --> n42
+  n43["T2a · When can class blocks save a shared fallback pass?<br/>Open"]:::open
   n14 --> n43
-  n44["T1b · Can a mean validation gradient admit a tighter shared screen?<br/>Open"]:::open
-  n12 --> n44
-  n45["K1b1 · Which shared value-page selections fit the remaining 48% read…<br/>Open"]:::open
-  n50 --> n45
-  n46["C3 · What information suffices for activation scale choice?<br/>Open"]:::open
-  n2 --> n46
-  n47["C2a · What retained covariance information extends the rounding pre…<br/>Open"]:::open
-  n22 --> n47
-  n48["T2c · When can low-dimensional moments certify the joint partition?<br/>Open"]:::open
-  n14 --> n48
-  n49["H2b · How much can adaptive four-bit scaling limit rounding error?<br/>Open"]:::open
-  n3 --> n49
-  n50["K1b · When do mixed moments pay for their reads?<br/>Open"]:::open
-  n7 --> n50
-  n51["K4a1 · Can selective key refinement retain the savings of certified …<br/>Open"]:::open
-  n28 --> n51
-  n52["T2d · When does a faster head product preserve strict decisions?<br/>Open"]:::open
-  n14 --> n52
+  n44["T2b · Which summaries can certify a cutoff without reading the full…<br/>Open"]:::open
+  n14 --> n44
+  n45["T1b · Can a mean validation gradient admit a tighter shared screen?<br/>Open"]:::open
+  n12 --> n45
+  n46["K1b1 · Which shared value-page selections fit the remaining 48% read…<br/>Open"]:::open
+  n51 --> n46
+  n47["C3 · What information suffices for activation scale choice?<br/>Open"]:::open
+  n2 --> n47
+  n48["C2a · What retained covariance information extends the rounding pre…<br/>Open"]:::open
+  n22 --> n48
+  n49["T2c · When can low-dimensional moments certify the joint partition?<br/>Open"]:::open
+  n14 --> n49
+  n50["H2b · How much can adaptive four-bit scaling limit rounding error?<br/>Open"]:::open
+  n3 --> n50
+  n51["K1b · When do mixed moments pay for their reads?<br/>Open"]:::open
+  n7 --> n51
+  n52["K4a1 · Can selective key refinement retain the savings of certified …<br/>Open"]:::open
+  n28 --> n52
+  n53["T2d · When does a faster head product preserve strict decisions?<br/>Open"]:::open
+  n14 --> n53
   n19 -.-> n36
-  n51 -.-> n34
-  n45 -.-> n15
-  n35 -.-> n45
-  n29 -.-> n51
-  n29 -.-> n45
-  n45 -.-> n16
-  n51 -.-> n27
+  n52 -.-> n34
+  n46 -.-> n15
+  n35 -.-> n46
+  n29 -.-> n52
+  n29 -.-> n46
+  n46 -.-> n16
+  n52 -.-> n27
   n15 -.-> n35
   n16 -.-> n35
-  n35 -.-> n51
-  n51 -.-> n45
+  n35 -.-> n52
+  n52 -.-> n46
   n10 -.-> n7
   n23 -.-> n40
   n7 -.-> n32
   n18 -.-> n14
   n6 -.-> n12
-  n46 -.-> n41
+  n47 -.-> n41
   n5 -.-> n41
   n39 -.-> n24
   n7 -.-> n34
   n34 -.-> n30
   n1 -.-> n28
-  n1 -.-> n50
+  n1 -.-> n51
   n16 -.-> n28
   n37 -.-> n14
-  n47 -.-> n6
+  n48 -.-> n6
   n11 -.-> n12
-  n1 -.-> n42
-  n46 -.-> n3
-  n44 -.-> n42
-  n43 -.-> n1
-  n43 -.-> n48
-  n42 -.-> n52
+  n1 -.-> n43
+  n47 -.-> n3
+  n45 -.-> n43
+  n44 -.-> n1
+  n44 -.-> n49
+  n43 -.-> n53
   n33 -.-> n21
   classDef open fill:#deebff,color:#142f4e,stroke:#4275ad
   classDef review fill:#fff0cf,color:#502e07,stroke:#a86c18

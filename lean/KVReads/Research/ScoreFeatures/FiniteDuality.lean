@@ -12,7 +12,7 @@ public import Mathlib.Tactic
 
 @[expose] public section
 
-namespace KVReads.Moments
+namespace KVReads.Research.ScoreFeatures
 
 open scoped BigOperators
 
@@ -98,4 +98,4 @@ theorem exists_finite_norming {X : Type*} [TopologicalSpace X] [CompactSpace X]
       _ = _ := (div_eq_inv_mul ..).symm
   exact (lt_div_iff₀ hp).mp (hiU.trans_eq he)
 
-end KVReads.Moments
+end KVReads.Research.ScoreFeatures

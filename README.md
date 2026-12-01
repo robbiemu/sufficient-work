@@ -41,6 +41,7 @@ Expand a branch for a short description of each open question. Each node links t
     - [K1a](investigation/2f86ab1f-4fe5-4a17-a2ca-7eb7e9899b1a.md) How many metadata bits per page are needed to read at most half the pages when one public key class is upweighted?
     - [K1b](investigation/f0247384-8ea4-4c67-8838-c8d20451306c.md) When do first- or second-degree score–value moments beat dense reads once metadata and append work are accounted for?
       - [ReKV](investigation/a595f4a2-f8d7-40b1-809e-8f879e21c343.md) When can saved reads repay the extra selection passes needed to re-score unopened pages?
+      - [K1b3](investigation/d06a6722-40fc-4e3e-95fc-e533001e1ee5.md) Which score features preserve the most value information at the same number of summary vectors?
       - [K1b2](investigation/b7586bd9-adb8-49fa-8a8b-1e2288f169b1.md) Can a streaming reader with up to four pages of lookahead recover the savings of global selection?
       - [K1b1](investigation/dc564b62-7a89-406d-ba42-b9a8fa821d73.md) Which shared value-page sets can certify the remaining groups within 48% of dense reads?
   - [K2](investigation/265b8204-fb91-4604-9d94-8c483145970e.md) What are the sharp read budgets with only public bounds, including randomized readers and separate key and value accesses?

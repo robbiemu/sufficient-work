@@ -2,8 +2,9 @@ module
 
 public import KVReads.Moments.Approximation
 public import Mathlib.Algebra.Polynomial.Degree.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
-/-! Attainment of the score maximum, the zero-width case, and invariance under score shifts. -/
+/-! Attainment, positive- and zero-width intervals, and invariance under score shifts. -/
 
 @[expose] public section
 
@@ -44,6 +45,36 @@ theorem bestError_polynomial_minimax (r : ℕ) {a b : ℝ} (hab : a ≤ b) :
   · rintro δ ⟨p, hp, hmax⟩
     let q : Polynomial.degreeLT ℝ (r + 1) := ⟨p, (deg _).mpr hp⟩
     exact (bestError_le (equiv q)).trans_eq ((greatest q).unique hmax)
+
+/-- A degree-`r` polynomial has zero derivative of order `r + 1`. -/
+private theorem iteratedDeriv_polyValue {r : ℕ} (c : Coeff r) (x : ℝ) :
+    iteratedDeriv (r + 1) (polyValue c) x = 0 := by
+  unfold polyValue
+  rw [iteratedDeriv_fun_sum (f := fun j y ↦ c j * y ^ (j : ℕ)) (by
+    intro i _
+    fun_prop)]
+  apply Finset.sum_eq_zero
+  intro i _
+  rw [iteratedDeriv_const_mul_field (c i) (· ^ (i : ℕ)), iteratedDeriv_pow,
+    Nat.descFactorial_of_lt i.isLt]
+  simp
+
+/-- On a positive-width interval, the relative approximation error is strictly positive.
+A zero residual would make the polynomial and the exponential agree on the interior. -/
+theorem bestError_pos {r : ℕ} {a b : ℝ} (hab : a < b) : 0 < bestError r a b := by
+  apply lt_of_le_of_ne bestError_nonneg
+  intro hzero
+  obtain ⟨c, hc⟩ := (bestError_isLeast r a b).1
+  have hagree : Set.EqOn (polyValue c) Real.exp (Set.Ioo a b) := by
+    intro x hx
+    have hres := pointwise_relativeError_le c ⟨x, hx.1.le, hx.2.le⟩
+    rw [hc, ← hzero] at hres
+    apply mul_left_cancel₀ (Real.exp_ne_zero (-x))
+    simpa [Real.exp_neg] using (sub_eq_zero.mp (abs_nonpos_iff.mp hres)).symm
+  obtain ⟨x, hax, hxb⟩ := exists_between hab
+  have hd := hagree.iteratedDeriv_of_isOpen isOpen_Ioo (r + 1) ⟨hax, hxb⟩
+  rw [iteratedDeriv_polyValue, iteratedDeriv_eq_iterate, Real.iter_deriv_exp] at hd
+  exact (Real.exp_ne_zero x) hd.symm
 
 theorem bestError_singleton (r : ℕ) (a : ℝ) : bestError r a a = 0 := by
   classical
