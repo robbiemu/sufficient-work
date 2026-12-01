@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{example}[theorem]{Example}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\title{Certifying Cosine Top-\(k\) Without a Candidate Gradient Gram}
+\author{}
+\date{Working draft \quad December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A fixed validation direction reduces each full-gradient cosine score to a directional derivative and a gradient norm. We give the sharp norm and score information recoverable from a read gradient prefix, an exact directional derivative, and an unread subspace. An affine layer's activations and gates supply a candidate-specific projection of the validation direction onto this subspace. Two ReLU examples show when the resulting bounds save exact norm queries and when they still leave a ranking ambiguous. A second sharp bound treats numerator and norm jointly before the directional derivative is known. It can skip candidate reverse work without propagating a separate forward tangent. When the selected sets differ, projected gradients and residual norm caps can still certify alignment of their centered updates.
+\end{abstract}
+
+\section{The fixed-direction ranking problem}
+
+At a fixed checkpoint, let \(g_i\) be the gradient for candidate \(i\) and let \(m\ne0\) be the mean gradient of a validation cohort. We seek the top \(k\) full-gradient cosines
+\[
+ c_i=\frac{\ip{g_i}{m}}{\norm{m}\norm{g_i}},
+\]
+using zero for a zero candidate gradient and smaller candidate ID first at a tie. We distinguish certifying membership in the top set from certifying the order within it. Exact certificates use either exact arithmetic or genuinely outward score bounds. For the mathematical statements normalize \(\norm m=1\).
+
+The LESSER study asks how to diagnose in advance when output-layer gradient selection works \cite{lesser}. The preceding fixed-checkpoint analysis uses separate candidate and validation Grams to describe the compatible cross-gradients \cite{head}. Here the full validation direction is known and the goal is to certify full-gradient membership without the full candidate Gram or every candidate backward pass. Results concern this fixed-checkpoint ranking and do not require tracing subsequent training.
+
+Write \(g_i=p_i+z_i\), where \(p_i=P_i g_i\) is exactly known for an orthogonal projection \(P_i\), and the unread component \(z_i\) lies in a known subspace \(S_i\subseteq\ker P_i\). Define
+\[
+ h_i=\norm{p_i},\qquad a_i=\ip{p_i}{m},\qquad
+ \beta_i=\norm{\Pi_{S_i}m}.
+\]
+A complete directional pass determines \(q_i=\ip{g_i}{m}\), the numerator used in the next section. A staged pass can instead retain \(a_i,h_i\) and upper bounds on \(\beta_i,\norm{z_i}\). Both approaches use individual gradient observations and a shared \(m\).
+
+\section{When the numerator is known}
+
+\begin{theorem}[Sharp norm information]
+\label{thm:floor}
+Suppose \(p_i,q_i,S_i\) are given, and set \(r_i=q_i-a_i\). If \(\beta_i>0\), all feasible unread vectors in the subspace relaxation are
+\[
+ z_i=\frac{r_i}{\beta_i^2}\Pi_{S_i}m+w,\qquad w\in S_i\cap m^\perp .
+\]
+The minimum full squared norm is \(L_i^2=h_i^2+r_i^2/\beta_i^2\). If \(S_i\cap m^\perp\ne\{0\}\), all squared norms in \([L_i^2,\infty)\) occur. Otherwise the norm is fixed. If \(\beta_i=0\), consistency requires \(r_i=0\). The corresponding floor is \(h_i^2\), with all larger values available when \(S_i\ne\{0\}\). An independent upper bound on \(\norm{z_i}\) intersects these ranges with a closed upper interval.
+\end{theorem}
+
+\begin{proof}
+The component along \(\Pi_{S_i}m\) is fixed by the residual numerator. Orthogonality to both \(p_i\) and \(w\) makes the sum of the three squared norms exact. Every nonnegative squared norm of \(w\) is available in a nonzero subspace. When \(\beta_i=0\) the directional observation leaves \(z_i\) unrestricted within \(S_i\).
+\end{proof}
+
+The score interval follows by applying \(q_i/\norm{g_i}\), reversing the endpoints when \(q_i<0\). If \(q_i=0\) the score is zero even at the zero gradient. When \(q_i\ne0\) and the norm is unbounded, zero is an open endpoint. The theorem is sharp for the stated individual subspace observations. Actual gradients at a shared checkpoint may impose extra restrictions.
+
+\subsection{Computing the projected direction}
+
+For one affine layer with bias, let \(\widetilde a_i=(a_i^{\mathrm{in}},1)\) be the augmented layer input. The per-example parameter gradient is \(\delta_i\widetilde a_i^\top\), where inactive rows of \(\delta_i\) vanish under a row mask \(D_i\). Treating weights and bias together, let \(M\) be the matching block of the validation direction. The squared norm of the projection of \(M\) onto the allowed unread gradient subspace is
+\[
+ \beta_{\mathrm{layer},i}^2=
+ \frac{\norm{D_i M\widetilde a_i}^2}{\norm{\widetilde a_i}^2}.
+\]
+Indeed, project each active output row of \(M\) onto the line through \(\widetilde a_i^\top\) and set inactive rows to zero. Sum over disjoint unread blocks to obtain \(\beta_i^2\). The same vector \(M\widetilde a_i\) is the local directional injection in forward differentiation. It can be computed alone when the ranking procedure does not propagate a forward tangent. A cheaper candidate-independent cap for one unread block is \(\norm{M}_{\mathrm{op}}\).
+
+For an affine layer shared by several tokens, each output row \(j\) of the gradient is in the span of its active augmented inputs. Let \(A_j\) stack those input rows and let \(M_{j:}\) be the corresponding direction row. Its projection contributes
+\[
+ (A_jM_{j:}^{\top})^\top(A_j A_j^\top)^+(A_jM_{j:}^{\top}).
+\]
+This is the orthogonal projector formula, valid for singular token Grams and empty active sets. One matrix factorization can serve all right-hand sides whose rows share an active-token set. Exact norm computation from layer outer products and token Grams is used in per-example gradient computation and ghost clipping \cite{goodfellow,li}. Here the projected quantity concerns the known validation direction before the unread cotangents are computed. The layer decomposition assumes disjoint parameter blocks. Weight sharing across uses of the same block is modeled by the row spans of their combined input rows.
+
+\subsection{How many norm queries are necessary?}
+
+\begin{theorem}[Exact search cost with one-sided score information]
+\label{thm:queries}
+Suppose a positive stratum has more candidates than places left in the top \(k\). Each candidate has known \(q_i>0\) and only a positive norm floor \(L_i\), with any independently chosen norm in \([L_i,\infty)\) allowed. An exact query reveals this norm. Let \(\tau\) be the true lowest selected key under score and ID ordering. Every algorithm that always recovers membership must query each selected row and each excluded row whose optimistic key \((q_i/L_i,-i)\) exceeds \(\tau\). Querying in descending order of optimistic key until the exact selected keys dominate the unread keys makes exactly those queries.
+\end{theorem}
+
+\begin{proof}
+One unqueried winner could have its score decreased below a positive excluded score by increasing its norm. One unqueried outsider with optimistic key above \(\tau\) could move ahead of the cutoff by taking the floor. Either change keeps all the queried data fixed. Conversely, when those rows have been queried, the true winning keys are known and dominate every unread optimistic key. Descending optimistic order never queries a row with smaller key before all the required rows with keys above the cutoff are handled. A tie at the cutoff key includes the ID, so a different row cannot have that same key.
+\end{proof}
+
+Signs determine the stratum where membership is decided. Zero scores are ordered by ID alone. When the cutoff is strictly inside the negative stratum, discard the largest magnitudes with reverse ID tie order, using the same theorem on that complement. A cutoff between sign strata requires no norm queries for membership under these observations. Ordering rows inside a stratum may require further queries. The exact lower bound is for this independent uncertainty model. Interval query models with two-sided information admit broader certificates and have been studied in query-competitive sorting \cite{queries}.
+
+\subsection{Two realizable examples}
+
+\begin{example}[Projection saves norm queries]
+Take a biased, two-hidden-unit ReLU network with both hidden weights \((1,0,0)\), zero hidden biases, readout weights \((1,1)\), and readout bias \(\log 2-2\). All examples have binary label one. The validation input is \((1,0,0)\) and candidate inputs are \((1,t_i,t_i)\), with \(t_i=1\) on \(k\) rows and \(t_i\ge2\) elsewhere. The logit is \(\log 2\) for all examples, so all loss derivatives with respect to the logit are \(-1/3\). In the following quantities we multiply all gradients by \(3\) and keep \(m\) unnormalized.
+\end{example}
+
+The head squared norm is \(3\), its dot is \(3\), and the hidden contribution to the directional derivative is \(4\). Using the full unread direction norm in the denominator of the floor gives \(3+4^2/4=7\) for every candidate. The projected squared direction is \(4/(1+t_i^2)\). The sharp norm floor is thus \(7+4t_i^2\), equal to the actual squared norm. Under Theorem~\ref{thm:queries}, the common floor forces every norm query while the projected floor needs only the \(k\) winner queries. The upper norm bound from the head residual, \(\norm{\delta_{\mathrm{out}}}^2\norm{w_{\mathrm{out}}}^2\norm{\widetilde a_i}^2\) for the hidden term, is also exact here. Adding that observable upper bound allows zero candidate norm queries.
+
+\begin{example}[A projected ambiguity]
+Use a six-hidden-unit binary ReLU network with zero hidden biases. Its hidden weights are duplicated rows \(b=(1,2,1)\), \(\ell=(-1,1,-1)\), and \(r=(-1,-1,2)\). The readout is \((1,-1,t,-t,s,-s)\) with bias \(\log 2\). Validation uses the first coordinate vector, the two candidates use the second and third, and all labels are one. Compare the checkpoints \((t,s)=(0,3)\) and \((3,0)\).
+\end{example}
+
+The head activations, gates, loss derivatives, head gradients, and full validation gradient agree. In the same common scaling, the candidate numerators are \((7,5)\), the head squared norms are \((11,11)\), and the hidden directional residual and projected squared direction are \(2\) and \(1\) for each row. Both checkpoints have the same global readout weight norm. The actual full squared norms are \((15,51)\) in the first and \((51,15)\) in the second. Thus the cosine ordering reverses. The fixed observations listed here cannot certify the winner. An observation of active-row readout magnitudes would distinguish these checkpoints.
+
+\section{Certifying without a complete directional pass}
+
+\begin{theorem}[Sharp joint score envelope]
+\label{thm:joint}
+Suppose a candidate's known part has norm \(h>0\) and dot \(a\) against the unit direction. The unread component lies in \(S\) and has norm at most \(R\), with \(\beta=\norm{\Pi_Sm}\). The greatest possible score equals \(B(a)\) and the smallest equals \(-B(-a)\), where
+\[
+ B(a)=\frac{a+\beta r_*}{\sqrt{h^2+r_*^2}},\qquad
+ r_*=
+ \begin{cases}
+ R,&a\le0,\\
+ \min(R,\beta h^2/a),&a>0.
+ \end{cases}
+\]
+When \(S=\{0\}\), take \(R=0\). For nonzero \(S\) with no radius cap, the upper supremum is
+\[
+ U_\infty(a,h,\beta)=\sqrt{\bigl(\max(a,0)/h\bigr)^2+\beta^2}.
+\]
+For \(h=0\), the bounds are \(\pm\beta\) when a nonzero unread component is allowed. An identically zero vector has score zero.
+\end{theorem}
+
+\begin{proof}
+At a fixed unread norm \(r\) the largest residual dot is \(\beta r\), attained along the projected direction, or by any vector of length \(r\) in a nonzero \(S\) when \(\beta=0\). The derivative of \((a+\beta r)/\sqrt{h^2+r^2}\) has the sign of \(\beta h^2-ar\). This gives the maximizer for a finite \(R\) and its limit as \(R\) tends to infinity. Reverse the direction to obtain the lower bound. The formula with \(h=0\) follows from Cauchy--Schwarz in \(S\).
+\end{proof}
+
+The envelope remains a valid interval if \(\beta\) or \(R\) are replaced by upper bounds. For \(h>0\) and an unbounded feasible unread radius, the upper endpoint is open when \(a<0\), or when \(a=0\) and \(\beta>0\). A supremum is a valid screening upper bound in both cases. With the clipped denominator \(\max(\epsilon,\norm{g_i})\) and known numerator, clip both norm endpoints at \(\epsilon\). For the joint envelope and \(h>0\), put \(r_0=\sqrt{\max(0,\epsilon^2-h^2)}\). When \(R\le r_0\), the upper bound is \((a+\beta R)/\max(h,\epsilon)\), since the denominator is constant. Otherwise maximize on \([r_0,R]\) by also clamping \(r_*\) below at \(r_0\). Apply the same rule to \(-a\) for the lower bound. When \(h=0\), the clipped bounds are \(\pm\beta\min(1,R/\epsilon)\).
+
+A staged algorithm can read one or more output-side gradient blocks, updating \(a,h\) along the same reverse pass it uses for survivors. A batch of exactly evaluated candidates supplies a lower threshold from its \(k\)-th best key. An excluded row whose upper key is below that threshold cannot enter the true top \(k\). All remaining rows can be evaluated exactly. Another option evaluates the top \(b\) optimistic keys for fixed \(b\ge k\), checks their exact cutoff against every excluded row, and falls back to exact scoring on a failed check.
+
+\section{The matched exact comparator}
+
+For a dense affine/ReLU network, both cosine components can be computed together in one reverse pass. At layer \(\ell\) the contribution to \(\norm{g_i}^2\) is \(\norm{\delta_{i,\ell}}^2\norm{\widetilde a_{i,\ell}}^2\), and the contribution to \(\ip{g_i}{m}\) is \(\delta_{i,\ell}^{\top}M_\ell\widetilde a_{i,\ell}\). Accumulate both and propagate \(\delta_{i,\ell}\). This combines the standard per-example norm identity \cite{goodfellow} and the factored gradient dot product used in GREATS \cite{greats} to compute scores without materializing candidate gradients.
+
+Let \(W_1\) be the first layer's weight count and \(W_{\mathrm{tail}}\) the sum for later layers. In dense matrix multiply work per candidate, ignoring bias and elementwise operations, one primal and one injected tangent propagation use \(2W_1+3W_{\mathrm{tail}}\) multiply-accumulates. One primal and a fused exact dot-and-norm reverse pass also use \(2W_1+3W_{\mathrm{tail}}\). A scheme that completes the tangent on every candidate before staging the norm pass has already paid this dominant arithmetic count. Joint screening can save some of it by avoiding full candidate propagation.
+
+When a fixed checkpoint and candidate pool serve multiple validation directions, a separate exact comparator can retain candidate activations, layer cotangents and squared norms from one initial pass. It then contracts each new direction with the retained data. This avoids repeated candidate forward and reverse propagation with \(O(N\sum_\ell(d_{\ell,\mathrm{in}}+d_{\ell,\mathrm{out}}))\) stored numbers, where \(N\) is the pool size and \(d_{\ell,\mathrm{in}},d_{\ell,\mathrm{out}}\) are the layer dimensions. This storage trades off with recurrent propagation even when forming whole per-example gradients is infeasible.
+
+\section{Matched replays on Spark}
+
+We used Digits with separated training, validation, and candidate rows. Each query on the timing fixtures scores \(597\) candidates against a mean from \(300\) validation rows. The dense ReLU models have three hidden layers. The projected anchor screen computes an upper key for every candidate at a read depth of zero (head only) or one (head and one hidden layer). It completes exactly scored anchors, drops rows whose upper keys lie below the anchor cutoff, and completes every remaining row. A distinct fixed-shortlist implementation evaluates \(b=k+15,k+63,k+127\) rows and falls back on a failed cutoff check. End-to-end timings include the validation mean, candidate forward work, scoring, and any fallback. We used three warmups and nine timed rounds on Spark's CPU and GB10. Table~\ref{tab:fresh} shows paired fresh-query medians for seed 19 at width \(384\).
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+ & Fused exact & Projected head & Projected depth one\\
+\midrule
+CPU FP32  & 12.140 & 10.146 & 10.282\\
+CPU FP64  & 23.930 & 19.851 & 20.025\\
+CUDA FP32 &  0.901 &  1.287 &  1.219\\
+CUDA FP64 &  5.953 &  5.423 &  5.235\\
+\bottomrule
+\end{tabular}
+\caption{Milliseconds for one fresh top-1 query on the same checkpoint.}
+\label{tab:fresh}
+\end{table}
+
+Across the paired replays on widths 192 and 384, the fused exact comparator beat the variants that completed a directional pass first. The projected screen's reduced candidate reverse work paid on CPU and on width 384 in CUDA FP64. The fixed shortlist was also tested on four independently fitted width and seed pairs. The guarded check passed without fallback in \(7\), \(13\), and \(15\) of \(16\) cases at the three budgets, respectively. The actual cutoff size depended on the fit as well as on \(k\).
+
+Fixed-size CUDA graphs were compared with a graph-captured fused scorer, with capture cost measured separately. At widths 192 and 384 the CUDA FP32 shortlist was slower in all paired median comparisons. At width 1024 in CUDA FP32, seed 37 with \(k=5\) and \(b=k+15\) measured \(1.567\) versus \(1.524\) milliseconds after capture in the same-input timing run. The setup difference would take 64 such queries to repay at those medians. The larger-width ladder yielded graph crossovers in 12 of 48 comparisons and no eager crossover.
+
+We then varied the validation cohort at the same shape on both width-1024 fits. Each fit used 22 panels, and every method paid to copy the resident panel into its input buffers. At \(k=5\), an extra 63 shortlist rows avoided fallback in all panels and saved \(0.6\%\) and \(2.4\%\) in the two means of per-panel medians against the scorer that recomputes candidate state. The smaller shortlist often fell back and its mean latency increased. At \(k=64\), all tested shortlist budgets increased mean latency. For this fixed pool, retaining candidate activations, cotangents and squared norms gave the fastest exact scorer on every panel at both cutoffs. The retained scorer ran in \(0.956\)--\(0.998\) milliseconds across the four panel means, with roughly \(14.0\) MiB of extra candidate state and a \(0.724\) millisecond one-time build. All returned orders matched both eager FP32 and CPU FP64 references. The measured shortlist gains apply when candidate state is recomputed.
+
+A separate outward-binary64 calculation certified the true real ordered top \(k\) for \(k\in\{1,5,16,64\}\) on the pinned width-384 checkpoint, using interval propagation for both candidate and validation gradients and an outward Decimal exponential for softmax. It also verified the projected fixed-shortlist checks for the same checkpoint, including the fallback for the two smaller \(k=64\) budgets. This conditional audit uses binary64 elementary operations and standard binary64 product-sum error bounds. Timed methods use fixed numerical guards and were checked against an independent FP64 scoreboard.
+
+For a multi-token control, we used the two final MLP down-projection weights of the fixed Qwen2.5-0.5B checkpoint \cite{qwen}, on six 64-candidate WikiText-2 panels \cite{wikitext}. The reference in this control is the cosine computed over both parameter blocks. We compared the gradient contractions with explicit autograd and checked the token projector against an independent orthonormal-basis computation. With the final block read, the guarded top-1 screen excluded 11 to 57 candidates using observations available before their earlier-block cotangents. For known numerators, the projected norm floors gave the same guarded estimates of the one-sided query counts on all 24 cutoffs. The control evaluates score information and potential reads for two blocks in an offline replay.
+
+\section{Centered alignment when the selected sets differ}
+
+LESSER also asks about the update directions induced by the two selections \cite[{\S}5--6]{lesser}. For a fixed candidate pool of size \(N\), a single-checkpoint version compares the mean gradient of each selected set against the exact pool mean. Let \(S,F\) be any two sets of equal size \(k\), and define
+\[
+ d_S=\frac1k\sum_{i\in S} g_i-\frac1N\sum_{i=1}^Ng_i,\qquad
+ d_F=\frac1k\sum_{i\in F} g_i-\frac1N\sum_{i=1}^Ng_i.
+\]
+Assume one common orthogonal read projection gives \(g_i=p_i+z_i\), with independent caps \(\norm{z_i}\le R_i\) in its unread complement. Write \(p_+\) and \(p_-\) for the visible projections of \((d_S+d_F)/2\) and \((d_S-d_F)/2\). The disjoint groups are \(C=S\cap F\), \(M=S\setminus F\), \(P=F\setminus S\), and \(O\) outside both. Write \(R_G=\sum_{i\in G}R_i\), \(t=1/(2k)\), \(c=t-1/N\), and \(W=(1/k-1/N)R_C+R_O/N\). Let \(x_+=\max(x,0)\).
+
+\begin{theorem}[Sharp centered dot bound]
+\label{thm:center}
+Suppose the unread complement is nonzero. Define
+\[
+ A_*=\norm{p_+}^2+\bigl(|c|\,|R_M-R_P|-W\bigr)_+^2,\qquad
+ B_*=\norm{p_-}^2+t^2(R_M+R_P)^2 .
+\]
+The minimum possible centered dot \(\ip{d_S}{d_F}\) equals \(A_*-B_*\). If \(A_*>B_*\), their cosine is at least \((A_*-B_*)/(A_*+B_*)\).
+\end{theorem}
+
+\begin{proof}
+The sum of independent ball uncertainties in group \(G\) is itself a ball of radius \(R_G\). Call its vector \(z_G\). In the two half-sums, the unread vectors are \(c(z_M+z_P)+w\) and \(t(z_M-z_P)\), where \(\norm w\le W\). For fixed lengths \(x=\norm{z_M}\), \(y=\norm{z_P}\), antiparallel vectors minimize the first sum length and maximize the difference length simultaneously. Choosing \(w\) to cancel as much of the sum as its cap allows yields the simultaneous extrema
+\[
+ A(x,y)=\norm{p_+}^2+\bigl(|c|\,|x-y|-W\bigr)_+^2,\qquad
+ B(x,y)=\norm{p_-}^2+t^2(x+y)^2 .
+\]
+The dot is the squared norm of the half-sum minus that of the half-difference, so its minimum at these lengths is \(A(x,y)-B(x,y)\). In either radial coordinate the derivative of \(A\) is at most the nonnegative derivative of \(B\), since \(|c|\le t\). The difference is minimized at full radii, proving the exact dot statement.
+
+If that difference is positive, the product of the original two norms is at most the sum of the squared norms of the half-sum and half-difference. The resulting ratio is increasing in the first squared norm and decreasing in the second. The lower ratio at lengths \(x,y\) is therefore \((A(x,y)-B(x,y))/(A(x,y)+B(x,y))\). Its derivative in either radial coordinate has the sign of \(B A'-A B'\le0\), by \(A>B\) and \(A'\le B'\). Full radii again give the claimed bound.
+\end{proof}
+
+For example, take visible rows \(p_1=(10,3)\), \(p_2=(10,-3)\), \(p_3=(-20,0)\), direction \(m=(1,-1/12)\) up to normalization, and orthogonal caps \(4,4,30\). A head using only the first coordinate selects row one by tie priority. Under the two-dimensional read projection, the full numerators of the first two rows are \(39/4\) and \(41/4\). With opposing residuals \(4e_3,-4e_3\), the two norms both equal \(\sqrt{125}\), so row two is the strict winner. Taking residuals \(0,4e_3\) instead makes row one the strict winner because \(1521/1744>1681/2000\) for their squared scores with the common direction scaling omitted. For the two singleton selections the theorem gives \(A_*=100\) and \(B_*=25\). The lower bound \(3/5\) is attained at the first completion with \(z_3=0\). Both sets use the common full pool mean of each completion, whose value can vary with the unread residuals.
+
+\subsection{Certifying all remaining top sets}
+
+An interval description of the candidate scores allows an efficient simultaneous test. Give each row a finite closed interval of score keys \([\ell_i,u_i]\) with its tie priority attached. Consider the independent uncertainty class defined by these intervals. Every possible top-\(k\) set \(F\) belongs to a family indexed by \(\theta=\min_{i\in F}u_i\), with
+\[
+ \{i:\ell_i\ge\theta\}\subseteq F\subseteq\{i:u_i\ge\theta\},\qquad |F|=k .
+\]
+Conversely, any set with these inclusions occurs in the independent interval model by putting its rows at their upper endpoints and all other rows at their lower endpoints. The key for a candidate includes its ID, so equality across different rows cannot cause ambiguity. There are at most \(N\) such threshold families. Independent intervals can include impossible sets for a particular network, which only makes this test more conservative.
+
+Let \(s\) be the visible part of \(d_S\), \(e_i=\ip{s}{p_i}\), and \(b\) any common visible vector. At each nonempty threshold family compute
+\begin{align*}
+ T_\theta&=\max_F\Big(\sum_{i\in S}e_i-\sum_{i\in F}e_i\Big),\\
+ R_\theta&=\max_F\sum_{i\in S\triangle F}R_i,\qquad
+ D_\theta=\max_F\sum_{i\in S\triangle F}\norm{p_i-b}.
+\end{align*}
+Each objective is affine in membership. For one objective, take all forced rows and the largest remaining weights until \(k\) entries are chosen. A descending sweep of lower and upper key endpoints inserts eligible rows and moves forced ones into the required set. For each objective, an order-statistic structure with running sums maintains the largest required number of eligible weights. All these maxima take \(O(N\log N)\) time and \(O(N)\) additional memory after reducing the projected rows to the three weights.
+
+By Theorem~\ref{thm:center}, dropping the nonnegative correction in \(A_*\) gives the uniform dot lower bound
+\[
+ L_\theta=\norm{s}^2-\frac{T_\theta}{k}-\frac{R_\theta^2}{4k^2}.
+\]
+The squared norm of \((d_S-d_F)/2\) is at most \(B_\theta=(D_\theta^2+R_\theta^2)/(4k^2)\), since the number of removed and added rows agrees and hence the common \(b\) cancels. If every \(L_\theta>0\), the centered cosine for all possible top sets is at least
+\[
+ \min_\theta \frac{L_\theta}{L_\theta+2B_\theta}.
+\]
+This follows from the same half-sum comparison in Theorem~\ref{thm:center}. The maximizing sets for the three separate weights can differ, so the bound is sufficient. In the three-row example, taking \(b=p_1\) gives the same \(3/5\) bound over both possible full top sets without needing the unread gradient of the third row.
+
+On three Digits fits with four validation panels and four values of \(k\), a guarded FP64 replay left the full top set ambiguous in all 48 cases at each of three reverse depths. The computed centered dot lower bound was positive in zero, one, and 15 cases as more gradient blocks were read. In every positive case the actual head and full-gradient sets differed. The replay checks the resulting bounds against directly contracted centered gradients. These counts concern the particular score intervals and residual caps used in the replay.
+
+\section{Scope}
+
+The bounds identify what can be certified from specified observations at a fixed checkpoint. They allow different guarantees when a service can access earlier layers, retained cotangents, or a more informative candidate summary. Their relevance to output-layer approximation is diagnostic. They compare with exact full-gradient selection and leave any downstream effect of a different selection as an empirical question. The token projection formula extends the observation model to shared affine layers. Timing and finite-arithmetic performance require separate validation there.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{lesser} L. D. Zhang, E. Wong, S. Goel, and A. Xue, \emph{LESSER: Post-Training Data Selection with Output-Layer Gradients}, \href{https://arxiv.org/html/2610.03702v1\#S6}{arXiv:2610.03702}, \S6, 2026.
+\bibitem{head} Sufficient Work, \emph{When Do Output-Layer Gradients Recover the Full-Gradient Top-\(k\)?}, working draft, 2026.
+\bibitem{goodfellow} I. Goodfellow, \emph{Efficient Per-Example Gradient Computations}, \href{https://arxiv.org/abs/1510.01799}{arXiv:1510.01799}, 2015.
+\bibitem{greats} J. Wang, T. Wu, D. Song, P. Mittal, and R. Jia, \emph{GREATS: Online Selection of High-Quality Data for LLM Training in Every Iteration}, \href{https://proceedings.neurips.cc/paper_files/paper/2024/file/ed165f2ff227cf36c7e3ef88957dadd9-Paper-Conference.pdf}{NeurIPS}, 2024.
+\bibitem{li} X. Li, F. Tramèr, P. Liang, and T. Hashimoto, \emph{Large Language Models Can Be Strong Differentially Private Learners}, \href{https://arxiv.org/abs/2110.05679}{arXiv:2110.05679}, 2022.
+\bibitem{queries} M. M. Halldórsson and M. S. de Lima, \emph{Query-Competitive Sorting with Uncertainty}, Theoretical Computer Science 867, 2021. \href{https://arxiv.org/abs/2012.09475}{arXiv:2012.09475}.
+\bibitem{qwen} Qwen Team, \emph{Qwen2.5-0.5B}, \href{https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987}{checkpoint revision}, 2024.
+\bibitem{wikitext} S. Merity, C. Xiong, J. Bradbury, and R. Socher, \emph{Pointer Sentinel Mixture Models}, \href{https://arxiv.org/abs/1609.07843}{ICLR}, 2017.
+\end{thebibliography}
+\endgroup
+\end{document}
