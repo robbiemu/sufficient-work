@@ -191,7 +191,9 @@ def main():
         tally["smt_queries"] += calls
         if lost or status != "sat" or args.named:
             row = {"target": list(map(str, target)), "unattainable_levels": lost,
-                   "first_reached_loss": str(value), "code_product": out, "witness": witness,
+                   "first_reached_loss": str(value) if status in ("sat", "sat-algebraic") else None,
+                   "unresolved_loss": str(value) if status == "unknown" else None,
+                   "code_product": out, "witness": witness,
                    "solver_queries": calls, "status": status}
             print(json.dumps(row), flush=True)
             anomalies.append(row)

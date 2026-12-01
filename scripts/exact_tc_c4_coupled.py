@@ -182,6 +182,23 @@ def adjacent_code_obstruction(e, alphabet):
     return unrestricted, attainable
 
 
+def reviewed_solver_witnesses(alphabet):
+    """Certify the exact optima in the three archived solver timeout cases."""
+    x = (F(3, 5), F(3, 5), 1, 0)
+    code = (2, 1, 1, 0)
+    for entries, loss in (
+        (("13/8", "3/2", "11/8", "1/4"), F(19, 32)),
+        (("7/4", "3/2", "3/2", "1/4"), F(5, 8)),
+        (("2", "5/8", "5/8", "1/8"), F(19, 64)),
+    ):
+        target = tuple(map(F, entries))
+        y = multiply(inverse(x), target)
+        check_factors(target, x, y, code)
+        assert squared_error(target, code) == loss
+        assert all(squared_error(target, other) > loss for other in alphabet if other != code)
+        yield target, x, y, code, loss
+
+
 def main():
     alphabet = make_alphabet()
     assert len(alphabet) == 313 and sum(map(len, alphabet.values())) == 6561
@@ -246,6 +263,8 @@ def main():
     assert min(squared_error(l, z) for z in alphabet if z != TWO_J) == F(142357, 5440)
     assert squared_error(l, code) == F(142357, 5440)
     print("Overload Gram-matched pair verified: 1249/64 -> 142357/5440.")
+    for target, _, _, _, loss in reviewed_solver_witnesses(alphabet):
+        print(f"Reviewed solver case {', '.join(map(str, target))}: exact attained loss {loss}.")
 
 
 if __name__ == "__main__":

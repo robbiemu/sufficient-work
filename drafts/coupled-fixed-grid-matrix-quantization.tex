@@ -21,7 +21,7 @@
 
 \begin{abstract}
 We study deterministic nearest rounding of two real \(2\times2\) factors to a fixed ternary grid, optimizing the rounded product over every factorization of a prescribed invertible target. The nearest product of two ternary matrices can be unattainable, even when each target entry lies strictly inside the decoded range. We give an exact reachability test for the all-maximum product and use it to compute the optimized squared error throughout a four-dimensional region. Two in-range matrices with identical right Grams, the same unique nearest decoded product, and the same distance to that product can have different optimized errors. A second family realizes an exact gap when the entrywise nearest matrix itself is in the product alphabet.
-In arbitrary dimension, determinant and inverse-matrix bounds give sharp reachability thresholds on two symmetric families. The unit-ternary alphabet gap persists strictly inside the decoded range in every dimension.
+For square dimension \(n\ge2\), determinant and inverse-matrix bounds give sharp reachability thresholds on two symmetric families. The unit-ternary alphabet gap persists strictly inside the decoded range in each of these dimensions.
 \end{abstract}
 
 \section{The attainable subset of a product alphabet}
@@ -228,7 +228,7 @@ For \(n\ge3\), equality in the general bound additionally characterizes \(K\) up
 \]
 for a permutation \(P\). Conversely these permuted two-level targets attain the bound by permuting the external rows of an attaining symmetric factorization.
 
-\section{Unit-ternary gaps in every dimension}
+\section{Unit-ternary gaps in dimensions two and higher}
 
 The preceding symmetric family has a large positive diagonal. A family with a depressed diagonal gives a separation on the unit-ternary grid for every \(n\ge2\). Write \(\A_n\) and \(\F_n(K)\) for the alphabet and attainable set defined as in two dimensions, with \(n\times n\) factors.
 
@@ -351,7 +351,7 @@ At \(K_0\) the excess penalty of each nonrunner single-channel deficit over a ru
 The exclusion at \(K_0\) holds even with minima at least \(1/4\), because \(\delta\) strictly exceeds the reachability threshold. With \(\delta\) fixed, decreasing \(q\) from \(n\) to \(n-\epsilon\) strictly decreases \(\gamma_n\) by Theorem~\ref{thm:depressed}. The exclusion at \(K_\epsilon\) is stable because positive rank-one summands with floors at least \(1/4\) lie in bounded boxes with closed constraints under limits of targets. Each attaining real factorization is in strict cells, so it persists by keeping \(X\) fixed and solving for \(Y\). Together with the strict comparisons against other alphabet products, these facts give the claimed neighborhood.
 \end{proof}
 
-\subsection{Gram-matched ternary gaps in every dimension}
+\subsection{Gram-matched ternary gaps in dimensions three and higher}
 
 \begin{corollary}
 For each \(n\ge3\) on the unit-ternary grids, there are two rational positive in-range targets with equal right Grams, the same unique nearest alphabet product and the same distance to it, but different attainable errors.
@@ -371,7 +371,7 @@ For a numerical example in dimension three, take \(r=2/3\), giving \(q=107/36\) 
 
 Sao et al.\ ask which invariants govern product error under finite-rate schemes and how codebook geometry enters a sharp converse \cite{sao}. Here the model has two fixed coefficient grids and deterministic squared product error. The admissible decisions include all invertible changes of the inner basis, with no charge for the real transform. The results give an exact converse on a four-dimensional sector and a sharp all-maximum reachability test on a symmetric family. Product-aware rounding with adjacent-level choices starts from fixed factors \cite{productaware}. In floating-point rank-one quantization, Gribonval, Mary, and Ricciétti compare reciprocal factor scaling with optimizing both rounded factors and exhibit a loss difference numerically \cite{rankone}. The rank-two nonnegative factorization parametrization of Lindy, Noferini, and Van Dooren describes the ambient positive factorizations \cite{lindy}. The objective here concerns the minimum entry across those individual channels and the resulting distortion on integer grids. Rate accounting for the transform, adapted codebooks, and stochastic rounding change the attainable set or the error objective.
 
-The accompanying standard-library replays enumerate all \(6{,}561\) two-dimensional ternary factor pairs and their \(313\) distinct products. They check alphabet minimizers, relevant factor orbits, rational realizing factors, and worked examples using exact fractions. For the larger examples, the exact discrete comparison enumerates one-channel deficits, whose nonnegative cross terms extend the comparison to all factor pairs. The reachability obstructions and the region formulas above are continuous proofs.
+The accompanying standard-library replays enumerate all \(6{,}561\) two-dimensional ternary factor pairs and their \(313\) distinct products. They check alphabet minimizers, relevant factor orbits, rational realizing factors, and worked examples using exact fractions. The replay certifies three rational optimal witnesses for targets where the exploratory solver returned an unknown verdict. For the larger examples, the exact discrete comparison enumerates one-channel deficits, whose nonnegative cross terms extend the comparison to all factor pairs. The reachability obstructions and the region formulas above are continuous proofs.
 
 \begin{thebibliography}{9}
 \bibitem{scalar} Sufficient Work, \emph{Fixed-Grid Quantization of Scalar Contractions}, working draft, 2026.
