@@ -175,6 +175,12 @@ half the separation for one of the two choices. When \(W=0\) the
 zeroth moment determines the output.
 \end{proof}
 
+The accompanying Lean formalization checks the alternating extrema and the
+explicit Lagrange weights. A separate checked proof by finite-dimensional
+duality gives the same sharp bound. Its finite-sample construction provides
+a starting point for studying summaries built from other score features.
+\href{https://github.com/robbiemu/sufficient-work/blob/main/lean/KVReads/Research/README.md}{See the research proof guide.}
+
 There are also explicit 128-row BF16 witnesses. For \(n=r+1\le7\),
 use \(\binom nj\) rows at score \((2j-n)h\), with values
 \(\theta(-1)^{n-j}e_1\) for one page sign \(\theta\in\{-1,1\}\).
