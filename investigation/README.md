@@ -35,6 +35,7 @@
       - [C2a · What retained covariance information extends the rounding prefix?](e43f7303-397c-41ae-b761-b8ff66e7d86e.md) · Open
     - [C4 · What is the sharp finite-rate error of a scalar contraction on fixed grids?](c6996cc8-c36b-422c-881b-dab42beecb1e.md) · Open
       - [C4a · When does the nearest fixed-grid matrix product fail to be attainable?](5000eda7-4ed3-44b1-927f-15741c4fd991.md) · Open
+        - [GF · GaugeFloors for finite-rate matrix products](8d2dccc7-231e-44d5-8065-3aa7d1186a84.md) · Open
     - [C3 · What information suffices for activation scale choice?](e3d781c3-9286-4798-9297-3328c593925c.md) · Open
       - [C3a · When do coarse BF16 moments certify a deferred scale winner?](2284ad62-ae84-4518-8bea-feb36bcd84a7.md) · Open
   - [H · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
