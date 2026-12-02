@@ -27,9 +27,6 @@ theorem alphabet_entry {Z : Mat₂} (h : ProductAlphabet (k := Fin 2) Z) (i j : 
   rw [Matrix.mul_apply, Fin.sum_univ_two]
   exact digit_add (digit_mul (hU _ _) (hV _ _)) (digit_mul (hU _ _) (hV _ _))
 
-private theorem digit_le_one {x : ℝ} (h : Digit x) : x ≤ 1 := by
-  rcases h with rfl | rfl | rfl <;> norm_num
-
 private theorem unit_match {x y : ℝ} (hx : Digit x) (hy : Digit y) (he : x*y=1) :
     x=y ∧ (x = -1 ∨ x = 1) := by
   rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;> norm_num at *
@@ -42,10 +39,7 @@ theorem saturated_diagonals {Z : Mat₂} (h : ProductAlphabet (k := Fin 2) Z)
   have channel (i : Fin 2) (hi : (U*V) i i = 2) (j : Fin 2) :
       U i j = V j i ∧ (U i j = -1 ∨ U i j = 1) := by
     apply unit_match (hU _ _) (hV _ _)
-    rw [Matrix.mul_apply, Fin.sum_univ_two] at hi
-    have h0 := digit_le_one (digit_mul (hU i 0) (hV 0 i))
-    have h1 := digit_le_one (digit_mul (hU i 1) (hV 1 i))
-    fin_cases j <;> dsimp <;> linarith
+    exact ternary_channel_eq_of_saturated_entry hU hV i j i (by simpa using hi)
   have signs (j : Fin 2) : U 0 j * U 1 j = -1 ∨ U 0 j * U 1 j = 1 := by
     rcases (channel 0 ha j).2 with h0 | h0 <;>
       rcases (channel 1 hd j).2 with h1 | h1 <;> rw [h0,h1] <;> norm_num

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.FieldSimp
@@ -16,7 +17,7 @@ noncomputable section
 
 namespace GradientSelection.Witness.Network
 
-open scoped BigOperators InnerProductSpace
+open scoped BigOperators InnerProductSpace NNRat
 
 abbrev Batch (k b : ℕ) := {s : Finset (Fin k) // s.card = b}
 
@@ -25,29 +26,38 @@ theorem batch_nonempty {k b : ℕ} (hbk : b ≤ k) : Nonempty (Batch k b) := by
     (s := (Finset.univ : Finset (Fin k))) (n := b) (by simpa using hbk)
   exact ⟨⟨B, hB⟩⟩
 
-def finiteAverage {I E : Type*} [Fintype I] [AddCommMonoid E] [Module ℝ E]
+abbrev finiteAverage {I E : Type*} [Fintype I] [AddCommMonoid E] [Module ℝ E]
     (f : I → E) : E :=
-  (Fintype.card I : ℝ)⁻¹ • ∑ i, f i
+  letI : Module ℚ≥0 E := Module.compHom E (NNRat.castHom ℝ)
+  Finset.univ.expect f
+
+theorem finiteAverage_eq_inv_smul_sum {I E : Type*} [Fintype I] [AddCommMonoid E] [Module ℝ E]
+    (f : I → E) : finiteAverage f = (Fintype.card I : ℝ)⁻¹ • ∑ i, f i := by
+  let _ : Module ℚ≥0 E := Module.compHom E (NNRat.castHom ℝ)
+  change ((Finset.univ : Finset I).card : ℚ≥0)⁻¹ • (∑ i, f i) = _
+  rw [← NNRat.cast_smul_eq_nnqsmul ℝ]
+  simp
 
 theorem finiteAverage_const {I E : Type*} [Fintype I] [Nonempty I]
     [AddCommMonoid E] [Module ℝ E] (x : E) : finiteAverage (fun _ : I ↦ x) = x := by
-  rw [finiteAverage, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul ℝ,
-    smul_smul, inv_mul_cancel₀ (by exact_mod_cast Fintype.card_ne_zero), one_smul]
+  let _ : Module ℚ≥0 E := Module.compHom E (NNRat.castHom ℝ)
+  exact Fintype.expect_const x
 
 theorem finiteAverage_sub {I E : Type*} [Fintype I] [AddCommGroup E] [Module ℝ E]
     (f g : I → E) :
     finiteAverage (fun i ↦ f i - g i) = finiteAverage f - finiteAverage g := by
-  simp [finiteAverage, Finset.sum_sub_distrib, smul_sub]
+  let _ : Module ℚ≥0 E := Module.compHom E (NNRat.castHom ℝ)
+  exact Finset.expect_sub_distrib Finset.univ f g
 
 theorem finiteAverage_inner_left {I E : Type*} [Fintype I] [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (f : I → E) (y : E) :
     finiteAverage (fun i ↦ ⟪f i, y⟫_ℝ) = ⟪finiteAverage f, y⟫_ℝ := by
-  simp [finiteAverage, sum_inner, real_inner_smul_left]
+  simp [finiteAverage_eq_inv_smul_sum, sum_inner, real_inner_smul_left]
 
 theorem finiteAverage_inner_right {I E : Type*} [Fintype I] [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (x : E) (f : I → E) :
     finiteAverage (fun i ↦ ⟪x, f i⟫_ℝ) = ⟪x, finiteAverage f⟫_ℝ := by
-  simp [finiteAverage, inner_sum, real_inner_smul_right]
+  simp [finiteAverage_eq_inv_smul_sum, inner_sum, real_inner_smul_right]
 
 def batchWeight {k b : ℕ} (B : Batch k b) (i : Fin k) : ℝ :=
   if i ∈ B.val then (b : ℝ)⁻¹ else 0
@@ -97,6 +107,7 @@ theorem finiteAverage_batchWeight {k b : ℕ} (hb : 0 < b) (hbk : b ≤ k) (i : 
         simp_rw [hsame]
         simp [nsmul_eq_mul]
       _ = _ := by rw [Finset.sum_comm]; simp [sum_batchWeight, hb, nsmul_eq_mul]
+  rw [finiteAverage_eq_inv_smul_sum]
   change (Fintype.card (Batch k b) : ℝ)⁻¹ * (∑ B : Batch k b, batchWeight B i) = _
   rw [← one_div (k : ℝ), eq_div_iff hk]
   calc
@@ -106,12 +117,12 @@ theorem finiteAverage_batchWeight {k b : ℕ} (hb : 0 < b) (hbk : b ≤ k) (i : 
 theorem finiteAverage_batchMean {k b : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (hb : 0 < b) (hbk : b ≤ k) (g : Fin k → E) :
     finiteAverage (batchMean (b := b) g) = finiteAverage g := by
-  unfold batchMean finiteAverage
+  simp only [finiteAverage_eq_inv_smul_sum, batchMean]
   rw [Finset.sum_comm, Finset.smul_sum, Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro i _
   rw [← Finset.sum_smul, smul_smul]
-  rw [← smul_eq_mul, ← finiteAverage, finiteAverage_batchWeight hb hbk, Fintype.card_fin]
+  rw [← smul_eq_mul, ← finiteAverage_eq_inv_smul_sum, finiteAverage_batchWeight hb hbk, Fintype.card_fin]
 
 /-- The coefficients of a batch mean minus its group mean sum to zero. -/
 def deviationWeight {k b : ℕ} (B : Batch k b) (i : Fin k) : ℝ :=

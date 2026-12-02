@@ -54,6 +54,7 @@ run_cmd ManuscriptAudit.check `GaugeFloors
 #print axioms GaugeFloors.planar_singular_values
 #print axioms GaugeFloors.in_range_nearest_profile_aligned
 #print axioms GaugeFloors.in_range_spectral_minimum
+#print axioms GaugeFloors.Stochastic.Rounding.abs_endpoint_one_of_positive_mass
 #print axioms GaugeFloors.Stochastic.fixed_factor_marginal_dual_certifies_minimum
 #print axioms GaugeFloors.Stochastic.rayBox_identity_runnerUp
 #print axioms GaugeFloors.Stochastic.rayBox_independent_lower

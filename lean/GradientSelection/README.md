@@ -26,7 +26,7 @@ lake --wfail build GradientSelection ManuscriptAudit
 lake env lean -DwarningAsError=true CheckGradientSelectionAxioms.lean
 ```
 
-The [integer replay](ExactReplay.lean) checks the signed gap numerators $-2$ and $6$ and both rows' squared normalizers at both orientations. Each normalizer is $10$. The [real correspondence](ReplayBridge.lean) realizes these rows with opposite embeddings and derives the cosine gaps $-2/\sqrt{10}$ and $6/\sqrt{10}$. The [shared runner](../ReplayTC.lean) and [independent reference](../replay_tc_reference.py) reproduce the comparison.
+The [integer replay](ExactReplay.lean) checks the signed gap numerators $-2$ and $6$ and both rows' squared normalizers at both orientations. Each squared normalizer is $10$. The [real correspondence](ReplayBridge.lean) realizes these rows with opposite embeddings and derives the cosine gaps $-2/\sqrt{10}$ and $6/\sqrt{10}$. The [shared runner](../ReplayTC.lean) and [independent reference](../replay_tc_reference.py) reproduce the comparison.
 
 Run the joint executable replay from the Lake project root with Python 3.10 or later.
 

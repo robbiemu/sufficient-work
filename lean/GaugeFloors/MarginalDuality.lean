@@ -15,17 +15,25 @@ open Stochastic
 
 variable {Ω I : Type*} [Fintype Ω] [Fintype I]
 
-/-- Each dual lower envelope bounds the expected cost of every law with its prescribed marginals. -/
-theorem marginal_dual_lower_bound (μ : Law Ω) (feature : I → Ω → ℝ)
+/-- A dual lower envelope on the positive-mass atoms bounds the expected cost. -/
+theorem marginal_dual_lower_bound_on_support (μ : Law Ω) (feature : I → Ω → ℝ)
     (p : I → ℝ) (cost : Ω → ℝ) (base : ℝ) (coeff : I → ℝ)
     (hmarg : ∀ i, μ.expect (feature i) = p i)
-    (hdual : ∀ a, base + ∑ i, coeff i * feature i a ≤ cost a) :
+    (hdual : ∀ a, 0 < μ.mass a → base + ∑ i, coeff i * feature i a ≤ cost a) :
     base + ∑ i, coeff i * p i ≤ μ.expect cost := by
   calc
     _ = μ.expect (fun a ↦ base + ∑ i, coeff i * feature i a) := by
       rw [μ.expect_add, μ.expect_const, μ.expect_sum]
       simp_rw [μ.expect_smul, hmarg]
-    _ ≤ _ := μ.expect_mono hdual
+    _ ≤ _ := μ.expect_mono_of_pos hdual
+
+/-- Each dual lower envelope bounds the expected cost of every law with its prescribed marginals. -/
+theorem marginal_dual_lower_bound (μ : Law Ω) (feature : I → Ω → ℝ)
+    (p : I → ℝ) (cost : Ω → ℝ) (base : ℝ) (coeff : I → ℝ)
+    (hmarg : ∀ i, μ.expect (feature i) = p i)
+    (hdual : ∀ a, base + ∑ i, coeff i * feature i a ≤ cost a) :
+    base + ∑ i, coeff i * p i ≤ μ.expect cost :=
+  marginal_dual_lower_bound_on_support μ feature p cost base coeff hmarg (fun a _ ↦ hdual a)
 
 /-- An exact matching feasible law and dual objective certify the attained optimum on the supplied atom type. -/
 theorem marginal_dual_certifies_minimum (μ : Law Ω) (feature : I → Ω → ℝ)

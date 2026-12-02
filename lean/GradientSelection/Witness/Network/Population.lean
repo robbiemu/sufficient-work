@@ -22,8 +22,7 @@ variable {k b : ℕ}
 private theorem finiteAverage_coordinate {I C : Type*} [Fintype I] [Fintype C]
     (f : I → EuclideanSpace ℝ C) (j : C) :
     finiteAverage f j = finiteAverage (fun i ↦ f i j) := by
-  unfold finiteAverage
-  rw [PiLp.smul_apply]
+  rw [finiteAverage_eq_inv_smul_sum, finiteAverage_eq_inv_smul_sum, PiLp.smul_apply]
   change (Fintype.card I : ℝ)⁻¹ •
     (PiLp.projₗ (𝕜 := ℝ) 2 (fun _ : C ↦ ℝ) j) (∑ i, f i) = _
   rw [map_sum]

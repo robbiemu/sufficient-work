@@ -97,7 +97,7 @@ private def batchDeviation (s group : Bool) (B : Batch k b) : ParameterSpace (Pa
 
 private theorem batchDeviation_eq (s group : Bool) (B : Batch k b) :
     batchDeviation s group B = ∑ i, deviationWeight B i • candidateGradient s group i := by
-  simp [batchDeviation, batchMean, groupMean, finiteAverage, deviationWeight, sub_smul,
+  simp [batchDeviation, batchMean, groupMean, finiteAverage_eq_inv_smul_sum, deviationWeight, sub_smul,
     Finset.smul_sum, Finset.sum_sub_distrib]
 
 private theorem inner_batchDeviation_gradient (hb : 0 < b) (hbk : b ≤ k)
@@ -112,7 +112,7 @@ private theorem inner_batchDeviation_gradient (hb : 0 < b) (hbk : b ≤ k)
 private theorem inner_batchDeviation_groupMean (hb : 0 < b) (hbk : b ≤ k)
     (s group other : Bool) (B : Batch k b) :
     ⟪batchDeviation s group B, groupMean k s other⟫_ℝ = 0 := by
-  rw [groupMean, finiteAverage, real_inner_smul_right, inner_sum]
+  rw [groupMean, finiteAverage_eq_inv_smul_sum, real_inner_smul_right, inner_sum]
   simp_rw [inner_batchDeviation_gradient hb hbk]
   by_cases h : group = other
   · simp [h, ← Finset.sum_mul, sum_deviationWeight B hb hbk]

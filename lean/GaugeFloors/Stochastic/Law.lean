@@ -58,8 +58,16 @@ theorem expect_sum {I : Type*} [Fintype I] (f : I → Ω → ℝ) :
   simp only [expect, Finset.mul_sum]
   rw [Finset.sum_comm]
 
+theorem expect_mono_of_pos {f g : Ω → ℝ}
+    (h : ∀ a, 0 < μ.mass a → f a ≤ g a) : μ.expect f ≤ μ.expect g := by
+  refine Finset.sum_le_sum fun a _ ↦ ?_
+  by_cases ha : 0 < μ.mass a
+  · exact mul_le_mul_of_nonneg_left (h a ha) (μ.nonneg a)
+  · have hz : μ.mass a = 0 := le_antisymm (le_of_not_gt ha) (μ.nonneg a)
+    simp [hz]
+
 theorem expect_mono {f g : Ω → ℝ} (h : ∀ a, f a ≤ g a) : μ.expect f ≤ μ.expect g :=
-  Finset.sum_le_sum fun a _ ↦ mul_le_mul_of_nonneg_left (h a) (μ.nonneg a)
+  μ.expect_mono_of_pos (fun a _ ↦ h a)
 
 end Law
 
@@ -69,11 +77,13 @@ structure Rounding {Ω m n : Type*} [Fintype Ω] (μ : Law Ω) (X : Matrix m n �
   adjacent : ∀ a i j, Adjacent (X i j) (code a i j)
   marginal : ∀ i j, μ.expect (fun a ↦ (code a i j : ℝ)) = clip (X i j)
 
-noncomputable def cost (K : Plane ℝ) (U V : Plane ℤ) : ℝ :=
+noncomputable def cost {m k n : Type*} [Fintype m] [Fintype k] [Fintype n]
+    (K : Matrix m n ℝ) (U : Matrix m k ℤ) (V : Matrix k n ℤ) : ℝ :=
   matrixLoss K ((U * V).map Int.cast)
 
-noncomputable def coupledRisk {Ω : Type*} [Fintype Ω] {μ : Law Ω} {X Y : Plane ℝ}
-    (K : Plane ℝ) (U : Rounding μ X) (V : Rounding μ Y) : ℝ :=
+noncomputable def coupledRisk {Ω m k n : Type*} [Fintype Ω] [Fintype m] [Fintype k] [Fintype n]
+    {μ : Law Ω} {X : Matrix m k ℝ} {Y : Matrix k n ℝ}
+    (K : Matrix m n ℝ) (U : Rounding μ X) (V : Rounding μ Y) : ℝ :=
   μ.expect fun a ↦ cost K (U.code a) (V.code a)
 
 /-- The product law leaves the dependence among entries of each factor unrestricted. -/
