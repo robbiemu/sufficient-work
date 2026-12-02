@@ -40,3 +40,20 @@ jobs:
         run: lake env lean -DwarningAsError=true WalshSigns/Prefix/Replay.lean
       - name: Compare exact replay with the Python reference
         run: lake env lean --run WalshSigns/ExactReplay/Main.lean | python3 WalshSigns/ExactReplay/reference.py --check
+      - name: Build attention refinement and RefineKV targets
+        run: >-
+          lake --wfail build KVReads KVReads.AxiomAudit
+          KVReads.Replay.AttentionRefinement KVReads.Replay.RefineKV
+          KVReads.RefineKV.ReadBudget.Example.ReplayBridge
+      - name: Audit attention refinement and RefineKV proof axioms
+        run: |
+          lake env lean -DwarningAsError=true KVReads/VerifyAttentionRefinement.lean
+          lake env lean -DwarningAsError=true KVReads/VerifyRefineKV.lean
+      - name: Compare attention refinement exact replay with the Python reference
+        run: lake env lean --run KVReads/Replay/AttentionRefinement.lean | python3 KVReads/Replay/reference.py attention --check
+      - name: Compare RefineKV exact replay with the Python reference
+        run: lake env lean --run KVReads/Replay/RefineKV.lean | python3 KVReads/Replay/reference.py refinekv --check
+      - name: Verify the score-feature research proof
+        run: |
+          lake --wfail build KVReads.Research.ScoreFeatures KVReads.AxiomAudit
+          lake env lean -DwarningAsError=true KVReads/VerifyResearchScoreFeatures.lean
