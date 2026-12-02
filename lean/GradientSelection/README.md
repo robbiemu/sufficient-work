@@ -32,6 +32,10 @@ Run the joint executable replay from the Lake project root with Python 3.10 or l
 
 ```sh
 set -o pipefail
+lake --wfail build \
+  FixedGridQuantization.ExactReplay \
+  GradientSelection.ExactReplay \
+  GaugeFloors.ExactReplay
 lake env lean --run ReplayTC.lean | python3 -B replay_tc_reference.py
 ```
 

@@ -96,8 +96,8 @@ private theorem center_halfDiff_bound (W : Submodule ℝ H)
   simp only [body, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, mul_zero, add_zero]
   exact add_le_add_right (mul_le_mul_of_nonneg_left hsq (sq_nonneg t)) _
 
-/-- The independent-cap cosine certificate uses the exact dot floor and the full
-half-difference cap. Their sum in the denominator is the paper's A_* + B_*. -/
+/-- The denominator in the independent-cap cosine certificate is the exact
+dot floor plus twice the squared half-difference cap, the paper's `A_* + B_*`. -/
 theorem actual_cap_cosine_bound (W : Submodule ℝ H) (e : W) (he : ‖e‖ = 1)
     (S F : Finset I) (hS : S.Nonempty) (hc : F.card = S.card)
     (p : I → H) (hp : ∀ i, p i ∈ Wᗮ) (R : I → ℝ) (hR : ∀ i, 0 ≤ R i) :
