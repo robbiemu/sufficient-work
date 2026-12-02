@@ -3,11 +3,17 @@ name: Lean verification
   pull_request:
     paths:
       - 'lean/**'
+      - 'scripts/exact_tc_c4_coupled.py'
+      - 'scripts/exact_tc_gradient_observations.py'
+      - 'scripts/exact_gf_correlated_rounding.py'
       - '.github/workflows/lean.yml'
   push:
     branches: [main]
     paths:
       - 'lean/**'
+      - 'scripts/exact_tc_c4_coupled.py'
+      - 'scripts/exact_tc_gradient_observations.py'
+      - 'scripts/exact_gf_correlated_rounding.py'
       - '.github/workflows/lean.yml'
 permissions:
   contents: read
@@ -57,3 +63,13 @@ jobs:
         run: |
           lake --wfail build KVReads.Research.ScoreFeatures KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyResearchScoreFeatures.lean
+      - name: Build fixed-grid, gradient selection, and GaugeFloors targets
+        run: lake --wfail build FixedGridQuantization GradientSelection GaugeFloors ManuscriptAudit
+      - name: Audit fixed-grid contraction axioms
+        run: lake env lean -DwarningAsError=true CheckFixedGridQuantizationAxioms.lean
+      - name: Audit gradient selection axioms
+        run: lake env lean -DwarningAsError=true CheckGradientSelectionAxioms.lean
+      - name: Audit GaugeFloors axioms
+        run: lake env lean -DwarningAsError=true CheckGaugeFloorsAxioms.lean
+      - name: Compare C, T, and GaugeFloors exact replays
+        run: lake env lean --run ReplayTC.lean | python3 -B replay_tc_reference.py

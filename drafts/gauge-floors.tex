@@ -1,0 +1,550 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={GaugeFloors for Rotated and Correlated Matrix Quantization},
+  pdfsubject={Fixed ternary grids and finite-rate product distortion}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathcal F}
+\newcommand{\A}{\mathcal A}
+\newcommand{\mat}[4]{\begin{pmatrix}#1&#2\\#3&#4\end{pmatrix}}
+\newcommand{\mats}[4]{\left(\begin{smallmatrix}#1&#2\\#3&#4\end{smallmatrix}\right)}
+\newcommand{\sig}{\boldsymbol\sigma}
+\newcommand{\one}{\mathbf1}
+\newcommand{\Dt}{D_{\mathrm{rot}}}
+\newcommand{\Ds}{D_{\mathrm{spec}}}
+\newcommand{\Da}{D_{\mathrm{alphabet}}}
+\newcommand{\Di}{D_{\mathrm{ind}}}
+\newcommand{\Dc}{D_{\mathrm{corr}}}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\tr}{tr}
+\title{GaugeFloors for Rotated and Correlated Matrix Quantization}
+\author{}
+\date{Working draft \quad December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We isolate two freedoms in finite-rate matrix product quantization on fixed ternary grids. With deterministic rounding and both outer rotations free, we compute the exact optimum for every \(2\times2\) target by deleting at most one unreachable code-product spectrum. A saturated example has an attained excess \(46-13\sqrt{10}\) above the spectral lower bound. A determinant inequality gives an obstruction to the all-maximum product in every square dimension \(n\ge2\). In \(3\times3\), the best spectrum left after deleting that product can itself be unreachable. Separately, with the outer axes fixed, correlated adjacent rounding improves expected loss throughout an open set, even after optimizing every inner refactorization of the independent baseline. On a target interval we compute the exact clipped independent infimum, which finite gauges approach without attaining.
+\end{abstract}
+
+\section{Two finite-grid models}
+
+Use two fixed unit-ternary coefficient grids \(\{-1,0,1\}\). Deterministic \(Q\) is nearest rounding, saturated at the endpoints, with ties at \(\pm1/2\) assigned to zero. For a real invertible \(n\times n\) target \(K=X_0Y_0\), any exact factorization is obtained by an invertible inner change of basis. With outer rotations \(L,R\in O(n)\) permitted, write \(T=LKR^\top\) and factor \(T=XY\). Undo the outer rotations after rounding. Orthogonal invariance makes the squared Frobenius loss \(\|T-Q(X)Q(Y)\|_F^2\). Free outer axes give equal optima for all targets with the same singular values, including the right-Gram-matched pairs in C4a \cite{coupled}.
+
+Let \(\A_n=\{UV:U,V\in\{-1,0,1\}^{n\times n}\}\), and let \(\sig(M)\) list singular values in decreasing order. The von Neumann trace inequality gives
+\[
+ \|T-Z\|_F^2\ \ge\ \|\sig(K)-\sig(Z)\|_2^2
+\]
+for each \(Z\in\A_n\), with equality when ordered singular directions align. Define the spectral and fixed-axis alphabet lower bounds by
+\[
+ \Ds(K)=\min_{Z\in\A_n}\|\sig(K)-\sig(Z)\|_2^2,\qquad
+ \Da(K)=\min_{Z\in\A_n}\|K-Z\|_F^2.
+\]
+The first relaxes the requirement that the aligned representative factor inside the prescribed rounding cells. The second uses no outer rotation. C4a separates this fixed-axis alphabet bound from the exact deterministic optimum \cite{coupled}.
+
+In the stochastic model each real coefficient is first clipped to \([-1,1]\), then has the adjacent-level Bernoulli marginal with that clipped value as mean. The loss is always measured against the original exact \(T\), before coefficient clipping. The independent baseline may couple entries within either factor but keeps the two random factor matrices independent. Full coefficient independence is a special case. The correlated model preserves the same coefficient marginals and permits an arbitrary joint law. Global stochastic optima below are infima over exact real factorizations. We specify whether an infimum is attained.
+
+Sao et al.\ derive a full-gauge characterization for a leading error under independent dither, and ask which invariants govern finite-rate error with clipping and correlation \cite{sao}. Their companion paper coordinates deterministic adjacent choices for a factor after fixing the factors and grids \cite{rounding}. Their earlier contraction-gauge analysis includes the independent two-factor moment identity and a bounded positive-diagonal optimization \cite{contraction}. Shared randomness has also been used to preserve scalar marginals in quantized mean estimation \cite{suresh}. Our models isolate the effects of outer rotations and cross-factor correlation on fixed scalar grids. They treat squared product loss without a charge for the real transforms.
+
+\section{Global bounds for the all-maximum symbol}
+
+Assume \(n\ge2\) and write \(J=\one\one^\top\) and \(e=\one/\sqrt n\). If a ternary code product has every entry of absolute value \(n\), every rank-one channel of the code product must contribute unit magnitude with matching signs. The product is a signed copy of \(nJ\). Sign changes on the outer coordinates and matched changes on each inner channel normalize it to all positive signs. Thus the deterministic all-maximum cell is equivalent to a positive factorization whose \(2n^2\) real coefficients all exceed \(1/2\). More generally, for one positive factorization let its channel floor be
+\[
+ t=\min_{i,j,k} X_{ij}Y_{jk}.
+\]
+Within each channel one may scale its column of \(X\) and inversely scale its row of \(Y\), balancing their minimum coefficients at the square root of the channel minimum. Thus \(t>1/4\) suffices for the deterministic all-maximum cell and is necessary after normalizing any all-maximum realization. At a fixed positive \(T\) let \(\gamma(T)\) be the largest channel floor across exact positive factorizations. Such factorizations exist by taking \(X=I+\epsilon J\) and \(Y=X^{-1}T\) for small positive \(\epsilon\). Let \(\Gamma(\sig)\) denote the supremum over all positive representatives of that spectrum, with value zero when there is no positive representative.
+
+\begin{theorem}[A determinant bound without prescribed row sums]
+\label{thm:floor}
+Suppose \(T=XY\) with square positive factors and \(T\) invertible, \(n\ge2\). For \(s=e^\top T e\) and the channel floor \(t\),
+\[
+ |\det T|\ \le\ s(\sqrt s-n\sqrt t)^{2(n-1)}
+ \ \le\ m(\sqrt m-n\sqrt t)^{2(n-1)},\qquad m=\sigma_1(T).
+\]
+For a positive singular list \(m\ge\sigma_2\ge\cdots\ge \sigma_n>0\), put
+\(g=(\prod_{i=2}^n\sigma_i)^{1/(n-1)}\). Then
+\[
+ \frac{(\sqrt m-\sqrt{\sigma_2})^2}{n^2}\ \le\
+ \Gamma(\sig)\ \le\
+ \frac{(\sqrt m-\sqrt g)^2}{n^2}.
+\]
+When the upper bound is positive, equality can occur only for equal smaller singular values. For a list \((m,\delta,\ldots,\delta)\) with \(m>\delta\), both bounds are attained at the aligned symmetric representative
+\(\delta I+(m-\delta)J/n\).
+\end{theorem}
+
+\begin{proof}
+Let \(x_j\) be the column sums of \(X\) and \(y_j\) the row sums of \(Y\), and put \(d_j=x_jy_j\). Normalize to a column-stochastic \(P\) and row-stochastic \(B\), so
+\(T=P\diag(d_j)B\). Let \(u_j\) be the minimum within column \(j\) of \(P\), and \(v_j\) the minimum within row \(j\) of \(B\). Set \(U=\sum_j u_j\) and \(V=\sum_j v_j\).
+
+For any row-stochastic array with within-row minima \(v\), write its \(j\)-th row as \(v_j\one^\top+(1-nv_j)b_j\) with \(b_j\) a probability row. Expand the determinant in these summands. Terms with two common rows vanish. A determinant with one row of ones and the remaining probability rows has absolute value at most one by convex expansion in coordinate rows. The same bound for all probability rows follows from Hadamard's inequality. The determinant bound is therefore
+\[
+ \prod_j (1-nv_j)+\sum_i v_i\prod_{j\ne i}(1-nv_j)
+ =\frac1n\sum_i\prod_{j\ne i}(1-nv_j)\le (1-V)^{n-1},
+\]
+by the elementary symmetric mean inequality. Transposition gives the corresponding within-column bound. This is the within-row variant used in C4a. Goldberg gives a related bound using minima across rows for each column \cite{goldberg}.
+
+Here \(s=\sum d_j/n\). Since \(d_j u_jv_j\ge t\), Cauchy--Schwarz and Jensen give
+\[
+ UV\ge \left(\sum_j\sqrt{u_jv_j}\right)^2
+       \ge t\left(\sum_j d_j^{-1/2}\right)^2
+       \ge n^2t/s.
+\]
+Multiplying the determinant bounds, using \(\prod d_j\le s^n\) and
+\((1-U)(1-V)\le(1-\sqrt{UV})^2\), yields the first inequality. The function on the right is increasing for \(s\ge n^2 t\), and \(s\le m\).
+
+At equality with \(t>0\), equality of the arithmetic and geometric means forces \(d_j=s\); equality in the other bounds forces \(U=V\), \(u_j=v_j\) constant. Both residual stochastic arrays then have determinant of absolute value one, so Hadamard equality makes them permutations. Thus \(T=s(\kappa P_0+(1-\kappa)J/n)\) for a permutation \(P_0\) and \(0<\kappa<1\). Its smaller singular values agree. A positive supremum that saturates the bound is attained as a limit of positive rank-one summands with entries bounded above by their targets and bounded below away from zero. The orbit is compact and the rank-one conditions are closed in this limit.
+
+For the lower bound, an elementary nested averaging construction makes a symmetric square root representative with all coefficients at least \((\sqrt m-\sqrt{\sigma_2})/n\). Let \(P_j\) be the orthogonal projector onto block-constant vectors for a sequence of nested partitions into \(j\) nonempty blocks. Thus \(P_1=J/n,\ P_n=I\), and each difference \(P_j-P_{j-1}\) has rank one. With \(\lambda_i=\sqrt{\sigma_i}\) and \(\lambda_{n+1}=0\), \(H=\sum_j(\lambda_j-\lambda_{j+1})P_j\) has eigenvalues \(\lambda_1,\ldots,\lambda_n\). All \(P_j\) are entrywise nonnegative, proving the coefficient bound. This is a uniform-leading-vector instance of the nonnegative inverse eigenvalue construction of Soules \cite{soules}. Set \(X=Y=H\) and \(T=H^2\). If \(m=\sigma_2\) the asserted lower bound is zero. If all smaller singular values are \(\delta<m\), the construction reduces to \(H=\sqrt\delta I+(\sqrt m-\sqrt\delta)J/n\).
+\end{proof}
+
+\begin{lemma}[A two-singular-value channel obstruction]
+\label{lem:sqrt-gap}
+Let \(T\) have at least two rows and columns and be a sum of at least two positive rank-one matrices with every summand entry at least \(t>0\). Then
+\[
+ \sqrt{\sigma_1(T)}-\sqrt{\sigma_2(T)}\ \ge\ 2\sqrt t .
+\]
+\end{lemma}
+
+\begin{proof}
+First, any rectangular matrix with entries at least \(c>0\) has \(\sigma_1-\sigma_2\ge2c\). For a unit second singular pair \(p,q\), form orthonormal columns from the normalized positive and negative parts of each vector. Both parts are nonzero by orthogonality to the positive leading singular vectors. Compress to a \(2\times2\) matrix on these column pairs. Its entries are at least \(c\), because the columns are nonnegative of unit Euclidean norm. The compressed second vectors still form a singular pair with value \(\sigma_2\). The vectors have mixed signs, so positivity makes this the smaller singular value of the compression. Its leading singular value is at most the original leading value. For a positive \(2\times2\) matrix \(\mats{a}{b}{v}{d}\) its squared singular gap is \((a-d)^2+(b+v)^2\) if its determinant is nonnegative, and \((a+d)^2+(b-v)^2\) otherwise. Either expression is at least \(4c^2\).
+
+Apply the same compression to \(T\) and its individual rank-one channels, giving \(B=\sum_j C_j\). Each \(C_j\) is rank one with entries at least \(t\). Swap rows if needed to make \(\det B\ge0\). Form the \(2\)-row matrix \(H\) with column \(j\) equal to \((\sqrt{(C_j)_{11}},\sqrt{(C_j)_{22}})^\top\). Then \(HH^\top\) and \(B\) share diagonals, and Cauchy--Schwarz yields
+\[
+ B_{12}B_{21}\ge
+ \left(\sum_j\sqrt{(C_j)_{12}(C_j)_{21}}\right)^2
+       =(HH^\top)_{12}^2.
+\]
+Hence \(\det B\le\det(HH^\top)\) and \(\|B\|_*\ge\tr(B)=\tr(HH^\top)\). It follows that
+\[
+ (\sqrt{\sigma_1(B)}-\sqrt{\sigma_2(B)})^2
+   =\|B\|_*-2\sqrt{\det B}\ \ge\
+     (\sigma_1(H)-\sigma_2(H))^2\ \ge\ 4t .
+\]
+The compression preserves the second singular value and bounds the first by \(\sigma_1(T)\), proving the lemma.
+\end{proof}
+
+For an invertible square target \(n\ge2\) the lemma gives \(\Gamma(\sig)\le(\sqrt m-\sqrt{\sigma_2})^2/4\). Together with the nested construction, it bounds the ratio of the optimal channel floor to that construction by \(n^2/4\) when \(m>\sigma_2\). This ratio is sharp for every \(n\ge2\). To see this, take \(X=Y=L\diag(1,1,0,\ldots,0)+I+\sqrt t J\), which has channel floor \(t\). As \(L\to\infty\), the gap of its top two eigenvalues tends to \(2\sqrt t\). The antisymmetric vector on the first two coordinates has eigenvalue \(L+1\), and the top eigenvalue is \(L+1+2\sqrt t+O(L^{-1})\) from the symmetric two-block restriction. All-maximum rounding requires \(\sqrt m-\sqrt{\sigma_2}>1\). The list \((9,17/2,1/16)\) passes the determinant threshold and fails this gap test. The list \((9,\sqrt{17/32},\sqrt{17/32})\) has the same leading singular value and determinant magnitude and attains the all-maximum symbol.
+
+\begin{theorem}[In-range all-maximum attainment]
+\label{thm:inrange}
+Suppose an invertible target has \(|K_{ij}|\le n\) in its supplied axes. If \(nJ\) is among the spectrally nearest code products, it is attainable at spectral alignment with free outer rotations.
+\end{theorem}
+
+\begin{proof}
+Compare \(nJ\) with the rank-one symbol obtained by lowering one column by one. Its only nonzero singular value is \(\sqrt{n^4-2n^2+n}>n^2-1\), so spectral nearness of \(nJ\) forces \(m>n^2-1/2\). Apply signed row and column flips to make the leading singular vectors nonnegative. If any entry is nonpositive after this flip, the leading bilinear form is at most \(f(n)=\|nJ-n E_{11}\|_{\mathrm{op}}\). For \(b\in[0,n]\), \(f(b)=\|nJ-bE_{11}\|_{\mathrm{op}}\) is the positive root of
+\[
+ x^2-(n^2-b)x-n(n-1)b=0
+\]
+from its two-dimensional restriction to the first coordinate and the mean of the rest. At \(b=n\), this polynomial is positive at \(x=n^2-1/2\), so \(f(n)<m\). Therefore all the signed entries are positive.
+
+Write the signed matrix as \(nJ-D\) with \(D\ge0\) and \(b=\sum D_{ij}\). If \(b\ge n\), replace \(D\) by the smaller \(nD/b\) and use monotonicity of spectral norm for nonnegative arrays. This gives \(m\le f(n)\) by convexity, since a deficit simplex with total \(n\) is the convex hull of the \(n E_{ij}\). So \(b<n\), and the same convexity comparison gives \(m\le f(b)\). Rearrangement yields
+\[
+ b\le\frac{m(n^2-m)}{m-n^2+n}\le\frac{n^2}{2n-1}.
+\]
+Since \(nJ\) has rank one, \(\sigma_2(K)\le\|D\|_{\mathrm{op}}\le b\). For \(n\ge3\), \(\sqrt{n^2-1/2}-n/\sqrt{2n-1}>n/2\), which follows by dividing by \(n\) and using the bounds at \(n=3\).
+
+For \(n=2\), the sharper \(|\det(nJ-D)|\le2b\) holds when \(b<n=2\). For a nonnegative determinant, \(2b-\det=4(D_{11}+D_{22})-D_{11}D_{22}+D_{12}D_{21}\ge0\). Exchange rows for the other sign. Hence \(\sigma_2\le2(4-m)/(m-2)<2/3\), and \(\sqrt{7/2}-\sqrt{2/3}>1\). In all dimensions the nested construction of Theorem~\ref{thm:floor} now provides all coefficients strictly above \(1/2\) with the leading singular vectors equal to \(e\).
+\end{proof}
+
+\paragraph{Saturated obstructions in all dimensions.}
+For \(K=\delta I+nJ\) with \(\delta>0\), the spectrum of the all-maximum code is uniquely nearest, up to signed copies, and gives loss \(n\delta^2\). If a code product has singular values \(\lambda_i\), then \(\sum_i\lambda_i\le\|U\|_F\|V\|_F\le n^2\). Its excess over the all-maximum spectral loss is
+\[
+ \sum_i\lambda_i^2-n^4+2\delta(n^2-\textstyle\sum_i\lambda_i)
+       +2n^2(n^2-\lambda_1)\ \ge\ (n^2-\lambda_1)^2 .
+\]
+If \(\lambda_1=n^2\), the entrywise product cap forces all entries to have magnitude \(n\), giving the all-maximum spectrum again. For \(\delta\ge9n^2/16\), the exact threshold from Theorem~\ref{thm:floor} excludes this spectrum, because \(\sqrt{\delta+n^2}-\sqrt\delta\le n/2\). Every remaining code has at least \(n\) entries of magnitude at most \(n-1\). A zero coefficient puts an entire output row or column below the cap. If both code factors are dense, any two inconsistent rank-one sign patterns differ in at least \(n\) entries, since their ratio changes signs on selected rows and columns. A differing entry has magnitude at most \(n-2\). It follows that \(\lambda_1\le\sqrt{n^4-2n^2+n}\), a bound attained by the code with one column lowered by one. Substituting this in the excess bound gives a strictly positive floor above the nearest spectral error.
+
+\section{The complete two-dimensional deterministic optimum}
+
+\begin{theorem}[Filtered spectral alphabet]
+\label{thm:complete}
+Let \(m\ge d>0\) be the singular values of a real invertible \(2\times2\) target. Start with the distinct spectra of \(\A_2\). Delete \((4,0)\) if \(\sqrt m-\sqrt d\le1\). The minimum attainable deterministic squared error over both outer rotations and every exact refactorization equals the squared distance from \((m,d)\) to the nearest retained spectrum. This value is attained including at spectral ties and at the reachability threshold.
+\end{theorem}
+
+By Theorem~\ref{thm:floor} in dimension two, every orientation fails the all-maximum cell when \(\sqrt m-\sqrt d\le1\), because \(t>1/4\) would contradict the bound. When the inequality is strict in the other direction the aligned symmetric square root gives an all-maximum witness. Each other spectrum that is nearest after removing \((4,0)\) has an attaining chart on its entire Voronoi cell, proved in Appendix~\ref{app:atlas}. Its cell in the complete alphabet is contained in that reduced cell. The spectral lower bound and these witnesses give the theorem. Combining with Theorem~\ref{thm:inrange}, the unrestricted spectral bound is attained for \emph{every} in-range invertible \(2\times2\) target.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.56cm,y=1.04cm,font=\small]
+ \def\maxcell{(3.581139,0)--(3.581139,1.175529)--(3.651858,1.431394)--
+    (3.881878,1.881878)--(7,5)--(7,0)--cycle}
+ \begin{scope}
+  \clip (3,0) rectangle (7,3);
+  \fill[blue!12] \maxcell;
+  \begin{scope}
+   \clip \maxcell;
+   \fill[orange!34] (3.5,3)--(7,3)
+      -- plot[domain=7:3.5,samples=55] (\x,{(sqrt(\x)-1)^2}) --cycle;
+   \draw[thick,orange!75!black] plot[domain=3.5:7,samples=55] (\x,{(sqrt(\x)-1)^2});
+  \end{scope}
+  \draw[blue!60!black] \maxcell;
+  \draw[black!50,dashed] (4,0)--(7,3);
+ \end{scope}
+ \draw[->] (3,0)--(7.18,0) node[right] {\(m\)};
+ \draw[->] (3,0)--(3,3.2) node[above] {\(d\)};
+ \foreach \x in {3,4,5,6,7} \draw (\x,0)--(\x,-0.08) node[below] {\x};
+ \foreach \y in {1,2,3} \draw (3,\y)--(2.94,\y) node[left] {\y};
+ \fill (3.25,0.65) circle (1.65pt) node[below right,xshift=1pt] {In-range seed};
+ \fill (6.5,2.5) circle (1.65pt) node[above left,xshift=1pt] {Saturated seed};
+ \node[font=\footnotesize] at (5.7,0.55) {\(2J\) attainable};
+ \node[font=\footnotesize] at (5.13,2.30) {\(2J\) excluded};
+\end{tikzpicture}
+\caption{The shaded portion has \((4,0)\) among its nearest spectra. Within it, the curved boundary \(d=(\sqrt m-1)^2\) marks the reachability test. The dashed line is the saturated ray.}
+\label{fig:rotation-gap}
+\end{figure}
+
+\paragraph{Sharp entrywise radius in two dimensions.}
+For fixed \(m\ge d>0\), the smallest possible maximum absolute entry on the outer orbit is
+\[
+ r(m,d)=\frac{m-d+\sqrt{(m-d)^2+8md}}4.
+\]
+For the lower bound, normalize a representative by its maximum absolute entry \(r\) and flip one column if necessary for positive determinant. On the unit entry cube the function
+\[
+ ad-bc+\sqrt{(a-d)^2+(b+c)^2}
+\]
+is convex separately in each entry of \(\mats{a}{b}{c}{d}\), so its maximum is attained at a cube vertex. The maximum over the sign vertices is \(2\), giving \(md/r^2+(m-d)/r\le2\). At the positive root above the symmetric matrix
+\(\mats{r}{r}{r}{m-d-r}\) has eigenvalues \(m,-d\) and every entry at most \(r\) in magnitude.
+
+The largest entry cube on which every invertible target attains the spectral bound has radius \(r(m_\circ,d_\circ)\simeq2.07845\), where
+\(m_\circ=(4+\sqrt{10})/2\) and \(d_\circ=(\sqrt{m_\circ}-1)^2\).
+A strict gap requires \(m>m_\circ\) to beat the rank-one competitor \((\sqrt{10},0)\), and \(d\ge(\sqrt m-1)^2\) for the all-maximum exclusion. The function \(r(m,d)\) is strictly increasing in each value, so any such gap requires an entry radius strictly larger than \(r(m_\circ,d_\circ)\). At \((m_\circ,d_\circ)\) the two stated rank-one codes tie and all other codes are strictly farther. Indeed \(3.58<m_\circ<3.59,\ d_\circ<0.81\), and the largest leading singular value of a full-rank code is \((3+\sqrt5)/2<2.62\). Its leading-distance term alone exceeds \(0.96^2\), while the tied error is less than \(0.42^2+0.81^2\). All other rank-one codes have smaller leading values. Increasing \(m\) slightly and taking \(d\) slightly above the exclusion threshold gives a strict gap arbitrarily close beyond the stated entry radius. For instance \((7/10)\mats{3}{3}{3}{1}\) has radius \(2.1\) and exact excess \((14\sqrt{10}-44)/5\).
+
+\subsection{The two seed calculations and their transitions}
+
+On \(K_c=c\mats{3}{2}{2}{3}\), \(1/2<c\le2/3\), the leading and smaller singular values are \(5c,c\). In the coordinates \(S=m+d,D=m-d\) this is \((6c,4c)\). The nearest spectral site changes from \(\mats{2}{1}{1}{0}\) to \(\mats{2}{1}{1}{1}\) at
+\[
+ c_1=\frac{1}{2(5+2\sqrt5-6\sqrt2)},
+\]
+and then to the product \(\mats{2}{2}{1}{1}\) at
+\[
+ c_*=\frac{3}{2(5\sqrt{10}-9-2\sqrt5)}.
+\]
+All three are attained. For the last product the aligned target is
+\((c/\sqrt{10})\mats{11}{9}{3}{7}\). At \(c=13/20\), the user's factor \(X=\mats{1}{1}{7/6}{0}\) gives
+\(Y=(c/\sqrt{10})\mats{18/7}{6}{59/7}{3}\), with all four entries strictly above \(1/2\). Thus the exact rotated loss is \(2197/200+10-13\sqrt{10}/2\). The fixed-axis alphabet winner changes from \(\mats{2}{1}{1}{1}\), up to simultaneous coordinate swap, to \(2J\) at \(c=9/14\). The fixed-axis \(2J\) cell opens at \(c=(3+\sqrt5)/8\) \cite{coupled}. These thresholds are strictly ordered \(c_*<9/14<(3+\sqrt5)/8\).
+
+\paragraph{Freeing just the left axis.}
+With the right axis fixed, orthogonal Procrustes gives the loss relaxation \(\|K_c\|_F^2+\|Z\|_F^2-2\|K_c Z^\top\|_*\) for each \(Z\). At a fixed profile \(N=\|Z\|_F^2,\Delta=|\det Z|\), maximize the column dot \(g\) over the codes having that profile. The resulting nuclear coefficient is
+\(\|K_c Z^\top\|_*/c=\sqrt{13N+24g+10\Delta}\).
+On \(1/2<c\le2/3\), the exact left-only winners are \(\mats{2}{1}{1}{1}\), \(\mats{2}{2}{0}{0}\), and \(\mats{2}{2}{1}{1}\), switching at
+\[
+ \frac1{2(10\sqrt2-\sqrt{173})},\qquad
+ \frac1{5(\sqrt{10}-2\sqrt2)} .
+\]
+These are the lower envelope of the 15 profile losses, verified by comparing their affine differences at the branch endpoints. For the first code use \(L=\mats{13}{2}{-2}{13}/\sqrt{173}\), \(X=\mats{1}{1}{1}{0}\) and \(Y=(c/\sqrt{173})\mats{20}{35}{23}{-3}\). For the second, the left rotation sends the dominant unit vector to the first coordinate, giving \(LK_c=(c/\sqrt2)\mats{5}{5}{-1}{1}\), and \(X=\mats{3/4}{3/4}{1/3}{-1/3}\) puts \(Y=X^{-1}LK_c\) strictly in the positive endpoint cells. For the last code use \(L=\mats{3}{1}{-1}{3}/\sqrt{10}\) and \(X=\mats{1}{1}{10/9}{0}\). Then \(Y=(c/\sqrt{10})\mats{27/10}{63/10}{83/10}{27/10}\) rounds to \(J\) throughout the last branch. Thus left-only and two-sided rotations yield distinct winner maps on the same in-range family.
+
+\paragraph{The saturated ray.}
+On \(K_M=\mats{M}{2}{2}{M}\), \(M>2\), the unrestricted spectral floor is \(2(M-2)^2\), attained by \(2J\) when \(M<17/4\). At and above \(17/4\), the two potential winners are \((\sqrt{10},0)\) and \((2,2)\). In \((S,D)=(2M,4)\), the site \((\sqrt{10},\sqrt{10})\) dominates every retained site except \((4,0)\), the site of \(2I\). The two losses cross at \(M_*=(16+7\sqrt{10})/6\). The exact formula is
+\[
+ \Dt(K_M)=
+ \begin{cases}
+ 2(M-2)^2,&2<M<17/4,\\
+ 2M^2+18-2(M+2)\sqrt{10},&17/4\le M\le M_*,\\
+ 2M^2-8M+16,&M\ge M_* .
+ \end{cases}
+\]
+The chart
+\[
+ X=\mat{1}{1}{2}{-1/4},\qquad
+ Y=\frac1{9\sqrt{10}}\mat{26-M}{13M-2}{28M-8}{56-4M}
+\]
+attains the middle branch with \(LK_M\) for \(L=\mats{3}{1}{-1}{3}/\sqrt{10}\) and output \(\mats{2}{2}{1}{1}\). Every \(Y\) coefficient exceeds \(1/2\) for \(17/4\le M\le7\). For the last branch use \(X=\mats{1}{1}{1}{-1}\) and \(Y=X^{-1}K_M\). The same witnesses therefore give the optimum with only the left rotation. The fixed-axis optimum changes between the same two runner-up code shapes at \(M=5\) \cite{coupled}. At \(M=9/2\) the spectral floor, exact rotated loss, and excess are
+\[
+ 25/2,\qquad 117/2-13\sqrt{10},\qquad 46-13\sqrt{10}.
+\]
+The strict floor obstruction excludes every orientation of an all-maximum realization in this example.
+
+\section{A non-maximum obstruction in three dimensions}
+
+Consider \(K=\delta I+3J\) for \(\delta\ge81/16\). The all-maximum spectrum is excluded by Theorem~\ref{thm:floor}. The remaining spectral lower bound is \(3\delta^2+\min(E_A(\delta),E_B)\), where
+\[
+ \begin{aligned}
+ A&=(\sqrt{66},0,0),& E_A(\delta)&=(9-\sqrt{66})^2+2\delta(9-\sqrt{66}),\\
+ B&=((9+\sqrt{17})/2,(9-\sqrt{17})/2,0),&
+ E_B&=49-9\sqrt{17}.
+ \end{aligned}
+\]
+The crossover \(\delta_*=(E_B-(9-\sqrt{66})^2)/(2(9-\sqrt{66}))\) is approximately \(6.35002\). The exact census script enumerates 1,007 spectral profiles as triples of squared Frobenius norm, sum of squared \(2\times2\) minors, and squared determinant. These are the coefficients of the characteristic polynomial of \(Z^\top Z\), up to alternating signs. It suffices to use 58 signed row-and-column permutation classes of the first factor and 560 unordered sign-normalized column triples of the second. The symmetry is \((U,V)\mapsto(LUQ,Q^\top VR)\) for signed permutations \(L,Q,R\), preserving the product spectrum.
+
+For every other non-maximum profile the census certifies excess at least \(102169231/8000000>12.77\) at \(\delta=81/16\). To do so it brackets ordered singular values by rational shifts of the characteristic polynomial. All shifted roots are real, so Descartes' sign variations count its positive roots exactly. Upper singular bounds give lower bounds on the spectral excess \(N+81-18\lambda_1+2\delta(9-\sum_i\lambda_i)\). Its slope is nonnegative by the nuclear norm bound, while \(E_B<12\) is constant. Thus the comparison covers the whole ray. See \texttt{python scripts/exact\_gf\_ternary\_spectra\_n3.py}.
+
+\begin{proposition}[Aligned reachability of the rank-two runner-up]
+\label{prop:n3runner}
+Define \(c=9(1+3/\sqrt{17})/4\) and \(\delta_{\mathrm{cut}}=(c-3/4)^2\simeq9.84149\). For \(\delta_*\le\delta<\delta_{\mathrm{cut}}\), the spectral bound of \(B\) is attained. Spectral alignment of \(B\) is impossible at and above \(\delta_{\mathrm{cut}}\). For every \(\delta>\delta_{\mathrm{cut}}\), even the infimum exceeds the retained spectral bound. At \(\delta=16\), the excess over that bound is at least \(1/1024\).
+\end{proposition}
+
+\begin{proof}
+Every code product with spectrum \(B\) has nuclear norm \(9\), so equality in \(\|UV\|_*\le\|U\|_F\|V\|_F\le9\) forces dense sign factors and \(V=U^\top O\) for some orthogonal \(O\). The row Gram \(UU^\top\) has squared Frobenius norm \(49\). Its diagonal is three, so the three off-diagonal dot product magnitudes are \(3,1,1\). After signs and row permutations, \(U\) has two equal sign rows \(u\) and a third sign row \(v\) with \(u^\top v=1\). Their span contains exactly the four sign vectors \(\pm u,\pm v\), since their coordinates agree in some positions and disagree in others. The columns of \(V\) are in that span. The equality \(VV^\top=U^\top U\) forces their sign-normalized counts to be two of \(u\) and one of \(v\). Thus exterior signed permutations give the single form
+\[
+ Z=\begin{pmatrix}3&3&1\\3&3&1\\1&1&3\end{pmatrix}.
+\]
+In \(Z\)'s leading unit vector \(w\), the first two entries agree, \(9w_1^2=9w_2^2=c\), and \(9w_1w_3=9/\sqrt{17}\). These follow by restricting \(Z\) to the symmetric subspace of the first two coordinates, where its matrix is \(\mats{6}{\sqrt2}{\sqrt2}{3}\). At spectral alignment, its two positive singular directions must align with those of the target, and the third direction can differ by a sign. Swapping the duplicate rows changes that sign while preserving \(Z\). Thus the aligned target can be taken to be \(T=\delta I+9ww^\top\).
+
+The first two rows and columns of \(T\) use three channels whose signs are positive in every entry after sign normalization. Write the corresponding real factor blocks as \(1/2\) entrywise plus positive arrays \(A_0,B_0\), and let \(a_i\) be the row sums of \(A_0\) and \(b_j\) the column sums of \(B_0\). If both off-diagonal entries of this block are at most \(h\), then
+\[
+ 3/4+(a_1+b_2)/2<h,\qquad 3/4+(a_2+b_1)/2<h.
+\]
+For some \(i\), \(a_i+b_i<2(h-3/4)\), giving \(T_{ii}\le3/4+(a_i+b_i)/2+a_i b_i<h+(h-3/4)^2\). At alignment \(h=c\) and \(T_{ii}=\delta+c\), establishing the cutoff. Allowing closed coefficient cells changes the strict bound to a weak one. The smaller diagonal is bounded by a continuous function of the larger off-diagonal. A sequence approaching the aligned loss has a subsequence with the same pair of codes and a limiting orientation. When \(\delta>\delta_{\mathrm{cut}}\), the weak bound excludes this limit as well.
+
+For attainment below the cutoff, let \(L=\sqrt\delta\), \(e_0=9/\sqrt{17}\), and choose \(x>0\) with \(3x^2+2Lx=c\). Then \(x>1/2\). Use
+\[
+ X=\begin{pmatrix}L+x&x&x\\x&L+x&x\\r&r&-s\end{pmatrix},\quad
+ Y=X^\top,\quad
+ r=\frac{e_0+xs}{L+2x},\quad
+ 2r^2+s^2=\delta+9-2c.
+\]
+The last equation has a unique positive solution with \(s>1/2\): the left side increases for \(s\ge0\), and at \(s=1/2\) it is less than \(9/4\), whereas the right side is greater than seven. Here \(6<\delta_* \le\delta<\delta_{\mathrm{cut}}<10\) gives \(x<5/8\) and \(3<L+2x<9/2\). Since \(e_0>2\), also \(r>1/2\). Direct multiplication gives \(XX^\top=T\), and the rounded factors give \(Z\).
+
+For the quantitative bound at \(\delta=16\), write \(T=16O_0+9uv^\top\) for an orthogonal \(O_0\) and unit \(u,v\). Use the spectral decomposition \(Z=p\,ww^\top+q\,zz^\top\), with \(p-q=\sqrt{17}>4\), \(q>2\). Let \(\Delta\) be the excess over the aligned loss for \(B\). Then
+\[
+ \Delta=32[p(1-w^\top O_0w)+q(1-z^\top O_0z)]+18[p-u^\top Zv],
+\]
+whose two terms are nonnegative. Let \(S\) fix \(w,z\) and act by \(\det O_0\) on the orthogonal line. Since \(O_0(w\times z)=(\det O_0)(O_0w\times O_0z)\), the first term gives \(\|O_0-S\|_F^2\le3\Delta/(16q)\). When \(\Delta\le1\), the product \(ab=(u^\top w)(v^\top w)\) is positive, since otherwise \(u^\top Zv\le q\). Positive semidefiniteness gives \(p-u^\top Zv\ge(p-q)(2-a^2-b^2)/2\). Also \(1-ab\le2-a^2-b^2\) for \(a,b\) of the same sign and magnitudes at most one. Thus \(9\|uv^\top-ww^\top\|_F\le \sqrt{18/(p-q)}\,\sqrt{\Delta}\). Together these inequalities imply \(\|T-(16S+9ww^\top)\|_F<8\sqrt{\Delta}\) for \(\Delta>0\), and equality of the matrices when \(\Delta=0\). If \(\Delta\le1/1024\), the aligned block has been perturbed by at most \(1/4\) entrywise. Swap duplicate rows if needed. Both off-diagonals are then at most \(h=17/4\), and both diagonals exceed \(18\), since \(3<c<4\). Yet the positive channel block bound gives a diagonal at most \(h+(h-3/4)^2=33/2\), a contradiction. The other retained spectra have gaps larger than \(1/1024\) from \(B\) at \(\delta=16\) by the endpoint certificate and \(E_A(16)>28\), giving the claimed bound.
+\end{proof}
+
+The first profile \(A\) attains its aligned loss at least on \([81/16,41/8]\). Take
+\[
+ X=\frac1{100}\begin{pmatrix}226&51&100\\51&326&51\\-49&51&234\end{pmatrix},
+ \quad
+ T=(9+\delta)ab^\top+\delta[C_0 hh^\top-S_0 h v^\top+S_0 w h^\top+C_0 w v^\top],
+\]
+Use \(a=(3,3,2)^\top/\sqrt{22}\) and \(b=\one/\sqrt3\) for the leading pair. The other vectors are \(h=(1,-1,0)^\top/\sqrt2\), \(w=(1,1,-3)^\top/\sqrt{11}\), and \(v=(1,1,-2)^\top/\sqrt6\). The coefficients \(C_0=(1-r_0^2)/(1+r_0^2)\), \(S_0=2r_0/(1+r_0^2)\) for \(r_0=17/200\) rotate the orthogonal complements. Rational enclosures in the census script verify all entries of \(X^{-1}T\) are strictly above \(1/2\) at the two endpoints. Affinity gives the same throughout the interval. The code product \((3,3,2)^\top\one^\top\) is aligned. The remaining reachability of \(A\) and the exact excess when the bound of \(B\) is excluded are open here.
+
+\section{Preserving marginals while coupling the rounding}
+
+For fixed factors an exact reference is a finite marginal linear program. For each uncertain coefficient let \(\xi_i\in\{0,1\}\) denote the choice of the nonzero endpoint and \(p_i\) its required probability. An atom \(\xi\) specifies both code factors and has cost \(c_\xi=\|K-U_\xi V_\xi\|_F^2\). The primal and dual are
+\[
+ \min_{\lambda\ge0}
+   \left\{\sum_\xi c_\xi\lambda_\xi:
+     \sum_\xi\lambda_\xi=1,\quad\sum_\xi\lambda_\xi\xi_i=p_i\right\},
+ \qquad
+ \max_\beta\left\{\beta_0+\sum_i\beta_i p_i:
+   \beta_0+\sum_i\beta_i\xi_i\le c_\xi\ \forall\,\xi\right\}.
+\]
+Distinct atoms with the same product retain distinct coefficient constraints. A rational feasible primal and dual of equal objective certify a fixed-factor answer. With \(K\) fixed, a dual gives an affine lower bound in the marginals throughout the corresponding adjacent-choice region. Such a bound needs an additional argument to cover all refactorizations.
+
+The exact replay certifies the following fixed-factor risks. Here \(P=\mats{0}{1}{1}{0}\), \(K_0=(5I+3P)/8\), and the independent column uses full coefficient independence.
+\[
+\begin{array}{lccc}
+\toprule
+\text{Factors} & \text{Nearest} & \text{Independent} & \text{Best coupled}\\
+\midrule
+X=Y=(3I+P)/4 & 9/16 &39/32&9/16\\
+X=I,\ Y=K_0 &9/16&15/16&15/16\\
+X=Y=(6I+3P)/5 &442/625&1202/625&622/625\\
+X=\mats{-1}{1/2}{1/4}{3/2},\ Y=\mats{1}{-1/2}{1/4}{1}
+    &99/64&87/64&27/64\\
+\bottomrule
+\end{array}
+\]
+The first two rows use the same target. The last two rows exercise clipping, and the last includes ties of both signs.
+
+\begin{theorem}[Maximum product probability across refactorizations]
+\label{thm:proba}
+For a positive invertible target \(K\) with both axes fixed, the largest probability of output \(nJ\) achievable by any marginal-preserving coupling and exact factorization is \(\min(1,\sqrt{\gamma(K)})\). Fully independent coefficient rounding has event probability at most \(\min(1,\gamma(K))\). In particular, if \(nJ\) is uniquely nearest with a runner-up penalty \(g_{\rm code}>0\), then
+\[
+ \Dc(K)\ \ge\ \Da(K)+g_{\rm code}\bigl(1-\min(1,\sqrt{\gamma(K)})\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+In any realization of \(nJ\), each channel must contribute all \(+1\), so the exact factors' sign pattern can be normalized to positive by inner sign changes. The event is then the simultaneous selection of all positive endpoint codes. Its probability is at most the smallest endpoint marginal, and one common uniform draw makes the intersection probability equal that smallest marginal. The inner scaling that balances each channel's coefficient minima makes those endpoint probabilities at least \(\min(1,\sqrt t)\) for floor \(t\), which is the largest possible after optimizing the gauge. Under full independence the event probability is a product and is bounded by the product of the two smallest endpoint marginals in any channel, at most \(\min(1,t)\). A positive optimum floor at fixed \(K\) exists by compactness of rank-one summands. For the loss bound, a code pattern missing a necessary endpoint has cost at least the runner-up error. This also gives a dual bound in every adjacent-choice region, whose event coefficient can be chosen separately for that region.
+\end{proof}
+
+For \(X=Y=(6I+3P)/5\), C4a's exact channel formula gives \(\gamma(K)=9/25\) for \(K=(9/5)I+(36/25)P\). The runner-up costs \(9/25\) extra when the closest product is \(2J\), giving the all-gauge lower bound \(\Dc(K)\ge532/625\). Deterministic rounding attains \(442/625\) at the displayed factors. Its advantage on this target follows from the fact that it can select endpoints with probability one even when their adjacent-rounding marginals are fractional.
+
+Correlation can also beat optimized deterministic rounding. Take \(X=\mats{3/2}{1}{1/10}{13/10}\), \(Y=X^\top\), and \(K=\mats{13/4}{29/20}{29/20}{17/10}\). The nearest code \(2J\) has error \(903/400\) and the exact channel floor from C4a is \(841/3460<1/4\), excluding it under deterministic rounding. The next error is \(983/400\) at \(W=\mats{2}{1}{1}{1}\), attained by rounding the displayed factors. To check the runner-up, if both output diagonals are \(2\) their off-diagonals agree and are in \(\{-2,0,2\}\). If the first diagonal drops below \(2\) its own cost exceeds the stated runner-up loss. With the second diagonal \(1\), independent entrywise integer minimization gives \(W\); with that diagonal below \(1\) the cost again exceeds the runner-up loss. The coupling selecting the two fractional endpoints together returns \(2J\) with probability \(1/10\) and \(W\) otherwise. Its risk is \(39/16\), below the attained deterministic optimum by \(1/50\).
+
+\subsection{Strict correlation benefit across the fixed-axis orbit}
+
+\begin{theorem}[A separation robust to clipping]
+\label{thm:separate}
+Let \(P=\mats{0}{1}{1}{0}\), \(0<t<1/2\), \(s=1-t\), and \(K=sI+tP\). With the outer axes fixed, arbitrary correlation attains \(\Dc(K)=\Da(K)=4t^2\) over all exact factorizations. Independence between the factor matrices, even with arbitrary coupling within each factor and with clipping, satisfies
+\[
+ \Di(K)\ \ge\ 4t^2+t(1-2t).
+\]
+In this independence model the largest probability of output \(I\) is exactly \(s\).
+\end{theorem}
+
+Take \(p\in(1/2,1)\) with \(2p(1-p)=t\) and set \(X=Y=pI+(1-p)P\). The coupling chooses \(U=V=I\) with probability \(p\) and \(U=V=P\) otherwise. Both factors have the required marginals and the product equals \(I\) surely. This matrix is the unique closest integer output. Deterministic nearest also returns \(I\) on these same factors.
+
+Independent draws of the two permutation modes give \(\Pr(UV=I)=p^2+(1-p)^2=s\). To prove the upper bound and its stability, consider any target \(M\) within entrywise distance \(r<\min(t/2,(s-t)/2)\) of \(K\). Put \(\delta=s-t\). We show that \(\Pr(UV=I)\le s+2r\). Suppose instead that the success probability is \(w>s+2r\). Conditioning on either factor identifies a unique inverse on success, so both factors have modal code matrices of masses \(g,h\ge w\). If the modes are not inverses, \(w\le g(1-h)+(1-g)h<1/2\). If they are inverses, \(w\le gh+(1-g)(1-h)\). For the first factor a modal zero has real coefficient of magnitude at most \(1-g\), and a modal nonzero has the same sign and real magnitude at least \(g\), by the clipped marginals. The analogous statement holds with \(h\) for the second factor.
+
+A ternary inverse pair has determinant of absolute value one, so its matrices are signed permutations or have three nonzeros. Inner signed permutations and a simultaneous outer coordinate swap put their modes in the form \((I,I)\) or \((I\pm E_{12},I\mp E_{12})\). Conjugating the transposed factors by \(P\) and exchanging them reverses the shear sign. These operations preserve the target box. In the \((I,I)\) case one has \(\sigma_2(X)\ge 2g-1\) by bounding the off-diagonal part in operator norm, and similarly \(\sigma_2(Y)\ge 2h-1\). Thus \((2g-1)(2h-1)\le \sigma_2(M)\le\delta+2r\).
+
+In the positive upper shear case write \(X=\mats{a}{b}{u}{d}\), \(Y=\mats{\ell}{-f}{v}{k}\), where \(a,b,d\ge g\), \(\ell,f,k\ge h\), \(|u|\le1-g\) and \(|v|\le1-h\). A negative determinant of \(X\) would imply \(u>0\), \(b/d>a/u>1\) and \(Y_{12}=(dM_{12}-bM_{22})/\det X>0\). So \(\det X>0\). Put \(\rho=d/b,\ \eta=u/a,\ C=gh\). The conditions \(\ell,f\ge h\) in \(Y=X^{-1}M\) imply
+\[
+ \rho(M_{11}-C)\ge M_{21}-C\eta>0,\qquad
+ \rho(M_{12}+C)\le M_{22}+C\eta.
+\]
+The strict inequality follows from \(C\eta\le h(1-g)<t-2r\). Cross multiplication gives
+\[
+ \det M\ge C[M_{21}+M_{22}-\eta(M_{11}+M_{12})]
+     \ge h(2g-1)-2r\ge(2g-1)(2h-1)-2r.
+\]
+For the second inequality use \(g(1+|\eta|)\le1\) and \(C(1-\eta)\ge h(2g-1)\). Since \(\det M\le(s+r)^2-(t-r)^2=\delta+2r\), in either mode case \((2g-1)(2h-1)\le\delta+4r\). The bound on \(w\) from the two independent modes is at most \((1+\delta+4r)/2=s+2r\), a contradiction. At \(r=0\), any integer output other than \(I\) costs at least \(1-2t\) more, proving the theorem.
+
+\paragraph{An open four-dimensional region.}
+At \(K_0=(5I+3P)/8\), all targets with \(\max_{ij}|K_{ij}-(K_0)_{ij}|\le1/128\) remain in range and invertible and have unique closest symbol \(I\). The preceding bound gives failure probability at least \(23/64\). Each alternative code costs at least \(15/64\) extra, so \(\Di(K)\ge\|K-I\|_F^2+345/4096\).
+
+For the correlated upper bound keep \(X=(3I+P)/4\) fixed and set \(Y=X^{-1}K\). Its entries change by at most \(2/128\) from the center, since \(\|X^{-1}\|_\infty=2\). Start with the same coupling as at the center, with \(U=V=I\) or \(P\), and adjust each bit of \(V\) to its required marginal with flip probability equal to its marginal change. The expected number of altered bits is at most \(8/128\). Multiplication by the permutation \(U\) preserves that count. Each bit switched from \(I\) costs at most \(17/64\) extra on this box, giving \(\Dc(K)\le\|K-I\|_F^2+17/1024\). Thus the gap is at least \(277/4096\) throughout a full-dimensional in-range region.
+
+\section{Changing axes and clipping after the separate tests}
+
+Assume clipping is forbidden and \(\sigma_1(K)\le1\). For any fixed \(T=LKR^\top\), all its entries have magnitude at most one. Independence between the factor matrices preserves the product mean, \(\mathbb E[UV]=T\). An integer output with mean \(a\in[-1,1]\) has variance at least \(|a|(1-|a|)\), since \(z^2\ge |z|\) for integer \(z\) and \(\mathbb E|z|\ge|a|\). The factorization \(I\,T\) and ordinary adjacent rounding attain the sum of these variances. With both axes free, minimizing \(\sum |T_{ij}|\) over the orbit gives \(\|K\|_*\), by the triangle inequality for the nuclear norm and equality in the diagonal singular representative. Thus the exact clipping-free independent result is
+\[
+ \Di^{\mathrm{unclipped,rot}}(K)=\|K\|_*-\|K\|_F^2\qquad(\sigma_1(K)\le1).
+\]
+On the fixed axes of the ray in Theorem~\ref{thm:separate}, the clipping-free optimum is \(4t(1-t)\). Clipping can lower the independent risk throughout the ray, even with full entry independence. For \(R\) large let \(a=t/(R+t)\), \(X=\mats{a}{-1}{-1}{R}\), \(Y=X^{-1}K\). The denominator \(1-aR=s+at\) gives \(Y_{21}=-1\) and \(Y_{22}=-(t+as)/(s+at)\). The other two entries of \(Y\) saturate to \(-1\) for large \(R\). Letting \(R\) tend to infinity, the random code of \(X\) converges in law to \(\mats{0}{-1}{-1}{1}\). The only fractional entry in the limiting \(Y\) law is \(-B\) at \((2,2)\), with \(\mathbb P(B=1)=t/s\). The corresponding products are \(I\) for \(B=0\) and \(\mats{1}{1}{0}{0}\) for \(B=1\). This proves the independent upper bound
+\[
+ \Di(K)\le 4t^2+2(1-2t)t/s <4t(1-t).
+\]
+\subsection{An exact independent infimum on the fixed axes}
+
+\begin{theorem}
+\label{thm:clipped}
+For \(K=sI+tP\), with \(s=1-t\) and \(\delta=1-2t\in(0,1)\), let
+\[
+ C=\delta^{-1}-1,\qquad
+ H=\left(\frac{\sqrt{4+6C}-2}{C}\right)^2.
+\]
+With the outer axes fixed, independence between the two factor matrices gives \(\Di(K)\ge 1+\delta^2-\delta H\), with clipping allowed. For \(1/3\le t\le3/8\) the exact infimum is
+\[
+ \Di(K)=4t^2+2(1-2t)t/s ,
+\]
+for either between-factor or full coefficient independence. Every finite gauge has strictly higher risk.
+\end{theorem}
+
+Write \(v=(1,-1)^\top\), and let \(\bar X,\bar Y\) be the clipped factor means. Since \(z^2\ge z\) for integer \(z\), the risk is at least
+\[
+ \|K\|_F^2-\delta v^\top\bar X\bar Yv .
+\]
+Here independence gives \(\mathbb E[UV]=\bar X\bar Y\). The contrast of each raw rank-one channel is the product of a left and a right coefficient difference. Clipping preserves the sign of each contrast and reduces its magnitude. The raw contrasts sum to \(2\delta\). If both are nonnegative, the clipped sum is at most \(2\delta\le H\).
+
+Otherwise consider the positive channel \(xy^\top\), whose real contrast exceeds \(2\delta\). Write \(x=(p+d,p-d)^\top\) and \(y=(q+b,q-b)^\top\), changing the joint sign to make \(d,b>0\). The complementary channel has rank one. The determinant identity \(\det(K-xy^\top)=0\) gives \(y^\top K^{-1}x=1\), hence \(db/\delta=1/2+|p|\,|q|\) with \(pq<0\).
+
+Let \(u,w\in[0,2]\) be the two clipped differences, so the total clipped contrast is at most \(uw\). Put \(\theta=2\delta/(1+\delta)\). If \(\min(u,w)\le\theta\), the product is at most \(2\theta\). Otherwise the differences are positive. Their clipped interval lengths give \(d\ge u/2\), \(b\ge w/2\), \(|p|\le1+d-u\) and \(|q|\le1+b-w\). Substitution into the determinant identity yields
+\[
+ F=Cdb-(1-w)d-(1-u)b-(1-u)(1-w)-1/2\le0 .
+\]
+When \(u,w\ge\theta\), this expression is nondecreasing in \(d,b\) on the stated ranges. Evaluate at \(d=u/2,b=w/2\) to obtain
+\[
+ Cuw+2(u+w)\le6,\qquad Cuw+4\sqrt{uw}\le6.
+\]
+The latter gives \(uw\le H\). The same bound covers the other case because \(C(2\theta)+4\sqrt{2\theta}=6-8(\sqrt{\delta/(1+\delta)}-1/2)^2\le6\), so \(2\theta\le H\). This proves the general lower bound.
+
+On \(\delta\in[1/4,1/3]\), put \(z_0=2\delta/s=2\theta\in[4/5,1]\). The desired infimum is \(1+\delta^2-\delta z_0\). The case of nonnegative raw contrasts gives strictly higher risk, since \(2\delta<z_0\). In the other case \(z=uw<z_0\) also yields strictness. Assume \(z\ge z_0\). Both \(u,w\ge z_0/2=\theta\) since they are at most two. Using \(Cz_0=4-2z_0\), the inequality \(Cz+2(u+w)\le6\) gives \(u+w\le1+z_0\). Together with \(uw\ge z_0\) it bounds both differences in \([z_0,1]\). The minimum of \(F\) at \(d=u/2,b=w/2\) is at least
+\[
+ \frac{Cz_0+4\sqrt{z_0}-6}{4}=-\frac{(1-\sqrt{z_0})^2}{2}>-\frac1{160}.
+\]
+Both partial slopes are at least \((1+C/2)z_0-1=1\). Consequently \(d-u/2,b-w/2<1/160\). The derivative of \(Cz+4\sqrt z\) is at least four for \(z\le1\) and \(C\ge2\). Hence \(z-z_0<1/160\), using \(6-(Cz_0+4\sqrt{z_0})<1/40\). Also
+\[
+ 0\le (1+d-u)(1+b-w)-|p|\,|q|=-F<1/160,
+\]
+and the two factors on the left are at least \(1/2\). Each can therefore exceed its corresponding \(|p|\) or \(|q|\) by less than \(1/80\).
+
+After a common coordinate swap and joint sign change as needed, write the positive-contrast channel as \(x=(T,L)^\top,\ y=(-M,-W)^\top\). The above bounds give \(79/80<T,W<81/80\) and \(-1/80<L,M\le1-z_0\). Its negative contribution at output \((1,2)\) is selected with probability at least \((79/80)^2\) by between-factor independence. The complementary real channel is positive rank one, since its entries \((1,1),(1,2),(2,2)\) are positive and its determinant is zero. Write its factors as \((A,a)^\top,(b,B)^\top\), all positive. Its diagonals are at most \(s+(81/80)(1-z_0)\), a decreasing function of \(\delta\) on \([1/4,1/3]\) and therefore at most \(331/400<(24/25)(7/8)\). Set \(\pi=\min(1,A)\min(1,B)\).
+
+If \(\pi\le24/25\), the output at \((1,2)\) equals \(-1\) with probability at least \((79/80)^2-24/25\). Its integer slack alone exceeds \(\delta/160\), the largest possible loss reduction from \(z-z_0\). If \(\pi>24/25\), both \(A,B>24/25\), so the diagonal bounds force \(a,b<7/8\). This channel's negative clipped contrast then has magnitude greater than \((17/200)^2>1/160\), again outweighing \(z-z_0\). Hence every finite gauge has independent risk strictly greater than \(1+\delta^2-\delta z_0\). The large-\(R\) path proves equality of the infimum. It equals \(7/9\) at \(t=1/3\) and \(69/80\) at \(t=3/8\), with attained coupled optima \(4/9\) and \(9/16\), respectively. The clipping-free independent optimum at \(t=3/8\) is \(15/16\).
+
+At \(t=7/16\) the between-factor model has a better upper bound than the large-\(R\) formula. Take \(X=\mats{49/95}{-17/95}{1}{-1}\) and \(Y=\mats{23/16}{1}{1}{7/16}\). Draw the first row of \(U\) as \((1,-1)\), \((1,0)\), or \((0,0)\) with probabilities \(17/95\), \(32/95\), and \(46/95\), respectively. Draw \(V_{22}\) as one with probability \(7/16\) and zero otherwise, independently of \(U\). The other entries have deterministic clipped marginals. This joint law gives exact risk \(91/95\), below the large-\(R\) formula \(553/576\) at that point.
+
+\subsection{Both freedoms together on the same ray}
+
+On the same ray with \(t\ge3/8\), allowing both rotations gives the representative \(\diag(1,\delta)\) with \(\delta=1-2t\in(0,1/4]\). Its unique nearest spectrum is \((1,0)\), of loss \(\delta^2\). Correlated rounding attains it by \(X=Y=\diag(1,\sqrt\delta)\) and disjoint events for the two second-diagonal endpoint bits. Deterministic nearest attains it as well under the stated tie rule. The clipping-free independent optimum is \(\delta(1-\delta)\).
+
+If clipping is allowed, the independently rounded rotated infimum is also \(\delta^2\). The gauges \(X=\diag(1,R)\), \(Y=\diag(1,\delta/R)\) give error \(\delta^2+(1-2\delta)\delta/R\), approaching the infimum. To attain it, every outcome at a single orientation would have to equal the unique aligned signed singleton. Under independence the product of the clipped factor means would then equal that singleton. One mean factor would have rank one. A left rank-one mean with no zero rows gives a nonzero product with no zero rows, and a right rank-one mean with no zero columns gives a nonzero product with no zero columns. Clipping preserves the zero pattern, and the original real factors are invertible. Both possibilities contradict the singleton. Thus the independent infimum is unattained for any finite gauge.
+
+\section{Scope}
+
+The two-dimensional deterministic result completely describes the fixed-ternary outer-rotation model, including singular supplied factors by Appendix~\ref{app:singular}. The all-maximum bounds apply in square dimensions \(n\ge2\). The general non-maximum spectral sites in larger dimensions remain to be characterized. The orbit-wide stochastic separation uses a fixed-axis family and a full-dimensional neighborhood. A general stochastic optimum, adaptive grids, vector codebooks, and costs of real transforms require further work.
+
+\appendix
+\section{Exact spectral cell certificate}
+\label{app:atlas}
+
+The squared Frobenius norm \(N\) and determinant magnitude \(\Delta\) specify a profile. Its singular values \((\lambda,\nu)\) satisfy \(\lambda\pm\nu=\sqrt{N\pm2\Delta}\). Enumerating the 6,561 pairs of signed ternary factors gives 313 distinct products with 15 profiles. The only profile absent from the table below is \((16,0)\), represented by \(2J\).
+
+For each table row fix its real \(X\). For any \((m,d)\) in the closed Voronoi region of that row's spectrum among the 14 table sites, align the target as \(T=mA+dB\). Here \(A,B\) are the ordered unit singular outer products of \(Z\), so \(Z=\lambda A+\nu B\). For unequal singular values pick the alignment from
+\[
+ A+B=\frac{Z+\varepsilon\,\operatorname{cof}Z}{\sqrt{N+2\Delta}},\qquad
+ A-B=\frac{Z-\varepsilon\,\operatorname{cof}Z}{\sqrt{N-2\Delta}},
+\]
+where \(\operatorname{cof}Z\) is its cofactor matrix and \(\varepsilon=\operatorname{sgn}(\det Z)\), using \(+1\) if \(\det Z=0\). This follows by applying the cofactor operation to the singular value decomposition, which interchanges the singular values and contributes the orientation sign. For \(\lambda=\nu>0\) use \(T=(Z/\lambda)\diag(m,d)\), and for \(Z=0\) use \(T=\diag(m,d)\). Take \(Y=X^{-1}T\).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.26}
+\begin{tabular}{ccccrr}
+\toprule
+\((N,\Delta)\) & \(Z\) & \(X\) & \(Q(Y)\) & Vertices & Rays\\
+\midrule
+\((0,0)\)   & \(\mats{0}{0}{0}{0}\) & \(\mats{2}{0}{0}{2}\) & \(\mats{0}{0}{0}{0}\) & 3 & 0\\
+\((1,0)\)   & \(\mats{1}{0}{0}{0}\) & \(\mats{3/4}{0}{0}{3/2}\) & \(\mats{1}{0}{0}{0}\) & 5 & 0\\
+\((2,0)\)   & \(\mats{1}{1}{0}{0}\) & \(I\) & \(\mats{1}{1}{0}{0}\) & 4 & 0\\
+\((2,1)\)   & \(I\) & \(3I/4\) & \(I\) & 4 & 0\\
+\((3,1)\)   & \(\mats{1}{1}{1}{0}\) & \(I\) & \(\mats{1}{1}{1}{0}\) & 7 & 0\\
+\((4,0)\)   & \(J\) & \(I\) & \(J\) & 5 & 0\\
+\((4,2)\)   & \(\mats{1}{1}{1}{-1}\) & \(I\) & \(\mats{1}{1}{1}{-1}\) & 5 & 0\\
+\((5,0)\)   & \(\mats{2}{0}{1}{0}\) & \(\mats{1}{1}{0}{1}\) & \(\mats{1}{0}{1}{0}\) & 5 & 0\\
+\((6,1)\)   & \(\mats{2}{1}{1}{0}\) & \(\mats{1}{1}{1}{0}\) & \(\mats{1}{0}{1}{1}\) & 5 & 0\\
+\((6,2)\)   & \(\mats{2}{1}{0}{1}\) & \(\mats{1}{1}{1}{-1}\) & \(\mats{1}{1}{1}{0}\) & 6 & 0\\
+\((7,1)\)   & \(\mats{2}{1}{1}{1}\) & \(\mats{1}{4/3}{4/3}{-1/3}\) & \(\mats{1}{1}{1}{0}\) & 5 & 0\\
+\((8,0)\)   & \(\mats{2}{2}{0}{0}\) & \(\mats{1}{1}{1/3}{-1/3}\) & \(J\) & 4 & 0\\
+\((8,4)\)   & \(2I\) & \(\mats{1}{1}{1}{-1}\) & \(\mats{1}{1}{1}{-1}\) & 3 & 2\\
+\((10,0)\)  & \(\mats{2}{2}{1}{1}\) & \(\mats{2/3}{2/3}{4/3}{-1/3}\) & \(J\) & 4 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The certificate checks the indicated code of \(Y\) by homogeneous linear inequalities. For row \(i\), form a cone in \((m,d,w)\) with \(m\ge d\ge0\), \(w\ge0\), and the constraints
+\[
+ 2(\lambda_i-\lambda_j)m+2(\nu_i-\nu_j)d+(N_j-N_i)w\ge0
+\]
+for every other table row \(j\). Its \(w=1\) slice is the reduced Voronoi cell. Its slice \(m+d+w=1\) is a bounded polygon whose vertices give all the extreme rays of the cone. Each is the feasible orientation of the cross product of two linearly independent boundary normals. Those with \(w>0\) give finite vertices of the original Voronoi cell, and those with \(w=0\) give recession rays. On all such rays the following homogeneous tests hold. For an entry of \(Y=X^{-1}(mA+dB)\) with code zero, test \(-2w/5\le Y_{ij}\le 2w/5\). For code \(\xi=\pm1\), test \(\xi Y_{ij}\ge3w/5\). These linear inequalities then hold on the whole cone. Each \(X\) also has margin at least \(1/10\) from its rounding boundaries, and multiplying its rounded code by the tabulated \(Q(Y)\) gives \(Z\).
+
+For reproduction, \texttt{python scripts/exact\_gf\_outer\_rotations.py} performs these cross products and sign tests in \(\mathbb Q(\sqrt2,\sqrt5)\). There are 65 finite vertex incidences and four recession ray incidences across the table. It also checks the policy transitions in the two-dimensional rays.
+
+\section{Singular square factors and a rectangular orbit description}
+\label{app:singular}
+
+For rank one, write the singular list as \((m,0)\). The nearest spectrum occurs among the rank-one radii \(0,1,\sqrt2,2,\sqrt5,\sqrt8,\sqrt{10},4\). Among full-rank sites, an equal-singular-value site has a rank-one site with the same leading value. Each unequal full-rank site \((\lambda,\nu)\) has \(\lambda\) between consecutive radii \(l,h\) no more than \(2/3\) apart, and \(\nu\ge(3-\sqrt5)/2>1/3\). Its squared excess over the better of \(l,h\) is minimized at their midpoint and equals \(\nu^2-(\lambda-l)(h-\lambda)>0\).
+
+If either supplied factor is invertible, the table charts for the rank-one sites use an invertible first factor. Transpose and exchange the factors if the invertible factor was supplied on the right. For radius four use an invertible positive \(X\) of constant row sum \(h\in(1,m)\) with all entries above \(1/2\), and \(Y=mJ/(2h)\). Thus \(XY=mJ/2\) and both codes are \(J\). If both supplied factors have rank one, use the following choices within the indicated site's nearest interval. Set \(e_1=(1,0)^\top\), \(j=(1,1)^\top\), \(e=j/\sqrt2\), and \(u=(2,1)^\top/\sqrt5\).
+\[
+\begin{array}{ccl}
+\toprule
+\text{Radius}&(x,y)&(a,b)\ \text{for}\ X=xa^\top,\ Y=by^\top\\
+\midrule
+0&(e_1,e_1)&(\epsilon e_1,(m/\epsilon)e_1),\quad 0<\epsilon<1/2\\
+1&(e_1,e_1)&(\sqrt m\,e_1,\sqrt m\,e_1)\\
+\sqrt2&(e_1,e)&(e_1,m e_1)\\
+2&(e_1,e_1)&(j,mj/2)\\
+\sqrt5&(u,e_1)&((\sqrt5,\sqrt5/3)^\top,3mj/(4\sqrt5))\\
+\sqrt8&(e_1,e)&(j,mj/2)\\
+\sqrt{10}&(u,e)&((\sqrt5,\sqrt5/3)^\top,3mj/(4\sqrt5))\\
+4&(e,e)&(\sqrt{m/2}\,j,\sqrt{m/2}\,j)\\
+\bottomrule
+\end{array}
+\]
+In every row \(a^\top b=m\), and rounding gives the indicated radius aligned with \(xy^\top\). Once the outer vectors are aligned, any two rank-one pairs with this product are inner-equivalent. In fact, map the basis consisting of \(b\) and a vector in \(\ker a^\top\) to the corresponding basis of the other pair. If one factor is invertible, it directly determines the inner change from a reference pair with the same rank pattern. For a zero target, reciprocally scale the factors until the first rounds entirely to zero. Thus every rank pattern attains the spectral bound for singular \(2\times2\) targets.
+
+For rectangular exact pairs of the same shapes, the fixed-target inner orbit is specified by the image of the first factor and the kernel of the second. Indeed, suppose \(XY=X'Y'=K\), \(\operatorname{im}X=\operatorname{im}X'\) and \(\ker Y=\ker Y'\). The invertible map \(\operatorname{im}Y'\to\operatorname{im}Y\) given by \(Y'v\mapsto Yv\) intertwines \(X'\) and \(X\) there. Its intersection with the respective first-factor kernels is the image of \(\ker K\) under the second factor. Extend it to an isomorphism \(\ker X'\to\ker X\) and hence to the sum of those two subspaces. In the remaining complement, \(X'\) maps isomorphically onto a complement to \(\operatorname{im}K\) in \(\operatorname{im}X'\). Lifting that same image complement through \(X\) defines an invertible extension \(G\) on the full inner space, with \(XG=X'\) and \(GY'=Y\). The exterior spaces are necessary because these equalities preserve them.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{2pt}
+\bibitem{coupled} Sufficient Work, \emph{Sharp Error and Attainable Products in Fixed-Grid Contraction Quantization}, \href{https://github.com/robbiemu/sufficient-work/blob/f35b27356c25cf313b4bd5c452b0476b8dbccbcc/drafts/fixed-grid-contraction-quantization.pdf}{joined C4/C4a working draft}, 2026.
+\bibitem{sao} P. Sao et al., \emph{A Nuclear-Norm Lower Bound for Dithered Scalar Quantization of Matrix Products}, \href{https://arxiv.org/html/2609.05641v1\#S10}{arXiv:2609.05641}, 2026.
+\bibitem{rounding} P. Sao et al., \emph{Product-Aware Deterministic Rounding for Quantized Matrix Multiplication}, \href{https://arxiv.org/html/2609.31641v1\#S2}{arXiv:2609.31641}, 2026.
+\bibitem{contraction} P. Sao et al., \emph{Contraction-Gauge Preconditioning for Quantized Matrix Multiplication}, \href{https://arxiv.org/abs/2607.18745}{arXiv:2607.18745}, 2026.
+\bibitem{suresh} A. T. Suresh, Z. Sun, J. H. Ro, and F. Yu, \emph{Correlated Quantization for Distributed Mean Estimation and Optimization}, \href{https://proceedings.mlr.press/v162/suresh22a.html}{Proc.\ ICML}, 2022.
+\bibitem{goldberg} K. Goldberg, \emph{Upper Bounds for the Determinant of a Row Stochastic Matrix}, \href{https://nvlpubs.nist.gov/nistpubs/jres/70B/jresv70Bn2p157_A1b.pdf}{J. Res. NBS B 70B}, 157--158, 1966.
+\bibitem{soules} G. W. Soules, \emph{Constructing symmetric nonnegative matrices}, \href{https://doi.org/10.1080/03081088308817523}{Linear and Multilinear Algebra 13}, 241--251, 1983.
+\end{thebibliography}
+\end{document}

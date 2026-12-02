@@ -7,6 +7,9 @@ The proofs use one pinned Lake project. Each manuscript has its own build target
 | Fast deterministic Walsh sign selection | `WalshSigns` | [Walsh sign selection](#walsh-sign-selection-in-lean) |
 | Certifying Attention While Refining Keys and Values | `KVReads.AttentionRefinement` | [Attention refinement](KVReads/AttentionRefinement/README.md) |
 | Incremental Re-scoring and Read-Budget Bounds for RefineKV | `KVReads.RefineKV` | [RefineKV](KVReads/RefineKV/README.md) |
+| Sharp error and attainable products in fixed-grid contraction quantization | `FixedGridQuantization` | [Fixed-grid quantization](FixedGridQuantization/README.md) |
+| Certifying gradient top-k and update alignment from partial observations | `GradientSelection` | [Gradient selection](GradientSelection/README.md) |
+| GaugeFloors for rotated and correlated matrix quantization | `GaugeFloors` | [GaugeFloors](GaugeFloors/README.md) |
 
 ## Research proofs
 
