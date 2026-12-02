@@ -1,7 +1,7 @@
 module
 
 public import FixedGridQuantization.AlphabetInequality.Deficits
-public import FixedGridQuantization.Determinant.Symmetric
+public import FixedGridQuantization.Depressed.LossExpansion
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -30,33 +30,11 @@ private theorem scaledDeficit_expansion (Z : Matrix n n ℝ) (a d : ℝ) :
       matrixLoss (allMaximum n) Z -
         2 * k * (1 - a) * (∑ i, ∑ j, D i j) - 2 * a * d * (∑ i, D i i) := by
   let k : ℝ := Fintype.card n
-  let K : Matrix n n ℝ := a • twoLevel (-d) k
-  let D (i j : n) := k - Z i j
-  let I (i j : n) : ℝ := if i = j then 1 else 0
-  change matrixLoss K Z - matrixLoss K (allMaximum n) = _
-  have hK (i j : n) : K i j = a * (k - d * I i j) := by
-    simp only [K, twoLevel, Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply, Matrix.one_apply,
-      smul_eq_mul, I, mul_one, neg_mul]
-    ring
-  have hsingle (i j : n) :
-      (K i j - Z i j) ^ 2 - (K i j - k) ^ 2 =
-        D i j ^ 2 - 2 * k * (1 - a) * D i j - 2 * a * d * (I i j * D i j) := by
-    rw [hK i j]
-    dsimp [D]
-    ring
-  have hId (i : n) : ∑ j, I i j * D i j = D i i := by
-    simp [I, ite_mul]
-  simp only [matrixLoss, allMaximum, Matrix.of_apply]
-  rw [← Finset.sum_sub_distrib]
-  calc
-    _ = ∑ i, ∑ j, (D i j ^ 2 - 2 * k * (1 - a) * D i j - 2 * a * d * (I i j * D i j)) := by
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun j _ ↦ hsingle i j
-    _ = _ := by
-      change _ = (∑ i, ∑ j, D i j ^ 2) - 2 * k * (1 - a) * (∑ i, ∑ j, D i j) -
-        2 * a * d * (∑ i, D i i)
-      simp_rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hId]
+  have hK : a • twoLevel (n := n) (-d) k = twoLevel (-(a*d)) (k-k*(1-a)) := by
+    simp only [twoLevel, smul_add, smul_smul, mul_neg, show k-k*(1-a) = a*k by ring]
+  have h := Depressed.loss_expansion _ Z hK
+  dsimp only at h ⊢
+  linarith only [h]
 
 /-- Every alternative symbol has a quantitative gap above the unique nearest alphabet product. -/
 theorem inRangeFamily_alphabet_margin (Z : Matrix n n ℝ)

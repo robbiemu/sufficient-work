@@ -8,6 +8,8 @@ public import GradientSelection.Pairwise
 public import GradientSelection.AngleInterval
 public import GradientSelection.Forest
 public import GradientSelection.Centered.CapCosine
+public import GradientSelection.Centered.AnnularPerspective
 public import GradientSelection.Conditioned.Perspective.Optimum
-public import GradientSelection.Witness.Network.Jacobians
-public import GradientSelection.ExactReplay
+public import GradientSelection.Witness.Network.Reversal
+public import GradientSelection.Witness.Network.Population
+public import GradientSelection.ReplayBridge

@@ -95,7 +95,7 @@ private theorem coordinates_maximum {e z : V} (he : ‖e‖ = 1) (hez : ⟪e, z�
     simpa [gramArea, Real.sqrt_sq (norm_nonneg _), he] using single_support e (blend r (-s) v w)
   let f := unitDirection z
   have hf : ‖f‖ = 1 := norm_unitDirection hz
-  have hef : ⟪e, f⟫_ℝ = 0 := by simp [f, unitDirection, real_inner_smul_right, hez]
+  have hef : ⟪e, f⟫_ℝ = 0 := by simp [f, NormedSpace.normalize, real_inner_smul_right, hez]
   have ho : unreadGap (r • e) (s • e + z) v w = fun Q : V ≃ₗᵢ[ℝ] V =>
       ⟪Q e, blend r (-s) v w⟫_ℝ + ⟪Q f, (-‖z‖) • w⟫_ℝ := by
     funext Q

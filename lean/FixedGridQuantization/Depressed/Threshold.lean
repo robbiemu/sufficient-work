@@ -1,5 +1,6 @@
 module
 
+public import FixedGridQuantization.Coupled.EndpointSigns
 public import FixedGridQuantization.Depressed.Optimization
 public import FixedGridQuantization.Depressed.Witness
 import Mathlib.Tactic.LinearCombination
@@ -114,6 +115,18 @@ theorem endpoint_iff {q δ τX τY : ℝ} (hsize : 2 ≤ Fintype.card n) (hδ : 
   rw [endpointProduct_iff _ _ _ hX hY, channelAbove_iff_floor hsize hδ hδq]
   exact (floor_gt_iff_mixed hk hδ hδq (mul_pos hX hY).le).trans
     (mixed_iff_threshold hk hδ (mul_pos hX hY) htq)
+
+/-- For either open endpoint the sharp depressed-diagonal cutoff decides
+attainability of the actual signed-grid rounded product in every dimension n ≥ 2. -/
+theorem rounded_endpoint_iff (g h : Coupled.EndpointGrid) {q δ : ℝ}
+    (hsize : 2 ≤ Fintype.card n) (hδ : 0 < δ) (hδq : δ < q)
+    (hopen : (g.closed && h.closed) = false)
+    (htq : g.threshold * h.threshold < q / Fintype.card n) :
+    Coupled.EndpointAttainable g h (twoLevel (n := n) (-δ) q) ↔
+      δ < (√(q - g.threshold * h.threshold) -
+        √(g.threshold * h.threshold * ((Fintype.card n : ℝ) - 1))) ^ 2 :=
+  (Coupled.open_endpoint_factors g h _ hopen).trans
+    (endpoint_iff hsize hδ hδq g.threshold_pos h.threshold_pos htq)
 
 /-- Exact ternary reachability, including the strict boundary tie. -/
 theorem ternary_iff {q δ : ℝ} (hsize : 2 ≤ Fintype.card n) (hδ : 0 < δ)

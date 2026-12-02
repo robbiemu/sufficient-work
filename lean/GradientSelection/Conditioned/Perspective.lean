@@ -45,7 +45,7 @@ theorem norm_objectives_pos (D : ReadModel I H) [FiniteDimensional ℝ D.residua
     exact (lt_irrefl _ hC)
   exact ⟨pow_pos (norm_pos_iff.mpr hs) _,pow_pos (norm_pos_iff.mpr hf) _⟩
 
-private theorem perspective_block_scaled {a A B u : ℝ} (ha : 0 < a) (hA : 0 < A)
+theorem perspective_block_scaled {a A B u : ℝ} (ha : 0 < a) (hA : 0 < A)
     (hB : 0 < B) (hu : 0 ≤ u) :
     (!![a*A,u;u,a*B] : Matrix (Fin 2) (Fin 2) ℝ).PosSemidef ↔ u ≤ a*√(A*B) := by
   have hsq : (a*√(A*B))^2 = (a*A)*(a*B) := by

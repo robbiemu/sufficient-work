@@ -28,19 +28,19 @@ def OutputCombination.value (a : OutputCombination) (P : Parameters ι) (i : ι)
 def OutputCombination.slope (a : OutputCombination) : ℝ :=
   a.feature + a.correct * (-log 2/2) + a.wrong * (log 2/2)
 
-private theorem linearPerturbation (p u : ℝ) :
-    HasDerivAt (fun t : ℝ => p + t*u) u 0 := by
-  simpa using ((hasDerivAt_id (0 : ℝ)).mul_const u).const_add p
-
 variable [DecidableEq ι]
 
 /-- Row of the parameter Jacobian for the chosen scalar output. -/
 def jacobianRow (kind : ι → RowKind) (s : Bool) (i : ι) (a : OutputCombination) : Parameters ι :=
-  let r := kind i
-  let b (j : Option ι) := (if j = none then a.slope / 8 else 0) +
-    (if j = some i then a.slope / 8 else 0)
-  ⟨a.correct * featureValue r, a.wrong * featureValue r, a.correct, a.wrong,
-    a.slope * (center r + offset s r), a.slope * (center r - offset s r), b, b⟩
+  parameterRow kind s i a.correct a.wrong a.slope
+
+/-- The loss gradient is the parameter Jacobian applied to its two logit adjoints. -/
+theorem gradient_eq_jacobianRow (kind : ι → RowKind) (s : Bool) (i : ι) :
+    let p := wrongProbability (kind i)
+    gradient kind s i = jacobianRow kind s i ⟨0, -p, p⟩ := by
+  dsimp [gradient, jacobianRow, OutputCombination.slope]
+  congr 1
+  ring
 
 variable [Fintype ι]
 
@@ -48,19 +48,18 @@ private theorem jacobianRow_dot (kind : ι → RowKind) (s : Bool) (i : ι)
     (a : OutputCombination) (U : Parameters ι) :
     parameterDot (jacobianRow kind s i a) U =
       (a.correct*U.w₀ + a.wrong*U.w₁) * featureValue (kind i) +
-      a.slope * featureDifferential kind s i U + (a.correct*U.c₀ + a.wrong*U.c₁) := by
-  simp [parameterDot, jacobianRow, featureDifferential, inputRead, add_mul, ite_mul, Finset.sum_add_distrib]
-  ring
+      a.slope * featureDifferential kind s i U + (a.correct*U.c₀ + a.wrong*U.c₁) :=
+  parameterRow_dot kind s i a.correct a.wrong a.slope U
 
 theorem jacobianRow_represents_derivative (kind : ι → RowKind) (s : Bool) (i : ι)
     (a : OutputCombination) (U : Parameters ι) :
     HasDerivAt (fun t => a.value (perturb (checkpoint kind s) U t) i)
       (parameterDot (jacobianRow kind s i a) U) 0 := by
   let P := checkpoint kind s
-  have dw := (((linearPerturbation P.w₀ U.w₀).const_mul a.correct).const_add a.feature).add
-    ((linearPerturbation P.w₁ U.w₁).const_mul a.wrong)
-  have dc := ((linearPerturbation P.c₀ U.c₀).const_mul a.correct).add
-    ((linearPerturbation P.c₁ U.c₁).const_mul a.wrong)
+  have dw := (((affine_deriv P.w₀ U.w₀).const_mul a.correct).const_add a.feature).add
+    ((affine_deriv P.w₁ U.w₁).const_mul a.wrong)
+  have dc := ((affine_deriv P.c₀ U.c₀).const_mul a.correct).add
+    ((affine_deriv P.c₁ U.c₁).const_mul a.wrong)
   have dh := checkpoint_feature_derivative kind s i U
   have d := (dw.mul dh).add dc
   change HasDerivAt (fun t => a.value (perturb P U t) i) _ 0 at d
@@ -76,6 +75,6 @@ theorem matched_parameter_jacobian_gram (kind : ι → RowKind) (i : ι) (a b : 
     parameterDot (jacobianRow kind true i a) (jacobianRow kind true i b) =
       parameterDot (jacobianRow kind false i a) (jacobianRow kind false i b) := by
   rw [jacobianRow_dot, jacobianRow_dot]
-  cases hi : kind i <;> simp [featureDifferential, jacobianRow, inputRead, hi, offset] <;> ring_nf <;> simp
+  cases hi : kind i <;> simp [featureDifferential, jacobianRow, parameterRow, inputRead, hi, offset] <;> ring_nf <;> simp
 
 end GradientSelection.Witness.Network

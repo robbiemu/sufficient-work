@@ -50,11 +50,13 @@ theorem positiveFactors_det_bound (X Y : Matrix n n ℝ) (hX : Above X 0) (hY : 
   let P : Matrix n n ℝ := Matrix.of fun i j ↦ X i j / x j
   let B : Matrix n n ℝ := Matrix.of fun j l ↦ Y j l / y j
   have hP : RowStochastic Pᵀ := by
+    apply Matrix.mem_rowStochastic_iff_sum.mpr
     refine ⟨fun j i ↦ div_nonneg (hX i j).le (hx j).le, fun j ↦ ?_⟩
     change (∑ i, X i j / x j) = 1
     simp only [div_eq_mul_inv, ← Finset.sum_mul]
     exact mul_inv_cancel₀ (hx j).ne'
   have hB : RowStochastic B := by
+    apply Matrix.mem_rowStochastic_iff_sum.mpr
     refine ⟨fun j l ↦ div_nonneg (hY j l).le (hy j).le, fun j ↦ ?_⟩
     change (∑ l, Y j l / y j) = 1
     simp only [div_eq_mul_inv, ← Finset.sum_mul]

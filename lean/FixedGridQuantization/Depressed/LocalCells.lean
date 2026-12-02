@@ -43,8 +43,37 @@ noncomputable def localTarget : Matrix n n ℝ :=
   let k : ℝ := Fintype.card n
   twoLevel (-(k/4+1/6)) (k-1/(100*k^2))
 
+omit [Nonempty n] in
+theorem localTarget_transpose : (localTarget (n := n))ᵀ = localTarget := by
+  ext i j
+  simp [localTarget,twoLevel,Matrix.add_apply,Matrix.one_apply,eq_comm]
+
 noncomputable def columnDrop (p : n) : Matrix n n ℝ :=
   Matrix.of fun _ j ↦ (Fintype.card n : ℝ) - (if j=p then 1 else 0)
+
+/-- The near-threshold target is invertible and lies strictly inside the
+decoded entry range in every dimension covered by the local theorem. -/
+theorem localTarget_range (hsize : 3 ≤ Fintype.card n) :
+    IsUnit (localTarget (n := n)).det ∧
+      ∀ i j : n, localTarget i j ∈ Set.Ioo 0 (Fintype.card n : ℝ) := by
+  let k : ℝ := Fintype.card n
+  have hk : 3 ≤ k := by dsimp [k]; exact_mod_cast hsize
+  obtain ⟨_, _, _, hd, hbase, _, _, _⟩ := cell_bounds hk
+  have hq : 0 < base k := by linarith
+  have hqk : base k < k := sub_lt_self _ (by positivity)
+  have hrow : 0 < -(delta k) + k * base k := by
+    linarith only [hd, hbase, mul_le_mul_of_nonneg_right (show 1 ≤ k by linarith) hq.le]
+  constructor
+  · change IsUnit (twoLevel (n := n) (-(delta k)) (base k)).det
+    rw [twoLevel_det _ _ (neg_ne_zero.mpr hd.ne')]
+    exact isUnit_iff_ne_zero.mpr (mul_ne_zero hrow.ne' (pow_ne_zero _ (neg_ne_zero.mpr hd.ne')))
+  · intro i j
+    change 0 < -(delta k)*(1 : Matrix n n ℝ) i j+base k*1 ∧
+      -(delta k)*(1 : Matrix n n ℝ) i j+base k*1 < k
+    by_cases hij : i = j
+    · simp only [Matrix.one_apply, ite_eq_left hij, mul_one]
+      constructor <;> linarith only [hd, hbase, hqk]
+    · simpa only [Matrix.one_apply, ite_eq_right hij, mul_zero, mul_one, zero_add] using And.intro hq hqk
 
 private theorem local_unreachable_aux {k : ℝ} (hk : 3 ≤ k) :
     (base k - delta k - k/4)^2 ≤ (k-1)*delta k := by
@@ -181,11 +210,8 @@ theorem localTarget_columnDrop (hsize : 3 ≤ Fintype.card n) (p : n) :
 theorem localTarget_rowDrop (hsize : 3 ≤ Fintype.card n) (p : n) :
     Attainable (localTarget (n := n)) (columnDrop p)ᵀ := by
   obtain ⟨X,Y,hXY,hZ⟩ := localTarget_columnDrop hsize p
-  have hK : (localTarget (n := n))ᵀ = localTarget := by
-    ext i j
-    simp [localTarget,twoLevel,Matrix.add_apply,Matrix.one_apply,eq_comm]
   refine ⟨Yᵀ,Xᵀ,?_,?_⟩
-  · rw [← Matrix.transpose_mul, hXY,hK]
+  · rw [← Matrix.transpose_mul, hXY, localTarget_transpose]
   · change (roundMatrix Y)ᵀ * (roundMatrix X)ᵀ = _
     rw [← Matrix.transpose_mul,hZ]
 

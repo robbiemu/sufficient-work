@@ -1,6 +1,6 @@
 module
 
-public import FixedGridQuantization.Ternary
+public import FixedGridQuantization.Saturation
 public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Fintype.Lattice
 import Mathlib.Tactic.NormNum
@@ -83,24 +83,38 @@ theorem endpointProduct_iff [Fintype m] [Fintype k] [Fintype n] [Nonempty m] [No
 noncomputable def allMaximum (n : Type*) [Fintype n] : Matrix n n ℝ :=
   Matrix.of fun _ _ ↦ Fintype.card n
 
-private theorem ternary_mul_le_one (x y : ℝ) : ternary x * ternary y ≤ 1 := by
-  rcases ternary_mem x with h | h | h <;> rcases ternary_mem y with h' | h' | h' <;>
-    rw [h, h'] <;> norm_num
-
 theorem roundedChannel_unit_of_saturated_entry {m k n : Type*} [Fintype k]
     {X : Matrix m k ℝ} {Y : Matrix k n ℝ} (i : m) (j : k) (l : n)
     (h : (roundMatrix X * roundMatrix Y) i l = Fintype.card k) :
-    ternary (X i j) * ternary (Y j l) = 1 := by
-  have hsum : ∑ r, ternary (X i r) * ternary (Y r l) = ∑ _ : k, (1 : ℝ) := by
-    simpa [Matrix.mul_apply] using h
-  have hle (r : k) : ternary (X i r) * ternary (Y r l) ≤ 1 := ternary_mul_le_one _ _
-  by_contra hne
-  exact (Finset.sum_lt_sum (fun r _ ↦ hle r) ⟨j, Finset.mem_univ _, lt_of_le_of_ne (hle j) hne⟩).ne hsum
-
-private theorem roundedChannel_unit [Fintype n] {X Y : Matrix n n ℝ}
-    (h : roundMatrix X * roundMatrix Y = allMaximum n) (i j l : n) :
     ternary (X i j) * ternary (Y j l) = 1 :=
-  roundedChannel_unit_of_saturated_entry i j l (by rw [h]; rfl)
+  ternary_channel_eq_of_saturated_entry (roundMatrix_ternary X) (roundMatrix_ternary Y) i j l h
+
+/-- Inner signs normalize a saturated rectangular block without changing its real product. -/
+theorem positiveFactors_of_saturated_block [Fintype k] [Nonempty m] [Nonempty n]
+    {X : Matrix m k ℝ} {Y : Matrix k n ℝ}
+    (hr : ∀ i l, (roundMatrix X * roundMatrix Y) i l = Fintype.card k) :
+    ∃ (P : Matrix m k ℝ) (Q : Matrix k n ℝ), P * Q = X * Y ∧
+      Above P (1 / 2) ∧ Above Q (1 / 2) := by
+  classical
+  obtain ⟨s, hs, hX, hY⟩ := signs_of_saturated_block
+    (roundMatrix_ternary X) (roundMatrix_ternary Y) hr
+    (Classical.choice inferInstance) (Classical.choice inferInstance)
+  have hscaled (x ε : ℝ) (hε : ε = -1 ∨ ε = 1) (hx : ternary x = ε) :
+      1 / 2 < ε * x := by
+    rcases hε with rfl | rfl
+    · have hn := (ternary_eq_neg_one_iff x).mp hx
+      linarith
+    · simpa using (ternary_eq_one_iff x).mp hx
+  refine ⟨Matrix.of (fun i j ↦ s j * X i j), Matrix.of (fun j l ↦ s j * Y j l), ?_,
+    fun i j ↦ hscaled _ _ (hs j) (hX i j), fun j l ↦ hscaled _ _ (hs j) (hY j l)⟩
+  ext i l
+  rw [Matrix.mul_apply, Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  change (s j * X i j) * (s j * Y j l) = _
+  have hsq : s j * s j = 1 := by rcases hs j with h | h <;> simp [h]
+  calc
+    _ = (s j * s j) * (X i j * Y j l) := by ring
+    _ = _ := by rw [hsq, one_mul]
 
 /-- A saturated positive symbol can always be normalized by inner signs. -/
 theorem allMaximum_iff_positiveFactors [Fintype n] [Nonempty n] (K : Matrix n n ℝ) :
@@ -108,50 +122,8 @@ theorem allMaximum_iff_positiveFactors [Fintype n] [Nonempty n] (K : Matrix n n 
       ∃ (X Y : Matrix n n ℝ), X * Y = K ∧ Above X (1 / 2) ∧ Above Y (1 / 2) := by
   constructor
   · rintro ⟨X, Y, hK, hr⟩
-    classical
-    let i₀ : n := Classical.choice inferInstance
-    let s (j : n) := ternary (X i₀ j)
-    have hs_nonzero (j : n) : s j ≠ 0 := by
-      intro hz
-      have h := roundedChannel_unit hr i₀ j i₀
-      change s j * _ = 1 at h
-      rw [hz, zero_mul] at h
-      exact zero_ne_one h
-    have hs (j : n) : s j = -1 ∨ s j = 1 := by
-      rcases ternary_mem (X i₀ j) with h | h | h
-      · exact Or.inl h
-      · exact False.elim (hs_nonzero j h)
-      · exact Or.inr h
-    have hs_sq (j : n) : s j * s j = 1 := by
-      rcases hs j with h | h <;> rw [h] <;> norm_num
-    have hY (j l : n) : ternary (Y j l) = s j := by
-      calc
-        _ = (s j * s j) * ternary (Y j l) := by rw [hs_sq, one_mul]
-        _ = s j := by
-          rw [mul_assoc, show s j * ternary (Y j l) = 1 from roundedChannel_unit hr i₀ j l,
-            mul_one]
-    have hX (i j : n) : ternary (X i j) = s j := by
-      have h := roundedChannel_unit hr i j i₀
-      rw [hY] at h
-      calc
-        _ = ternary (X i j) * (s j * s j) := by rw [hs_sq, mul_one]
-        _ = s j := by rw [← mul_assoc, h, one_mul]
-    have hscaled (x ε : ℝ) (hε : ε = -1 ∨ ε = 1) (hx : ternary x = ε) :
-        1 / 2 < ε * x := by
-      rcases hε with rfl | rfl
-      · have hn := (ternary_eq_neg_one_iff x).mp hx
-        linarith
-      · simpa using (ternary_eq_one_iff x).mp hx
-    refine ⟨Matrix.of (fun i j ↦ s j * X i j), Matrix.of (fun j l ↦ s j * Y j l), ?_,
-      fun i j ↦ hscaled _ _ (hs j) (hX i j), fun j l ↦ hscaled _ _ (hs j) (hY j l)⟩
-    rw [← hK]
-    ext i l
-    rw [Matrix.mul_apply, Matrix.mul_apply]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    change (s j * X i j) * (s j * Y j l) = _
-    calc
-      _ = (s j * s j) * (X i j * Y j l) := by ring
-      _ = _ := by rw [hs_sq, one_mul]
+    simpa only [hK] using positiveFactors_of_saturated_block
+      (X := X) (Y := Y) (fun i l ↦ by rw [hr]; rfl)
   · rintro ⟨X, Y, hK, hX, hY⟩
     refine ⟨X, Y, hK, ?_⟩
     ext i l

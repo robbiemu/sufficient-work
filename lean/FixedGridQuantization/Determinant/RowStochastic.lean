@@ -1,6 +1,7 @@
 module
 
 public import FixedGridQuantization.Channels
+public import Mathlib.LinearAlgebra.Matrix.Stochastic
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
@@ -17,8 +18,7 @@ namespace FixedGridQuantization
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-def RowStochastic (P : Matrix n n ℝ) : Prop :=
-  (∀ i j, 0 ≤ P i j) ∧ (∀ i, ∑ j, P i j = 1)
+abbrev RowStochastic (P : Matrix n n ℝ) : Prop := P ∈ Matrix.rowStochastic ℝ n
 
 private theorem abs_sign (σ : Equiv.Perm n) : |((Equiv.Perm.sign σ : ℤ) : ℝ)| = 1 := by
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
@@ -46,7 +46,7 @@ theorem rowStochastic_abs_det_le_one (P : Matrix n n ℝ) (h : RowStochastic P) 
       · simp
       · exact fun f _ _ ↦ Finset.prod_nonneg fun i _ ↦ h.1 i _
     _ = ∏ i, ∑ j, P i j := (Fintype.prod_sum _).symm
-    _ = 1 := by simp [h.2]
+    _ = 1 := by simp [Matrix.sum_row_of_mem_rowStochastic h]
 
 omit [Fintype n] in
 private theorem perm_restrict_injective (p : n) :
@@ -92,6 +92,6 @@ theorem rowStochastic_abs_det_update_ones_le_one (P : Matrix n n ℝ)
       · simp
       · exact fun f _ _ ↦ Finset.prod_nonneg fun (i : {i : n // i ≠ p}) _ ↦ h.1 i (f i)
     _ = ∏ i : {i : n // i ≠ p}, ∑ j, P i j := (Fintype.prod_sum _).symm
-    _ = 1 := by simp [h.2]
+    _ = 1 := by simp [Matrix.sum_row_of_mem_rowStochastic h]
 
 end FixedGridQuantization

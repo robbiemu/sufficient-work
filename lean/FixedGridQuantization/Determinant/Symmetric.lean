@@ -21,18 +21,27 @@ noncomputable def twoLevel (δ s : ℝ) : Matrix n n ℝ :=
   δ • (1 : Matrix n n ℝ) + s • Matrix.of (fun _ _ ↦ 1)
 
 omit [Nonempty n] in
-private theorem twoLevel_square (δ s : ℝ) :
-    twoLevel (n := n) δ s * twoLevel δ s =
-      twoLevel (δ ^ 2) (2 * δ * s + (Fintype.card n : ℝ) * s ^ 2) := by
+/-- Multiplication in the two-dimensional span of the identity and all-ones matrix. -/
+theorem twoLevel_mul (a b c d : ℝ) :
+    twoLevel (n := n) a b * twoLevel c d =
+      twoLevel (a*c) (a*d + b*c + (Fintype.card n : ℝ)*b*d) := by
   let J : Matrix n n ℝ := Matrix.of fun _ _ ↦ 1
   have hJ : J * J = (Fintype.card n : ℝ) • J := by
     ext i j
     simp [J, Matrix.mul_apply]
-  change (δ • 1 + s • J) * (δ • 1 + s • J) = δ ^ 2 • 1 + _ • J
+  change (a • 1 + b • J) * (c • 1 + d • J) = (a*c) • 1 + _ • J
   simp only [Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.one_mul, Matrix.mul_one, hJ, smul_add, smul_smul]
   ext i j
   simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+  ring
+
+omit [Nonempty n] in
+private theorem twoLevel_square (δ s : ℝ) :
+    twoLevel (n := n) δ s * twoLevel δ s =
+      twoLevel (δ ^ 2) (2 * δ * s + (Fintype.card n : ℝ) * s ^ 2) := by
+  rw [twoLevel_mul, sq]
+  congr 1
   ring
 
 omit [Nonempty n] in

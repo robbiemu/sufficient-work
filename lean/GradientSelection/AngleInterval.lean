@@ -2,6 +2,7 @@ module
 
 public import GradientSelection.Pairwise.Angles
 import Mathlib.Analysis.Convex.Jensen
+import Mathlib.Order.Interval.Set.ProjIcc
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -76,26 +77,25 @@ theorem angularSupport_max_on_interval {lo hi e f g : ℝ}
     let r := worstLatentCosine lo hi e
     r ∈ Icc lo hi ∧
       ∀ t ∈ Icc lo hi, angularSupport f g t e ≤ angularSupport f g r e := by
-  let r := worstLatentCosine lo hi e
+  let r : ℝ := projIcc lo hi hle (-e)
   have hneg : -e ∈ unitCosines := ⟨by linarith [he.2], by linarith [he.1]⟩
-  have hr : r ∈ Icc lo hi := ⟨le_max_left _ _, max_le hle (min_le_left _ _)⟩
+  have hr : r ∈ Icc lo hi := (projIcc lo hi hle (-e)).property
   refine ⟨hr, ?_⟩
   intro t ht
   have ht' : t ∈ unitCosines := ⟨hlo.1.trans ht.1, ht.2.trans hhi.2⟩
   have hglobal := angularKappa_minimum ht' he
   have hκ : angularKappa r e ≤ angularKappa t e := by
     by_cases hx : -e ≤ lo
-    · have hr_eq : r = lo := max_eq_left ((min_le_right _ _).trans hx)
+    · have hr_eq : r = lo := congrArg Subtype.val (projIcc_of_le_left hle hx)
       rw [hr_eq]
       exact ((angularKappa_convex e).le_max_of_mem_Icc hneg ht' ⟨hx, ht.1⟩).trans_eq
         (max_eq_right hglobal)
     by_cases hy : hi ≤ -e
-    · have hr_eq : r = hi := by simp [r, worstLatentCosine, min_eq_left hy, max_eq_right hle]
+    · have hr_eq : r = hi := congrArg Subtype.val (projIcc_of_right_le hle hy)
       rw [hr_eq]
       exact ((angularKappa_convex e).le_max_of_mem_Icc ht' hneg ⟨ht.2, hy⟩).trans_eq
         (max_eq_left hglobal)
-    · have hr_eq : r = -e := by
-        simp [r, worstLatentCosine, min_eq_right (le_of_not_ge hy), max_eq_right (le_of_not_ge hx)]
+    · have hr_eq : r = -e := congrArg Subtype.val (projIcc_of_mem hle ⟨le_of_not_ge hx, le_of_not_ge hy⟩)
       rwa [hr_eq]
   unfold angularSupport
   apply Real.sqrt_le_sqrt

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+public import Mathlib.Analysis.Normed.Module.Normalize
 public import Mathlib.Tactic
 
 /-!
@@ -37,16 +38,14 @@ theorem exists_isometry_of_pair_gram {x y x' y' : V}
   exact ⟨R.trans S, by simpa only [LinearIsometryEquiv.trans_apply, hRx] using hSx,
     hSy⟩
 
-/-- A vector of length one. Mathlib's total inverse makes this zero at the origin. -/
-def unitDirection (x : V) : V := ‖x‖⁻¹ • x
+/-- The manuscript's unit direction, with Mathlib's convention at zero. -/
+abbrev unitDirection (x : V) : V := NormedSpace.normalize x
 
-theorem norm_unitDirection {x : V} (hx : x ≠ 0) : ‖unitDirection x‖ = 1 := by
-  simp [unitDirection, norm_smul, hx]
+theorem norm_unitDirection {x : V} (hx : x ≠ 0) : ‖unitDirection x‖ = 1 :=
+  NormedSpace.norm_normalize hx
 
-theorem norm_smul_unitDirection (x : V) : ‖x‖ • unitDirection x = x := by
-  by_cases hx : x = 0
-  · simp [hx]
-  · simp [unitDirection, smul_smul, hx]
+theorem norm_smul_unitDirection (x : V) : ‖x‖ • unitDirection x = x :=
+  NormedSpace.norm_smul_normalize x
 
 /-- A unit vector can be aligned with a given target, including a zero target. -/
 theorem exists_align_unit {e : V} (he : ‖e‖ = 1) (a : V) :
@@ -56,7 +55,7 @@ theorem exists_align_unit {e : V} (he : ‖e‖ = 1) (a : V) :
   obtain ⟨Q, hQ, _⟩ := exists_isometry_of_pair_gram (x := e) (x' := unitDirection a)
     (y := (0 : V)) (y' := 0) (he.trans (norm_unitDirection ha).symm) rfl (by simp)
   refine ⟨Q, ?_⟩
-  rw [hQ, unitDirection, real_inner_smul_left, real_inner_self_eq_norm_sq]
+  rw [hQ, unitDirection, NormedSpace.normalize, real_inner_smul_left, real_inner_self_eq_norm_sq]
   field_simp
 
 /-- Orthogonal targets can be simultaneously aligned with two orthonormal source vectors. -/
@@ -70,13 +69,13 @@ theorem exists_align_orthogonal {e f a b : V} (he : ‖e‖ = 1) (hf : ‖f‖ =
   · obtain ⟨Q, h⟩ := exists_align_unit he a
     exact ⟨Q, by simpa [hb] using h⟩
   have huv : ⟪unitDirection a, unitDirection b⟫_ℝ = 0 := by
-    simp [unitDirection, real_inner_smul_left, real_inner_smul_right, hab]
+    simp [unitDirection, NormedSpace.normalize, real_inner_smul_left, real_inner_smul_right, hab]
   obtain ⟨Q, hQa, hQb⟩ := exists_isometry_of_pair_gram
     (he.trans (norm_unitDirection ha).symm) (hf.trans (norm_unitDirection hb).symm)
     (hef.trans huv.symm)
   refine ⟨Q, ?_⟩
   rw [hQa, hQb]
-  simp only [unitDirection, real_inner_smul_left, real_inner_self_eq_norm_sq]
+  simp only [unitDirection, NormedSpace.normalize, real_inner_smul_left, real_inner_self_eq_norm_sq]
   field_simp
 
 /-- The area of the parallelogram is the square root of the two-by-two Gram determinant. -/

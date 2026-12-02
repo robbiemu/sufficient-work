@@ -27,11 +27,6 @@ theorem Law.expect_product (μ : Law Ω) (ν : Law Λ) (f : Ω × Λ → ℝ) :
     (μ.product ν).expect f = μ.expect (fun a ↦ ν.expect fun b ↦ f (a,b)) := by
   simp [Law.product, Law.expect, Fintype.sum_prod_type, Finset.mul_sum, mul_assoc]
 
-theorem Law.expect_sum (μ : Law Ω) (f : I → Ω → ℝ) :
-    μ.expect (fun a ↦ ∑ i, f i a) = ∑ i, μ.expect (f i) := by
-  simp only [Law.expect, Finset.mul_sum]
-  rw [Finset.sum_comm]
-
 theorem Law.expect_mul_right (μ : Law Ω) (c : ℝ) (f : Ω → ℝ) :
     μ.expect (fun a ↦ f a * c) = μ.expect f * c := by
   calc

@@ -1,6 +1,7 @@
 module
 
 public import GaugeFloors.IdentityModes.CanonicalBounds
+import FixedGridQuantization.FiniteTernary
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -11,7 +12,7 @@ import Mathlib.Tactic.NormNum
 
 namespace GaugeFloors.Stochastic
 
-open EndpointCoupling
+open EndpointCoupling FixedGridQuantization
 
 private def index (swap : Bool) (i : Fin 2) : Fin 2 :=
   if swap then i.rev else i
@@ -113,17 +114,6 @@ private theorem swappedTranspose_modal {X : Plane ℝ} {A : Plane ℤ} {g : ℝ}
     (h : ModalBounds X A g) : ModalBounds (swappedTranspose X) (swappedTranspose A) g :=
   fun i j ↦ h j.rev i.rev
 
-private abbrev Digits := Matrix (Fin 2) (Fin 2) (Fin 3)
-
-private def decode (A : Digits) : Plane ℤ :=
-  Matrix.of fun i j ↦ (A i j).val - 1
-
-private theorem codes_decode (A : Plane ℤ) (hA : IntegerTernary A) : ∃ d : Digits, decode d = A := by
-  let d : Digits := Matrix.of fun i j ↦ if A i j = -1 then 0 else if A i j = 0 then 1 else 2
-  refine ⟨d, ?_⟩
-  ext i j
-  rcases hA i j with h | h | h <;> norm_num [decode, d, h]
-
 private def Canonical (A B : Plane ℤ) : Prop :=
   (A = 1 ∧ B = 1) ∨ (A = positiveShear ∧ B = negativeShear)
 
@@ -132,10 +122,10 @@ private instance (A B : Plane ℤ) : Decidable (Canonical A B) := by
   infer_instance
 
 private theorem enumerate_inverse_pairs :
-    ∀ A B : Digits, decode A * decode B = 1 →
+    ∀ A B : TernaryDigits (Fin 2) (Fin 2), decodeTernary (R := ℤ) A * decodeTernary B = 1 →
       ∃ (swap : Bool) (neg : Fin 2 → Bool) (side exchange : Bool),
-        Canonical (changePair swap neg side exchange (decode A) (decode B)).1
-          (changePair swap neg side exchange (decode A) (decode B)).2 := by
+        Canonical (changePair swap neg side exchange (decodeTernary A) (decodeTernary B)).1
+          (changePair swap neg side exchange (decodeTernary A) (decodeTernary B)).2 := by
   decide +kernel
 
 /-- If the rounded modes are inverse, either canonical modal estimate applies
@@ -147,8 +137,8 @@ theorem inverse_modal_contrast {t r g h : ℝ} (ht : t < 1/2) (hr : 0 ≤ r)
     (hB : IntegerTernary B) (hAB : A*B = 1)
     (hX : ModalBounds X A g) (hY : ModalBounds Y B h) (hM : RayBox t r (X*Y)) :
     (2*g-1)*(2*h-1) ≤ 1-2*t+4*r := by
-  obtain ⟨d, hd⟩ := codes_decode A hA
-  obtain ⟨e, he⟩ := codes_decode B hB
+  obtain ⟨d, hd⟩ := exists_decodeTernary A hA
+  obtain ⟨e, he⟩ := exists_decodeTernary B hB
   obtain ⟨swap, neg, side, exchange, hcan⟩ := enumerate_inverse_pairs d e (by rw [hd, he, hAB])
   rw [hd, he] at hcan
   let X' := outer side (innerLeft swap neg X)

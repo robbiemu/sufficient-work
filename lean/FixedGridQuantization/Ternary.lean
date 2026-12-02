@@ -70,6 +70,12 @@ theorem roundMatrix_ternary (M : Matrix m n ℝ) : TernaryMatrix (roundMatrix M)
 noncomputable def matrixLoss [Fintype m] [Fintype n] (K Z : Matrix m n ℝ) : ℝ :=
   ∑ i, ∑ j, (K i j - Z i j) ^ 2
 
+open scoped Matrix in
+/-- Transposition preserves squared Frobenius loss. -/
+theorem matrixLoss_transpose [Fintype m] [Fintype n] (K Z : Matrix m n ℝ) :
+    matrixLoss Kᵀ Zᵀ = matrixLoss K Z :=
+  Finset.sum_comm
+
 theorem matrixLoss_nonneg [Fintype m] [Fintype n] (K Z : Matrix m n ℝ) :
     0 ≤ matrixLoss K Z := by
   unfold matrixLoss

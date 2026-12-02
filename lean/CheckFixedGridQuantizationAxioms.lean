@@ -15,7 +15,7 @@ run_cmd ManuscriptAudit.check `FixedGridQuantization
 #print axioms FixedGridQuantization.allMaximum_iff_channelFloor
 #print axioms FixedGridQuantization.constantRows_channel_bound
 #print axioms FixedGridQuantization.symmetric_exact_floor
-#print axioms FixedGridQuantization.ExactReplay.RationalMatrix2.toReal_rounding
+#print axioms FixedGridQuantization.ExactReplay.toReal_rounding
 #print axioms FixedGridQuantization.ternary_product_alphabet_inequality
 #print axioms FixedGridQuantization.Coupled.positive_rankOne_floor
 #print axioms FixedGridQuantization.Coupled.four_dimensional_box
@@ -41,3 +41,16 @@ run_cmd ManuscriptAudit.check `FixedGridQuantization
 #print axioms FixedGridQuantization.Depressed.localTarget_runner_lower
 #print axioms FixedGridQuantization.Depressed.localTarget_attainable_isLeast
 #print axioms FixedGridQuantization.Depressed.endpoint_iff
+#print axioms FixedGridQuantization.endpointProduct_iff
+#print axioms FixedGridQuantization.signs_of_saturated_block
+#print axioms FixedGridQuantization.ternary_rankOne_alphabet_inequality
+#print axioms FixedGridQuantization.Coupled.endpoint_channel_iff
+#print axioms FixedGridQuantization.Depressed.rounded_endpoint_iff
+#print axioms FixedGridQuantization.Depressed.localTarget_range
+#print axioms FixedGridQuantization.ExactReplay.boundaryFixture
+#print axioms FixedGridQuantization.exists_decodeTernary
+#print axioms FixedGridQuantization.Depressed.localTarget_runner_iff
+#print axioms FixedGridQuantization.Scalar.matched_absmax_diagonal
+#print axioms FixedGridQuantization.Scalar.matched_absmax_multilevel
+#print axioms FixedGridQuantization.Scalar.matched_ternary_geometry
+#print axioms FixedGridQuantization.Scalar.matched_multilevel_geometry

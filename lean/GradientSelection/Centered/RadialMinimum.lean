@@ -1,6 +1,7 @@
 module
 
 public import GradientSelection.Centered
+import Mathlib.Order.Interval.Set.ProjIcc
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -21,7 +22,7 @@ def radialCost (t b l u q : ℝ) : ℝ := t ^ 2 * q ^ 2 + radiusGap l u (b*q) ^ 
 
 theorem clipRadius_mem {l u : ℝ} (h : l ≤ u) (z : ℝ) :
     clipRadius l u z ∈ Icc l u :=
-  ⟨le_max_left _ _, max_le h (min_le_left _ _)⟩
+  (projIcc l u h z).property
 
 theorem radiusGap_at_clip {l u : ℝ} (h : l ≤ u) (z : ℝ) :
     |z - clipRadius l u z| = radiusGap l u z := by

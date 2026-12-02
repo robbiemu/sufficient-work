@@ -95,13 +95,17 @@ theorem binary_cross_entropy (z₀ z₁ : ℝ) :
     log_div (by positivity) (exp_pos _).ne', log_exp]
   ring
 
+private theorem checkpoint_gate_inputs (kind : ι → RowKind) (s : Bool) (i : ι) :
+    inputRead (checkpoint kind s).b₀ i = center (kind i) + offset s (kind i) ∧
+    inputRead (checkpoint kind s).b₁ i = center (kind i) - offset s (kind i) := by
+  constructor <;> simp [checkpoint, inputRead] <;> ring
+
 theorem checkpoint_feature (kind : ι → RowKind) (s : Bool) (i : ι) :
     feature (checkpoint kind s) i = featureValue (kind i) := by
+  obtain ⟨h₀, h₁⟩ := checkpoint_gate_inputs kind s i
   obtain ⟨hp, hm⟩ := gate_positive s (kind i)
-  simp only [feature, checkpoint, inputRead]
-  rw [show 1 + (center (kind i) - 1 + offset s (kind i)) = center (kind i) + offset s (kind i) by ring,
-    show 1 + (center (kind i) - 1 - offset s (kind i)) = center (kind i) - offset s (kind i) by ring,
-    max_eq_right hp.le, max_eq_right hm.le, center]
+  rw [feature, h₀, h₁, max_eq_right hp.le, max_eq_right hm.le]
+  simp only [checkpoint, center]
   ring
 
 theorem checkpoint_probability (kind : ι → RowKind) (s : Bool) (i : ι) :
@@ -119,18 +123,22 @@ theorem checkpoint_probability (kind : ι → RowKind) (s : Bool) (i : ι) :
     show exp (-(4 * log 2)) = (2^4 : ℝ)⁻¹ from he 4,
     show exp (-(2 * log 2)) = (2^2 : ℝ)⁻¹ from he 2, exp_neg, exp_nat_mul, exp_log]
 
-private theorem affine_deriv (p u : ℝ) :
+theorem affine_deriv (p u : ℝ) :
     HasDerivAt (fun t : ℝ => p + t*u) u 0 := by
   simpa using ((hasDerivAt_id (0 : ℝ)).mul_const u).const_add p
 
+private theorem active_relu_deriv {f : ℝ → ℝ} {v : ℝ} (hd : HasDerivAt f v 0) (hp : 0 < f 0) :
+    HasDerivAt (fun t ↦ max 0 (f t)) v 0 := by
+  apply hd.congr_of_eventuallyEq
+  have hnear := (continuousAt_const : ContinuousAt (fun _ : ℝ ↦ (0 : ℝ)) 0).eventually_lt
+    hd.continuousAt hp
+  filter_upwards [hnear] with t ht using max_eq_right ht.le
+
 private theorem active_gate_deriv (P U : Option ι → ℝ) (i : ι) (h : 0 < inputRead P i) :
     HasDerivAt (fun t => max 0 (inputRead (fun j => P j + t * U j) i)) (inputRead U i) 0 := by
-  have hd := (affine_deriv (P none) (U none)).add (affine_deriv (P (some i)) (U (some i)))
-  apply hd.congr_of_eventuallyEq
-  have hnear : ∀ᶠ t : ℝ in 𝓝 0, 0 < inputRead (fun j => P j + t * U j) i := by
-    exact (continuousAt_const : ContinuousAt (fun _ : ℝ => (0 : ℝ)) 0).eventually_lt
-      hd.continuousAt (by simpa [inputRead] using h)
-  filter_upwards [hnear] with t ht using max_eq_right ht.le
+  apply active_relu_deriv
+  · exact (affine_deriv (P none) (U none)).add (affine_deriv (P (some i)) (U (some i)))
+  · simpa using h
 
 def featureDifferential (kind : ι → RowKind) (s : Bool) (i : ι) (U : Parameters ι) : ℝ :=
   let r := kind i
@@ -147,10 +155,9 @@ theorem checkpoint_feature_derivative (kind : ι → RowKind) (s : Bool) (i : ι
     HasDerivAt (fun t => feature (perturb (checkpoint kind s) U t) i)
       (featureDifferential kind s i U) 0 := by
   let P := checkpoint kind s
-  have hb₀ : inputRead P.b₀ i = center (kind i) + offset s (kind i) := by
-    simp [P, checkpoint, inputRead]; ring
-  have hb₁ : inputRead P.b₁ i = center (kind i) - offset s (kind i) := by
-    simp [P, checkpoint, inputRead]; ring
+  obtain ⟨hb₀, hb₁⟩ := checkpoint_gate_inputs kind s i
+  change inputRead P.b₀ i = _ at hb₀
+  change inputRead P.b₁ i = _ at hb₁
   obtain ⟨hp, hm⟩ := gate_positive s (kind i)
   have d₀ := active_gate_deriv P.b₀ U.b₀ i (hb₀ ▸ hp)
   have d₁ := active_gate_deriv P.b₁ U.b₁ i (hb₁ ▸ hm)
@@ -187,15 +194,20 @@ theorem checkpoint_loss_derivative (kind : ι → RowKind) (s : Bool) (i : ι) (
 
 variable [DecidableEq ι]
 
-/-- Coordinates of the parameter gradient, with the two nonzero columns of
-each hidden weight row kept as separate coordinates. -/
-def gradient (kind : ι → RowKind) (s : Bool) (i : ι) : Parameters ι :=
+/-- A backpropagated row, given its two logit coefficients and the resulting
+feature coefficient. Both active input columns of each hidden unit are kept. -/
+def parameterRow (kind : ι → RowKind) (s : Bool) (i : ι) (correct wrong slope : ℝ) :
+    Parameters ι :=
   let r := kind i
-  let p := wrongProbability r
-  let b (j : Option ι) := (if j = none then log 2 * p / 8 else 0) +
-    (if j = some i then log 2 * p / 8 else 0)
-  ⟨-p * featureValue r, p * featureValue r, -p, p,
-    log 2 * p * (center r + offset s r), log 2 * p * (center r - offset s r), b, b⟩
+  let b (j : Option ι) := (if j = none then slope / 8 else 0) +
+    (if j = some i then slope / 8 else 0)
+  ⟨correct * featureValue r, wrong * featureValue r, correct, wrong,
+    slope * (center r + offset s r), slope * (center r - offset s r), b, b⟩
+
+/-- The loss has logit coefficients `(-p,p)` and feature coefficient `log 2 * p`. -/
+def gradient (kind : ι → RowKind) (s : Bool) (i : ι) : Parameters ι :=
+  let p := wrongProbability (kind i)
+  parameterRow kind s i (-p) p (log 2 * p)
 
 variable [Fintype ι]
 
@@ -205,9 +217,17 @@ def parameterDot (P U : Parameters ι) : ℝ :=
     P.a₀ * U.a₀ + P.a₁ * U.a₁ +
     ∑ j, P.b₀ j * U.b₀ j + ∑ j, P.b₁ j * U.b₁ j
 
+theorem parameterRow_dot (kind : ι → RowKind) (s : Bool) (i : ι) (c w v : ℝ)
+    (U : Parameters ι) :
+    parameterDot (parameterRow kind s i c w v) U =
+      (c*U.w₀ + w*U.w₁) * featureValue (kind i) + v * featureDifferential kind s i U +
+        (c*U.c₀ + w*U.c₁) := by
+  simp [parameterDot, parameterRow, featureDifferential, inputRead, add_mul, ite_mul, Finset.sum_add_distrib]
+  ring
+
 theorem parameterDot_gradient (kind : ι → RowKind) (s : Bool) (i : ι) (U : Parameters ι) :
     parameterDot (gradient kind s i) U = differential kind s i U := by
-  simp [parameterDot, gradient, differential, featureDifferential, inputRead, add_mul, ite_mul, Finset.sum_add_distrib]
+  rw [gradient, parameterRow_dot, differential]
   ring
 
 /-- The displayed gradient represents the loss derivative for every simultaneous
@@ -224,7 +244,7 @@ theorem gradient_gram (kind : ι → RowKind) (s : Bool) (i j : ι) :
         log 2 ^ 2 * (center (kind i) * center (kind j) + offset s (kind i) * offset s (kind j) +
           (if i = j then 2 else 1) / 64)) := by
   rw [parameterDot_gradient]
-  by_cases hij : i = j <;> simp [differential, featureDifferential, gradient, inputRead, hij] <;> ring
+  by_cases hij : i = j <;> simp [differential, featureDifferential, gradient, parameterRow, inputRead, hij] <;> ring
 
 def validationScore (kind : ι → RowKind) (s : Bool) (i u v : ι) : ℝ :=
   (parameterDot (gradient kind s i) (gradient kind s u) +
@@ -287,7 +307,7 @@ theorem matched_gradient_observations (kind : ι → RowKind) :
   refine ⟨fun i => (checkpoint_feature kind true i).trans (checkpoint_feature kind false i).symm,
     fun _ => rfl, fun _ => rfl, ?_, ?_⟩
   · intro i hi
-    cases h : kind i <;> simp [h, candidate] at hi <;> simp [gradient, h, offset]
+    cases h : kind i <;> simp [h, candidate] at hi <;> simp [gradient, parameterRow, h, offset]
   · intro i j hc
     rw [gradient_gram, gradient_gram]
     cases hi : kind i <;> cases hj : kind j <;> simp [hi, hj, candidate] at hc <;>
@@ -347,11 +367,7 @@ private theorem rowApply_perturb (b v : Option ι → ℝ) (i : ι) (t : ℝ) :
 private theorem active_input_deriv (b v : Option ι → ℝ) (i : ι) (h : 0 < inputRead b i) :
     HasDerivAt (fun t => max 0 (rowApply b (fun j => panelInput i j + t*v j))) (rowApply b v) 0 := by
   simp_rw [rowApply_perturb]
-  have hd := affine_deriv (inputRead b i) (rowApply b v)
-  apply hd.congr_of_eventuallyEq
-  have hnear := (continuousAt_const : ContinuousAt (fun _ : ℝ => (0 : ℝ)) 0).eventually_lt
-    hd.continuousAt (by simpa using h)
-  filter_upwards [hnear] with t ht using max_eq_right ht.le
+  exact active_relu_deriv (affine_deriv (inputRead b i) (rowApply b v)) (by simpa using h)
 
 /-- The actual input-feature derivative is the same linear functional at
 every named panel point and at both checkpoints. -/
@@ -361,10 +377,7 @@ theorem input_feature_derivative (kind : ι → RowKind) (s : Bool) (i : ι) (v 
       (rowApply (fun | none => 2 | some j => 2 * (center (kind j) - 1)) v / 8) 0 := by
   dsimp only
   let P := checkpoint kind s
-  have hb₀ : inputRead P.b₀ i = center (kind i) + offset s (kind i) := by
-    simp [P, checkpoint, inputRead]; ring
-  have hb₁ : inputRead P.b₁ i = center (kind i) - offset s (kind i) := by
-    simp [P, checkpoint, inputRead]; ring
+  obtain ⟨hb₀, hb₁⟩ := checkpoint_gate_inputs kind s i
   obtain ⟨hp, hm⟩ := gate_positive s (kind i)
   have h := ((active_input_deriv P.b₀ v i (hb₀ ▸ hp)).const_mul P.a₀).add
     ((active_input_deriv P.b₁ v i (hb₁ ▸ hm)).const_mul P.a₁)

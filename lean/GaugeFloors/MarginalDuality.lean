@@ -15,12 +15,6 @@ open Stochastic
 
 variable {Ω I : Type*} [Fintype Ω] [Fintype I]
 
-private theorem expectation_sum (μ : Law Ω) (f : I → Ω → ℝ) :
-    μ.expect (fun a ↦ ∑ i, f i a) = ∑ i, μ.expect (f i) := by
-  unfold Law.expect
-  simp only [Finset.mul_sum]
-  exact Finset.sum_comm
-
 /-- Each dual lower envelope bounds the expected cost of every law with its prescribed marginals. -/
 theorem marginal_dual_lower_bound (μ : Law Ω) (feature : I → Ω → ℝ)
     (p : I → ℝ) (cost : Ω → ℝ) (base : ℝ) (coeff : I → ℝ)
@@ -29,11 +23,11 @@ theorem marginal_dual_lower_bound (μ : Law Ω) (feature : I → Ω → ℝ)
     base + ∑ i, coeff i * p i ≤ μ.expect cost := by
   calc
     _ = μ.expect (fun a ↦ base + ∑ i, coeff i * feature i a) := by
-      rw [μ.expect_add, μ.expect_const, expectation_sum]
+      rw [μ.expect_add, μ.expect_const, μ.expect_sum]
       simp_rw [μ.expect_smul, hmarg]
     _ ≤ _ := μ.expect_mono hdual
 
-/-- An exact matching feasible law and dual objective certify the attained fixed-factor optimum. -/
+/-- An exact matching feasible law and dual objective certify the attained optimum on the supplied atom type. -/
 theorem marginal_dual_certifies_minimum (μ : Law Ω) (feature : I → Ω → ℝ)
     (p : I → ℝ) (cost : Ω → ℝ) (base : ℝ) (coeff : I → ℝ)
     (hmarg : ∀ i, μ.expect (feature i) = p i)

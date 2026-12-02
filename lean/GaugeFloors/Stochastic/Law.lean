@@ -53,6 +53,11 @@ theorem expect_smul (c : ℝ) (f : Ω → ℝ) :
   simp only [expect, Finset.mul_sum]
   exact Finset.sum_congr rfl (fun _ _ ↦ by ring)
 
+theorem expect_sum {I : Type*} [Fintype I] (f : I → Ω → ℝ) :
+    μ.expect (fun a ↦ ∑ i, f i a) = ∑ i, μ.expect (f i) := by
+  simp only [expect, Finset.mul_sum]
+  rw [Finset.sum_comm]
+
 theorem expect_mono {f g : Ω → ℝ} (h : ∀ a, f a ≤ g a) : μ.expect f ≤ μ.expect g :=
   Finset.sum_le_sum fun a _ ↦ mul_le_mul_of_nonneg_left (h a) (μ.nonneg a)
 

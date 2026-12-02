@@ -17,7 +17,6 @@ namespace FixedGridQuantization
 
 variable {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
 
-omit [DecidableEq n] in
 theorem row_minima_sum_le_one (P : Matrix n n ℝ) (hP : RowStochastic P)
     (v : n → ℝ) (hv : ∀ i j, v i ≤ P i j) : ∑ i, v i ≤ 1 := by
   let k : ℝ := Fintype.card n
@@ -27,7 +26,7 @@ theorem row_minima_sum_le_one (P : Matrix n n ℝ) (hP : RowStochastic P)
     calc
       v i * k = ∑ _j : n, v i := by simp [k, mul_comm]
       _ ≤ ∑ j, P i j := Finset.sum_le_sum fun j _ ↦ hv i j
-      _ = 1 := hP.2 i
+      _ = 1 := Matrix.sum_row_of_mem_rowStochastic hP i
   calc
     ∑ i, v i ≤ ∑ _ : n, 1 / k := Finset.sum_le_sum fun i _ ↦ hper i
     _ = 1 := by simp [k, show (Fintype.card n : ℝ) ≠ 0 from hk.ne']
@@ -40,13 +39,14 @@ theorem rowStochastic_det_le_minima (A : Matrix n n ℝ) (hA : RowStochastic A)
   let d (i : n) : ℝ := 1 - k * v i
   have hk : 0 < k := by dsimp [k]; exact_mod_cast Fintype.card_pos
   have hsum (i : n) : (∑ j, (A i j - v i)) = d i := by
-    rw [Finset.sum_sub_distrib, hA.2 i]
+    rw [Finset.sum_sub_distrib, Matrix.sum_row_of_mem_rowStochastic hA i]
     simp [d, k]
   have hd (i : n) : 0 ≤ d i := by
     rw [← hsum]
     exact Finset.sum_nonneg fun j _ ↦ sub_nonneg.mpr (hmin i j)
   let P : Matrix n n ℝ := Matrix.of fun i j ↦ if 0 < d i then (A i j - v i) / d i else 1 / k
   have hP : RowStochastic P := by
+    apply Matrix.mem_rowStochastic_iff_sum.mpr
     refine ⟨?_, ?_⟩
     · intro i j
       change 0 ≤ if 0 < d i then (A i j - v i) / d i else 1 / k

@@ -2,6 +2,8 @@ module
 
 public import FixedGridQuantization.Scalar.Attainment
 public import FixedGridQuantization.Ternary
+public import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -24,6 +26,68 @@ noncomputable def copyLoss (qL : Fin m → ℝ → ℝ) (qR : Fin n → ℝ → 
   matrixLoss (L * R)
     (Matrix.of (fun i l => qL i ((L * G.val) i l)) *
      Matrix.of (fun l j => qR j ((G⁻¹.val * R) l j)))
+
+/-- A row or column attains its prescribed coefficient range. -/
+def HasAbsmax (v : Vec k) (L : ℝ) : Prop :=
+  (∀ i, |v i| ≤ L) ∧ ∃ i, |v i| = L
+
+/-- Per-row signed multisets and the right column Gram of the two opposite columns. -/
+def MatchedColumnGeometry (b c : Vec k) : Prop :=
+  (∀ i, ({b i, -b i} : Multiset ℝ) = {c i, -c i}) ∧
+    (vecMulVec b (![1,-1] : Vec 2))ᵀ * vecMulVec b ![1,-1] =
+      (vecMulVec c (![1,-1] : Vec 2))ᵀ * vecMulVec c ![1,-1]
+
+theorem matchedColumnGeometry_of_magnitudes (b c : Vec k) (h : ∀ i, |b i| = |c i|) :
+    MatchedColumnGeometry b c := by
+  constructor
+  · intro i
+    rcases abs_eq_abs.mp (h i) with he | he
+    · rw [he]
+    · rw [he, neg_neg, Multiset.pair_comm]
+  · have tr (v : Vec k) :
+        (vecMulVec v (![1,-1] : Vec 2))ᵀ = vecMulVec (![1,-1] : Vec 2) v := by
+      ext i j
+      exact mul_comm _ _
+    have hdot : dotProduct b b = dotProduct c c := by
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      calc
+        b i * b i = |b i|^2 := by rw [sq_abs, pow_two]
+        _ = |c i|^2 := congrArg (fun x : ℝ ↦ x^2) (h i)
+        _ = c i * c i := by rw [sq_abs, pow_two]
+    rw [tr, tr, vecMulVec_mul_vecMulVec, vecMulVec_mul_vecMulVec, hdot]
+
+/-- Actual Frobenius loss for the row a and two opposite columns b, −b. -/
+noncomputable def pairedLoss (qA qB : ℝ → ℝ) (a b : Vec k) (G : Gauge k) : ℝ :=
+  copyLoss (fun _ ↦ qA) (fun _ ↦ qB) (1 : Vec 1) a b ![1, -1] G
+
+/-- Only the rounded values at the transformed right coefficients need to
+respect the opposite column. This includes strict inputs for arbitrary tie rules. -/
+theorem pairedLoss_eq (qA qB : ℝ → ℝ) (a b : Vec k) (G : Gauge k)
+    (hneg : ∀ i, qB (-((G⁻¹.val *ᵥ b) i)) = -qB ((G⁻¹.val *ᵥ b) i)) :
+    pairedLoss qA qB a b G = 2 * (dotProduct a b -
+      dotProduct (qA ∘ (a ᵥ* G.val)) (qB ∘ (G⁻¹.val *ᵥ b))) ^ 2 := by
+  let x := qA ∘ (a ᵥ* G.val)
+  let y := qB ∘ (G⁻¹.val *ᵥ b)
+  have hleft : Matrix.of (fun i l ↦ qA ((vecMulVec (1 : Vec 1) a * G.val) i l)) =
+      vecMulVec (1 : Vec 1) x := by
+    ext i l
+    rw [vecMulVec_mul]
+    change qA (1 * _) = 1 * qA _
+    rw [one_mul, one_mul]
+  have hright : Matrix.of (fun l j ↦ qB ((G⁻¹.val * vecMulVec b (![1, -1] : Vec 2)) l j)) =
+      vecMulVec y (![1, -1] : Vec 2) := by
+    ext l j
+    rw [mul_vecMulVec]
+    change qB ((G⁻¹.val *ᵥ b) l * (![1,-1] : Vec 2) j) = y l * (![1,-1] : Vec 2) j
+    fin_cases j
+    · change qB (_ * 1) = qB _ * 1
+      simp only [mul_one]
+    · change qB (_ * (-1)) = qB _ * (-1)
+      simpa only [mul_neg_one] using hneg l
+  simp only [pairedLoss, copyLoss, hleft, hright, vecMulVec_mul_vecMulVec, matrixLoss, vecMulVec_apply,
+    Pi.smul_apply, smul_eq_mul]
+  simp [Fin.sum_univ_two, x, y]
+  ring
 
 private theorem copyLoss_eq (QA : Nearest A) (QB : Nearest B)
     (qL : Fin m → ℝ → ℝ) (qR : Fin n → ℝ → ℝ)

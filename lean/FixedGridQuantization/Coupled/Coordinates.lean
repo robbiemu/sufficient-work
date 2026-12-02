@@ -14,9 +14,8 @@ abbrev Mat₂ := Matrix (Fin 2) (Fin 2) ℝ
 
 theorem mul_two (a b c d e f g h : ℝ) :
     (!![a, b; c, d] : Mat₂) * !![e, f; g, h] =
-      !![a*e + b*g, a*f + b*h; c*e + d*g, c*f + d*h] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+      !![a*e + b*g, a*f + b*h; c*e + d*g, c*f + d*h] :=
+  Matrix.mul_fin_two a b c d e f g h
 
 theorem round_two (a b c d : ℝ) :
     roundMatrix (!![a, b; c, d] : Mat₂) =
@@ -29,9 +28,8 @@ theorem loss_two (a b c d x y z w : ℝ) :
       (a-x)^2 + (b-y)^2 + ((c-z)^2 + (d-w)^2) := by
   simp [matrixLoss, Fin.sum_univ_two]
 
-theorem eta_two (M : Mat₂) : !![M 0 0, M 0 1; M 1 0, M 1 1] = M := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
+theorem eta_two (M : Mat₂) : !![M 0 0, M 0 1; M 1 0, M 1 1] = M :=
+  (Matrix.eta_fin_two M).symm
 
 theorem maximum_two : allMaximum (Fin 2) = (!![2, 2; 2, 2] : Mat₂) := by
   ext i j

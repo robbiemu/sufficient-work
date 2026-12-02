@@ -71,7 +71,7 @@ theorem flattened_normSq_ge (p : H) {a b : ℝ} (hab : a*b ≤ 0) {r : Fin 3 →
   rw [flattened_shift h, mul_comm b a]
   exact mul_nonneg_of_nonpos_of_nonpos (add_nonpos hab hab) (sub_nonpos.mpr h.xy)
 
-private theorem normSq_pos_of_dot_pos (p q : H) (a b : ℝ) (r : Fin 3 → E)
+theorem normSq_pos_of_dot_pos (p q : H) (a b : ℝ) (r : Fin 3 → E)
     (hpos : 0 < totalDot p q a b (gram ℝ r)) :
     0 < totalNormSq p a b (gram ℝ r) ∧ 0 < totalNormSq q b a (gram ℝ r) := by
   simp only [totalDot, totalNormSq, gramForm_gram, real_inner_self_eq_norm_sq] at *

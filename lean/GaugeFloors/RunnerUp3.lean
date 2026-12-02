@@ -25,45 +25,14 @@ private theorem runner_block_pos {K : M₃} (h : Attainable K runnerCode) :
       (Fintype.card (Fin 3) : ℝ) := by
     rw [hround]
     fin_cases i <;> fin_cases l <;> norm_num [runnerCode]
-  have hp (i : Fin 2) (j : Fin 3) (l : Fin 2) :
-      ternary (U i.castSucc j)*ternary (V j l.castSucc) = 1 :=
-    roundedChannel_unit_of_saturated_entry i.castSucc j l.castSucc (hsat i l)
-  let s (j : Fin 3) := ternary (U 0 j)
-  have hs (j) : s j = -1 ∨ s j = 1 := by
-    rcases ternary_mem (U 0 j) with h | h | h
-    · exact Or.inl h
-    · have hz : ternary (U 0 j)*ternary (V j 0) = 1 := hp 0 j 0
-      simp [h] at hz
-    · exact Or.inr h
-  have hs2 (j) : s j*s j=1 := by
-    rcases hs j with h | h <;> norm_num [h]
-  have hV (j : Fin 3) (l : Fin 2) : ternary (V j l.castSucc) = s j := by
-    have hz : s j*ternary (V j l.castSucc)=1 := hp 0 j l
-    calc
-      _ = (s j*s j)*ternary (V j l.castSucc) := by rw [hs2, one_mul]
-      _ = _ := by rw [mul_assoc, hz, mul_one]
-  have hU (i : Fin 2) (j : Fin 3) : ternary (U i.castSucc j) = s j := by
-    have hz := hp i j 0
-    rw [hV] at hz
-    calc
-      _ = ternary (U i.castSucc j)*(s j*s j) := by rw [hs2, mul_one]
-      _ = _ := by rw [← mul_assoc, hz, one_mul]
-  have hsx (x e : ℝ) (he : e = -1 ∨ e = 1) (hx : ternary x = e) :
-      1/2 < e*x := by
-    rcases he with rfl | rfl
-    · linarith [(ternary_eq_neg_one_iff x).1 hx]
-    · simpa using (ternary_eq_one_iff x).1 hx
-  let X : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of fun i j ↦ s j*U i.castSucc j
-  let Y : Matrix (Fin 3) (Fin 2) ℝ := Matrix.of fun j l ↦ s j*V j l.castSucc
-  refine ⟨X,Y,fun i j ↦ hsx _ _ (hs j) (hU i j),fun j l ↦ hsx _ _ (hs j) (hV j l),?_⟩
+  let X₀ := U.submatrix (Fin.castSucc : Fin 2 → Fin 3) id
+  let Y₀ := V.submatrix id (Fin.castSucc : Fin 2 → Fin 3)
+  obtain ⟨X, Y, hXY, hX, hY⟩ := positiveFactors_of_saturated_block
+    (X := X₀) (Y := Y₀) hsat
+  refine ⟨X, Y, hX, hY, ?_⟩
   intro i l
-  rw [← hUV,Matrix.mul_apply,Matrix.mul_apply]
-  apply Finset.sum_congr rfl
-  intro j _
-  change (s j*U i.castSucc j)*(s j*V j l.castSucc) = _
-  calc
-    _ = (s j*s j)*(U i.castSucc j*V j l.castSucc) := by ring
-    _ = _ := by rw [hs2,one_mul]
+  rw [hXY, ← hUV]
+  rfl
 
 /-- Strict half-unit cells exclude the canonical form when the aligned diagonal
 offset reaches the cutoff. -/

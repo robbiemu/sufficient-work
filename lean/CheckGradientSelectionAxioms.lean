@@ -46,3 +46,14 @@ run_cmd ManuscriptAudit.check `GradientSelection
 #print axioms GradientSelection.Witness.Network.input_logit_derivative
 #print axioms GradientSelection.Witness.Network.jacobianRow_represents_derivative
 #print axioms GradientSelection.Witness.Network.matched_parameter_jacobian_gram
+#print axioms GradientSelection.Witness.Network.panel_card
+#print axioms GradientSelection.Witness.Network.panel_rankings
+#print axioms GradientSelection.Witness.Network.finiteAverage_batchMean
+#print axioms GradientSelection.Witness.Network.centered_population_formula
+#print axioms GradientSelection.Witness.Network.centered_population_separation
+#print axioms GradientSelection.ExactReplay.opposite_fixture_affine_rows
+#print axioms GradientSelection.ExactReplay.opposite_fixture_cosine_gaps
+#print axioms GradientSelection.Witness.Network.network_rank_reversal
+#print axioms GradientSelection.Witness.Network.gradient_eq_jacobianRow
+#print axioms GradientSelection.Centered.actual_annular_cosine_perspective_optimum
+#print axioms GradientSelection.Centered.annularPerspectiveValues_iff
