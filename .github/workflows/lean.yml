@@ -3,11 +3,17 @@ name: Lean verification
   pull_request:
     paths:
       - 'lean/**'
+      - 'scripts/exact_tc_c4_coupled.py'
+      - 'scripts/exact_tc_gradient_observations.py'
+      - 'scripts/exact_gf_correlated_rounding.py'
       - '.github/workflows/lean.yml'
   push:
     branches: [main]
     paths:
       - 'lean/**'
+      - 'scripts/exact_tc_c4_coupled.py'
+      - 'scripts/exact_tc_gradient_observations.py'
+      - 'scripts/exact_gf_correlated_rounding.py'
       - '.github/workflows/lean.yml'
 permissions:
   contents: read
@@ -33,10 +39,20 @@ jobs:
           use-github-cache: 'false'
           use-mathlib-cache: 'true'
       - name: Build Lean targets
-        run: lake --wfail build WalshSigns WalshSigns.Prefix.Replay WalshSigns.ExactReplay.Main
+        run: >
+          lake --wfail build WalshSigns WalshSigns.Prefix.Replay WalshSigns.ExactReplay.Main
+          FixedGridQuantization GradientSelection GaugeFloors ManuscriptAudit
       - name: Audit proof axioms
         run: lake env lean -DwarningAsError=true CheckAxioms.lean
       - name: Run prefix replay
         run: lake env lean -DwarningAsError=true WalshSigns/Prefix/Replay.lean
       - name: Compare exact replay with the Python reference
         run: lake env lean --run WalshSigns/ExactReplay/Main.lean | python3 WalshSigns/ExactReplay/reference.py --check
+      - name: Audit fixed-grid contraction axioms
+        run: lake env lean -DwarningAsError=true CheckFixedGridQuantizationAxioms.lean
+      - name: Audit gradient selection axioms
+        run: lake env lean -DwarningAsError=true CheckGradientSelectionAxioms.lean
+      - name: Audit GaugeFloors axioms
+        run: lake env lean -DwarningAsError=true CheckGaugeFloorsAxioms.lean
+      - name: Compare C, T, and GaugeFloors exact replays
+        run: lake env lean --run ReplayTC.lean | python3 -B replay_tc_reference.py

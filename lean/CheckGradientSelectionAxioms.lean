@@ -1,0 +1,48 @@
+module
+
+import GradientSelection
+meta import ManuscriptAudit
+
+run_cmd ManuscriptAudit.check `GradientSelection
+
+#print axioms GradientSelection.sharpCohortGap
+#print axioms GradientSelection.strictCohortCutoff_iff
+#print axioms GradientSelection.sharpProjectedCohortDot
+#print axioms GradientSelection.directional_norm_range_nonzero
+#print axioms GradientSelection.directional_norm_range_zero
+#print axioms GradientSelection.normQueriesCertify_iff_required_subset
+#print axioms GradientSelection.minimumNormQueries
+#print axioms GradientSelection.sharpJointEnvelope
+#print axioms GradientSelection.sharpUnboundedJointEnvelope
+#print axioms GradientSelection.sharpZeroHeadEnvelope
+#print axioms GradientSelection.Pairwise.sharp_pairwise_cosine_gap
+#print axioms GradientSelection.Pairwise.opposite_embedding_regression
+#print axioms GradientSelection.ExactReplay.reviewFixture
+#print axioms GradientSelection.Conditioned.exists_gram_iff
+#print axioms GradientSelection.Conditioned.certificate_iff_actual
+#print axioms GradientSelection.Conditioned.conditionedDotInfimum
+#print axioms GradientSelection.Conditioned.closedProgramInfimum
+#print axioms GradientSelection.Witness.reversedRanking_of_gradientTable
+#print axioms GradientSelection.Witness.populationMagnitude_gt
+#print axioms GradientSelection.cohortCutoffWithTies_iff
+#print axioms GradientSelection.negativeStratum_discard_order
+#print axioms GradientSelection.Pairwise.angularSupport_max_on_interval
+#print axioms GradientSelection.Forest.cap_boundary_iff
+#print axioms GradientSelection.Forest.exists_boundary_witness
+#print axioms GradientSelection.Centered.actual_cap_dot_minimum
+#print axioms GradientSelection.Centered.actual_cap_cosine_bound
+#print axioms GradientSelection.Centered.sum_annuli_iff
+#print axioms GradientSelection.Centered.actual_annular_dot_minimum
+#print axioms GradientSelection.Centered.actualCenteredCosineMinimum
+#print axioms GradientSelection.Forest.path_endpoint_interval
+#print axioms GradientSelection.Conditioned.positive_cosine_perspective
+#print axioms GradientSelection.Conditioned.positive_cosine_perspective_optimum
+#print axioms GradientSelection.Witness.Network.gradient_represents_derivative
+#print axioms GradientSelection.Witness.Network.gradient_table
+#print axioms GradientSelection.Witness.Network.gradient_rank_reversal
+#print axioms GradientSelection.Witness.Network.matched_gradient_observations
+#print axioms GradientSelection.Witness.Network.hidden_weight_singularValues
+#print axioms GradientSelection.Witness.Network.input_feature_derivative
+#print axioms GradientSelection.Witness.Network.input_logit_derivative
+#print axioms GradientSelection.Witness.Network.jacobianRow_represents_derivative
+#print axioms GradientSelection.Witness.Network.matched_parameter_jacobian_gram

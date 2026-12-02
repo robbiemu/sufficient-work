@@ -1,0 +1,49 @@
+module
+
+import GaugeFloors
+meta import ManuscriptAudit
+
+run_cmd ManuscriptAudit.check `GaugeFloors
+
+#print axioms GaugeFloors.determinantChannelFloor
+#print axioms GaugeFloors.singular_decomposition
+#print axioms GaugeFloors.spectral_alignment
+#print axioms GaugeFloors.maximum_spectrum_iff_gap
+#print axioms GaugeFloors.product_alphabet_profile
+#print axioms GaugeFloors.retained_spectral_lower_bound
+#print axioms GaugeFloors.filtered_spectral_minimum_of_charts
+#print axioms GaugeFloors.ExactReplay.nestedFixture
+#print axioms GaugeFloors.operatorNorm_eq_leadingSingularValue
+#print axioms GaugeFloors.determinantSpectrumFloorUpper
+#print axioms GaugeFloors.rectangular_inner_orbit_iff
+#print axioms GaugeFloors.marginal_dual_certifies_minimum
+#print axioms GaugeFloors.correlated_ray_exact_minimum
+#print axioms GaugeFloors.ray_deterministic_exact_minimum
+#print axioms GaugeFloors.Stochastic.clippedIndependentLower
+#print axioms GaugeFloors.Stochastic.clippedIndependentInfimum
+#print axioms GaugeFloors.Stochastic.finiteGaugeStrict
+#print axioms GaugeFloors.Stochastic.approachLimit
+#print axioms GaugeFloors.Stochastic.Nested.attainableRisk
+#print axioms GaugeFloors.Atlas.left_margin
+#print axioms GaugeFloors.Atlas.right_margin
+#print axioms GaugeFloors.nearest_retained_aligned
+#print axioms GaugeFloors.filtered_spectral_minimum
+#print axioms GaugeFloors.maximum_product_probability
+#print axioms GaugeFloors.EndpointCoupling.maximumProbability_upper
+#print axioms GaugeFloors.EndpointCoupling.independentMaximumProbability_upper
+#print axioms GaugeFloors.maximum_product_loss_penalty
+#print axioms GaugeFloors.Stochastic.identityProbability_rayBox_upper
+#print axioms GaugeFloors.Stochastic.identityProbability_ray_attained
+#print axioms GaugeFloors.Stochastic.ray_independent_separation
+#print axioms GaugeFloors.NestedDeterministic.orthogonal_decomposition_all
+#print axioms GaugeFloors.NestedDeterministic.nested_square_root
+#print axioms GaugeFloors.NestedDeterministic.rotated_allMaximum_of_spectral_gap
+#print axioms GaugeFloors.runner3_canonical_iff
+#print axioms GaugeFloors.runner3_canonical_loss
+#print axioms GaugeFloors.runner3_canonical_exclusion_near16
+#print axioms GaugeFloors.Stochastic.independent_noClip_risk_attained
+#print axioms GaugeFloors.Stochastic.rotated_noClip_risk_minimum
+#print axioms GaugeFloors.Stochastic.frobenius_sq_sum_singular
+#print axioms GaugeFloors.NestedDeterministic.in_range_allMaximum
+#print axioms GaugeFloors.NestedDeterministic.in_range_gap
+#print axioms GaugeFloors.NestedDeterministic.nearest_midpoint

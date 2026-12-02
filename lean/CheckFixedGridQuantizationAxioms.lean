@@ -1,0 +1,43 @@
+module
+
+import FixedGridQuantization
+meta import ManuscriptAudit
+
+run_cmd ManuscriptAudit.check `FixedGridQuantization
+
+#print axioms FixedGridQuantization.Scalar.scalar_sumset_attainment
+#print axioms FixedGridQuantization.Scalar.signed_uniform_grids
+#print axioms FixedGridQuantization.Scalar.signed_copies
+#print axioms FixedGridQuantization.Scalar.scaled_copies
+#print axioms FixedGridQuantization.Scalar.unit_ternary_diagonal
+#print axioms FixedGridQuantization.Scalar.unit_ternary_diagonal_minimum
+#print axioms FixedGridQuantization.attainable_iff_gauge
+#print axioms FixedGridQuantization.allMaximum_iff_channelFloor
+#print axioms FixedGridQuantization.constantRows_channel_bound
+#print axioms FixedGridQuantization.symmetric_exact_floor
+#print axioms FixedGridQuantization.ExactReplay.RationalMatrix2.toReal_rounding
+#print axioms FixedGridQuantization.ternary_product_alphabet_inequality
+#print axioms FixedGridQuantization.Coupled.positive_rankOne_floor
+#print axioms FixedGridQuantization.Coupled.four_dimensional_box
+#print axioms FixedGridQuantization.Coupled.seed_gap
+#print axioms FixedGridQuantization.Coupled.gram_matched_losses
+#print axioms FixedGridQuantization.Coupled.saturated_ray
+#print axioms FixedGridQuantization.inRangeFamily_alphabet_margin
+#print axioms FixedGridQuantization.Coupled.positive_rankOne_decompositions
+#print axioms FixedGridQuantization.Coupled.allMaximum_iff_gamma
+#print axioms FixedGridQuantization.Coupled.fixed_endpoint_thresholds
+#print axioms FixedGridQuantization.Coupled.gram_matched_geometry
+#print axioms FixedGridQuantization.Coupled.adjacent_entrywise_unique
+#print axioms FixedGridQuantization.Coupled.adjacent_distortion
+#print axioms FixedGridQuantization.Depressed.exact_floor
+#print axioms FixedGridQuantization.Depressed.ternary_iff
+#print axioms FixedGridQuantization.Depressed.inRangeFamily_unreachable
+#print axioms FixedGridQuantization.Depressed.inRangeFamily_gap
+#print axioms FixedGridQuantization.Depressed.localTarget_strict_cells
+#print axioms FixedGridQuantization.Depressed.localTarget_unreachable
+#print axioms FixedGridQuantization.Depressed.localTarget_rowDrop
+#print axioms FixedGridQuantization.Depressed.localTarget_alphabet_isLeast
+#print axioms FixedGridQuantization.Depressed.localTarget_columnDrop_loss
+#print axioms FixedGridQuantization.Depressed.localTarget_runner_lower
+#print axioms FixedGridQuantization.Depressed.localTarget_attainable_isLeast
+#print axioms FixedGridQuantization.Depressed.endpoint_iff
