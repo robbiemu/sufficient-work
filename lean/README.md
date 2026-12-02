@@ -1,13 +1,19 @@
 # Lean formalizations
 
-The manuscripts share one Lake project and the pinned Lean and Mathlib dependencies. The paths below identify the manuscript revision, the checked declarations, and the verification commands.
+The proofs use one pinned Lake project. Each manuscript has its own build target and proof guide.
 
-| Manuscript | Lake target | Correspondence |
+| Manuscript | Lake target | Proof guide |
 | --- | --- | --- |
-| Fast deterministic Walsh sign selection for low-bit quantization | `WalshSigns` | [Walsh sign selection](#walsh-sign-selection-in-lean) |
+| Fast deterministic Walsh sign selection | `WalshSigns` | [Walsh sign selection](#walsh-sign-selection-in-lean) |
+| Certifying Attention While Refining Keys and Values | `KVReads.AttentionRefinement` | [Attention refinement](KVReads/AttentionRefinement/README.md) |
+| Incremental Re-scoring and Read-Budget Bounds for RefineKV | `KVReads.RefineKV` | [RefineKV](KVReads/RefineKV/README.md) |
 | Sharp error and attainable products in fixed-grid contraction quantization | `FixedGridQuantization` | [Fixed-grid quantization](FixedGridQuantization/README.md) |
 | Certifying gradient top-k and update alignment from partial observations | `GradientSelection` | [Gradient selection](GradientSelection/README.md) |
 | GaugeFloors for rotated and correlated matrix quantization | `GaugeFloors` | [GaugeFloors](GaugeFloors/README.md) |
+
+## Research proofs
+
+The separate `KVReads.Research.ScoreFeatures` target retains a finite-duality proof for studying alternatives to polynomial moments. [Score-feature proof guide](KVReads/Research/README.md)
 
 ## Walsh sign selection in Lean
 
