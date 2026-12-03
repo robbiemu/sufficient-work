@@ -1,0 +1,201 @@
+{
+  "carry_probe": {
+    "base_ties": {
+      "code_count_per_bank": 42,
+      "code_hashes": [
+        "cafd6293e6f3f9cdc29974fa0e046755fd6ef63478e2be52c88c99321407b349",
+        "e616a5021a1ad4d93742724dc6ab5e0a63451acf8807fb8365dab4f59d865740"
+      ],
+      "exact_half_integers_per_bank": 26,
+      "second_column_codes": [
+        0,
+        0,
+        2,
+        -2,
+        1,
+        0
+      ]
+    },
+    "block": 128,
+    "code_count_per_bank": 804,
+    "codes_sha256": [
+      "e6bc77db33e8051c2f62e430498bc6bb8a95c870e97f752168669de5931b5974",
+      "1a60e1b0add7a520fdee1e45870524a35f06b107e0e3e761d19c2b78c176f4c0"
+    ],
+    "corrected_column": 128,
+    "residual_column": 127
+  },
+  "cuda": "12.8",
+  "device": "NVIDIA A100-SXM4-80GB",
+  "kind": "feature_comparison_probe",
+  "rounds": {
+    "first": {
+      "feature": {
+        "code_stream_ms": 3.1250078678131104,
+        "codes_sha256": "e6bc77db33e8051c2f62e430498bc6bb8a95c870e97f752168669de5931b5974",
+        "enqueue_ms": 0.23721600000214949,
+        "return_stream_ms": 3.1393518447875977,
+        "wall_ms": 3.6616710000032526
+      },
+      "sample": {
+        "code_stream_ms": 2.993936061859131,
+        "codes_sha256": "e6bc77db33e8051c2f62e430498bc6bb8a95c870e97f752168669de5931b5974",
+        "enqueue_ms": 0.1447080000005485,
+        "return_stream_ms": 3.008280038833618,
+        "wall_ms": 3.5307599999967465
+      }
+    },
+    "pairs": [
+      {
+        "bank": 0,
+        "feature": {
+          "code_stream_ms": 2.6721439361572266,
+          "codes_sha256": "e6bc77db33e8051c2f62e430498bc6bb8a95c870e97f752168669de5931b5974",
+          "enqueue_ms": 0.1913969999947085,
+          "return_stream_ms": 2.687351942062378,
+          "wall_ms": 4.022106000000747
+        },
+        "order": [
+          "feature",
+          "sample"
+        ],
+        "pair": 0,
+        "sample": {
+          "code_stream_ms": 2.53438401222229,
+          "codes_sha256": "e6bc77db33e8051c2f62e430498bc6bb8a95c870e97f752168669de5931b5974",
+          "enqueue_ms": 0.12666499999625103,
+          "return_stream_ms": 2.5485999584198,
+          "wall_ms": 2.9973579999946764
+        }
+      },
+      {
+        "bank": 0,
+        "feature": {
+          "code_stream_ms": 2.653615951538086,
+          "codes_sha256": "e6bc77db33e8051c2f62e430498bc6bb8a95c870e97f752168669de5931b5974",
+          "enqueue_ms": 0.15900800000423487,
+          "return_stream_ms": 2.664792060852051,
+          "wall_ms": 3.2071450000046298
+        },
+        "order": [
+          "sample",
+          "feature"
+        ],
+        "pair": 1,
+        "sample": {
+          "code_stream_ms": 2.5341920852661133,
+          "codes_sha256": "e6bc77db33e8051c2f62e430498bc6bb8a95c870e97f752168669de5931b5974",
+          "enqueue_ms": 0.17294100000242452,
+          "return_stream_ms": 2.549463987350464,
+          "wall_ms": 6.455946999999185
+        }
+      },
+      {
+        "bank": 1,
+        "feature": {
+          "code_stream_ms": 2.6417438983917236,
+          "codes_sha256": "1a60e1b0add7a520fdee1e45870524a35f06b107e0e3e761d19c2b78c176f4c0",
+          "enqueue_ms": 0.10715300000185835,
+          "return_stream_ms": 2.657975912094116,
+          "wall_ms": 3.133474999998498
+        },
+        "order": [
+          "feature",
+          "sample"
+        ],
+        "pair": 2,
+        "sample": {
+          "code_stream_ms": 2.5308001041412354,
+          "codes_sha256": "1a60e1b0add7a520fdee1e45870524a35f06b107e0e3e761d19c2b78c176f4c0",
+          "enqueue_ms": 0.148695000000032,
+          "return_stream_ms": 2.546231985092163,
+          "wall_ms": 3.0349499999999807
+        }
+      },
+      {
+        "bank": 1,
+        "feature": {
+          "code_stream_ms": 2.6479198932647705,
+          "codes_sha256": "1a60e1b0add7a520fdee1e45870524a35f06b107e0e3e761d19c2b78c176f4c0",
+          "enqueue_ms": 0.16421599999461023,
+          "return_stream_ms": 2.665207862854004,
+          "wall_ms": 3.2600909999942473
+        },
+        "order": [
+          "sample",
+          "feature"
+        ],
+        "pair": 3,
+        "sample": {
+          "code_stream_ms": 2.527343988418579,
+          "codes_sha256": "1a60e1b0add7a520fdee1e45870524a35f06b107e0e3e761d19c2b78c176f4c0",
+          "enqueue_ms": 0.19293500000117092,
+          "return_stream_ms": 2.5385520458221436,
+          "wall_ms": 3.016518000002577
+        }
+      }
+    ],
+    "setups": {
+      "feature": {
+        "capture_allocated_delta_bytes": 2048,
+        "capture_ms": 28.066768999998715,
+        "capture_reserved_delta_bytes": 2097152,
+        "factor_bytes": 143648,
+        "factor_ms": 265.7959380000037,
+        "factor_peak_allocated_above_live_bytes": 8952832,
+        "graph_output_bytes": 804,
+        "recurrence_calibration_bytes": 0,
+        "warmups": [
+          {
+            "code_stream_ms": 96.44032287597656,
+            "codes_sha256": "e6bc77db33e8051c2f62e430498bc6bb8a95c870e97f752168669de5931b5974",
+            "enqueue_ms": 96.73446900000471,
+            "return_stream_ms": 96.54390716552734,
+            "wall_ms": 97.08225700000384
+          },
+          {
+            "code_stream_ms": 16.681087493896484,
+            "codes_sha256": "e6bc77db33e8051c2f62e430498bc6bb8a95c870e97f752168669de5931b5974",
+            "enqueue_ms": 16.835391000000755,
+            "return_stream_ms": 17.515552520751953,
+            "wall_ms": 17.907254999997235
+          }
+        ]
+      },
+      "sample": {
+        "capture_allocated_delta_bytes": 1024,
+        "capture_ms": 26.72854400000091,
+        "capture_reserved_delta_bytes": 2097152,
+        "factor_bytes": 3216,
+        "factor_ms": 38.231829000004325,
+        "factor_peak_allocated_above_live_bytes": 281600,
+        "graph_output_bytes": 804,
+        "recurrence_calibration_bytes": 3216,
+        "warmups": [
+          {
+            "code_stream_ms": 25.840543746948242,
+            "codes_sha256": "e6bc77db33e8051c2f62e430498bc6bb8a95c870e97f752168669de5931b5974",
+            "enqueue_ms": 26.075550999998143,
+            "return_stream_ms": 26.045663833618164,
+            "wall_ms": 26.4695770000003
+          },
+          {
+            "code_stream_ms": 17.958431243896484,
+            "codes_sha256": "e6bc77db33e8051c2f62e430498bc6bb8a95c870e97f752168669de5931b5974",
+            "enqueue_ms": 18.213410999997848,
+            "return_stream_ms": 18.06835174560547,
+            "wall_ms": 18.503356000003635
+          }
+        ]
+      }
+    },
+    "state_bytes": {
+      "active_bank": 6432,
+      "pinned_host_return": 804,
+      "resident_banks": 12864,
+      "resident_calibration": 3216
+    },
+    "workspace_ms": 37.977128999997944
+  },
+  "torch": "2.11.0+cu128"
+}

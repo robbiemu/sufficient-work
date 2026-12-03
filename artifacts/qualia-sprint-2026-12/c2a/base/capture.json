@@ -1,0 +1,77 @@
+{
+  "capture_positions": [
+    48,
+    59
+  ],
+  "capture_threads": 4,
+  "checkpoint_sha256": {
+    "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "c91efca15ceff6e9ee9424db58a6f59cd41294e550a86cbd07e3c1fb500b34f9",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "document_identities_sha256": "1aa585b5859261c3e778dcab0ef47e77f749de19fef22bc629f0819b714631cc",
+  "model": "Qwen/Qwen2.5-0.5B",
+  "model_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "panels": {
+    "p0": {
+      "full_activation_f32le_sha256": "8f4a2d0c03c636f5fb0c6766fcac33f0a2f75b9779d46e83863b641b941af048",
+      "operands": {
+        "p0_w": {
+          "f32le_sha256": "7f0a652c45565444182ff4bffe1b329fc0d62d75a1662e2dc0cb62bfd588d59e",
+          "shape": [
+            32,
+            896
+          ]
+        },
+        "p0_x": {
+          "f32le_sha256": "8f4a2d0c03c636f5fb0c6766fcac33f0a2f75b9779d46e83863b641b941af048",
+          "shape": [
+            1152,
+            896
+          ]
+        }
+      },
+      "projection": "model.layers.12.self_attn.o_proj"
+    },
+    "p1": {
+      "full_activation_f32le_sha256": "772d7fa01d3147d2b033da8442a70b39406d5aba2fc6c73f68d3ee667ed9283b",
+      "operands": {
+        "p1_w": {
+          "f32le_sha256": "d1bb540b48f6a91adbef96ca51f87833bcba86e88bed4f524e7ed0211e1bc15f",
+          "shape": [
+            32,
+            4864
+          ]
+        },
+        "p1_x": {
+          "f32le_sha256": "8d9eb50eca22bd6e3b010d1539094c307ade1216bceaf4b3f95263d50a47573e",
+          "shape": [
+            248,
+            4864
+          ]
+        }
+      },
+      "projection": "model.layers.12.mlp.down_proj"
+    }
+  },
+  "recipe_sha256": {
+    "capture_hadamard_corpus": "81dd5c29d8d3f53644c466d9419f049d05d74a5648a35c519bebbd7d451e6133",
+    "capture_hadamard_layers": "e739aa16379965f46e3e893864b6a56c273ef421dd81bb5c415089c248a7aaf0",
+    "capture_tc_public": "7793579317587b57b764f9652da287f6a1066fd20d8ab0da2b341234b142b7fe",
+    "capture_tc_traces": "cfeffbcca12a5eb4359bbe6d66f7bfc6b1ebc8a97bf793559bd23212f4203dc7"
+  },
+  "runtime": {
+    "numpy": "2.5.5",
+    "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.36",
+    "pyarrow": "26.0.1",
+    "python": "3.12.15",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6"
+  },
+  "token_windows_i64le_sha256": "0dae20d2a9e41be23325e2fa17d58205a9e39e37493a8b7be26a400f7c067432",
+  "wikitext_sha256": "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7",
+  "wikitext_url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/train-00000-of-00001.parquet"
+}

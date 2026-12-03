@@ -1,0 +1,110 @@
+{
+  "first_a100_attempt": {
+    "a100_development_cells_completed": 0,
+    "cuda_gate_committed": false,
+    "environment": {
+      "anchor_return_dtype": "float32",
+      "cuda_runtime": "12.8",
+      "device": "cuda:0",
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "numpy": "2.5.5",
+      "python": "3.12.15",
+      "torch": "2.11.0+cu128",
+      "training_dtype": "float64"
+    },
+    "last_worker_marker": "HEAD_DOT_TIES_START device=cuda:0",
+    "prospective_cells_completed": 0,
+    "worker_exit": 134,
+    "worker_exit_sha256": "e726b440cc164001999e718b51780d80314709efe06e7857282377be9111127b",
+    "worker_log_sha256": "bbf1cdc508900b68030888edddf670a682d0f0e1d83b29a9023aedd496f38d85"
+  },
+  "frozen_head_dot_source_sha256": {
+    "launch.sh": "516b04fb57a150d71d4782d83e35b63d989bb33043c1a75ca7fdb6c0e5bf7d63",
+    "pins.json": "ce0eda3e7f06ae2559d08d14abfd58913bba8c9fa6226db5965a2623325c9576",
+    "plan.json": "b42080437ff8b045d793aa45282f8fdf12cc4d09cfddfd285447f6dd1cf7359f",
+    "receipts.py": "aaa09b50212253118522045d61e2e45e15844e85c627dee403975a0e0427290f",
+    "run_head_dot.py": "ffd0ad6238d11b94481b1dec60edad15f9fb8bbc7b8ecfb574d4eaf52253107d"
+  },
+  "frozen_plan_sha256": "b42080437ff8b045d793aa45282f8fdf12cc4d09cfddfd285447f6dd1cf7359f",
+  "frozen_replication_source_sha256": {
+    "pins.json": "08b15ac3b801e70c28cac0a595ccf49cbd596edf5bbb8c98bd1c96c7a32b3efa",
+    "plan.json": "eac422dc180e8549bbe988f61852434ef4980fbd297d91a5ffe2d4fd46cba5bc",
+    "protocol.py": "f2c336bc6798f559ce858e4b64fd7d3e39366f670583ee575012ac084afbcd26",
+    "run.py": "df5b7da5d124cbcd0a7ccdbee6ea67732888cb4fa9330d7d3f67df8308eb8466"
+  },
+  "frozen_utility_source_sha256": {
+    "pins.json": "353314c7a9a9d4405d3387255e0796b7f9ddbffe24814b414c9e9a1026c3260d",
+    "plan.json": "ceeb57a5d1a1baaac2fc3c15f2b6d9584052ebcb3b504c1df85c60bdb13e0946",
+    "run.py": "28733ca397d4d97e6f50c194ff1837d59f8ecb376c70847a08d15bfdc589077a",
+    "verify_receipt.py": "e4dd8233cb0e84dd518c4ab72011ad66ad7e82d7ef100911318a4d91987e594f"
+  },
+  "public_source_commit": "a11ed6000781f682c49ba25e4d9e5c063c42db6f",
+  "recovery": {
+    "cold_timeout_seconds": 75,
+    "decision_timeout_seconds": 15,
+    "diagnostic_study_cells_permitted": 0,
+    "files_sha256": {
+      "../recovery/probe.py": "09294f9c8afa86998662a685f08cf36b6cbfa52f7879c0f0c5993509e9369158",
+      "SHA256SUMS": "c985480bc0c1ed45204570f859683d32d733d9bd149a486936cc40757cb45850",
+      "launch.sh": "3f02a6c4c0a55a27c1fd1ff1246269faff7fc7f8e7543358a96fbc874d82b2d1",
+      "recover_head_dot.py": "17b6bc9d547a7171f3aa6d3185ce2995e3d9f1b762322addf6e375590a0fcc5d"
+    },
+    "kill_grace_seconds": 5,
+    "status": "staged_cuda_unrun",
+    "study_timeout_seconds": 420,
+    "warm_timeout_seconds": 75
+  },
+  "workspace_cpu": {
+    "development_anchor_sha256": {
+      "192": "a151b37480b95be7633d8c41d641cb1cc1ffca04aaeff92cf7ecb53a9c0899c3",
+      "384": "0d17edfdfe3e2047d091812e509564697eb200295db4f2a0c1e858fb228b357d"
+    },
+    "development_cohort_sha256": "b0a747328f4a202b82bfeeca78fc54c96c893f2944762bd303f1f10afedc88a8",
+    "development_schedule_sha256": "c73f2c76fdebb1168cd5baf2096ae45d216b84384a0f45fb5761485a8839b700",
+    "environment": {
+      "anchor_return_dtype": "float32",
+      "cuda_runtime": null,
+      "device": "cpu",
+      "numpy": "2.5.5",
+      "python": "3.12.15",
+      "torch": "2.15.0+cpu",
+      "training_dtype": "float64"
+    },
+    "gate": {
+      "development_seed": 2999,
+      "development_width_sha256": {
+        "192": "1f0938ebb715c19e5bfa851808ae383985cd8c34db66417d527290151ba2d452",
+        "384": "a90492c35bd6cc7324de68ead158e6738e4e2682159a30ee2fd4209990c3fe29"
+      },
+      "tie_controls": {
+        "full_dot": {
+          "cutoff_tie_ids": [
+            5,
+            13
+          ],
+          "zero_direction_ids": [
+            3,
+            5
+          ]
+        },
+        "head_dot": {
+          "cutoff_tie_ids": [
+            5,
+            13
+          ],
+          "zero_direction_ids": [
+            3,
+            5
+          ]
+        }
+      }
+    },
+    "local_original_gate_matches": true,
+    "local_wrapper_gate_matches": true,
+    "mode": "gate",
+    "status": "pass",
+    "verified_status": "verified-cpu-gate",
+    "workspace_gate_sha256": "92ee41bf2070d1bfc2b48ab9392a22e70952eae94efc81ab4f5ae9ee64e59e41",
+    "workspace_verification_sha256": "37e45412ea2078de98bb01b07e569f7fe734e5c88d286fd1982d26f485dc2b39"
+  }
+}

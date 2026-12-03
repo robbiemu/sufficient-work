@@ -1,0 +1,30 @@
+--- a/fallback-reuse/probe.py
++++ b/fallback-reuse/probe.py
+@@ -132,7 +132,9 @@
+     panel_buf, map_buf = panels_device[0].clone(), base_device.clone()
+     (tables_device, pad_device), upload_ms = stock.t3.measure(
+         lambda: tuple(torch.from_numpy(a).to(device) for a in (tables, pad)), device)
+-    guard = table.make_table_op(tables_device, pad_device, panel_buf, map_buf)
++    # The eager callable owns the static input tensors used during replay.
++    eager_guard = table.make_table_op(tables_device, pad_device, panel_buf, map_buf)
++    guard = eager_guard
+     graph_setup = None
+     if device.type == "cuda":
+         import update_rank_refresh as capture
+--- a/probe_table_device.py
++++ b/probe_table_device.py
+@@ -162,9 +162,11 @@
+     query_panels, query_states = (vals.to(device) for vals in (old_panels, old_states))
+     panel_buf, map_buf = query_panels[0].clone(), query_states[0].clone()
+     capture = {}
+-    calls = [make_stock_op(model32, validation32, cache, panel_buf, map_buf),
+-             make_factor_op(validation_cache, cache, panel_buf, map_buf),
+-             make_table_op(table_dev, pad_dev, panel_buf, map_buf)]
++    # The eager callables own the static input tensors used during replay.
++    eager_calls = [make_stock_op(model32, validation32, cache, panel_buf, map_buf),
++                   make_factor_op(validation_cache, cache, panel_buf, map_buf),
++                   make_table_op(table_dev, pad_dev, panel_buf, map_buf)]
++    calls = eager_calls
+     if device.type == "cuda":
+         from update_rank_refresh import capture_rank
+ 

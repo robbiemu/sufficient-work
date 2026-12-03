@@ -1,0 +1,224 @@
+{
+  "arithmetic": "FP64 BLAS diagnostic with stored FP32 quantization scales",
+  "runtime": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.10",
+    "numpy": "2.5.5",
+    "blas": "accelerate"
+  },
+  "inputs": {
+    "source_commit": "098893e5212ff1116e93258eebf5eea21522230e",
+    "source_sha256": {
+      "artifacts/hadamard_qwen_a4_policy.json": "50cf2ec8fc43b81e07ce375645592bc51439ca162196000ed983f0b48fd9c969",
+      "scripts/capture_hadamard_corpus.py": "81dd5c29d8d3f53644c466d9419f049d05d74a5648a35c519bebbd7d451e6133",
+      "scripts/capture_hadamard_layers.py": "e739aa16379965f46e3e893864b6a56c273ef421dd81bb5c415089c248a7aaf0",
+      "scripts/replay_hadamard_a4_escape.py": "4c69ab5adc76ec3bf1b0603da0675bff40ad893c9cae8c537519e641f644dd7d",
+      "scripts/replay_hadamard_layers.py": "7cb09ad683c73f9b29f8bc17e55a9c3ac2bdde9dc5ecb12347d30365ad7ba043",
+      "scripts/replay_hadamard_output_guard.py": "5da7a90f99b3d65b47ca490d5cf26e3ef5c1a85286e0cb28947a64e774460a2c",
+      "scripts/replay_hadamard_practical.py": "cf21aef3e71de4452317c9971aafb6831ee69e0d79b37f214351a6a1147f0a36",
+      "scripts/replay_hadamard_signs.py": "c5795f0e984285a640296b70e34cc153f383b7d504b85f736572c8381e230fd5",
+      "scripts/replay_hadamard_weight_stress.py": "e0bdf1db279828b0dad7477bf5e1859d056ad342910f76ae02b6837d0701efa0"
+    },
+    "runner_sha256": "de28c9f213c805f28e765704dd577a0a60a44a2922375ab65781079f18786b3e",
+    "fixture_sha256": "6195778e6a24a5593336870cbf2615d84060a97343c0b44c2e082daba68eb5cf",
+    "old_escape_report_sha256": "8b4b70d7bc2d352ab88569ed185274e8b7f6d3b9c6121aac3a0af518c814df0e",
+    "old_escape_report_verified": true,
+    "checkpoint": {
+      "model": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "files_sha256": {
+        "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+        "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+        "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "c91efca15ceff6e9ee9424db58a6f59cd41294e550a86cbd07e3c1fb500b34f9",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      }
+    },
+    "corpora": {
+      "code": {
+        "url": "https://www.python.org/ftp/python/3.12.10/Python-3.12.10.tar.xz",
+        "sha256": "07ab697474595e06f06647417d3c7fa97ded07afc1a7e4454c5639919b46eaea"
+      },
+      "prose": {
+        "url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/train-00000-of-00001.parquet",
+        "sha256": "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7"
+      }
+    },
+    "capture_runtime": {
+      "numpy": "2.0.2",
+      "platform": "macOS-27.2.1-arm64-arm-64bit",
+      "pyarrow": "21.0.0",
+      "python": "3.9.6",
+      "safetensors": "0.6.2",
+      "tokenizers": "0.22.1",
+      "torch": "2.8.0",
+      "torch_threads": 4,
+      "transformers": "4.56.2"
+    }
+  },
+  "weight_and_activation_group_width": 128,
+  "rayleigh_iteration_steps": 16,
+  "projections": {
+    "model.layers.12.self_attn.o_proj": {
+      "input_width": 896,
+      "output_width": 896,
+      "held_out_rows": 2304,
+      "frozen_tau": 0.04493112570891977,
+      "old_full_weight_certificate_a8_rows": 80,
+      "a4_clip_ratio": 0.85,
+      "weight_error_squared_gain_sample": 0.039587309614653614,
+      "w4_weight_only_against_full_weight": {
+        "maximum_sse_per_input_energy": 0.004816475876296335,
+        "pooled_sse_per_input_energy": 0.003940533658797833,
+        "rows_above_frozen_cap": 0
+      },
+      "unconditional": {
+        "A4": {
+          "activation_only_against_same_w4": {
+            "maximum_sse_per_input_energy": 0.0064066349449080455,
+            "pooled_sse_per_input_energy": 0.0032213920203159655,
+            "rows_above_frozen_cap": 0
+          },
+          "combined_against_full_weight": {
+            "maximum_sse_per_input_energy": 0.011313365827975357,
+            "pooled_sse_per_input_energy": 0.007040494871230509,
+            "rows_above_frozen_cap": 0
+          }
+        },
+        "A8": {
+          "activation_only_against_same_w4": {
+            "maximum_sse_per_input_energy": 2.742424504799031e-05,
+            "pooled_sse_per_input_energy": 1.1526145233317019e-05,
+            "rows_above_frozen_cap": 0
+          },
+          "combined_against_full_weight": {
+            "maximum_sse_per_input_energy": 0.004849241101975268,
+            "pooled_sse_per_input_energy": 0.003952202611959874,
+            "rows_above_frozen_cap": 0
+          }
+        }
+      }
+    },
+    "model.layers.12.mlp.down_proj": {
+      "input_width": 4864,
+      "output_width": 896,
+      "held_out_rows": 2304,
+      "frozen_tau": 0.11387209848764802,
+      "old_full_weight_certificate_a8_rows": 142,
+      "a4_clip_ratio": 0.9,
+      "weight_error_squared_gain_sample": 0.2631580867855782,
+      "w4_weight_only_against_full_weight": {
+        "maximum_sse_per_input_energy": 0.005132661370765262,
+        "pooled_sse_per_input_energy": 0.004250040889704507,
+        "rows_above_frozen_cap": 0
+      },
+      "unconditional": {
+        "A4": {
+          "activation_only_against_same_w4": {
+            "maximum_sse_per_input_energy": 0.004434517474260182,
+            "pooled_sse_per_input_energy": 0.003298874590860078,
+            "rows_above_frozen_cap": 0
+          },
+          "combined_against_full_weight": {
+            "maximum_sse_per_input_energy": 0.00927346586998412,
+            "pooled_sse_per_input_energy": 0.0074838974031926,
+            "rows_above_frozen_cap": 0
+          }
+        },
+        "A8": {
+          "activation_only_against_same_w4": {
+            "maximum_sse_per_input_energy": 1.579022038475292e-05,
+            "pooled_sse_per_input_energy": 1.1625712358223038e-05,
+            "rows_above_frozen_cap": 0
+          },
+          "combined_against_full_weight": {
+            "maximum_sse_per_input_energy": 0.005126643675082814,
+            "pooled_sse_per_input_energy": 0.004261812469152531,
+            "rows_above_frozen_cap": 0
+          }
+        }
+      }
+    },
+    "model.layers.4.self_attn.o_proj": {
+      "input_width": 896,
+      "output_width": 896,
+      "held_out_rows": 2304,
+      "frozen_tau": 0.04101118947203149,
+      "old_full_weight_certificate_a8_rows": 153,
+      "a4_clip_ratio": 0.875,
+      "weight_error_squared_gain_sample": 0.02931045810785428,
+      "w4_weight_only_against_full_weight": {
+        "maximum_sse_per_input_energy": 0.004835069639579804,
+        "pooled_sse_per_input_energy": 0.0038466058926969163,
+        "rows_above_frozen_cap": 0
+      },
+      "unconditional": {
+        "A4": {
+          "activation_only_against_same_w4": {
+            "maximum_sse_per_input_energy": 0.007089714653123245,
+            "pooled_sse_per_input_energy": 0.003187034356969846,
+            "rows_above_frozen_cap": 0
+          },
+          "combined_against_full_weight": {
+            "maximum_sse_per_input_energy": 0.011166962264531973,
+            "pooled_sse_per_input_energy": 0.006965287693085513,
+            "rows_above_frozen_cap": 0
+          }
+        },
+        "A8": {
+          "activation_only_against_same_w4": {
+            "maximum_sse_per_input_energy": 2.409442675338977e-05,
+            "pooled_sse_per_input_energy": 1.1398131558553087e-05,
+            "rows_above_frozen_cap": 0
+          },
+          "combined_against_full_weight": {
+            "maximum_sse_per_input_energy": 0.004821140685998891,
+            "pooled_sse_per_input_energy": 0.0038583918889877576,
+            "rows_above_frozen_cap": 0
+          }
+        }
+      }
+    },
+    "model.layers.4.mlp.down_proj": {
+      "input_width": 4864,
+      "output_width": 896,
+      "held_out_rows": 2304,
+      "frozen_tau": 0.06993783274577194,
+      "old_full_weight_certificate_a8_rows": 115,
+      "a4_clip_ratio": 0.9,
+      "weight_error_squared_gain_sample": 0.20767519701241563,
+      "w4_weight_only_against_full_weight": {
+        "maximum_sse_per_input_energy": 0.0046257304861097685,
+        "pooled_sse_per_input_energy": 0.0039405868450513235,
+        "rows_above_frozen_cap": 0
+      },
+      "unconditional": {
+        "A4": {
+          "activation_only_against_same_w4": {
+            "maximum_sse_per_input_energy": 0.00401837998196203,
+            "pooled_sse_per_input_energy": 0.0027029811167420047,
+            "rows_above_frozen_cap": 0
+          },
+          "combined_against_full_weight": {
+            "maximum_sse_per_input_energy": 0.008402450440987716,
+            "pooled_sse_per_input_energy": 0.00658797374427059,
+            "rows_above_frozen_cap": 0
+          }
+        },
+        "A8": {
+          "activation_only_against_same_w4": {
+            "maximum_sse_per_input_energy": 1.3514681219559279e-05,
+            "pooled_sse_per_input_energy": 9.518564949717375e-06,
+            "rows_above_frozen_cap": 0
+          },
+          "combined_against_full_weight": {
+            "maximum_sse_per_input_energy": 0.0046600100220769896,
+            "pooled_sse_per_input_energy": 0.003949831949336447,
+            "rows_above_frozen_cap": 0
+          }
+        }
+      }
+    }
+  }
+}

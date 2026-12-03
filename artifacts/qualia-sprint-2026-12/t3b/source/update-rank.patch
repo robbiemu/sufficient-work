@@ -1,0 +1,40 @@
+--- direct_rank_refresh.py
++++ update_rank_refresh.py
+@@ -134,21 +134,21 @@
+     validation_buffers = copy_pool(validation)
+ 
+     def operation():
++        install(pool, update_buffers)
++        if cache is not None:
++            refresh(cache, model, update_buffers)
+         if cache is None:
+             return fresh_rank(model, pool, validation_buffers)
+         direction, _ = replay.cosine.validation_direction(model, validation_buffers)
+         return replay.cached_exact_rank(cache, direction, K)
+ 
+     print(f"T3B_REFRESH_BIND_BUFFERS_READY arm={arm}", flush=True)
+-    capture = capture_rank(operation, device, arm) if execution == "rank-graph" else None
++    capture = capture_rank(operation, device, arm) if execution == "update-rank-graph" else None
+     invoke = operation if capture is None else capture.replay
+ 
+     def call(update, inputs, fallback=False):
+         replay.copy_inputs(update_buffers, update)
+         replay.copy_inputs(validation_buffers, inputs)
+-        install(pool, update_buffers)
+-        if cache is not None:
+-            refresh(cache, model, update_buffers)
+         order = invoke()
+         if fallback:
+             order = fresh_rank(model, pool, validation_buffers)
+@@ -288,9 +288,9 @@
+     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+     parser.add_argument("--cpu-audit", type=Path)
+     parser.add_argument("--cpu-audit-sha256")
+-    parser.add_argument("--execution", choices=("eager", "rank-graph"), required=True)
++    parser.add_argument("--execution", choices=("eager", "update-rank-graph"), required=True)
+     args = parser.parse_args()
+-    if args.execution == "rank-graph" and args.device != "cuda":
++    if args.execution == "update-rank-graph" and args.device != "cuda":
+         parser.error("graph execution requires CUDA")
+     if (digest(Path(__file__).with_name("replay_refresh.py")) != SEALED_REFRESH
+             or digest(Path(replay.shortlist.__file__)) != STOCK_CAPTURE):

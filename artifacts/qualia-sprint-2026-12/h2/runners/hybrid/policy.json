@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "checkpoint": "Qwen/Qwen2.5-0.5B",
+  "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "group_width": 128,
+  "codes": [-7, 7],
+  "dyadic_clip": 0.90,
+  "quantized_sites": [
+    "model.layers.12.self_attn.o_proj",
+    "model.layers.12.mlp.down_proj",
+    "model.layers.4.self_attn.o_proj",
+    "model.layers.4.mlp.down_proj"
+  ],
+  "arms": {
+    "fp32": [],
+    "dyadic": ["dyadic", "dyadic", "dyadic", "dyadic"],
+    "one_epoch": ["one_epoch", "one_epoch", "one_epoch", "one_epoch"],
+    "hybrid": ["one_epoch", "dyadic", "one_epoch", "dyadic"]
+  },
+  "selection": "Reuse the two original-validation-selected one-epoch seed winners and the exact saved fixed-clip dyadic masks. The hybrid site assignment was frozen before evaluating the additional disjoint cohort.",
+  "learned_parameters_sha256": "24a30a700ccc9a70c262e3a2451bf8918bd7c8b3fd112c2f357b13cc7cfb8035",
+  "learned_fit_sha256": "15b384418351345d4f543296db1f2dfccfa721fc375f5ceaafbdb5b8563e34bd",
+  "walsh_selection_sha256": "77031b6517cdbf819883658c5d987e6157a451308156c1c7c48b4f762c1b0945",
+  "source_replay_sha256": {
+    "replay_hadamard_method_model.py": "2b39962b4b29c4b5740dfc844bb831689a4b21fe5815fa34209d126fcb269177",
+    "replay_hadamard_model_policy.py": "66f6029f703459291f37eb6e2cc6a9daef560f871ae50ccbfc4ad658df2a1c88",
+    "collect_hadamard_method_comparison.py": "4354894bd7ea0dc736bef6140da2b29e639443e48140bb63edd7c199f2d1825a",
+    "replay_hadamard_flatquant_comparison.py": "3b068350f6a1de05630e4f77c9db96ac2bc8c179d8c7fb47a45ab17b6789541a"
+  },
+  "prior_cohort_archive_sha256": [
+    {
+      "original": "6195778e6a24a5593336870cbf2615d84060a97343c0b44c2e082daba68eb5cf",
+      "fresh": "8ce6c986f7fc93bb29c52cfb89c75a714bdfc6a347c9c8476c1f9b9ac7ac7f05"
+    },
+    {
+      "original": "500711dad461d3075b5218d8c82f1c0f8ee1082805dae58e5460496714dc9a7c",
+      "fresh": "6fd32052b7cd2e48b1c2dd389db1cc101660a213851523f5a6cbb1052542d44c"
+    }
+  ]
+}

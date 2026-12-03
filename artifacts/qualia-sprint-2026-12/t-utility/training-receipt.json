@@ -1,0 +1,566 @@
+{
+  "public_inputs": {
+    "digits.csv.gz": {
+      "bytes": 57523,
+      "sha256": "09f66e6debdee2cd2b5ae59e0d6abbb73fc2b0e0185d2e1957e9ebb51e23aa22",
+      "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/1.7.2/sklearn/datasets/data/digits.csv.gz"
+    },
+    "optdigits.tes": {
+      "bytes": 264712,
+      "sha256": "6ebb3d2fee246a4e99363262ddf8a00a3c41bee6014c373ed9d9216ba7f651b8",
+      "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/optdigits/optdigits.tes"
+    },
+    "optdigits.tra": {
+      "bytes": 563639,
+      "sha256": "e1b683cc211604fe8fd8c4417e6a69f31380e0c61d4af22e93cc21e9257ffedd",
+      "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/optdigits/optdigits.tra"
+    },
+    "optdigits.zip": {
+      "bytes": 591292,
+      "sha256": "0d7b054fea010270e9b3f06411c654c5e59547732ad626381980baffe0a23fb0",
+      "url": "https://archive.ics.uci.edu/static/public/80/optical+recognition+of+handwritten+digits.zip"
+    }
+  },
+  "public_source_commit": "a11ed6000781f682c49ba25e4d9e5c063c42db6f",
+  "studies": {
+    "digits_a100": {
+      "elapsed_seconds": 177.26661338500014,
+      "environment": {
+        "anchor_return_dtype": "float32",
+        "cuda_runtime": "12.8",
+        "device": "cuda:0",
+        "gpu": "NVIDIA A100-SXM4-80GB",
+        "numpy": "2.5.5",
+        "python": "3.12.15",
+        "torch": "2.11.0+cu128",
+        "training_dtype": "float64"
+      },
+      "frozen_plan": {
+        "anchor_learning_rate": 0.2,
+        "anchor_steps": 160,
+        "arms": [
+          "full_cosine",
+          "head_cosine",
+          "full_dot",
+          "uniform"
+        ],
+        "audit_steps": [
+          1,
+          16,
+          32
+        ],
+        "bootstrap_draws": 20000,
+        "bootstrap_seed": 2026120211,
+        "candidate_rows_per_query": 256,
+        "contrasts": [
+          {
+            "first": "full_cosine",
+            "primary": true,
+            "second": "uniform"
+          },
+          {
+            "first": "head_cosine",
+            "primary": false,
+            "second": "full_cosine"
+          },
+          {
+            "first": "full_dot",
+            "primary": false,
+            "second": "full_cosine"
+          },
+          {
+            "first": "head_cosine",
+            "primary": false,
+            "second": "uniform"
+          },
+          {
+            "first": "full_dot",
+            "primary": false,
+            "second": "uniform"
+          }
+        ],
+        "development_seed": 37,
+        "direction_rows_per_query": 128,
+        "gate_steps": 4,
+        "learning_rate": 0.02,
+        "metric_steps": [
+          8,
+          16,
+          32
+        ],
+        "minibatch": 16,
+        "primary_endpoint": "Mean per-row test NLL at step 32. Compare paired split deltas, averaging both widths within each seed first.",
+        "schedule_salt": 20261202,
+        "split_sizes": [
+          900,
+          300,
+          300,
+          297
+        ],
+        "steps": 32,
+        "study": "Digits matched downstream utility",
+        "study_seeds": [
+          1000,
+          1001,
+          1002,
+          1003,
+          1004,
+          1005,
+          1006,
+          1007,
+          1008,
+          1009,
+          1010,
+          1011
+        ],
+        "study_timeout_seconds": 840,
+        "widths": [
+          192,
+          384
+        ]
+      },
+      "gate": {
+        "development_seed": 37,
+        "development_width_sha256": {
+          "192": "88f6e63037d747a2439afde66c8aa70a076c7d3cc777869b90d054495102e3f1",
+          "384": "ff7102e20ba6efbf05abd8ea29321d3517c3f21297c5c39c37af12d69eaa94d1"
+        },
+        "tie_controls": {
+          "full_cosine": {
+            "cutoff_tie_ids": [
+              5,
+              13
+            ],
+            "zero_direction_ids": [
+              3,
+              5
+            ]
+          },
+          "full_dot": {
+            "cutoff_tie_ids": [
+              5,
+              13
+            ],
+            "zero_direction_ids": [
+              3,
+              5
+            ]
+          },
+          "head_cosine": {
+            "cutoff_tie_ids": [
+              5,
+              13
+            ],
+            "zero_direction_ids": [
+              3,
+              5
+            ]
+          }
+        }
+      },
+      "reported_contrasts": [
+        {
+          "first": "full_cosine",
+          "primary": true,
+          "second": "uniform",
+          "width_average_mean": 0.0011693210242333804,
+          "width_average_percentile_95": [
+            -0.003441205396715126,
+            0.0066211259420046525
+          ],
+          "width_average_wins": 8,
+          "width_means": [
+            -0.0005095845069753949,
+            0.002848226555442156
+          ],
+          "width_percentile_95": [
+            [
+              -0.005943785809660874,
+              0.0056952542240035885
+            ],
+            [
+              -0.0015975253589270827,
+              0.008078801848886586
+            ]
+          ]
+        },
+        {
+          "first": "head_cosine",
+          "primary": false,
+          "second": "full_cosine",
+          "width_average_mean": 0.0006891797075513269,
+          "width_average_percentile_95": [
+            -0.0009443089152278607,
+            0.0023176201755090897
+          ],
+          "width_average_wins": 5,
+          "width_means": [
+            0.0006355083743470914,
+            0.0007428510407555625
+          ],
+          "width_percentile_95": [
+            [
+              -0.0018750727993351655,
+              0.0030253361970979564
+            ],
+            [
+              -0.0012477890552907156,
+              0.003321291166235071
+            ]
+          ]
+        },
+        {
+          "first": "full_dot",
+          "primary": false,
+          "second": "full_cosine",
+          "width_average_mean": -0.0070987225995256505,
+          "width_average_percentile_95": [
+            -0.01237185221388574,
+            -0.002395572038408506
+          ],
+          "width_average_wins": 8,
+          "width_means": [
+            -0.006611359075234943,
+            -0.00758608612381636
+          ],
+          "width_percentile_95": [
+            [
+              -0.012476710090915605,
+              -0.0013587376536838966
+            ],
+            [
+              -0.012687141435743997,
+              -0.0028953738086980024
+            ]
+          ]
+        },
+        {
+          "first": "head_cosine",
+          "primary": false,
+          "second": "uniform",
+          "width_average_mean": 0.0018585007317847074,
+          "width_average_percentile_95": [
+            -0.0027912689545884577,
+            0.006655627909218034
+          ],
+          "width_average_wins": 7,
+          "width_means": [
+            0.00012592386737169647,
+            0.003591077596197718
+          ],
+          "width_percentile_95": [
+            [
+              -0.004920074289048744,
+              0.0050664279193714384
+            ],
+            [
+              -0.0012201566904799113,
+              0.0088650369160985
+            ]
+          ]
+        },
+        {
+          "first": "full_dot",
+          "primary": false,
+          "second": "uniform",
+          "width_average_mean": -0.00592940157529227,
+          "width_average_percentile_95": [
+            -0.00902542653300349,
+            -0.002813064042694527
+          ],
+          "width_average_wins": 11,
+          "width_means": [
+            -0.0071209435822103375,
+            -0.004737859568374205
+          ],
+          "width_percentile_95": [
+            [
+              -0.01083101220681619,
+              -0.0034437398129723894
+            ],
+            [
+              -0.007589120881972995,
+              -0.0018910314013570906
+            ]
+          ]
+        }
+      ],
+      "source_cell_receipt_sha256": {
+        "1000:192": "261f69a3f857179cb1006c4ac89c0eef98890c3b99a338b161199351e89a5dac",
+        "1000:384": "d34deb6f44120ffe9d0bc1352459148c8b63ba260f3fa838116611e6af9e53d8",
+        "1001:192": "1a225581b76783ab173583f88495699e372b74726895c0c7dcd051a709a356d8",
+        "1001:384": "bf888414ba68c840a93b7fe67228f27fd8f9111a13f0c4ab433d01e85b9fb71b",
+        "1002:192": "a8c3322888b629cca09ebfee7fdd54acbae04da81b71ffda438943d8e51d1a13",
+        "1002:384": "5b65d4e39e6dbf13b83c48724d2bf879435494f1d75b591797ecdb9ca7a54172",
+        "1003:192": "1ecc8843ea3bdce059c133541e057d1ce0eefef17624e49feba694726a0160b4",
+        "1003:384": "e9cc4e663e8427ca7509fbab64af34016c7afa212cdcf60d54d14348f25f5b07",
+        "1004:192": "bcc1456e85439d727d95b2304d80410fdd3504e71d0dc44667a3b4d1aec4784e",
+        "1004:384": "f16f27e5bc6513181475ce4c1055ea607432d29520de4f9b2f61181ee01266d1",
+        "1005:192": "ba066c61286500e0b25c8b8ac90f5295656595d98747dade758fac25a9abc0d4",
+        "1005:384": "8d2a8a419e951d13f9d71981bd48af7879da53b5578a24003a70370317b8b8a7",
+        "1006:192": "a304da191f9cecf002240f488307152a52a3c7276b610d717f7c30076013ac40",
+        "1006:384": "f210ce9a418398ee6420f3ec5eaaf71005552cc2eb0e804a7e0b354fb7cfcebf",
+        "1007:192": "0a3ec3f23b6fc4172cbbcd33fa9c88f44be3b2ddb46ddfe1f97f573f1133ef66",
+        "1007:384": "7837d2a8dd0419972ea67268340e34dc430a8be8b14d09b10d5563e2089c8115",
+        "1008:192": "b19d674ade4106e267f4aa6e3985dc191514415a742707ff6bce873f619a409b",
+        "1008:384": "1dcc1cb992f7346f5a0c11f2b5b8385a4e62f7b1a9761ee573d3615839ee00ad",
+        "1009:192": "5b4e7f8e6c8c18d5aa313d801bd8234d788a1ebcfe875fc5395a33a3dded719f",
+        "1009:384": "2311d8f1b2d7cdd779b3263afb2148fe369b7a60797013673710357ea28fe36c",
+        "1010:192": "99fddcb776f972525a73f6a1029aba3247d7c9c072e49a4cdc1861d6f6e0b737",
+        "1010:384": "57694e026f6d6962bb031189651df23ad8051c224bdfde050a18890a84572787",
+        "1011:192": "a2abbe237ffd619d623497a1e5b7a57a1ca32dbd0abdfda4e6d905d934880ef1",
+        "1011:384": "247e016e973e75b8a08ce9de566cdcaa8a5285adfc2e075001e7d6dff53a7854"
+      },
+      "source_sha256": {
+        "completed_summary": "3b974b37793dcbf810bd75d4a16d6d13345ed705cbb1e112b159b9a7f5e43188",
+        "original_verification": "c028eda2d4f8ff9244e57f9415b5f25dc883d201de16109ea7c8b7805e4e8420",
+        "prior_cpu_gate": "4ffdb2c4be7b303cc3750cea888f109188d6b1379f99ae284c92d97a592b176d",
+        "runner": "28733ca397d4d97e6f50c194ff1837d59f8ecb376c70847a08d15bfdc589077a",
+        "verifier": "e4dd8233cb0e84dd518c4ab72011ad66ad7e82d7ef100911318a4d91987e594f",
+        "worker_gate": "2ee3ce379fb73da69f1e70432fafa97763bf8518966ce37fa9b50daae3700e51"
+      }
+    },
+    "uci_writer_cpu": {
+      "elapsed_seconds": 34.714136165974196,
+      "environment": {
+        "anchor_return_dtype": "float32",
+        "cuda_runtime": null,
+        "device": "cpu",
+        "numpy": "2.5.5",
+        "python": "3.12.10",
+        "torch": "2.15.0",
+        "training_dtype": "float64"
+      },
+      "frozen_plan": {
+        "anchor_learning_rate": 0.2,
+        "anchor_steps": 160,
+        "arms": [
+          "full_dot",
+          "full_cosine",
+          "uniform"
+        ],
+        "audit_steps": [
+          1,
+          16,
+          32
+        ],
+        "bootstrap_draws": 20000,
+        "bootstrap_seed": 2026120221,
+        "candidate_rows_per_query": 256,
+        "cohort_salt": 2026120220,
+        "contrasts": [
+          {
+            "first": "full_dot",
+            "primary": true,
+            "second": "uniform"
+          },
+          {
+            "first": "full_cosine",
+            "primary": false,
+            "second": "uniform"
+          }
+        ],
+        "development_seed": 1999,
+        "device": "cpu",
+        "direction_rows_per_query": 128,
+        "gate_steps": 4,
+        "gate_timeout_seconds": 120,
+        "learning_rate": 0.02,
+        "metric_steps": [
+          8,
+          16,
+          32
+        ],
+        "minibatch": 16,
+        "primary_decision": "Below zero throughout the paired 95% percentile interval means the direction replicated. Above zero throughout means the direction reversed. An interval containing zero is unresolved.",
+        "primary_endpoint": "Full dot minus uniform mean evaluation NLL at step 32. Average the paired deltas across both widths within each seed, then average the 20 seed deltas.",
+        "schedule_salt": 20261202,
+        "split_sizes": [
+          900,
+          300,
+          300,
+          297
+        ],
+        "steps": 32,
+        "study": "Digits replication on the other UCI contributor cohort",
+        "study_seeds": [
+          2000,
+          2001,
+          2002,
+          2003,
+          2004,
+          2005,
+          2006,
+          2007,
+          2008,
+          2009,
+          2010,
+          2011,
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "study_timeout_seconds": 480,
+        "widths": [
+          192,
+          384
+        ]
+      },
+      "gate": {
+        "development_seed": 1999,
+        "development_width_sha256": {
+          "192": "6753e263eae441fdd3c2bee802d72f7a8dc32fde7252bd0d4faa2fd1315fb39f",
+          "384": "8387ac50a75815da51a27d7b131759eda24d96693748ecaca116edce3419ecd4"
+        },
+        "tie_controls": {
+          "full_cosine": {
+            "cutoff_tie_ids": [
+              5,
+              13
+            ],
+            "zero_direction_ids": [
+              3,
+              5
+            ]
+          },
+          "full_dot": {
+            "cutoff_tie_ids": [
+              5,
+              13
+            ],
+            "zero_direction_ids": [
+              3,
+              5
+            ]
+          }
+        }
+      },
+      "reported_contrasts": [
+        {
+          "first": "full_dot",
+          "primary": true,
+          "second": "uniform",
+          "width_average_mean": -0.007943146949662961,
+          "width_average_percentile_95": [
+            -0.013637489797033985,
+            -0.0023380263577382444
+          ],
+          "width_average_wins": 17,
+          "width_means": [
+            -0.0072383471282261285,
+            -0.00864794677109979
+          ],
+          "width_percentile_95": [
+            [
+              -0.013752322933218097,
+              -0.0008528049779433045
+            ],
+            [
+              -0.01385452126997532,
+              -0.0034559529521517207
+            ]
+          ]
+        },
+        {
+          "first": "full_cosine",
+          "primary": false,
+          "second": "uniform",
+          "width_average_mean": -0.00356318297790204,
+          "width_average_percentile_95": [
+            -0.010444599366430052,
+            0.0036801106126376007
+          ],
+          "width_average_wins": 12,
+          "width_means": [
+            -0.0034910933011422876,
+            -0.0036352726546617932
+          ],
+          "width_percentile_95": [
+            [
+              -0.011354713802609669,
+              0.004559341329042065
+            ],
+            [
+              -0.009946598845471711,
+              0.0031004981384576344
+            ]
+          ]
+        }
+      ],
+      "source_cell_receipt_sha256": {
+        "2000:192": "50fba4a0caf59a5ed237e48f54ee04e2215a9963afc60c1ab71be3f15c3315fe",
+        "2000:384": "3844f53c700e49bd0996cc79f36b52ad4c1543f87d8cbe21308d61a5dcab3aa8",
+        "2001:192": "1bfa556893fd36c03b608c192cd7a76dd011c85d38966ecb003afcc4a8acae74",
+        "2001:384": "4f9c5241cf168625706fba030c3b5e7f0a3cf61f0a069459a1107b687039d469",
+        "2002:192": "6cb06ccfc3f5b19385da17d307f99c1d125fa8d3ec8709b7aac8a1899fc7bd34",
+        "2002:384": "bdc804797c9cfd25f6d16cca96958f72f4fb2253821a9824c0c0b62d408cf178",
+        "2003:192": "5c3fc347d268c14674947b7cce9504f5e15436751f9a6dfaff4bd8f8190e4a1a",
+        "2003:384": "9cfcb6b3051e4619056585007b2cba7bd4bd06f5522ce2abf43a546b2d81f9b6",
+        "2004:192": "5e6720349192ae5771f49de42951742d847d60e8cf8bf6b06178ae36bfe02c11",
+        "2004:384": "4f9fd7258d1866b20363a19ef95a35222f327a2b38d6ce7708d0a1b51c6d2868",
+        "2005:192": "ab520971218ecf1a5bb430849082117402cbbaf7dfdfd781cd672422f0cd1b5b",
+        "2005:384": "f371ea962792154d942ad4a7012b3efa1375e748ab065f3d34e87f4e7656093e",
+        "2006:192": "5ada72891c1bf399944dce7710714f4888bd4b2fc52d99a3023503b2eb490fb8",
+        "2006:384": "ed694e03ce0b4c5af0b0089fb6064854dfb1e49e16d99d2c9154831f45badca2",
+        "2007:192": "54bddfdc2b0b8826bba077576fde40941b8f321d17cd78f89f741d83fdc594dc",
+        "2007:384": "f92a9c1642a18777c62a85e2cdcd9ac6f34c711c49c69a2009ddc0a3f7033ee7",
+        "2008:192": "905a644f5e69dee9e75334c72d31baa1a4ad2deebc1f97ae567c48336b02a705",
+        "2008:384": "c507c723dd10253305897e41949cf388cec3a694411acdf80896c66aee2d889d",
+        "2009:192": "c8a94afeea52cc2b745cd0cd247ebefb6f6f6f0db3661a5338c8306d2b6c0159",
+        "2009:384": "91dd9d32a95268c4ce768fbb67ac02a6003e527a0535576c0c4e428b0257fecf",
+        "2010:192": "1d084b317f05ae2a4ec911685d4ac8faabca66a0e42b77b9e234111b0437a651",
+        "2010:384": "ad3c99c2f29fcd8c1a32da13b0efd6fac91bbb7d96118f81c275c28658efc2a7",
+        "2011:192": "1fc480fce7a27903bb0a924870564bb35795065793d612f5b5758f0f59c67bf7",
+        "2011:384": "3101e48b27f7ed08b7ce29c861987e51455eb8331a25832f4421bbb8612587e1",
+        "2012:192": "cf2fd82656844351579300310eaa59aa25f331754cd17d027b6b622857478840",
+        "2012:384": "371f572186b1e4279cc4a2f21b2d5ef397c18f0928b66cfe8ab41cfe451b38af",
+        "2013:192": "351f161ce63173b77d271ae25f308ffa729c7cc41c34c283d1bdb3c8b39c0291",
+        "2013:384": "ad4e840364ebc233b7abaef9f9d7db1b037e6492f7cc3ff52ca57937b063342e",
+        "2014:192": "2890996b53b21b83d0e7e3bca24ef6c81dd232f58b3b36705297d2eb11429d53",
+        "2014:384": "68ed83cb3cad540fa7427e80e969dbc0a3e8284d7f039dc1a747ddcc9510aa55",
+        "2015:192": "5da2a04d285ea7b623c1a1c97587dc96ffdee05f817a294a36ca7daa991b928e",
+        "2015:384": "fa7ce585a4926365ae7216b8f13766497adc66ba294faa8ecd73293ebb962e03",
+        "2016:192": "24c1381a16d70fa991949f5db5291a5a7e3d880747e3388cebcad7fcd0ba6737",
+        "2016:384": "7ea48d1acfd4171b1f0dc3fda5ff1c29fe407a752c4eaadf4e04bb4383aedcf3",
+        "2017:192": "2181d4c63177219180c4dd45f30d65fadcb58436fd53a50e8880a82454ea8dae",
+        "2017:384": "1758e853d8fdbc09305b2d196bc59209bb13360de1fc844b33d90a990f04d6d1",
+        "2018:192": "08af21ffd4499f302a947b47c36eed8db3e531ca8f1d65ce465e73b628523eaf",
+        "2018:384": "45d64ac86fd5cab3cec567d466d6238b0f5ba66aba0a0807aa03b5dfeac9f2b7",
+        "2019:192": "dbf1ea96b3dba3718a0014062dfdf584fb714f13f04cb09e2e1567da7f34b739",
+        "2019:384": "dd962568a6b39bfe4d7ee0400493e1b1c500fee76f71daf34518cb197360d00d"
+      },
+      "source_sha256": {
+        "completed_summary": "ab9cad0c27e1a4bdeb3ca1bef85d23c3aa62635fb98eaeb6194485359ba9365d",
+        "original_verification": "49df7395b8f15386df0f19b8d657c3613297d91cc3ccf8779b09d488b6ed6374",
+        "prior_cpu_gate": "15f8215d4c23db22ca484127e7fba50238942dedb6c7a9c1f98105dc2d7756c7",
+        "runner": "df5b7da5d124cbcd0a7ccdbee6ea67732888cb4fa9330d7d3f67df8308eb8466",
+        "verifier": "cc0c47d11871bff35757247d9ffa35dbd982d6996cda35fbd3abcaa1841d3681",
+        "worker_gate": "4c7d48974e7af93f0940af7a9da921a013b373bf76700006679b2c5659e93b0f"
+      }
+    }
+  },
+  "training_cells_csv_sha256": "d69b87b3cb22bb067dd988e17801eb411a7e475709d5399335a0f20bc35fff2d",
+  "uci_corpus_verification": {
+    "cross_corpus_identical_labeled_rows": 0,
+    "cross_corpus_identical_pixel_vectors": 0,
+    "rows": {
+      "optdigits.tes": 1797,
+      "optdigits.tra": 3823
+    },
+    "scikit_decompressed_equals_optdigits_tes": true,
+    "sha256": {
+      "digits.csv.gz": "09f66e6debdee2cd2b5ae59e0d6abbb73fc2b0e0185d2e1957e9ebb51e23aa22",
+      "optdigits.tes": "6ebb3d2fee246a4e99363262ddf8a00a3c41bee6014c373ed9d9216ba7f651b8",
+      "optdigits.tra": "e1b683cc211604fe8fd8c4417e6a69f31380e0c61d4af22e93cc21e9257ffedd"
+    },
+    "within_corpus_repeated_pixel_vectors": {
+      "optdigits.tes": 0,
+      "optdigits.tra": 0
+    }
+  }
+}

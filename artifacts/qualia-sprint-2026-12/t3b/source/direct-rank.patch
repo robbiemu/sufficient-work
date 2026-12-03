@@ -1,0 +1,20 @@
+--- rank_only_refresh.py
++++ direct_rank_refresh.py
+@@ -114,8 +114,13 @@
+         graph = torch.cuda.CUDAGraph()
+         print(f"RANK_GRAPH_CONTEXT_START arm={arm}", flush=True)
+-        with torch.cuda.graph(graph, stream=side):
+-            print(f"RANK_GRAPH_RECORD_ENTERED arm={arm}", flush=True)
+-            output = operation()
+-            print(f"RANK_GRAPH_RANK_RECORDED arm={arm}", flush=True)
++        with torch.cuda.stream(side):
++            print(f"RANK_GRAPH_DIRECT_BEGIN arm={arm}", flush=True)
++            graph.capture_begin(capture_error_mode="global")
++            try:
++                print(f"RANK_GRAPH_RECORD_ENTERED arm={arm}", flush=True)
++                output = operation()
++                print(f"RANK_GRAPH_RANK_RECORDED arm={arm}", flush=True)
++            finally:
++                graph.capture_end()
+         print(f"RANK_GRAPH_RECORD_LEFT arm={arm}", flush=True)
+         torch.cuda.synchronize(device)

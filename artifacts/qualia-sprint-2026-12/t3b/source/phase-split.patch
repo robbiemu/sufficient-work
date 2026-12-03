@@ -1,0 +1,85 @@
+--- replay_refresh.py
++++ staged_refresh.py
+@@ -26,4 +26,6 @@
+ )
+ PANEL_REPLAY = "6feb0e3a7f6655c53fa334010e769ffba7cfcfdd81710cd8f70e113a23cdb224"
++SEALED_REFRESH = "f62d52b1dccfad1ad6cc29725f63510dac115d95c457a7df9da651d6e94b9c4d"
++STOCK_CAPTURE = "b053283825505e3f9cb9aafe6321490c4f33ad28b9f374b0e2517fbbbd140dec"
+ 
+ 
+@@ -92,5 +94,5 @@
+ 
+ 
+-def bind_operator(model, pool, initial, validation, device, cache=None):
++def bind_operator(model, pool, initial, validation, device, cache=None, *, execution, arm):
+     update_buffers = copy_pool(initial)
+     validation_buffers = copy_pool(validation)
+@@ -104,6 +106,10 @@
+         return replay.cached_exact_rank(cache, direction, K)
+ 
+-    capture = (replay.shortlist.capture(operation, device, CAPTURE_WARMUP)
+-               if device.type == "cuda" else None)
++    print(f"T3B_REFRESH_BIND_BUFFERS_READY arm={arm}", flush=True)
++    capture = None
++    if execution == "graph":
++        print(f"T3B_REFRESH_CAPTURE_START arm={arm}", flush=True)
++        capture = replay.shortlist.capture(operation, device, CAPTURE_WARMUP)
++        print(f"T3B_REFRESH_CAPTURE_READY arm={arm}", flush=True)
+     invoke = operation if capture is None else capture.replay
+ 
+@@ -250,5 +256,11 @@
+     parser.add_argument("--cpu-audit", type=Path)
+     parser.add_argument("--cpu-audit-sha256")
++    parser.add_argument("--execution", choices=("eager", "graph"), required=True)
+     args = parser.parse_args()
++    if args.execution == "graph" and args.device != "cuda":
++        parser.error("graph execution requires CUDA")
++    if (digest(Path(__file__).with_name("replay_refresh.py")) != SEALED_REFRESH
++            or digest(Path(replay.shortlist.__file__)) != STOCK_CAPTURE):
++        parser.error("sealed refresh source or stock capture did not match its pin")
+     if digest(args.digits) != replay.t3.DIGITS_SHA256 or digest(Path(replay.__file__)) != PANEL_REPLAY:
+         parser.error("Digits or stock panel replay did not match its pin")
+@@ -260,5 +272,5 @@
+             parser.error("CUDA requires the pinned CPU audit file and its SHA-256")
+         cpu_gate = json.loads(args.cpu_audit.read_bytes())
+-        if cpu_gate["device"] != "cpu" or cpu_gate["source_sha256"] != source_sha:
++        if cpu_gate["device"] != "cpu" or cpu_gate["source_sha256"] != SEALED_REFRESH:
+             parser.error("CPU gate uses a different source or device")
+         if torch.cuda.device_count() != 1 or not torch.cuda.get_device_name(0).startswith("NVIDIA A100"):
+@@ -299,13 +311,17 @@
+         untouched = active[~torch.isin(active, slots)].to(device)
+         directed = directed_control(model64, model32, source64, source32, panels[0])
+-        print("T3B_REFRESH_DIRECTED_CONTROL_PASS", flush=True)
++        print(f"T3B_REFRESH_DIRECTED_CONTROL_PASS fallback={directed['fallback_used']}", flush=True)
+ 
+         fresh_pool, retained_pool = (copy_pool(states32[0]) for _ in range(2))
++        print("T3B_REFRESH_POOL_CLONES_READY", flush=True)
+         cache, cache_setup_ms = replay.t3.measure(lambda: replay.cache_candidates(model32, retained_pool), device)
++        print("T3B_REFRESH_CACHE_READY", flush=True)
+         if cache.activations[0] is not retained_pool[0]:
+             raise ArithmeticError("stock cache does not alias the first activation as expected")
+         spec = (updates[0], panels[0].device_inputs, device)
+-        fresh, fresh_graph = bind_operator(model32, fresh_pool, *spec)
+-        retained, retained_graph = bind_operator(model32, retained_pool, *spec, cache)
++        fresh, fresh_graph = bind_operator(model32, fresh_pool, *spec,
++                                           execution=args.execution, arm="fresh_fused")
++        retained, retained_graph = bind_operator(model32, retained_pool, *spec, cache,
++                                                 execution=args.execution, arm="retained_refresh")
+         calls = (fresh, retained)
+         print("T3B_REFRESH_OPERATORS_READY", flush=True)
+@@ -315,5 +331,6 @@
+         if cpu_gate is not None and (cpu_gate["reference"] != identity or cpu_gate["checkpoint"] != CHECKPOINT):
+             raise ArithmeticError("CPU gate and A100 fixture references differ")
+-        audit = dict(device=args.device, gpu=torch.cuda.get_device_name(0) if args.device == "cuda" else None,
++        audit = dict(device=args.device, execution=args.execution, sealed_source_sha256=SEALED_REFRESH,
++                     gpu=torch.cuda.get_device_name(0) if args.device == "cuda" else None,
+                      python=sys.version, torch=torch.__version__, numpy=np.__version__, cuda=torch.version.cuda,
+                      source_sha256=source_sha, cpu_audit_sha256=args.cpu_audit_sha256,
+@@ -336,5 +353,6 @@
+         if device.type == "cuda":
+             timing = measure(calls, panels, updates, rows, device)
+-            timing_sha = checkpoint(args.output_dir / "timing.json", dict(audit_sha256=audit_sha, **timing))
++            timing_sha = checkpoint(args.output_dir / "timing.json",
++                                    dict(audit_sha256=audit_sha, execution=args.execution, **timing))
+             print(f"T3B_REFRESH_TIMING_PASS sha256={timing_sha}", flush=True)
+             os._exit(0)

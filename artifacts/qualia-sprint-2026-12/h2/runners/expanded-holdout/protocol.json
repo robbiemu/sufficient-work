@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "public_checkout": "a11ed6000781f682c49ba25e4d9e5c063c42db6f",
+  "content_sha256": "aef99b52ee24ecdb4ba35dcce9037896e7e1ec8da242461ea33eed5cf51a3ffb",
+  "prior_additional_content_sha256": "76de8f7005c706cc5d88ae369b1f77069c860c154c921d86f840bd28fe0b82b1",
+  "documents_per_domain": {"prose": 192, "code": 254},
+  "eligible_parents": {"prose": 600, "code": 662},
+  "reserved_parent_ids": 816,
+  "reserved_distinct_windows": 815,
+  "prefix_tokens": 48,
+  "scored_tokens_per_document": 12,
+  "batch_documents": 12,
+  "primary": {
+    "candidate": "hybrid",
+    "anchor": "dyadic",
+    "metric": "mean_nll",
+    "estimator": "mean of the paired document deltas within each domain, with equal domain weights",
+    "replicates": 10000,
+    "bootstrap_seed": 45739,
+    "interval_quantiles": [0.025, 0.975]
+  },
+  "tail": {
+    "nll_worsening_nats_per_token": 0.05,
+    "quantiles": [0.95, 0.99],
+    "quantile_method": "left inverse of the empirical CDF with equal domain weights for the combined tail"
+  },
+  "hybrid_file_sha256": {
+    "policy.json": "8554809a2bf79101ce947b8bb2d7c6d4ce1038e93c58522f0299a9f35acb54ca",
+    "prepare_cohort.py": "898555c16663f9ff27b7c4cad9eb7f9a27634e06c6f77f47daa68e0549665e4d",
+    "replay_hybrid.py": "7eef67ef01d36a16d6a9981d50f82022295ebe5340c3a8de3b6f86a009e67060"
+  },
+  "reference_a100_runtime": {
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "transformers": "4.57.6",
+    "numpy": "2.5.5",
+    "python": "3.12.15"
+  }
+}
