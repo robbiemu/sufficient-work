@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test whether the frozen certificate can pass with zero remainder residual."""
+"""Test the frozen certificate with zero remainder residual and maximal mass credit."""
 
 import hashlib
 import json
@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / "result.json"
-SOURCE_SHA256 = "291d52528a6b09b296e6f5cc5ac786eeee35ff52e2ed94246a5725569fe07e5a"
+SOURCE_SHA256 = "a3d560346a678e93edcd361e46d28868258f75d7e31521dfa9bcd1b31031af9a"
 
 
 def main():
@@ -27,16 +27,24 @@ def main():
     if dense % history or history != case["position"]:
         raise ArithmeticError("unexpected historical byte denominator")
     page_bytes = dense // history * case["page_rows"]
-    # The exact unrounded 5% product gives the tested stopping rule extra room.
+    # The JSON numbers round-trip to the original binary64 endpoints.
     h_relaxed = Fraction(1, 20) * Fraction(case["norm_lower"])
     rows = []
+    exact_ratios = {}
     for checkpoint in case["checkpoints"]:
         opened = checkpoint["opened_pages"]
         cold = cold_full - (full - opened) * page_bytes
         residual = list(map(Fraction, checkpoint["affine_residual_upper"]))
-        budget = [h_relaxed * Fraction(z) for z in checkpoint["affine_denominator_lower"]]
+        denominator = list(map(Fraction, checkpoint["affine_denominator_lower"]))
+        mass_lower = list(map(Fraction, checkpoint["true_remainder_mass_lower"]))
+        mass_upper = list(map(Fraction, checkpoint["true_remainder_mass_upper"]))
+        if any(not 0 <= lower <= upper for lower, upper in zip(mass_lower, mass_upper, strict=True)):
+            raise ArithmeticError("invalid remainder mass enclosure")
+        # Any valid remainder mass credit is bounded by the true mass and thus by R_upper.
+        budget = [h_relaxed * (z + upper) for z, upper in zip(denominator, mass_upper, strict=True)]
         ratios = [r / b for r, b in zip(residual, budget, strict=True)]
         head = max(range(len(ratios)), key=ratios.__getitem__)
+        exact_ratios[opened] = ratios[head]
         rows.append(dict(
             opened_pages=opened,
             modeled_cold_bytes=cold,
@@ -45,23 +53,24 @@ def main():
             bottleneck_affine_residual_over_relaxed_budget=float(ratios[head]),
             affine_residual_upper=checkpoint["affine_residual_upper"],
             relaxed_budget_per_head=[float(b) for b in budget],
-            zero_remainder_residual_can_pass=all(r <= b for r, b in zip(residual, budget, strict=True)),
+            zero_remainder_residual_can_pass=ratios[head] <= 1,
         ))
 
     cheaper = [row for row in rows if row["modeled_cold_bytes"] < dense]
     feasible = [row for row in rows if row["zero_remainder_residual_can_pass"]]
+    easiest = min(cheaper, key=lambda row: exact_ratios[row["opened_pages"]])
     report = dict(
         source_sha256=SOURCE_SHA256,
         prompt=case["prompt"],
         layer_sha256=case["layer_sha256"],
         dense_historical_bytes=dense,
-        check="exact rational comparison against 0.05 times stored M_lower times stored Z_lower",
+        check="exact rational A <= (M_lower / 20) * (Z_lower + R_upper) with zero remainder residual",
         byte_feasible_checkpoints=len(cheaper),
         latest_byte_feasible_checkpoint=cheaper[-1]["opened_pages"],
-        easiest_byte_feasible_checkpoint=min(
-            cheaper, key=lambda row: row["bottleneck_affine_residual_over_relaxed_budget"],
-        )["opened_pages"],
+        easiest_byte_feasible_checkpoint=easiest["opened_pages"],
+        best_below_dense_residual_budget_ratio=easiest["bottleneck_affine_residual_over_relaxed_budget"],
         first_affine_feasible_checkpoint=feasible[0]["opened_pages"],
+        first_affine_feasible_modeled_bytes_over_dense=-feasible[0]["headroom_before_dense"],
         any_byte_feasible_checkpoint_accepts_zero_remainder_residual=any(
             row["zero_remainder_residual_can_pass"] for row in cheaper
         ),

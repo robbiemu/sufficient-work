@@ -3,6 +3,8 @@ name: Lean verification
   pull_request:
     paths:
       - 'lean/**'
+      - 'artifacts/qualia-sprint-2026-12/k1b3/**'
+      - 'artifacts/qualia-sprint-2026-12/rekv/*.lean'
       - 'scripts/exact_tc_c4_coupled.py'
       - 'scripts/exact_tc_gradient_observations.py'
       - 'scripts/exact_gf_correlated_rounding.py'
@@ -11,6 +13,8 @@ name: Lean verification
     branches: [main]
     paths:
       - 'lean/**'
+      - 'artifacts/qualia-sprint-2026-12/k1b3/**'
+      - 'artifacts/qualia-sprint-2026-12/rekv/*.lean'
       - 'scripts/exact_tc_c4_coupled.py'
       - 'scripts/exact_tc_gradient_observations.py'
       - 'scripts/exact_gf_correlated_rounding.py'
@@ -63,6 +67,12 @@ jobs:
         run: |
           lake --wfail build KVReads.Research.ScoreFeatures KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyResearchScoreFeatures.lean
+      - name: Verify the Qualia sprint Lean artifacts
+        run: |
+          evidence=../artifacts/qualia-sprint-2026-12
+          lake env python3 "$evidence/k1b3/verify.py"
+          lake env lean -DwarningAsError=true -R "$evidence/rekv" "$evidence/rekv/RefineKVBridge.lean"
+          lake env lean -DwarningAsError=true -R "$evidence/rekv" "$evidence/rekv/OutwardCountFloor.lean"
       - name: Build fixed-grid, gradient selection, and GaugeFloors targets
         run: lake --wfail build FixedGridQuantization GradientSelection GaugeFloors ManuscriptAudit
       - name: Audit fixed-grid contraction axioms

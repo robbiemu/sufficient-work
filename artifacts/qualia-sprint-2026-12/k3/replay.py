@@ -257,6 +257,7 @@ def replay_case(artifacts, ladder, prompt):
             opened_pages=opened, fp64_stock_pass=original is not None,
             affine_residual_upper=a.tolist(), affine_denominator_lower=zl.tolist(),
             true_remainder_mass_lower=positive_sum_bounds(r_l)[0].tolist(),
+            true_remainder_mass_upper=positive_sum_bounds(r_u)[1].tolist(),
             directed_error_lower=err_l.tolist(), directed_error_upper=err_u.tolist(), arms=arms,
         ))
         if opened < pages:

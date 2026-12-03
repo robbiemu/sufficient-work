@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "kind": "a100_zero_cutoff_witnesses",
+  "source": {
+    "validation_receipt": "a100-zero-validation.json",
+    "validation_receipt_sha256": "88c6c50ffe93ad15f3769a923602cb755be4a2300b14e34477b096d624a24abd",
+    "timing_receipt": "a100-zero-timing.json",
+    "timing_receipt_sha256": "63c354f08280b287f0f2e59011ba61094678237dcfd326326963f062f1adbe21",
+    "batch_id": "20261202T134424Z-79",
+    "checkout": "a11ed6000781f682c49ba25e4d9e5c063c42db6f",
+    "device": "NVIDIA A100-SXM4-80GB",
+    "torch": "2.11.0+cu128",
+    "domain": "code",
+    "model": "Qwen/Qwen2.5-0.5B",
+    "model_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "offset": 0,
+    "candidate_count": 1152,
+    "query_ids": [
+      0,
+      12,
+      24,
+      36
+    ],
+    "cutoff_words_uint32": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "capture_sha256": "c62e689e2544b295a0398be85dcd95cdf9b1aeec2e76ec6819cd2c1328eb149c",
+    "manifest_sha256": "f76c72d39abbaf1dbbf892aeaa931d626e21792ef4919391a60dedca4557a447",
+    "checkpoint_sha256": {
+      "timings": "596bd68019b76be1698a6a42454132bfcd127de7cd0af7f216779161737ce4ce",
+      "flags": "bae9b2e80ddbf669c5aaa35141c35dc4a2c631548242632e04f307ddb3d9533d",
+      "scores": "fcdd8f5a93633e16eb3ee3347909c6169a424db120a08a9b36dcd3c21eadf0c1"
+    },
+    "directed_audit_script_sha256": "cbf0760a828c3deaddae69d773828955a19669ee6865a16d8744e3f5eb0fe210",
+    "directed_jsonl_sha256": "8fab355a94e31f328e6e34e9ddaa131607ccf66fb4cda7eb4d6c6fb5900f823b"
+  },
+  "a100_method": "dense_bf16",
+  "decision_rule": "accept iff score > represented_cutoff",
+  "score_encoding": "Exact decimal strings for the archived float32 A100 scores and for the directed CPU score interval endpoints.",
+  "witnesses": [
+    {
+      "candidate": 72,
+      "query": 12,
+      "represented_cutoff": "0",
+      "a100_score_float32": "-0.014258320443332195281982421875",
+      "a100_decision": "reject",
+      "cpu_directed_score_interval": [
+        "0.0016628561514443070994289710392124823268967403064595",
+        "0.0016628567734512516008186321173190811311193603154125"
+      ],
+      "cpu_directed_decision": "accept",
+      "classification": "false_rejection"
+    },
+    {
+      "candidate": 1016,
+      "query": 0,
+      "represented_cutoff": "0",
+      "a100_score_float32": "-0.000045436332584358751773834228515625",
+      "a100_decision": "reject",
+      "cpu_directed_score_interval": [
+        "0.00076602135115912648937082145030778889607394739086070",
+        "0.00076602137213480153768481716922504926372471368778038"
+      ],
+      "cpu_directed_decision": "accept",
+      "classification": "false_rejection"
+    },
+    {
+      "candidate": 1035,
+      "query": 0,
+      "represented_cutoff": "0",
+      "a100_score_float32": "1.0582956377902519307099282741546630859375E-7",
+      "a100_decision": "accept",
+      "cpu_directed_score_interval": [
+        "-7.1048384500506670173102624216906833304458145617886E-7",
+        "-7.1048371390903407459181270520148273368980845791833E-7"
+      ],
+      "cpu_directed_decision": "reject",
+      "classification": "false_acceptance"
+    }
+  ]
+}

@@ -16,7 +16,7 @@ import torch
 from torch.nn.functional import linear
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
 from audit_tc_t2_cutoff import audit as directed_audit  # noqa: E402
 from replay_tc_t2_signed_labels import full_scores, mask_labels  # noqa: E402
 
