@@ -1,0 +1,32 @@
+{
+  "study": "Head dot versus full dot on the UCI training-writer cohort",
+  "development_seed": 2999,
+  "study_seeds": [3000, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009, 3010, 3011, 3012, 3013, 3014, 3015, 3016, 3017, 3018, 3019],
+  "cohort_salt": 2026120220,
+  "widths": [192, 384],
+  "anchor_steps": 160,
+  "anchor_learning_rate": 0.2,
+  "split_sizes": [900, 300, 300, 297],
+  "schedule_salt": 20261202,
+  "candidate_rows_per_query": 256,
+  "direction_rows_per_query": 128,
+  "minibatch": 16,
+  "steps": 32,
+  "learning_rate": 0.02,
+  "gate_steps": 4,
+  "audit_steps": [1, 16, 32],
+  "metric_steps": [8, 16, 32],
+  "arms": ["head_dot", "full_dot", "uniform"],
+  "bootstrap_seed": 2026120231,
+  "bootstrap_draws": 20000,
+  "contrasts": [
+    {"first": "head_dot", "second": "full_dot", "primary": true},
+    {"first": "head_dot", "second": "uniform", "primary": false},
+    {"first": "full_dot", "second": "uniform", "primary": false}
+  ],
+  "nll_margin_nats_per_example": 0.004,
+  "nll_decision": "Require the paired 95% upper endpoints for head minus full below +0.004, and for head minus uniform and full minus uniform below zero. Do not declare preservation on an inconclusive interval.",
+  "timing_decision": "Require the paired 95% upper endpoint for cumulative head minus full selection plus update wall time below zero. Report timing and NLL gates separately.",
+  "gate_timeout_seconds": 90,
+  "study_timeout_seconds": 420
+}

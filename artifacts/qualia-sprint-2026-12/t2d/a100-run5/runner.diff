@@ -1,0 +1,111 @@
+--- run-4/t2d_runner.py
++++ run-5/t2d_runner.py
+@@ -229,11 +229,31 @@
+             raise ValueError('baseline timing samples are incomplete')
+ 
+ 
++def checked_q90_baseline():
++    path = ROOT / 'gpu-sprint/t2d/run-4/results'
++    receipt = path / 'q90.validation.json'
++    if digest(receipt) != '215678b8f98f70af755b50c1f573f80df415c090f117b9128e50eab087186b10':
++        raise ValueError('validated q90 receipt changed')
++    batch = path / 'batch.validation.json'
++    if digest(batch) != 'bf9fe0bbd3bc660d437cc509c433c2446d1810ea7cd38ba71d0fa7645138ab2a':
++        raise ValueError('validated two-case batch receipt changed')
++    subprocess.run(['sha256sum', '--status', '-c', str(ROOT / 'gpu-sprint/t2d/run-5/BASELINE-SHA256SUMS')], cwd=ROOT, check=True)
++    timing = json.loads((path / 'case-q90.offset-0.q-4.q90.timings.json').read_text())
++    if set(timing['samples_ms']) != BASELINE_METHODS or any(len(samples) != 20 for samples in timing['samples_ms'].values()):
++        raise ValueError('validated paired baseline incomplete')
++    identity = timing['identity']
++    if (identity['manifest_sha256'], identity['capture_sha'], identity['offset'], identity['queries'], identity['cutoff'], identity['run_kind']) != (PINNED_MANIFEST_SHA, PINNED_CAPTURE_SHA, 0, 4, 'q90', 'baseline'):
++        raise ValueError('validated paired baseline identity differs')
++    return identity
++
++
+ @torch.inference_mode()
+ def run(args):
+     print('T2D_STAGE run_start', file=sys.stderr, flush=True)
+     if args.after_baselines is not None or args.baseline_sha256 is not None or args.publish_grouped_diagnostics:
+-        raise ValueError('run-4 permits baseline execution only, without table publication')
++        raise ValueError('run-5 has a fixed checkpoint gate and never publishes tables')
++    if args.case != 'q90' or not args.checkpoint_only:
++        raise ValueError('run-5 requires the q90 checkpoint-only mode')
+     if args.test_fixture:
+         if args.device != 'cpu' or not args.checkpoint_only or not args.manifest.resolve().is_relative_to((ROOT / 'gpu-sprint/t2d/run-4/fixture').resolve()):
+             raise ValueError('synthetic fixture mode is restricted to CPU and run-4/fixture')
+@@ -247,32 +267,22 @@
+     if args.output.exists() or partial.exists():
+         raise FileExistsError('result or partial result already exists; preserve it before restarting')
+     frozen = json.loads(args.manifest.read_text())
+-    if not args.output.resolve().is_relative_to((ROOT / 'gpu-sprint/t2d/run-4').resolve()):
+-        raise ValueError('all outputs must remain under run-4')
++    if not args.output.resolve().is_relative_to((ROOT / 'gpu-sprint/t2d/run-5').resolve()):
++        raise ValueError('all outputs must remain under run-5')
+     if args.test_fixture:
+         fixture_dir = (ROOT / 'gpu-sprint/t2d/run-4/fixture').resolve()
+         if (not frozen.get('synthetic_fixture') or not (ROOT / frozen['trace']).resolve().is_relative_to(fixture_dir)
+-                or not args.output.resolve().is_relative_to(fixture_dir)):
++                or not args.output.resolve().is_relative_to((ROOT / 'gpu-sprint/t2d/run-5/fixture').resolve())):
+             raise ValueError('fixture manifest, trace and outputs must be isolated synthetic files')
+     elif args.manifest_sha256 != PINNED_MANIFEST_SHA or frozen['capture_sha'] != PINNED_CAPTURE_SHA or frozen.get('synthetic_fixture'):
+         raise ValueError('production manifest or capture does not match the pinned identity')
+     selected_cases = [c for c in frozen['cases'] if (c['offset'], c['queries'], c['cutoff']) == (0, 4, args.case)]
+     if len(selected_cases) != 1:
+         raise ValueError('selected offset-0 Q4 case is missing or ambiguous')
+-    candidate_gate = None
+-    prior = None
+-    if args.after_baselines is not None:
+-        print('T2D_STAGE candidate_baseline_gate_start', file=sys.stderr, flush=True)
+-        if args.baseline_sha256 is None or digest(args.after_baselines) != args.baseline_sha256:
+-            raise ValueError('completed baseline hash is missing or changed')
+-        prior = json.loads(args.after_baselines.read_text())
+-        test = subprocess.run([sys.executable, str(Path(__file__).with_name('test_guarded_union.py')), '--gate'],
+-                              check=True, capture_output=True, text=True)
+-        candidate_gate = json.loads(test.stdout)
+-        if candidate_gate.get('status') != 'passed' or candidate_gate.get('device') != 'cpu':
+-            raise ValueError('candidate CPU gate failed')
+-    elif args.baseline_sha256 is not None:
+-        raise ValueError('baseline hash requires --after-baselines')
++    candidate_gate = json.loads((Path(__file__).with_name('candidate-cpu-gate.json')).read_text())
++    if candidate_gate.get('status') != 'passed' or candidate_gate.get('device') != 'cpu':
++        raise ValueError('candidate CPU control failed')
++    prior = {} if args.test_fixture else checked_q90_baseline()
+     trace_path = ROOT / frozen['trace']
+     print('T2D_STAGE capture_hash_start', file=sys.stderr, flush=True)
+     if digest(trace_path) != frozen['capture_sha']:
+@@ -283,9 +293,14 @@
+     hardware = torch.cuda.get_device_name(dev) if dev.type == 'cuda' else 'CPU_SYNTHETIC_TEST_ONLY'
+     print('T2D_STAGE device_query_complete', file=sys.stderr, flush=True)
+     runner_sha = digest(Path(__file__))
+-    if prior is not None:
+-        validate_baselines(prior, frozen, args.manifest_sha256, runner_sha, hardware,
+-                           args.repeats, args.chunk, args.fp64_chunk)
++    if not args.test_fixture and (
++        prior['device'] != hardware or prior['torch'] != torch.__version__
++        or prior['implementation_sha256'] != implementation_hashes()
++        or prior['candidate_rows'] != frozen['candidate_rows']
++        or any(prior[key] != selected_cases[0][key] for key in ('query_ids', 'thresholds'))
++        or (prior['repeats'], prior['chunk'], prior['fp64_chunk']) != (args.repeats, args.chunk, args.fp64_chunk)
++    ):
++        raise ValueError('paired runtime, represented cutoffs or replay source differ')
+     configure(dev)
+     print('T2D_STAGE trace_load_start', file=sys.stderr, flush=True)
+     t, meta = load_trace(trace_path, dev)
+@@ -314,7 +329,7 @@
+     print('T2D_STAGE static_preparation_complete', file=sys.stderr, flush=True)
+     thin_fp16 = plans['fp16']['high']
+     pack.update({'fp64_widen': widen_ms, 'full_weight_norm': norm_ms, 'bf16_dense': pack_bf16_ms})
+-    report = {'schema': 1, 'status': 'in_progress', 'run_kind': 'fixture_baseline' if args.test_fixture else ('candidate_paired' if prior else 'baseline'),
++    report = {'schema': 1, 'status': 'in_progress', 'run_kind': 'candidate_paired',
+               'manifest_sha256': digest(args.manifest), 'capture_sha': frozen['capture_sha'],
+               'runner_sha256': runner_sha, 'implementation_sha256': implementation_hashes(),
+               'device': hardware, 'torch': torch.__version__, 'repeats': args.repeats,
+@@ -325,7 +340,7 @@
+               'timing_boundary': 'resident validation and cutoff, static signed packs excluded; candidate plan, routing, screen and fallback included'}
+     if prior is not None:
+         report.update({'candidate': 'staged fp32 union plus signed fp16 guard and grouped fp64 repair; research prototype',
+-                       'baseline_result_sha256': args.baseline_sha256,
++                       'baseline_result_sha256': None if args.test_fixture else '215678b8f98f70af755b50c1f573f80df415c090f117b9128e50eab087186b10',
+                        'candidate_source_sha256': digest(Path(guarded_union.__file__)),
+                        'candidate_test_sha256': digest(Path(__file__).with_name('test_guarded_union.py')),
+                        'cpu_gate': candidate_gate})

@@ -32,6 +32,7 @@ For an append-only grouped-query KV cache, give an index whose disjoint unopened
 - [Page-center covariance guards force almost every raw page on a decoder context ladder](../records/d127d887-ef08-44b8-872f-040bc86da78a.md) · result · computation · robbiemu (requested deeper and broader crossover tests of certified decoder reads), OpenAI Codex (designed the packed joint summaries, proved the rule-specific obstruction, implemented and audited the paired replay) · GPT-6 · NumPy
 - [A calibrated weighted-variance bound certifies 74 off-grid decoder groups without prefill reads](../records/0d1be908-3ce5-4164-9d05-2dc79468634a.md) · result · computation · robbiemu (requested deeper and broader cross-node certified decoder experiments), OpenAI Codex (derived the anchor-weighted bound, implemented its causal publication, and audited the context and token controls) · GPT-6 · NumPy
 - [Fixed RULER query-anchor slots miss the sampled greedy continuations](../records/e2ae5385-21ae-4ff9-beb3-006c191bd3e5.md) · result · computation · robbiemu (requested a wider test of unresolved key-read routes), OpenAI Codex (designed and executed the disjoint greedy-token diagnostic) · GPT-6 · MLX
+- [A zero-charge Taylor remainder still fails on every below-dense RULER checkpoint](../records/1f0b373c-23e6-4ad9-9fda-51811f4324da.md) · result · dead_end · OpenAI Codex (developed, checked, and recorded the result) · GPT-6 · Python · NumPy
 
 Question ID · `4a3f1fea-5093-48ff-9bec-50b9d2affce3`
 

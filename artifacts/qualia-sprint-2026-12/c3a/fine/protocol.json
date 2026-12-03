@@ -1,0 +1,18 @@
+{
+  "activation": "Qwen2.5-0.5B layer 12 MLP down-projection input, positions 48 through 59",
+  "calibration": "24 WikiText cal parents in the pinned capture order, excluding val and test parents",
+  "fit_bank": "128 dyadic subdivisions per octave from 2^-5 through 2^5, independently score exact seven-level gain",
+  "candidate_bank": "129 binary32 steps from center*448/512 through center*576/512, with center the first exact gain maximizer on calibration",
+  "heldout": "All 96 WikiText test parents in the pinned capture order, and first and last 48 as disjoint untimed checks",
+  "levels": 7,
+  "moment_cell_width_codes": 16,
+  "go_gate": "All three held-out cases require a unique interior exact winner. The full stream must naturally require reread, and the checked CPU run must reproduce the exact scores, intervals, refined contender scores and counted reread in both cadences.",
+  "chunk_values": [65536, 524288],
+  "charged_arms": ["exact_one_row", "hinge_one_row", "exact_eight_rows", "hinge_eight_rows", "striped_moments"],
+  "cpu_warmups": 1,
+  "cpu_rounds": 2,
+  "device_warmups": 5,
+  "device_rounds": 20,
+  "device_cap_seconds": 120,
+  "primary_decision": "At each cadence compare complete striped refinement with the lowest charged p50 of the checked exact arms. Report the paired deltas against all exact arms, p95, refinement phase and counted logical bytes. This is one public workload and one prospectively frozen bank."
+}

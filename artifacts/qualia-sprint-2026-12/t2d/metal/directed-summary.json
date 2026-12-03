@@ -1,0 +1,110 @@
+{
+  "domains": {
+    "code": {
+      "directed_cases": 14,
+      "undecided": 0,
+      "cpu_reference_disagreements": 0,
+      "methods": {
+        "fp32": {
+          "p50_ms": 57.454541500000005,
+          "p95_ms": 63.112209,
+          "directed_decisions": {}
+        },
+        "bf16_operands_f32": {
+          "p50_ms": 58.497896,
+          "p95_ms": 63.124625,
+          "directed_decisions": {
+            "false_acceptance": 4,
+            "false_rejection": 1
+          }
+        },
+        "fp32_output_bf16": {
+          "p50_ms": 66.4283125,
+          "p95_ms": 74.27675,
+          "directed_decisions": {
+            "false_acceptance": 3,
+            "false_rejection": 3
+          }
+        },
+        "bf16_native": {
+          "p50_ms": 59.2328955,
+          "p95_ms": 61.641125,
+          "directed_decisions": {
+            "false_acceptance": 6,
+            "false_rejection": 4
+          }
+        },
+        "fp16_native": {
+          "p50_ms": 57.334520499999996,
+          "p95_ms": 59.357917,
+          "directed_decisions": {
+            "false_acceptance": 1
+          }
+        }
+      }
+    },
+    "prose": {
+      "directed_cases": 32,
+      "undecided": 0,
+      "cpu_reference_disagreements": 0,
+      "methods": {
+        "fp32": {
+          "p50_ms": 57.7667085,
+          "p95_ms": 61.517334,
+          "directed_decisions": {}
+        },
+        "bf16_operands_f32": {
+          "p50_ms": 58.5997285,
+          "p95_ms": 61.519458,
+          "directed_decisions": {
+            "false_rejection": 4,
+            "false_acceptance": 4
+          }
+        },
+        "fp32_output_bf16": {
+          "p50_ms": 65.04306249999999,
+          "p95_ms": 71.370334,
+          "directed_decisions": {
+            "false_rejection": 13,
+            "false_acceptance": 7
+          }
+        },
+        "bf16_native": {
+          "p50_ms": 58.296499499999996,
+          "p95_ms": 62.700208,
+          "directed_decisions": {
+            "false_rejection": 12,
+            "false_acceptance": 9
+          }
+        },
+        "fp16_native": {
+          "p50_ms": 57.2795625,
+          "p95_ms": 61.826917,
+          "directed_decisions": {
+            "false_rejection": 6,
+            "false_acceptance": 2
+          }
+        }
+      }
+    }
+  },
+  "operator_totals": {
+    "fp32": {},
+    "bf16_operands_f32": {
+      "false_acceptance": 8,
+      "false_rejection": 5
+    },
+    "fp32_output_bf16": {
+      "false_acceptance": 10,
+      "false_rejection": 16
+    },
+    "bf16_native": {
+      "false_acceptance": 15,
+      "false_rejection": 16
+    },
+    "fp16_native": {
+      "false_acceptance": 3,
+      "false_rejection": 6
+    }
+  }
+}

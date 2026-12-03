@@ -1,0 +1,80 @@
+--- staged_refresh.py
++++ rank_only_refresh.py
+@@ -8,4 +8,5 @@
+ from pathlib import Path
+ import sys
++from time import perf_counter
+ 
+ import numpy as np
+@@ -92,4 +93,34 @@
+ def cache_tensors(cache):
+     return (*cache.activations, *cache.cotangents, cache.norm_squares)
++
++
++def capture_rank(operation, device, arm):
++    with torch.cuda.device(device):
++        print(f"RANK_GRAPH_INITIAL_SYNC arm={arm}", flush=True)
++        torch.cuda.synchronize(device)
++        start = perf_counter()
++        side = torch.cuda.Stream(device=device)
++        current = torch.cuda.current_stream(device)
++        side.wait_stream(current)
++        print(f"RANK_GRAPH_WARMUP_START arm={arm}", flush=True)
++        with torch.cuda.stream(side):
++            for _ in range(CAPTURE_WARMUP):
++                operation()
++        current.wait_stream(side)
++        torch.cuda.synchronize(device)
++        warmed = perf_counter()
++        print(f"RANK_GRAPH_WARMUP_READY arm={arm}", flush=True)
++
++        graph = torch.cuda.CUDAGraph()
++        print(f"RANK_GRAPH_CONTEXT_START arm={arm}", flush=True)
++        with torch.cuda.graph(graph, stream=side):
++            print(f"RANK_GRAPH_RECORD_ENTERED arm={arm}", flush=True)
++            output = operation()
++            print(f"RANK_GRAPH_RANK_RECORDED arm={arm}", flush=True)
++        print(f"RANK_GRAPH_RECORD_LEFT arm={arm}", flush=True)
++        torch.cuda.synchronize(device)
++        end = perf_counter()
++        print(f"RANK_GRAPH_CAPTURE_READY arm={arm}", flush=True)
++    return replay.shortlist.Capture(graph, output, 1000 * (warmed - start), 1000 * (end - warmed))
+ 
+ 
+@@ -99,17 +130,11 @@
+ 
+     def operation():
+-        install(pool, update_buffers)
+         if cache is None:
+             return fresh_rank(model, pool, validation_buffers)
+-        refresh(cache, model, update_buffers)
+         direction, _ = replay.cosine.validation_direction(model, validation_buffers)
+         return replay.cached_exact_rank(cache, direction, K)
+ 
+     print(f"T3B_REFRESH_BIND_BUFFERS_READY arm={arm}", flush=True)
+-    capture = None
+-    if execution == "graph":
+-        print(f"T3B_REFRESH_CAPTURE_START arm={arm}", flush=True)
+-        capture = replay.shortlist.capture(operation, device, CAPTURE_WARMUP)
+-        print(f"T3B_REFRESH_CAPTURE_READY arm={arm}", flush=True)
++    capture = capture_rank(operation, device, arm) if execution == "rank-graph" else None
+     invoke = operation if capture is None else capture.replay
+ 
+@@ -117,4 +142,7 @@
+         replay.copy_inputs(update_buffers, update)
+         replay.copy_inputs(validation_buffers, inputs)
++        install(pool, update_buffers)
++        if cache is not None:
++            refresh(cache, model, update_buffers)
+         order = invoke()
+         if fallback:
+@@ -256,7 +284,7 @@
+     parser.add_argument("--cpu-audit", type=Path)
+     parser.add_argument("--cpu-audit-sha256")
+-    parser.add_argument("--execution", choices=("eager", "graph"), required=True)
++    parser.add_argument("--execution", choices=("eager", "rank-graph"), required=True)
+     args = parser.parse_args()
+-    if args.execution == "graph" and args.device != "cuda":
++    if args.execution == "rank-graph" and args.device != "cuda":
+         parser.error("graph execution requires CUDA")
+     if (digest(Path(__file__).with_name("replay_refresh.py")) != SEALED_REFRESH
