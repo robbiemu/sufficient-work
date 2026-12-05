@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "kind": "layer-0 teacher-forced Qwen2 attention prefix",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "checkpoint_sha256": {
+    "config.json": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+    "model.safetensors": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+  },
+  "ladder_manifest_sha256": "a6021f784998a51840758618b6a6f9858bc1b2648a474e0af8add5f43e6c5fed",
+  "capture_sha256": "4ffe26a692a56eb95198afd272cab1a35da04359f495f9e99249f2046960c9b8",
+  "torch": "2.8.0",
+  "transformers": "4.56.2",
+  "numpy": "2.0.2",
+  "threads": 4,
+  "layers": [
+    0
+  ],
+  "prompts": [
+    {
+      "id": "pg19-test-5770-8192",
+      "workload": "pg19",
+      "rows": 8192,
+      "prefill_length": 8188,
+      "query_positions": [
+        8188,
+        8189,
+        8190,
+        8191
+      ],
+      "token_ids_sha256_le_u32": "4368e09a2c7cfa0af1a42913e5a9ea7330c4eef42729b4140328d8a43d306a30",
+      "layer_file_sha256": {
+        "layer_00.npz": "26b817c1eb36c97abc552e0509842996b77c8fbecee8a3fd62ff81936b0e6c12"
+      },
+      "operand_sha256_le_u16": {
+        "q": "734457bca5cbacc0d4e39549af535243619bad26ba4bc9b7b3eea7ed35f525f1",
+        "k": "1d2650aa63a073439a5806cb87bf54de0d8ea60c2d4fc70016986de6c81c1334",
+        "v": "5f210576379e9bb17432167bfba17b8e034c01a644fea2bf464a95b6b52a3241"
+      }
+    },
+    {
+      "id": "pg19-test-5770-32768",
+      "workload": "pg19",
+      "rows": 32768,
+      "prefill_length": 32764,
+      "query_positions": [
+        32764,
+        32765,
+        32766,
+        32767
+      ],
+      "token_ids_sha256_le_u32": "50ab2b9ac7d8e1528ec20541cd0b571e4061669ba26629f2c6200b8f21abdd38",
+      "layer_file_sha256": {
+        "layer_00.npz": "fe4d3de87ef0fb8c5c1750b2e642d729c44832dee3102a95c8930b76c5e6c646"
+      },
+      "operand_sha256_le_u16": {
+        "q": "bd25100adce8ec87e9cc68ef707a9ddf9867b52f785146bb9a2dca7f44310053",
+        "k": "65eafafd2615c518383ea7708c3a65c4d728964d8035687f1b13602e38dd8678",
+        "v": "a224413a104a54568f8a2335a10cb52b075933e475fd3ac87c715e9db0215edc"
+      }
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-12-8192",
+      "workload": "ruler",
+      "rows": 8063,
+      "prefill_length": 8059,
+      "query_positions": [
+        8059,
+        8060,
+        8061,
+        8062
+      ],
+      "token_ids_sha256_le_u32": "76ad967a6e50f34197b53d0cafa1f71b81cb9a60c7c991a7691e010b334e2444",
+      "layer_file_sha256": {
+        "layer_00.npz": "b1e824e88ef9dcebd6ed372b1fe704cd3919239622b06a2f58a78b63ac3e834b"
+      },
+      "operand_sha256_le_u16": {
+        "q": "fd02930326cd3e28f37785ea98e2836ff9c96f843ccbb49b1637c09e819422d6",
+        "k": "4f3849b686f4973e3b4a766db21fb32b29abdc0e76e6a0e9df13cfdb1c79b213",
+        "v": "1a31755371aa6dbc00e3d831614d46eda8891ff05e467bdf1363840505ae61e3"
+      }
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-12-32768",
+      "workload": "ruler",
+      "rows": 32636,
+      "prefill_length": 32632,
+      "query_positions": [
+        32632,
+        32633,
+        32634,
+        32635
+      ],
+      "token_ids_sha256_le_u32": "634efa7a2ae0ccdfee7c46063e9216e7571b96bf34593b1d831f3961051bb5f7",
+      "layer_file_sha256": {
+        "layer_00.npz": "774f0fe4ee4e9cd1e7bac465fe65631fb03b1f4725b48f19ca16d9d4851e3ea2"
+      },
+      "operand_sha256_le_u16": {
+        "q": "d608faef315437e2701c5496a1fc94f27e903545c0bfe7ed9a31a0ffec06a5cc",
+        "k": "f8cddab744c3d940cbad27741ba782481092cf3ced90a7670a6127e121c489b8",
+        "v": "845873b1a424f034c2359c892625d4dadf0d66a90d425b8b92283170cd68fe05"
+      }
+    }
+  ],
+  "token_preparation_sha256": "030f8bd647895c59f7fde1386cf43f451b35ed773d170f7711d7ffdc8e497588",
+  "capture_wrapper_sha256": "ee91b07649c30c820d938de1517112d221b7a99f6a8f7d81dd1746590681eafb",
+  "verification": {
+    "fresh_capture_processes": 2,
+    "repeat_operands_and_positions_bit_identical": true,
+    "repeat_archive_sha256_identical": true,
+    "first_panel_manifest_sha256": "e173a00b32ecb06ee1ed2ec8e3e0b67b62d651ec90a8e4edfe2918fdf5d2ffff",
+    "disjoint_prompt_ids_and_token_sha256": true
+  }
+}

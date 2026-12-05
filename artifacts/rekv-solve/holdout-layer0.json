@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "kind": "layer-0 teacher-forced Qwen2 attention prefix",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "checkpoint_sha256": {
+    "config.json": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+    "model.safetensors": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+  },
+  "ladder_manifest_sha256": "a6021f784998a51840758618b6a6f9858bc1b2648a474e0af8add5f43e6c5fed",
+  "capture_sha256": "4ffe26a692a56eb95198afd272cab1a35da04359f495f9e99249f2046960c9b8",
+  "torch": "2.8.0",
+  "transformers": "4.56.2",
+  "numpy": "2.0.2",
+  "threads": 4,
+  "layers": [
+    0
+  ],
+  "prompts": [
+    {
+      "id": "pg19-test-3340-8192",
+      "workload": "pg19",
+      "rows": 8192,
+      "prefill_length": 8188,
+      "query_positions": [
+        8188,
+        8189,
+        8190,
+        8191
+      ],
+      "token_ids_sha256_le_u32": "35923932b6c15d24241c4936c29e4b286a090d5757bba18a73cdf3080e4f2a33",
+      "layer_file_sha256": {
+        "layer_00.npz": "7c4c7f456f619a9333bd96fa484eaed15f449f34130c7216d066a43ee376b05f"
+      },
+      "operand_sha256_le_u16": {
+        "q": "a903a3fbbddb740a327d22d1655fd0719e39e8f0d1fa9609c55b1806fabbaa18",
+        "k": "e909c4ff4156eb49a33bd89690b4f71872c8f4fb98fc89352afd9e42102224f9",
+        "v": "7ec203bcb386ac879cae3ad4158aa92ec47e6dc8a55dc9bcd31737d27732f3aa"
+      }
+    },
+    {
+      "id": "pg19-test-3340-32768",
+      "workload": "pg19",
+      "rows": 32768,
+      "prefill_length": 32764,
+      "query_positions": [
+        32764,
+        32765,
+        32766,
+        32767
+      ],
+      "token_ids_sha256_le_u32": "aba3691f6d89453adead6a93578f3558cdcd2116525bc93dbc41725fa4942313",
+      "layer_file_sha256": {
+        "layer_00.npz": "4ce635fdf7ae7d5892d34f8db881ff416862a1acd0678b83d736b17e200a04fd"
+      },
+      "operand_sha256_le_u16": {
+        "q": "6df99864aa9f4ec44d160872fa9b27064064190beb7c9fe73fb76845bd935c89",
+        "k": "d353852b5f07f1da0a650310ea5f4d99da23abfd7243ad078426725ce383e5cf",
+        "v": "324fc7c16fcbe6c4025669c50213f7d57bed28c708d21ca853df47396477d93e"
+      }
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-04-8192",
+      "workload": "ruler",
+      "rows": 8055,
+      "prefill_length": 8051,
+      "query_positions": [
+        8051,
+        8052,
+        8053,
+        8054
+      ],
+      "token_ids_sha256_le_u32": "fcff5974b4e74aab5b27b899516250e82f6aa3aec430d55bb8a772afa71fef7c",
+      "layer_file_sha256": {
+        "layer_00.npz": "de7a49220c269d94b5d0e64f3ce321bdd6ff8279b48f929779b97abf06d58f63"
+      },
+      "operand_sha256_le_u16": {
+        "q": "730cd6aee2c8cd96998453964404f3e52903463565172bb712ec6ab7802327ef",
+        "k": "27df3605e4013c0086ddbe4228c7338f0d26d65cf42fd8dc63cef2b2a01d57c3",
+        "v": "21782d446ac7859c2622d423b63d05298da76d8264a3d4d27d7ea74ac476088a"
+      }
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-04-32768",
+      "workload": "ruler",
+      "rows": 32025,
+      "prefill_length": 32021,
+      "query_positions": [
+        32021,
+        32022,
+        32023,
+        32024
+      ],
+      "token_ids_sha256_le_u32": "81fa0e16571b77270aae5331385ec48d70d2ab1761e81e83953ec3b50e518b58",
+      "layer_file_sha256": {
+        "layer_00.npz": "6909d4bab7052942e97852d44bd97ee7ebfa05b5df7ced4a55423bab5970d74c"
+      },
+      "operand_sha256_le_u16": {
+        "q": "5ea20e22c7e7813ff33ad303152041daf4aa3a290dc65d8880935783378d3533",
+        "k": "92e281c5080b18dbec7ecb371eac007a9698a5e71bfe6606c7de071e3089a73c",
+        "v": "0d0369a9e0d0674b6487dd249ed75fb2629e3eed4026c658b5ee6d7e814a8493"
+      }
+    }
+  ]
+}
