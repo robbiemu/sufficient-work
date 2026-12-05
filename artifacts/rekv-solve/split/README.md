@@ -71,3 +71,8 @@ python3 -B "$evidence/validate_panel.py" --planner compact --manifest-sha256 "$s
 python3 -B "$evidence/summarize_compact.py" "$evidence/compact-final-results.jsonl.gz"
 python3 -B "$evidence/compare_cadence.py" "$evidence/cadence-calibration.jsonl.gz" "$evidence/cadence-confirm.jsonl.gz"
 ```
+
+
+## A certifiable last key read
+
+At a shared failing checkpoint, the [prospective singleton guard](late/README.md) can prove that one exact key read will suffice before issuing it. The chosen action costs at most the first operand read of the fixed continuation. On the reused calibration panel, one accepted singleton avoided a 10,880-byte read even when the original fixed order could check after every prefix of its final batch. Starting with the last planned key singleton also avoided that read. The fixed permutation matched the positive cases without the extra candidate and status transfers.
