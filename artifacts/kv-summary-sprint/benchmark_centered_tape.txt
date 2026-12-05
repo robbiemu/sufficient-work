@@ -1,0 +1,167 @@
+Resident Torch benchmark of centered value pages
+
+Each unmasked causal group has six width-128 queries on the same sequence.
+The row currently being decoded is the last row. A sealed page has 128 rows.
+The source arrays are ordinary BF16 keys, values and centers. The sealed
+summary contains two binary64 scalars per page, plus the global value-norm
+endpoints and key peak. No exponent packing is used.
+
+For each input, six warmups precede 32 measured pairs by default. The arms
+alternate first position. Both start with existing GPU-resident operands and
+a blank prospective slot, copy the resident current K/V into the uncommitted
+slot, operate on this extended sequence, and commit the logical length.
+The suffix stays raw. No new page is sealed. Synchronized wall milliseconds
+cover Python dispatch, temporary allocation, staging, actual output, commit,
+and device completion. The candidate also pays for the two blocking host
+decisions on opening count and issuance, and any dense retry. The baseline
+forces Flash SDPA with GQA. Reset, initial operand transfer, summary
+construction, optional pressure-buffer read/write, append and repeat
+comparisons, receipt export and independent audit are outside the timer.
+The pressure arm does not guarantee any particular cache state. The receipt
+retains every time, the median and the nearest-rank p95. Its paired ratios
+divide the two times in each round before computing quantiles.
+
+The script checks each appended pair and requires every timed return, bound
+and opening decision for a fixed arm and input to agree bit for bit. One
+full copy is saved. Dense Flash has no runtime certificate. Independently
+audit both saved word arrays against the exact BF16 attention problem.
+The prototype materializes FP64 keys, scores, weights and selected values.
+Page selection counts omit these movements. No measured DRAM traffic is
+reported. The timed scope is one attention step with resident operands.
+
+Numerical contract
+
+Assume ordinary IEEE binary64 round-to-nearest operations, including sqrt
+and ordinary sums of products in any reduction order, with or without FMA.
+Require faithful BF16 decoding, including subnormals. Positive normal
+weights must round to one of the two bracketing BF16 values. The output
+vector can be any finite BF16 vector because the check uses its actual
+words. The claim is conditional on these arithmetic and metadata contracts.
+It does not verify the GPU implementation of the primitives.
+
+The NPZ operands are finite. Require at most 2^20 rows, at least one sealed
+page and one raw suffix row, and query and key absolute maxima at most 512.
+For sealed rows trust outward bounds cap_lo and cap_hi on the maximum
+Euclidean value-row norm and an upper key_peak. The script checks the
+sealed key peak at setup. For page j with exact value mean m_j, stored
+center c_j and value matrix V_j, trust the supplied bounds
+
+  center_error_j >= ||m_j - c_j||_2,
+  operator_j >= ||V_j - 1 m_j^T||_(2 -> 2).
+
+These can be produced by seal_values and norm_bounds in the CPU replay.
+The script checks that the computed maximum center norm is at most 1.5
+times cap_hi, so the actual norms are at most 2 cap_hi. It lifts tiny
+positive page bounds to 2^-300 and requires bounds at most 2^70.
+Let u = 2^-53, G = 2^-25, h = G/8 and gamma(k) = k*u/(1-k*u).
+On each step, the maximum norm over the entire causal suffix is enclosed
+by multiplying the computed maximum by 1-G and 1+G. The largest of the
+respective lower and upper endpoints over sealed and suffix rows gives
+L <= S <= C for the true scale S = max_i ||v_i||_2. Issuance requires
+L >= 2^-60, C <= 2^60 and C <= 2L. An invalid group cannot commit.
+
+Uniform lower weights
+
+Fix a head. Let s_i = q dot k_i / sqrt(128), let y_i be the computed
+binary64 score, let a = max_i y_i and x_i = fl(y_i - a). The common
+stored pivot a can be arbitrary in the exact softmax. The sum of absolute
+dot terms is at most 2^25. The hexadecimal scale constant b satisfies
+(1-u)^2 <= 128 b^2 <= (1+u)^2 by integer arithmetic. Thus
+
+  |x_i - (s_i - a)| <= 2^25 gamma(260)/8 + 2^24 u < 2^-20.
+
+For x >= -64 the polynomial uses t = x/4096, |t| <= 1/64. In the
+degree-seven Horner evaluation, rounded coefficients and operations
+contribute at most gamma(16) exp(1/64) in absolute error. The omitted
+tail is at most exp(1/64) (1/64)^8/8!. Their sum divided by exp(-1/64)
+is less than 2^-46. After twelve squarings the relative factors lie
+between (1 +/- 2^-46)^4096 (1 +/- u)^4095, hence within 2^-32 of 1.
+No library exponential is used. Write f for this result and
+
+  l_i = fl((1 - 2^-19) f),   w_i = exp(s_i - a).
+
+Then 0 <= l_i <= w_i and w_i - l_i <= 2^-17 l_i. Indeed the upper
+ratio l_i/w_i is at most (1-2^-19)(1+2^-32)(1+u)/(1-2^-20) < 1,
+and the lower ratio is at least (1-2^-19)(1-2^-32)(1-u)(1-2^-20)
+> 1/(1+2^-17). If x < -64 use l_i = 0, with w_i < 2^-88.
+For M = sum_i l_i and Z = sum_i w_i, one maximizing row has x = 0
+and l = 1 - 2^-19. Therefore
+
+  0 <= Z - M <= 2^-17 M + 2^20 2^-88 <= d M,   d = 2^-16.
+
+Page error
+
+Every nonzero l exceeds 2^-94. Store t_i by rounding l_i to BF16 and
+decrementing the positive BF16 code if it overshot. Thus t_i <= l_i.
+The denominator retains the full lower mass including opened pages.
+Those pages use sum_i t_i v_i in the numerator, with error allowance
+C sum_i(l_i - t_i). Raw suffix rows contribute l_i v_i directly.
+For a closed page use z_j c_j where z_j = sum_i l_i on the page.
+Since the rows of V_j - 1 m_j^T sum to zero, the numerator discrepancy
+on the page is bounded by
+
+  z_j center_error_j + operator_j ||l_page - b_j 1||_2.
+
+Any scalar b_j works. The script uses its computed page mean weight.
+Call the sum of these opened and closed allowances R and the resulting
+exact-arithmetic proposed numerator A. Then
+
+  ||sum_i w_i v_i - A||_2 <= R + d M C.
+
+The scan sorts by the largest per-head normalized estimated reduction
+in allowance, then tries the first prefix meeting 0.045 for every head.
+The sorted scan has no role in validity. The final selected-state
+allowance is recomputed by nonnegative sums. The one dense retry uses
+fresh full-key lower weights and all raw V, giving R = 0.
+
+Rounding and issuance
+
+Put hats on the stored mass, numerator and summed allowance. The usual
+product-of-rounding-factors bound gives, in either direction, relative
+error below h on positive sums and norms here. In detail, each summand
+passes through at most 4N+1024 rounding factors on any path, including
+page reductions, squaring the rounded differences from the fixed b_j,
+the sqrt, products and global sum. The same path bound covers the raw
+tape gap and the direct sum of lower weights. A sqrt of a relative
+factor moves it towards 1. Both gamma(4N+1024) and its adjustment for
+inverting a factor 1-gamma(4N+1024) are below h. Consequently
+
+  (1-h) Mhat <= M <= (1+h) Mhat,   |M - Mhat| <= h M,
+  R <= (1+h) Rhat,   ||A - Ahat||_2 <= 2h M C.
+
+For the signed numerator apply the path bound entrywise to absolute
+products before the vector triangle inequality. Each row vector used
+has norm at most 2C and its exact weight is at most l_i, counting each
+closed-page center once per row. This also accounts for rounding z_j.
+Nonzero lower weights are multiples of 2^-146, and BF16 values of
+2^-133. Nonzero rounded numerator and residual components are therefore
+at least 2^-279 in magnitude. Squaring these is safe in binary64.
+The page mean weight has grid 2^-153 and nonzero positive page metadata
+is at least 2^-300. The stated range limits likewise keep all active
+products and sums away from overflow and underflow in this analysis.
+
+Let Y denote the actual emitted BF16 vector, yhat its computed norm,
+and rhat the computed norm of fl(Ahat - fl(Mhat Y)). Then
+
+  ||Y|| <= (1+h) yhat,
+  ||Ahat - Mhat Y|| <= (1+h) rhat + h Mhat ||Y||.
+
+The second inequality charges the rounded multiplication separately.
+The triangle inequality gives the true unnormalized output discrepancy
+
+  ||sum_i w_i v_i - Z Y||
+    <= R + (d + 2h) M C + ||Ahat - Mhat Y|| + (d+h) M ||Y||
+    <= (1+h) (Rhat + rhat) + (d+5h) Mhat (C + yhat).
+
+Also Z S >= (1-h) Mhat L. The script evaluates
+
+  (1+G) [(1+G)(Rhat+rhat) + (d+10G) Mhat (C+yhat)]
+  -------------------------------------------------
+                   (1-G) Mhat L
+
+in binary64. The extra outer 1+G covers the rounding of this positive
+expression including division, whose relative error is below gamma(16).
+This is an upper bound on the normalized Euclidean error for the stored
+return. All six bounds must be nonnegative and at most the predecessor
+of binary64 0.05. Otherwise a dense retry must pass the same check or
+the script refuses the step.
