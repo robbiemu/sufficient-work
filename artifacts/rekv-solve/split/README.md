@@ -38,3 +38,36 @@ python3 -B "$evidence/smdeep.py" "$deep" --holdout 3 --short trio --indices 43 -
 The [frozen expanded comparison](expanded-selection-freeze.json) uses 128 near-32K groups at layers 0 and 27. The bounded updater used 1,109,423,360 modeled bytes including candidate traffic. It saved 275,520 bytes over the best single fixed order of those tested and 192,320 after waiving all of that comparator's candidate and additional ranking transfers. With checkpoint traffic charged and the same waiver, the saving was 400,320 bytes. Against the best globally chosen eligible fixed order, the paired effect varied across prompts and was concentrated in layer 0. The per-query hindsight envelope of different fixed controls still spent less than the bounded updater in aggregate. [Expanded split comparison](expanded-split-summary.json.gz) · [State and comparator sensitivity](expanded-waivers.json.gz)
 
 The resident p95 ratios versus fully packed dense, including common append and output writes, were 88.73% for PG-19 and 92.07% for RULER. The checkpoint transfer sensitivity brought them to 96.85% and 100.75% respectively. These are charged-byte models. The broad initial LP and its workspace are shared within each matched comparison. The device cost of bounded planning and its remaining scratch requires timing.
+
+
+## Compact checkpoints and final confirmation
+
+The [compact reader](compact_state.py) stores mass and numerator in binary32 after each initial 32-page fold and after each exact-action checkpoint. Four six-head uncertainty totals stay binary64. The live fields occupy 3,288 bytes. A 4 KiB transfer contains them. A wide checkpoint occupies 6,384 bytes and is billed as 8 KiB. The timing path needs the global value norm upper bound before the first fold. The ledger charges a separate 128-byte prefix-cap read. The cap can be stored in the padding of the last page's existing sidecar.
+
+At each cast, enclose the lost mass and the norm of the lost numerator. Take the larger of the mass loss and the numerator loss divided by the global value cap. Add that amount upward to the numerical allowance after multiplying by $1+2^{-27}$. Expand the later signed additions as an arithmetic graph. Each cast perturbation adds a new signed term, and no such term sees more than $2^{20}$ later binary64 rounding operations. Their relative amplification fits inside the multiplier. The earlier signed weight and exponential enclosures continue to cover their corresponding errors. The checked fallback makes a further full dense read if the proxy preparation rejects, the mixed mass is invalid, or the fully refined state still fails the guard. It uses an independent dense enclosure and returns a BF16 result only if that result passes. The synthetic cancellation tests trigger both mixed-state fallbacks. A small subnormal fixture has a 50% best possible BF16 error and raises cleanly.
+
+The [final matrix](compact-final-summary.json.gz) uses a new, twice-reproduced panel of eight prompts and 128 groups. At eight actions per checkpoint, the adaptive reader changes 30 final action sets versus its matched virtual control. It costs 208,512 fewer bytes than the lowest-cost fixed control of the same cadence. Waiving that control's extra planning transfers gives 96,896 fewer bytes. The adaptive reader uses about 1.15 GB in this ledger. P95 is 94.17% of fully losslessly packed dense on PG-19 and 95.82% on RULER. All groups pass the analytic all-head cap. Eight groups have independent directed references for five policies each. Compact transfer falls back to wide format 38 times in the eight-action reader. There are zero dense fallbacks in the final panel. [Frozen choices](compact-final-freeze.json) · [Independent dense checks](compact-final-directed.jsonl.gz)
+
+## Matching the checkpoint size
+
+This sensitivity selects both adaptive and initial-only fixed policies on the earlier eight-prompt panel and compares them on the final panel. It adds four, 16, 32, 64 and 128 actions per checkpoint. Every order uses the same compact layout, guard and true stopping test. Results depend more on checkpoint size than on the small changes in later page order.
+
+| Actions per checkpoint | Adaptive bytes saved versus best tested same-cadence fixed | With fixed planning transfers waived |
+| --- | ---: | ---: |
+| 4 | 252,800 | 141,184 |
+| 8 | 208,512 | 96,896 |
+| 16 | 306,688 | 195,072 |
+| 32 | 280,768 | 169,152 |
+| 64 | 202,560 | 90,944 |
+| 128 | −75,008 | −186,624 |
+
+The 128-action fixed arm had the smallest pooled bill. A retrospective fixed envelope of orders chosen separately per query costs still less where evaluated. These are steady-state transfers including checkpoint writes and reads, operand reconstruction and append. The broad initial LP is shared within a comparison and stays resident. Timing, transaction waste and general solver occupancy require a device implementation. Charging direct prefill writes over only four sampled queries takes the 32-action ratio above dense at p95. Holding the sampled savings constant gives an estimated 11 queries at pooled p95 to amortize direct prefill writes. [Cadence comparison](cadence-summary.json.gz) · [Prefill write sensitivity](cadence-setup-summary.json)
+
+```sh
+evidence=artifacts/rekv-solve/split
+sha=4ff12b6cc06cf8d9de8cc0cb041f101559f2c02bd4216da9e6224a6a325cbed6
+python3 -B "$evidence/validate_panel.py" --planner compact --manifest-sha256 "$sha" "$final" \
+  --short trio --modes 'lpalastn1,lpvlastn1,lpsn1~75,lpvn4'
+python3 -B "$evidence/summarize_compact.py" "$evidence/compact-final-results.jsonl.gz"
+python3 -B "$evidence/compare_cadence.py" "$evidence/cadence-calibration.jsonl.gz" "$evidence/cadence-confirm.jsonl.gz"
+```

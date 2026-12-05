@@ -45,3 +45,13 @@ python3 -B "$validation/capture_expanded.py" --checkpoint "$checkpoint" --tokens
 - [Packed proxy and repair on Spark](spark/README.md)
 
 [Published mixed-state re-scoring question](https://arxiv.org/html/2611.28171v1#S7)
+
+
+The [final compact-reader panel](validation/holdout-compact-final.json) has another eight near-32K prompts and 128 groups at layers 0 and 27. It uses PG-19 books 4047, 5396, 6941 and 7412 and RULER multikey seeds 08, 09, 16 and 17. All token and represented BF16 checks passed in two separate captures. Use [the final panel recipe](validation/reproduce_compact_final.py) with the same public sources and package versions as the expanded panel.
+
+```sh
+validation=artifacts/rekv-solve/validation
+python3 -B "$validation/reproduce_compact_final.py" prepare --checkpoint "$checkpoint" --sources "$sources" --output "$out/final-tokens"
+python3 -B "$validation/reproduce_compact_final.py" capture --checkpoint "$checkpoint" --tokens "$out/final-tokens" --output "$out/final"
+python3 -B "$validation/reproduce_compact_final.py" verify --output "$out/final"
+```

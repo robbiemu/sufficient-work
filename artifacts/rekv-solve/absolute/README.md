@@ -63,3 +63,9 @@ evidence=artifacts/rekv-solve/absolute/expanded
 PYTHONPATH=scripts python3 -B "$evidence/frozen.py" --input "$expanded" --witness "$evidence/expanded.jsonl.gz"
 python3 -B "$evidence/traffic.py" --input "$expanded" "$evidence/expanded.jsonl.gz"
 ```
+
+## Separate key and value refinements
+
+Probing exact keys before packed values removes a page's mass uncertainty and replaces its association cap with one using the observed score weights. On the reused 128-group panel, this saved 0.034 percentage points of packed dense traffic against full KV with the same four-page stopping interval. The observed ordering saved one byte per group against its frozen high-score forecast. A forecast reconstructed from the public low sums saved 685 bytes per group over observations. Key rereads and weight spills erased the small benefit against full KV. [Probe comparison](probes/expanded-summary.json)
+
+Deferring separate low planes in both K and V allows exact V-only refinement in 2,029 bytes per full page with a retained weight tape. The two high streams already cost at least $B_{\mathrm{dense}}-3{,}072P$ under the same escape windows and three deferred bits per channel on average. Each 32-row stream can discard at most $128\cdot32\cdot3/8=1{,}536$ bytes before alignment, and each aligned record can shrink by at most the same amount. It averages 74.05% of dense on the 12 development groups, above the earlier midpoint reader's 63.68% mean. Directed replays of two layouts found identical aggregate bytes for observed and forecast order in all 24 comparisons. [Two-plane replay](probes/report.json)

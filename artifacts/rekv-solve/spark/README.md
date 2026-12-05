@@ -37,3 +37,20 @@ The [BF16 fused repair](fused_guard_fast.py) evaluates the initial guard and can
 The paired p95 synchronized wall ratios of the faster row guard with repair versus Flash were 0.952, 0.946, 1.028 and 0.983. Against its matched fixed arm those ratios were all above 1.0. The heavier operator guard had more error headroom and lower speed. The K8 two-repair operator version changed the order and exact byte cost on some cases. It completed its diagnostic test on only two of four captures within the budget. [K8 timing receipt](rekv-fused-guard-fast-k8-two.json) · [K8 word audit](rekv-spark-k8-recheck.json)
 
 These guard kernels use an empirical bound on BF16 Tensor Core accumulation. Their audited outputs verify the captured cases. A portable guard requires a specification-backed arithmetic bound. The [integer MMA proof note](integer-mma-proof-scope.md) gives an exact signed-integer accumulator route with explicit overflow ceilings and lists the additional scaling and exponent bounds it requires.
+
+
+## Replay of the compact split-reader actions
+
+The [split replay](split_device.py) reads the exact K and V parts selected by the CPU compact reader. It reconstructs the counter-operand proxies, compares the old and new contributions, and writes the compact 4 KiB image with the supplied uncertainty totals. Prepared action lists isolate this phase from LP selection and setup. Separate probes exercise exact K then late V and exact V then late K. Each represented BF16 return is checked against an independent dense enclosure in the replay.
+
+In PG-19 layer 27 with 32-action checkpoints, feedback restored 573,312 logical bytes in two checkpoints versus 589,568 bytes in three for its matched virtual plan. Stronger frozen forecasts also spent 573,312 bytes in two checkpoints. The adaptive exact-read phase took about 0.50 ms at median device time. The FP64 scalar replay with the initial proxy took about 5.83 ms there and native Flash about 0.11 ms. The measurement excludes live selection arithmetic and cache construction. It establishes operation and state-image behavior while leaving the optimized split kernel open. [Replay receipt](rekv-split-device-batch32.json.gz)
+
+```sh
+evidence=artifacts/rekv-solve/spark
+PYTHONPATH=scripts python3 -B "$evidence/prepare_split_plans.py" "$PWD" "$inputs" "$out/split-plans" \
+  --block 32 --mode lpalastn1 --mode lpvlastn1 --mode lpsn1~75 --mode lpslastn1~50
+PYTHONPATH=scripts python3 -B "$evidence/split_device.py" "$inputs" "$out/split-plans" "$out/split.json" \
+  --raw-dir "$out/split-raw" --repeats 24 --warmup 6
+```
+
+The [integer reader](integer/README.md) tests a different representation with documented signed-byte arithmetic and a much faster initial scan. Its strongest fixed forecast matches its feedback order on the frozen decoder panels.

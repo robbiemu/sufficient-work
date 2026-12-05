@@ -8,10 +8,12 @@ import sys
 
 def main():
     parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument("--planner", choices=("bounded", "broad"), required=True)
+    parser.add_argument("--planner", choices=("bounded", "broad", "compact"), required=True)
     parser.add_argument("--manifest-sha256", required=True)
     args, replay_args = parser.parse_known_args()
-    if args.planner == "bounded":
+    if args.planner == "compact":
+        import compact_state as replay
+    elif args.planner == "bounded":
         import small as replay
     else:
         import split as replay
