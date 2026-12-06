@@ -205,8 +205,9 @@ def promote_at(reader, position, *, tight=False):
         raise ValueError("expected an int32 CUDA position on the reader's device")
     capacity = min(reader.k.shape[0], reader.v.shape[0], 128 * reader.tiles)
     args = (position, _args(reader), reader.geometry, reader.scales, capacity, reader.pages)
-    _at[(16,)](*args, True, False, num_warps=4, enable_fp_fusion=False)
-    _at[(20,)](*args, False, tight, num_warps=4, enable_fp_fusion=False)
+    with torch.cuda.device(reader.k.device):
+        _at[(16,)](*args, True, False, num_warps=4, enable_fp_fusion=False)
+        _at[(20,)](*args, False, tight, num_warps=4, enable_fp_fusion=False)
 
 
 def promote(reader, tile, count=1, *, tight=False):
@@ -225,6 +226,7 @@ def promote(reader, tile, count=1, *, tight=False):
     if not count:
         return
     args = _args(reader)
-    _pack[(count * 16,)](*args, reader.scales, tile, 8, num_warps=4, enable_fp_fusion=False)
-    _measure[(count * 20,)](*args, reader.geometry, reader.scales, tile, reader.pages, tight,
-                           num_warps=4, enable_fp_fusion=False)
+    with torch.cuda.device(reader.k.device):
+        _pack[(count * 16,)](*args, reader.scales, tile, 8, num_warps=4, enable_fp_fusion=False)
+        _measure[(count * 20,)](*args, reader.geometry, reader.scales, tile, reader.pages, tight,
+                               num_warps=4, enable_fp_fusion=False)

@@ -11,6 +11,23 @@ import sys
 HERE = Path(__file__).resolve().parent
 
 
+def load_protocols():
+    frozen = json.loads((HERE / "protocol.json").read_bytes())
+    pins = json.loads((HERE / "replay-pins.json").read_bytes())
+    replay = {
+        **frozen,
+        "mixed_baseline": pins["mixed_baseline"],
+        "sources_sha256": frozen["sources_sha256"] | pins["sources_sha256"],
+    }
+    return frozen, replay
+
+
+def check_sources(protocol):
+    for name, digest in protocol["sources_sha256"].items():
+        if sha256((HERE / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"source differs from the replay protocol at {name}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkpoint", type=Path)
@@ -18,12 +35,10 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--job", action="append", help="run only the named job")
     args = parser.parse_args()
-    protocol = json.loads((HERE / "protocol.json").read_bytes())
+    _, protocol = load_protocols()
     if sha256((args.capture / "manifest.json").read_bytes()).hexdigest() != protocol["capture_sha256"]:
         raise ValueError("capture differs from the frozen serving protocol")
-    for name, digest in protocol["sources_sha256"].items():
-        if sha256((HERE / name).read_bytes()).hexdigest() != digest:
-            raise ValueError(f"source differs from the frozen serving protocol at {name}")
+    check_sources(protocol)
     jobs = {job["id"]: job for job in protocol["jobs"]}
     args.output.mkdir(parents=True, exist_ok=True)
     for name in args.job or list(jobs):
@@ -35,7 +50,8 @@ def main():
         for prompts in job["prompts"]:
             cmd.extend(("--prompt", *prompts))
         if "mixed" in job["arms"]:
-            cmd.extend(("--compact-layers", *map(str, protocol["compact_layers"])))
+            cmd.extend(("--compact-layers", *map(str, protocol["compact_layers"]),
+                        "--mixed-baseline", protocol["mixed_baseline"]))
         receipt = args.output / f"{name}.jsonl"
         temporary = receipt.with_suffix(".part")
         print(f"Running {name}", flush=True)

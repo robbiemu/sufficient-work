@@ -214,12 +214,24 @@ rtk proxy "$cuda_python" -B "$serving/flash_graph.py" "$checkpoint" "$seventh"
 
 The default FlashAttention-2 job uses the repeated two-request cohort.
 Pass the four prompt IDs and arm order from the four-request receipt to
-replay that comparison. The FlashAttention-2 extension is available in
-the pinned vLLM image recorded alongside the receipts.
+replay that comparison. Those runs used the FlashAttention-2 extension
+from the vLLM image below. The [local image ID](results/runtime-image.txt)
+identifies the installed image used for the replay.
+
+```sh
+docker pull eugr/spark-vllm-b12x@sha256:03a956544e9f9b4b7ba91690469fbe7848bdbef29a7d2e0f5788368467bb3595
+```
 
 The panel runner verifies the source and capture hashes before timing.
-Pass the [frozen receipt directory](results/) to [the receipt reader](summary.py)
-to check every planned arm and cohort. It also accepts one JSONL file.
+The [frozen protocol](protocol.json) records the sources used for the
+archived measurements. [Replay pins](replay-pins.json) record the corrected
+promotion entry points and runner with the same workload. The mixed arm
+uses raw split-K at its one dense layer. The [receipt reader](summary.py)
+checks every planned arm, cohort and promotion count when given the
+[frozen receipt directory](results/). It accepts either pinned source
+revision and also supports reading one JSONL file. Timing summaries
+report steps with and without promotion separately from globally aligned
+tile boundaries.
 The directed CPU audit of sampled dynamic decoder heads runs separately
 from all timing with [audit_decoder.py](audit_decoder.py). Each replay
 reports its hardware and version conditions.

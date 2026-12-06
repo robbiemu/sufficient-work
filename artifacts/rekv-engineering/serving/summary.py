@@ -2,14 +2,12 @@
 
 import argparse
 import gzip
-from hashlib import sha256
 import json
 from math import isfinite
 from pathlib import Path
 from statistics import median
 
-
-HERE = Path(__file__).resolve().parent
+from run_panel import check_sources, load_protocols
 
 
 def quantile(values, q):
@@ -33,7 +31,7 @@ def load(path):
         return json.loads(next(source))["run"], [json.loads(line) for line in source]
 
 
-def verify(run, records):
+def verify(run, records, *, require_promoted=False):
     first = run["prefix"] + 1
     lengths = list(range(first, first + run["steps"]))
     cases = {}
@@ -61,15 +59,18 @@ def verify(run, records):
             delays = [(128 * (layer * per_layer + group)) // (28 * per_layer)
                       for layer in layers for group in range(per_layer)]
         for row in rows:
+            if require_promoted and "promoted" not in row:
+                raise ValueError("missing promotion count")
             if (row["boundary"] != (row["rows"] % 128 == 0)
                     or not all(isfinite(row[key]) and row[key] > 0 for key in ("wall_us", "gpu_us"))
                     or not 0 <= row["pressure_max"] <= 0.04999999701976776
                     or not 0 <= row["fallback_heads"] <= 6 * groups
                     or not 0 <= row["repairs"] <= 8 * groups
-                    or not 0 <= row.get("promoted", 0) <= groups
                     or len(row["top1"]) != len(prompts)):
                 raise ValueError("invalid timing or certificate metadata")
             if "promoted" in row:
+                if type(row["promoted"]) is not int or not 0 <= row["promoted"] <= groups:
+                    raise ValueError("invalid promotion count")
                 promoted = sum(row["rows"] - d >= 128 and (row["rows"] - d) % 128 == 0 for d in delays)
                 if row["promoted"] != promoted:
                     raise ValueError("promotion record disagrees with the declared schedule")
@@ -102,8 +103,8 @@ def compare(rows, baseline):
     return result
 
 
-def describe(run, records):
-    cases = verify(run, records)
+def describe(run, records, *, require_promoted=False):
+    cases = verify(run, records, require_promoted=require_promoted)
     result = []
     for prompts, arms in cases.items():
         controls = [name for name in ("flash", "flash_graph", "raw_split", "packed_lossless")
@@ -111,14 +112,17 @@ def describe(run, records):
         report = {}
         for name, arm in arms.items():
             rows = arm["samples"]
-            ordinary = [row for row in rows if not row["boundary"]]
-            promotion = [row for row in rows if row.get("promoted", 0)]
+            non_boundary = [row for row in rows if not row["boundary"]]
+            with_promotion = [row for row in rows if row.get("promoted", 0) > 0]
+            without_promotion = [row for row in rows if row.get("promoted") == 0]
             report[name] = {
                 **{key: value for key, value in arm.items() if key not in ("samples", "prompts", "arm")},
                 "all": timings(rows),
-                "ordinary": timings(ordinary) if ordinary else None,
+                "non_boundary": timings(non_boundary) if non_boundary else None,
                 "boundaries": [row["wall_us"] for row in rows if row["boundary"]],
-                "promotion_steps": len(promotion),
+                "with_promotion": timings(with_promotion) if with_promotion else None,
+                "without_promotion": timings(without_promotion) if without_promotion else None,
+                "promotion_steps": len(with_promotion),
                 "promotions": sum(row.get("promoted", 0) for row in rows),
                 "peak_promotions_per_step": max(row.get("promoted", 0) for row in rows),
                 "fallback_heads": sum(row["fallback_heads"] for row in rows),
@@ -137,28 +141,30 @@ def describe(run, records):
 
 
 def panel(directory):
-    protocol = json.loads((HERE / "protocol.json").read_bytes())
-    for name, digest in protocol["sources_sha256"].items():
-        if sha256((HERE / name).read_bytes()).hexdigest() != digest:
-            raise ValueError(f"source differs from protocol at {name}")
+    frozen, replay = load_protocols()
+    check_sources(replay)
+    names = ("decode.py", "growing.py", "promotion.py", "lossless_control.py")
+    timed_sources = [
+        {name: protocol["sources_sha256"][name] for name in names}
+        for protocol in (frozen, replay)
+    ]
     reports = {}
-    for job in protocol["jobs"]:
+    for job in frozen["jobs"]:
         file = directory / (job["id"] + ".jsonl.gz")
         if not file.exists():
             file = file.with_suffix("")
         run, rows = load(file)
         header = {key: job[key] for key in ("prefix", "steps", "execution", "feedback", "arms")}
-        header.update(warmup=protocol["warmup"], manifest=protocol["capture_sha256"])
+        header.update(warmup=frozen["warmup"], manifest=frozen["capture_sha256"])
         if "mixed" in job["arms"]:
-            header["compact_layers"] = protocol["compact_layers"]
+            header.update(compact_layers=frozen["compact_layers"], mixed_baseline=replay["mixed_baseline"])
         if any(run.get(key) != value for key, value in header.items()):
             raise ValueError(f"{job['id']} differs from the frozen protocol")
-        names = ("decode.py", "growing.py", "promotion.py", "lossless_control.py")
-        if run["sources_sha256"] != {name: protocol["sources_sha256"][name] for name in names}:
-            raise ValueError(f"{job['id']} source hashes differ from the frozen protocol")
+        if run.get("sources_sha256") not in timed_sources:
+            raise ValueError(f"{job['id']} source hashes differ from the pinned revisions")
         if {tuple(entry["prompts"]) for entry in rows} != set(map(tuple, job["prompts"])):
             raise ValueError(f"{job['id']} differs from the frozen prompt batches")
-        reports[job["id"]] = describe(run, rows)
+        reports[job["id"]] = describe(run, rows, require_promoted=True)
     return reports
 
 
