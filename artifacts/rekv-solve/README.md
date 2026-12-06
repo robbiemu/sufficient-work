@@ -41,6 +41,8 @@ python3 -B "$validation/capture_expanded.py" --checkpoint "$checkpoint" --tokens
 - [Signed K/V and head-mask refresh](joint/README.md)
 - [Absolute-bit split keys, centered and midpoint guards](absolute/README.md)
 - [Independent exact K and V actions](split/README.md)
+- [Directional mixed-state guard and matched fixed-prefix replay](directional/README.md)
+- [Live short-list selection on Spark](spark/live-selection/README.md)
 - [Progressive joint bit planes](progressive/README.md)
 - [Packed proxy and repair on Spark](spark/README.md)
 

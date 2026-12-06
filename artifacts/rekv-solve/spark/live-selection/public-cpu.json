@@ -1,0 +1,268 @@
+{
+  "python_sha256": "83221aeb7d2aa4b73d789359f100e9175d4c53104698df229f4e463d157c3847",
+  "decision_only": "fixed and live use equal staging and emit actions; K/V and guard are outside timing",
+  "prefix_scope": "initial-only cheapest forecast cover minus up to two reserved terminal actions",
+  "device_auxiliary_fields": "directed CPU aux fields are staged, GPU computes compact numerator and mass and measured replacement C",
+  "output_safety": "separate directed CPU issuance replay checks each proposed next batch; one-batch failure requires further reads",
+  "rows": [
+    {
+      "capture": "pg19-L0-g1.npz",
+      "pinned_sha256": "f1206df1b18b48b566069e448739403df678a21606ccbed9f78397f7b2540e48",
+      "initial_max_pressure": 0.04803906471550829,
+      "skip": "directed initial check passed"
+    },
+    {
+      "capture": "pg19-L27-g0.npz",
+      "pinned_sha256": "851fda8bec48172824e4a5d201b0c31ac0fe93b5eea3b9a9f4bc03d676765ed8",
+      "initial_max_pressure": 0.08086741242925384,
+      "initial_order_actions": 36,
+      "prefix_actions": 34,
+      "prefix_exact_operand_bytes": 546048,
+      "prefix_max_pressure": 0.050652337389279885,
+      "fixed_initial_only_tail": [
+        [
+          796,
+          0,
+          1
+        ],
+        [
+          981,
+          0,
+          3
+        ]
+      ],
+      "staged_candidate_page_ids": [
+        796,
+        981,
+        901,
+        837,
+        942,
+        1011,
+        113,
+        763
+      ],
+      "staged_candidate_pages_with_device_replacement_C": [],
+      "coefficient_oracle": "A/B/C from the original proxy and seal; Cs and delta from snapped proxy, independent of future exact actions",
+      "directed_CPU_input_forecast": {
+        "actions": [
+          [
+            796,
+            0,
+            3
+          ],
+          [
+            981,
+            0,
+            1
+          ]
+        ],
+        "predicted_max_excess": -7.154396373178912e-05
+      },
+      "bytes_each_arm": {
+        "image_input": 4096,
+        "candidate_input": 1024,
+        "scale_input": 16,
+        "exact_k_observation_input": 0,
+        "decision_input_total": 5136,
+        "action_tape_output": 96,
+        "candidate_pages": 8
+      },
+      "fixed_directed_after_next_batch": {
+        "actions": [
+          [
+            796,
+            0,
+            1
+          ],
+          [
+            981,
+            0,
+            3
+          ]
+        ],
+        "next_operand_bytes": 27264,
+        "all_heads_directed_guard_pass": true,
+        "max_checked_pressure": 0.04992401273423643
+      },
+      "live_directed_after_next_batch": {
+        "actions": [
+          [
+            796,
+            0,
+            3
+          ],
+          [
+            981,
+            0,
+            1
+          ]
+        ],
+        "next_operand_bytes": 27264,
+        "all_heads_directed_guard_pass": true,
+        "max_checked_pressure": 0.04992465411250425
+      }
+    },
+    {
+      "capture": "ruler-L0-g1.npz",
+      "pinned_sha256": "614971d41c0748dda762e92d517a34255acf49fd65ba288c20640b773e0484c7",
+      "initial_max_pressure": 0.553394097799521,
+      "initial_order_actions": 4,
+      "prefix_actions": 2,
+      "prefix_exact_operand_bytes": 27264,
+      "prefix_max_pressure": 0.0637283318488509,
+      "fixed_initial_only_tail": [
+        [
+          748,
+          0,
+          1
+        ],
+        [
+          775,
+          0,
+          1
+        ]
+      ],
+      "staged_candidate_page_ids": [
+        748,
+        775,
+        761,
+        998,
+        750,
+        770,
+        760,
+        909
+      ],
+      "staged_candidate_pages_with_device_replacement_C": [],
+      "coefficient_oracle": "A/B/C from the original proxy and seal; Cs and delta from snapped proxy, independent of future exact actions",
+      "directed_CPU_input_forecast": {
+        "actions": [
+          [
+            748,
+            0,
+            1
+          ],
+          [
+            775,
+            0,
+            1
+          ]
+        ],
+        "predicted_max_excess": -0.001544020062935296
+      },
+      "bytes_each_arm": {
+        "image_input": 4096,
+        "candidate_input": 1024,
+        "scale_input": 16,
+        "exact_k_observation_input": 0,
+        "decision_input_total": 5136,
+        "action_tape_output": 96,
+        "candidate_pages": 8
+      },
+      "fixed_directed_after_next_batch": {
+        "actions": [
+          [
+            748,
+            0,
+            1
+          ],
+          [
+            775,
+            0,
+            1
+          ]
+        ],
+        "next_operand_bytes": 21760,
+        "all_heads_directed_guard_pass": true,
+        "max_checked_pressure": 0.04845395267755655
+      },
+      "live_directed_after_next_batch": {
+        "actions": [
+          [
+            748,
+            0,
+            1
+          ],
+          [
+            775,
+            0,
+            1
+          ]
+        ],
+        "next_operand_bytes": 21760,
+        "all_heads_directed_guard_pass": true,
+        "max_checked_pressure": 0.04845395267755655
+      }
+    },
+    {
+      "capture": "ruler-L27-g0.npz",
+      "pinned_sha256": "ed45a3f02d57f5024cf7b267bf461e47209576c9bd156c453f2f3be3061c599b",
+      "initial_max_pressure": 0.07050921326966231,
+      "initial_order_actions": 2,
+      "prefix_actions": 1,
+      "prefix_exact_operand_bytes": 16384,
+      "prefix_max_pressure": 0.05373216894632651,
+      "fixed_initial_only_tail": [
+        [
+          417,
+          0,
+          1
+        ]
+      ],
+      "staged_candidate_page_ids": [
+        417,
+        1,
+        0,
+        849,
+        999,
+        6,
+        50,
+        253
+      ],
+      "staged_candidate_pages_with_device_replacement_C": [],
+      "coefficient_oracle": "A/B/C from the original proxy and seal; Cs and delta from snapped proxy, independent of future exact actions",
+      "directed_CPU_input_forecast": {
+        "actions": [
+          [
+            417,
+            0,
+            1
+          ]
+        ],
+        "predicted_max_excess": -0.003110889950663477
+      },
+      "bytes_each_arm": {
+        "image_input": 4096,
+        "candidate_input": 1024,
+        "scale_input": 16,
+        "exact_k_observation_input": 0,
+        "decision_input_total": 5136,
+        "action_tape_output": 96,
+        "candidate_pages": 8
+      },
+      "fixed_directed_after_next_batch": {
+        "actions": [
+          [
+            417,
+            0,
+            1
+          ]
+        ],
+        "next_operand_bytes": 10880,
+        "all_heads_directed_guard_pass": true,
+        "max_checked_pressure": 0.04688164437746386
+      },
+      "live_directed_after_next_batch": {
+        "actions": [
+          [
+            417,
+            0,
+            1
+          ]
+        ],
+        "next_operand_bytes": 10880,
+        "all_heads_directed_guard_pass": true,
+        "max_checked_pressure": 0.04688164437746386
+      }
+    }
+  ]
+}
