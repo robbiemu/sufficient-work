@@ -253,6 +253,19 @@ def validate_links(links, nodes)
   end
 end
 
+def attach_reading(nodes, reading)
+  ensure_value(reading.is_a?(Hash), "Catalog reading must map question IDs to lists of links")
+  reading.each do |id, entries|
+    ensure_value(nodes.key?(id), "#{id}: identify a question for the reading links")
+    ensure_value(entries.is_a?(Array) && !entries.empty?, "#{id}: supply at least one reading link")
+    entries.each do |entry|
+      text_field(entry, "citation", id)
+      validate_evidence(text_field(entry, "source", id), id)
+    end
+    nodes.fetch(id)["reading"] = entries
+  end
+end
+
 def feature_questions(nodes, entries)
   ensure_value(entries.is_a?(Array), "Catalog featured questions must be a list")
   ordered = { "R" => nodes.fetch("R") }
@@ -348,6 +361,10 @@ def question_page(node, nodes, children, links, contributions, records, replacem
     sections += ["## Research framing", context["framing"],
                  "**#{markdown_label(context['label'])}.** #{context['summary']} #{citations.join(' · ')}"]
   end
+  if (reading = node["reading"])
+    citations = reading.map { |entry| evidence_link(entry["source"], entry["citation"]) }
+    sections += ["## Reading", citations.join(" · ")]
+  end
   sections << "## What would settle it" << node["criterion"]
   sections << "#{evidence_link(node['source'])} · [Research map](README.md)"
   sections << "#{credit(node['by'])}." if id == "R"
@@ -410,6 +427,7 @@ begin
   adopt_decisions(decisions, nodes, records, replacements)
   nodes = feature_questions(nodes, catalog.fetch("featured", []))
   assign_short_labels(nodes, catalog.fetch("short_labels", {}))
+  attach_reading(nodes, catalog.fetch("reading", {}))
 
   children = nodes.values.group_by { |node| node["parent"] }
   contributions = records.values.group_by { |record| question_ids[record["id"]] || record["question"] }

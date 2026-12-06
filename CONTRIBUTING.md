@@ -49,6 +49,8 @@ The [catalog](catalog/investigation.json) seeds R. Question records extend the t
 
 A featured main question can include `branch_context` with its original `framing`, a literature `label` and `summary`, and primary `sources` with a `citation` and `source` for each. Describe how the cited question connects to the branch's framing. Give a subquestion its own title and settlement criterion. Its page links back to the main branch for the original framing and sources.
 
+The optional `reading` mapping adds papers and guides to question pages. Map a question ID to a list of links with a `citation` label and a `source` path or public HTTPS URL.
+
 A maintainer adopts an editorial decision by recording its ID under the question in `decisions` in the catalog. Before resolving a question, the maintainer checks that the result meets the stated criterion and that someone outside the result's author group has reviewed the same result against that criterion. If cited records or the question criterion are corrected, the map flags the resolution for fresh review.
 
 Share material you have permission to publish. Original writing uses CC BY 4.0 and original code uses MIT. Identify third-party material and its terms. [Licensing and attribution](LICENSE.md)

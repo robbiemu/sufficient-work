@@ -1,6 +1,6 @@
 # Which page would you read next?
 
-*An illustrated guide to [When Re-scoring Saves Reads in RefineKV](refinekv-mixed-state-rescoring.pdf) · [TeX source](refinekv-mixed-state-rescoring.tex) · [Executable example][quartet]*
+*An illustrated guide to [When Feedback Saves Reads in RefineKV](refinekv-mixed-state-rescoring.pdf) · [TeX source](refinekv-mixed-state-rescoring.tex) · [Executable example][quartet]*
 
 Take 32 numbers. Their smallest is −8, their largest is +8 and their average is zero. How many times does +8 appear?
 
