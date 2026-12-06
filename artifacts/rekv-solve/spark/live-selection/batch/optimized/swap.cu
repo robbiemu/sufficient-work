@@ -263,7 +263,8 @@ void finishCPU(const State &s, Actions &out) {
         } while (mask != all && *std::max_element(left, left + HEADS) > 0.f);
         deficitsCPU(s, seq, n, left);
         swapCPU(s, mask, seq, n, left);
-        while (n > 1) {
+        // The frozen proposal tests one smaller cover after the improving swaps.
+        if (n > 1) {
             int drop = 0;
             float best = -1.e30f;
             for (int i = 0; i < n; ++i) {
@@ -279,11 +280,10 @@ void finishCPU(const State &s, Actions &out) {
             float smallLeft[HEADS];
             deficitsCPU(s, smaller, n - 1, smallLeft);
             swapCPU(s, smallMask, smaller, n - 1, smallLeft);
-            if (*std::max_element(smallLeft, smallLeft + HEADS) > 0.f) break;
-            mask = smallMask;
-            --n;
-            std::copy(smaller, smaller + n, seq);
-            std::copy(smallLeft, smallLeft + HEADS, left);
+            if (*std::max_element(smallLeft, smallLeft + HEADS) <= 0.f) {
+                mask = smallMask;
+                --n;
+            }
         }
 
         float score[SLOTS]{};
@@ -538,18 +538,18 @@ __device__ void proposeGPU(const State &s, Actions &out, int lane) {
 
         left = deficitsGPU(s, slot, n, lane);
         swapGPU(s, mask, slot, n, left, lane);
-        while (n > 1) {
+        // The frozen proposal tests one smaller cover after the improving swaps.
+        if (n > 1) {
             int drop = dropGPU(s, slot, n, left, lane);
             int old = __shfl_sync(FULL, slot, drop);
             int smaller = __shfl_sync(FULL, slot, (lane + (lane >= drop)) & 31);
             unsigned smallMask = mask ^ (1u << old);
             float smallLeft = deficitsGPU(s, smaller, n - 1, lane);
             swapGPU(s, smallMask, smaller, n - 1, smallLeft, lane);
-            if (__shfl_sync(FULL, headMax(smallLeft), 0) > 0.f) break;
-            --n;
-            slot = smaller;
-            mask = smallMask;
-            left = smallLeft;
+            if (__shfl_sync(FULL, headMax(smallLeft), 0) <= 0.f) {
+                mask = smallMask;
+                --n;
+            }
         }
 
         float rank = -1.f;
