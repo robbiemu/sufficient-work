@@ -7,7 +7,6 @@
 \usepackage[font=small,labelfont=bf,labelsep=period,hypcap=false]{caption}
 \usepackage{xcolor,tikz,xurl,xspace}
 \definecolor{link}{RGB}{24,75,107}
-\definecolor{compact}{RGB}{0,102,95}
 \definecolor{backing}{RGB}{36,82,126}
 \definecolor{joint}{RGB}{155,63,17}
 \definecolor{rulegray}{RGB}{179,193,204}
@@ -60,40 +59,7 @@ keys \(k_i\) and values \(v_i\). The device's BF16 return \(y\) must satisfy
 \begin{equation}\label{eq:target}
   \|y-y_*\|_2 \le 0.05\,\VM,\qquad \VM=\max_i\|v_i\|_2 .
 \end{equation}
-The scale is the largest visible value-vector norm. Figure~\ref{fig:reader}
-shows how a group can meet this target while most of its rows are
-read only in compact form.
-
-\begin{center}
-\begin{tikzpicture}[x=1pt,y=1pt,font=\small,inner sep=0pt]
-  \node at (184,93) {\textbf{Sealed prefix}};
-  \node at (325,93) {\textbf{Live suffix}};
-  \node at (416,93) {\textbf{Heads passing}};
-  \node[anchor=west] at (3,72) {\textbf{First check}};
-  \node[anchor=west] at (3,12) {\textbf{Second check}};
-  \fill[compact] (89,61) rectangle (279,83);
-  \node[white] at (184,72) {255 compact tiles};
-  \fill[compact] (89,1) rectangle (199,23);
-  \node[white] at (144,12) {247 compact tiles};
-  \fill[backing] (201,1) rectangle (279,23);
-  \node[white] at (240,12) {8 BF16 tiles};
-  \foreach \y in {12,72}{
-    \fill[backing] (282,\y-11) rectangle (368,\y+11);
-    \node[white] at (325,\y) {101 BF16 rows};
-  }
-  \node at (416,72) {3 of 6};
-  \node at (416,12) {\textbf{6 of 6}};
-  \draw[backing,thick,->] (240,58) -- (240,26);
-  \node[anchor=east,backing] at (230,42) {One wave reads 8 tiles from BF16 backing};
-\end{tikzpicture}
-\captionof{figure}{Contribution sources for 32,741 visible rows
-(PG-19 book 29973, layer 27, group 1, offset 36). Each tile has 128
-rows. Widths are schematic. All originals stay resident. The first
-check fixes the repair list.
-All six heads reuse the other contributions and check the updated
-result. Any head still failing would use checked dense attention.}
-\label{fig:reader}
-\end{center}
+The scale is the largest visible value-vector norm.
 
 RefineKV asks how to keep mixed-state re-scoring cheap and how to
 tighten key deviation estimates \cite[Sec.~7]{refinekv}. Our earlier
@@ -102,7 +68,117 @@ where refreshing the order saves bytes under a logical-read model
 \cite{feedback}. Here affine codes for individual rows replace page
 means, and reconstruction errors replace coordinate boxes in the
 check. We measure what a new ranking saves and what each schedule
-costs to execute.
+costs to execute. Figure~\ref{fig:matched} pairs each layer timing
+with the timings of its two groups measured separately. The control
+uses split-K attention and recovers every original BF16 word from
+lossless packing.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small,inner sep=0pt]
+  \node[anchor=west] at (3,266) {\textbf{Fixed compact / packed exact}};
+  \draw[backing,thick] (191,261) -- (191,271);
+  \fill[backing] (191,261) circle (1.65) (191,271) circle (1.65);
+  \node[anchor=west] at (199,266) {Isolated groups};
+  \newcommand{\layerpoint}[2]{
+    \fill[joint] (#1,#2) ++(0,2.6) -- ++(2.6,-2.6)
+      -- ++(-2.6,-2.6) -- ++(-2.6,2.6) -- cycle;
+  }
+  \layerpoint{308}{266}
+  \node[anchor=west] at (316,266) {Both groups together};
+  \node[anchor=west] at (44,243) {\textbf{Immediate reuse}};
+  \node[anchor=west] at (44,121) {\textbf{After scrub}};
+  \foreach \i in {0,...,31}{
+    \ifodd\i\else
+      \fill[rulegray!17] (44+12.5*\i,137) rectangle +(12.5,90);
+      \fill[rulegray!17] (44+12.5*\i,0) rectangle +(12.5,108);
+    \fi
+  }
+  \foreach \i in {0,...,8}{
+    \draw[rulegray] (44+50*\i,137) -- +(0,90);
+    \draw[rulegray] (44+50*\i,0) -- +(0,108);
+  }
+  \foreach \y/\value in {137/0.5,159.5/0.75,204.5/1.25,227/1.5,
+                          0/0.8,36/0.9,108/1.1}{
+    \draw[rulegray!70] (44,\y) -- (444,\y);
+    \node[anchor=east] at (38,\y) {\value};
+  }
+  \foreach \y in {72,182}{
+    \draw[black!75,dashed,line width=.6pt] (44,\y) -- (444,\y);
+    \node[anchor=east] at (38,\y) {\textbf{1.0}};
+  }
+  \foreach \i/\id in {0/28988,1/29973,2/30312,3/30752,4/36,5/37,6/38,7/39}{
+    \node at (69+50*\i,-12) {\id};
+  }
+  \draw[rulegray] (44,-22) -- (241,-22) (247,-22) -- (444,-22);
+  \node at (144,-34) {\textbf{PG-19 book}};
+  \node at (344,-34) {\textbf{RULER seed}};
+  % Vertical scale differs by panel. One column per matched layer case.
+  \newcommand{\plotratios}[5]{
+    \pgfmathsetmacro{\ya}{#1+#2*(#3-1)}
+    \pgfmathsetmacro{\yb}{#1+#2*(#4-1)}
+    \pgfmathsetmacro{\yc}{#1+#2*(#5-1)}
+    \draw[backing,thick] (\caseleft,\ya) -- (\caseleft,\yb);
+    \fill[backing] (\caseleft,\ya) circle (1.65) (\caseleft,\yb) circle (1.65);
+    \layerpoint{\caseleft+5}{\yc}
+  }
+  \newcommand{\matchedcase}[7]{
+    \pgfmathsetmacro{\caseleft}{47.6+12.5*#1}
+    \plotratios{182}{90}{#2}{#3}{#4}
+    \plotratios{72}{360}{#5}{#6}{#7}
+  }
+  % Regenerate from the repository root with
+  % python3 -B artifacts/rekv-engineering/panel/figure_ratios.py --write
+% BEGIN MATCHED RATIOS
+  % pg19-test-28988-32768
+  \matchedcase{0}{1.368751}{1.062972}{0.630154}{1.048257}{0.849127}{0.949106}
+  \matchedcase{1}{1.073601}{1.069699}{0.597218}{0.880564}{0.874289}{0.897827}
+  \matchedcase{2}{1.073285}{1.071462}{0.695024}{0.876966}{0.883462}{0.930605}
+  \matchedcase{3}{1.066049}{1.081170}{0.683891}{0.900536}{0.900504}{0.923284}
+  % pg19-test-29973-32768
+  \matchedcase{4}{1.066849}{1.071764}{0.605300}{0.875163}{0.841125}{0.899562}
+  \matchedcase{5}{1.073996}{1.062763}{0.605649}{0.879352}{0.862264}{0.899337}
+  \matchedcase{6}{1.062923}{1.075008}{0.674793}{0.886943}{0.884858}{0.925053}
+  \matchedcase{7}{1.329345}{1.339954}{0.804948}{1.062196}{1.076131}{1.010000}
+  % pg19-test-30312-32768
+  \matchedcase{8}{1.071889}{1.072441}{0.587980}{0.874224}{0.855073}{0.902410}
+  \matchedcase{9}{1.081635}{1.071729}{0.591269}{0.884051}{0.852287}{0.898436}
+  \matchedcase{10}{1.080156}{1.076125}{0.665955}{0.889368}{0.880299}{0.929615}
+  \matchedcase{11}{1.073672}{1.075446}{0.653650}{0.886167}{0.886950}{0.922636}
+  % pg19-test-30752-32768
+  \matchedcase{12}{1.074454}{1.074096}{0.596704}{0.875367}{0.825428}{0.896427}
+  \matchedcase{13}{1.070695}{1.066251}{0.601466}{0.879318}{0.875326}{0.899787}
+  \matchedcase{14}{1.055406}{1.071049}{0.661288}{0.887428}{0.897647}{0.933151}
+  \matchedcase{15}{1.065106}{1.075516}{0.662306}{0.903868}{0.902869}{0.927907}
+  % ruler-niah_multikey_1-seed-36-32768
+  \matchedcase{16}{1.401756}{1.109945}{0.663112}{1.049208}{0.867426}{0.963780}
+  \matchedcase{17}{1.115794}{1.107592}{0.605410}{0.877526}{0.867739}{0.911151}
+  \matchedcase{18}{1.105473}{1.096495}{0.662909}{0.891324}{0.902843}{0.920235}
+  \matchedcase{19}{1.117825}{1.118334}{0.674362}{0.905001}{0.911753}{0.932877}
+  % ruler-niah_multikey_1-seed-37-32768
+  \matchedcase{20}{1.401551}{1.091201}{0.670290}{1.023592}{0.855795}{0.962547}
+  \matchedcase{21}{1.425559}{1.119294}{0.671370}{1.039846}{0.874260}{0.959895}
+  \matchedcase{22}{1.099465}{1.102850}{0.678441}{0.890511}{0.897727}{0.924415}
+  \matchedcase{23}{1.117284}{1.121237}{0.679425}{0.886001}{0.908727}{0.915723}
+  % ruler-niah_multikey_1-seed-38-32768
+  \matchedcase{24}{1.408660}{1.097361}{0.667023}{1.025514}{0.875445}{0.970664}
+  \matchedcase{25}{1.396524}{1.112240}{0.662840}{1.054396}{0.875224}{0.967574}
+  \matchedcase{26}{1.106904}{1.113688}{0.646497}{0.888399}{0.899878}{0.941240}
+  \matchedcase{27}{1.087927}{1.119197}{0.654013}{0.871434}{0.892265}{0.936525}
+  % ruler-niah_multikey_1-seed-39-32768
+  \matchedcase{28}{1.394391}{1.094833}{0.656092}{1.062816}{0.870914}{0.975843}
+  \matchedcase{29}{1.401543}{1.089908}{0.648959}{1.060678}{0.882275}{0.981349}
+  \matchedcase{30}{1.099745}{1.111380}{0.632162}{0.881019}{0.887792}{0.926454}
+  \matchedcase{31}{1.103385}{1.109088}{0.651680}{0.898270}{0.902891}{0.941996}
+% END MATCHED RATIOS
+\end{tikzpicture}
+\caption{Each column matches two isolated groups (connected dots) to
+their joint layer (diamond). Dots can overlap. Each mark is the median
+of 48 paired wall-time ratios on GB10. Below 1 favors compact.
+Both panels show offsets 0 and 36 at layer 0, then at layer 27
+for each prompt. The scrub panel uses a finer vertical scale.}
+\label{fig:matched}
+\end{figure}
 
 \section{One compact scan and one repair wave}\label{sec:reader}
 
@@ -117,6 +193,7 @@ The integer-weight implementation can apply a common positive scale
 to the weighted sum \(N\) and mass \(Z\). Admitted all-zero values
 give an exact zero return.
 
+\begin{samepage}
 Each sealed 128-row tile stores a signed ten-bit key code and six-bit
 value code for every coordinate pair. BF16 offsets and slopes define
 the affine proxies. Headers and geometry bring the compact tile to
@@ -124,6 +201,8 @@ the affine proxies. Headers and geometry bring the compact tile to
 The reader keeps the BF16 backing for exact restores and dense completion.
 The live suffix is read as BF16. Appending the staged current row updates
 the raw page bounds and the value-norm bounds used by the check.
+\par
+\end{samepage}
 
 Quantized caches such as KIVI also distinguish key and value
 representations \cite{kivi}. Calver's tiered reader uses per-head
@@ -153,19 +232,19 @@ passing pressure. A head outside the supported arithmetic domain has
 infinite pressure.
 \end{enumerate}
 
-In Figure~\ref{fig:reader} the wave reads 512~KiB of distinct BF16
-keys and values in addition to the compact scan. For head 1 the
-pressure drops from about \(6.07\%\) to \(2.19\%\). An independent
-check bounds the error of its final return by \(0.086\%\) of \(\VM\).
-A failed check leaves the actual error undetermined. We use the
-zero-based head, group, layer and tile indices of the archived runs.
+In one held-out PG-19 case (book 29973, layer 27, group 1, offset
+36), three of six heads fail the initial check. The parallel wave
+reads 512~KiB of distinct BF16 keys and values, and all six pass the
+next check. Head 1's pressure goes from about \(6.07\%\) to
+\(2.19\%\). An independent check bounds the error of its final
+return by \(0.086\%\) of \(\VM\). The head, group, layer and
+tile indices in the receipts are zero-based.
 
 Repair replaces a tile's contribution for this query. The compact
 copy stays available for the next query. Fixed and refreshed
 selection orders can both use the same numerical check on each
 current mixture of compact and restored contributions.
 
-\newpage
 \section{What makes the check useful}\label{sec:guard}
 
 \begingroup
@@ -305,7 +384,6 @@ Each workload contributes 16 of those ratios in the main table. The 48
 repetitions measure timing variation on fixed operands, and the
 case-level statistics describe the tested panels.
 
-\clearpage
 \section{Results}\label{sec:results}
 
 \begin{table}[htbp]
@@ -362,7 +440,7 @@ single parallel wave.
 \paragraph{Feedback and dispatch.}
 The sequential frozen and refreshed orders share the tighter check,
 cap and conditional dispatch. Refreshing changes just one of 64 paths,
-the PG-19 case in Figure~\ref{fig:reader}. After restoring tile 174,
+the PG-19 example in Section~\ref{sec:reader}. After restoring tile 174,
 refresh selects tile 150, sixth in the initial order. This cuts
 the restores from four to two and the panel total from 25 to 23. Counting
 the initial check, the two schedules require five and three checks.
@@ -375,7 +453,6 @@ sequential arms on all 64 groups under both conditions. Its static
 graph also changes dispatch, so the timing compares complete schedules.
 Table~\ref{tab:main} uses this parallel arm.
 
-\newpage
 \paragraph{One group or both together.}
 With reuse, isolated-group medians are \(54.8\)~\us for fixed compact,
 \(50.1\)~\us for packed exact and \(28.5\)~\us for raw split-K.
@@ -383,115 +460,8 @@ Figure~\ref{fig:matched} shows the reversal on the same operands.
 In all 32 layer cases, compact loses to packed exact on each group
 alone and wins on the joint layer. The same holds against raw split-K.
 After a scrub, compact beats packed exact on 54 of 64 groups and
-31 of 32 layers. The only joint loss is the layer in
-Figure~\ref{fig:reader}.
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[x=1pt,y=1pt,font=\small,inner sep=0pt]
-  \node[anchor=west] at (3,266) {\textbf{Fixed compact / packed exact}};
-  \draw[backing,thick] (191,261) -- (191,271);
-  \fill[backing] (191,261) circle (1.65) (191,271) circle (1.65);
-  \node[anchor=west] at (199,266) {Isolated groups};
-  \newcommand{\layerpoint}[2]{
-    \fill[joint] (#1,#2) ++(0,2.6) -- ++(2.6,-2.6)
-      -- ++(-2.6,-2.6) -- ++(-2.6,2.6) -- cycle;
-  }
-  \layerpoint{308}{266}
-  \node[anchor=west] at (316,266) {Both groups together};
-  \node[anchor=west] at (44,243) {\textbf{Immediate reuse}};
-  \node[anchor=west] at (44,121) {\textbf{After scrub}};
-  \foreach \i in {0,...,31}{
-    \ifodd\i\else
-      \fill[rulegray!17] (44+12.5*\i,137) rectangle +(12.5,90);
-      \fill[rulegray!17] (44+12.5*\i,0) rectangle +(12.5,108);
-    \fi
-  }
-  \foreach \i in {0,...,8}{
-    \draw[rulegray] (44+50*\i,137) -- +(0,90);
-    \draw[rulegray] (44+50*\i,0) -- +(0,108);
-  }
-  \foreach \y/\value in {137/0.5,159.5/0.75,204.5/1.25,227/1.5,
-                          0/0.8,36/0.9,108/1.1}{
-    \draw[rulegray!70] (44,\y) -- (444,\y);
-    \node[anchor=east] at (38,\y) {\value};
-  }
-  \foreach \y in {72,182}{
-    \draw[black!75,dashed,line width=.6pt] (44,\y) -- (444,\y);
-    \node[anchor=east] at (38,\y) {\textbf{1.0}};
-  }
-  \foreach \i/\id in {0/28988,1/29973,2/30312,3/30752,4/36,5/37,6/38,7/39}{
-    \node at (69+50*\i,-12) {\id};
-  }
-  \draw[rulegray] (44,-22) -- (241,-22) (247,-22) -- (444,-22);
-  \node at (144,-34) {\textbf{PG-19 book}};
-  \node at (344,-34) {\textbf{RULER seed}};
-  % Vertical scale differs by panel. One column per matched layer case.
-  \newcommand{\plotratios}[5]{
-    \pgfmathsetmacro{\ya}{#1+#2*(#3-1)}
-    \pgfmathsetmacro{\yb}{#1+#2*(#4-1)}
-    \pgfmathsetmacro{\yc}{#1+#2*(#5-1)}
-    \draw[backing,thick] (\caseleft,\ya) -- (\caseleft,\yb);
-    \fill[backing] (\caseleft,\ya) circle (1.65) (\caseleft,\yb) circle (1.65);
-    \layerpoint{\caseleft+5}{\yc}
-  }
-  \newcommand{\matchedcase}[7]{
-    \pgfmathsetmacro{\caseleft}{47.6+12.5*#1}
-    \plotratios{182}{90}{#2}{#3}{#4}
-    \plotratios{72}{360}{#5}{#6}{#7}
-  }
-  % Regenerate from the repository root with
-  % python3 -B artifacts/rekv-engineering/panel/figure_ratios.py --write
-% BEGIN MATCHED RATIOS
-  % pg19-test-28988-32768
-  \matchedcase{0}{1.368751}{1.062972}{0.630154}{1.048257}{0.849127}{0.949106}
-  \matchedcase{1}{1.073601}{1.069699}{0.597218}{0.880564}{0.874289}{0.897827}
-  \matchedcase{2}{1.073285}{1.071462}{0.695024}{0.876966}{0.883462}{0.930605}
-  \matchedcase{3}{1.066049}{1.081170}{0.683891}{0.900536}{0.900504}{0.923284}
-  % pg19-test-29973-32768
-  \matchedcase{4}{1.066849}{1.071764}{0.605300}{0.875163}{0.841125}{0.899562}
-  \matchedcase{5}{1.073996}{1.062763}{0.605649}{0.879352}{0.862264}{0.899337}
-  \matchedcase{6}{1.062923}{1.075008}{0.674793}{0.886943}{0.884858}{0.925053}
-  \matchedcase{7}{1.329345}{1.339954}{0.804948}{1.062196}{1.076131}{1.010000}
-  % pg19-test-30312-32768
-  \matchedcase{8}{1.071889}{1.072441}{0.587980}{0.874224}{0.855073}{0.902410}
-  \matchedcase{9}{1.081635}{1.071729}{0.591269}{0.884051}{0.852287}{0.898436}
-  \matchedcase{10}{1.080156}{1.076125}{0.665955}{0.889368}{0.880299}{0.929615}
-  \matchedcase{11}{1.073672}{1.075446}{0.653650}{0.886167}{0.886950}{0.922636}
-  % pg19-test-30752-32768
-  \matchedcase{12}{1.074454}{1.074096}{0.596704}{0.875367}{0.825428}{0.896427}
-  \matchedcase{13}{1.070695}{1.066251}{0.601466}{0.879318}{0.875326}{0.899787}
-  \matchedcase{14}{1.055406}{1.071049}{0.661288}{0.887428}{0.897647}{0.933151}
-  \matchedcase{15}{1.065106}{1.075516}{0.662306}{0.903868}{0.902869}{0.927907}
-  % ruler-niah_multikey_1-seed-36-32768
-  \matchedcase{16}{1.401756}{1.109945}{0.663112}{1.049208}{0.867426}{0.963780}
-  \matchedcase{17}{1.115794}{1.107592}{0.605410}{0.877526}{0.867739}{0.911151}
-  \matchedcase{18}{1.105473}{1.096495}{0.662909}{0.891324}{0.902843}{0.920235}
-  \matchedcase{19}{1.117825}{1.118334}{0.674362}{0.905001}{0.911753}{0.932877}
-  % ruler-niah_multikey_1-seed-37-32768
-  \matchedcase{20}{1.401551}{1.091201}{0.670290}{1.023592}{0.855795}{0.962547}
-  \matchedcase{21}{1.425559}{1.119294}{0.671370}{1.039846}{0.874260}{0.959895}
-  \matchedcase{22}{1.099465}{1.102850}{0.678441}{0.890511}{0.897727}{0.924415}
-  \matchedcase{23}{1.117284}{1.121237}{0.679425}{0.886001}{0.908727}{0.915723}
-  % ruler-niah_multikey_1-seed-38-32768
-  \matchedcase{24}{1.408660}{1.097361}{0.667023}{1.025514}{0.875445}{0.970664}
-  \matchedcase{25}{1.396524}{1.112240}{0.662840}{1.054396}{0.875224}{0.967574}
-  \matchedcase{26}{1.106904}{1.113688}{0.646497}{0.888399}{0.899878}{0.941240}
-  \matchedcase{27}{1.087927}{1.119197}{0.654013}{0.871434}{0.892265}{0.936525}
-  % ruler-niah_multikey_1-seed-39-32768
-  \matchedcase{28}{1.394391}{1.094833}{0.656092}{1.062816}{0.870914}{0.975843}
-  \matchedcase{29}{1.401543}{1.089908}{0.648959}{1.060678}{0.882275}{0.981349}
-  \matchedcase{30}{1.099745}{1.111380}{0.632162}{0.881019}{0.887792}{0.926454}
-  \matchedcase{31}{1.103385}{1.109088}{0.651680}{0.898270}{0.902891}{0.941996}
-% END MATCHED RATIOS
-\end{tikzpicture}
-\caption{Each column matches two isolated groups (connected dots) to
-their joint layer (diamond). Dots can overlap. Each mark is the median
-of 48 paired wall-time ratios on GB10. Below 1 favors compact.
-Both panels show offsets 0 and 36 at layer 0, then at layer 27
-for each prompt. The scrub panel uses a finer vertical scale.}
-\label{fig:matched}
-\end{figure}
+31 of 32 layers. The only joint loss is PG-19 book 29973 at layer 27,
+offset 36.
 
 Joint execution also changes scheduling and includes assembly of
 the 12-head return. Across both groups the median represented
@@ -576,7 +546,6 @@ versus 23.429~ms with immediate promotion. Repair counts also change
 between schedules. Successive steps share a cache history, so the
 comparisons describe the tested replays.
 
-\newpage
 \paragraph{Batch, length and execution mode.}
 Running the six prompts singly, each compact schedule wins against
 both split-K graph controls in four cases. Staggered total times range from
@@ -635,7 +604,6 @@ phase than raw split-K. Admission pauses both slots. Compact cache
 installation takes about 10 ms for the short replacement and 29 ms
 for the long one. Prefill dominates both pauses.
 
-\clearpage
 \section{Use and reproducibility}\label{sec:reproduce}
 
 The result supports evaluating this reader in serving configurations
