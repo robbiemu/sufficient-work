@@ -43,6 +43,10 @@ Expand a branch for a short description of each open question. Each node links t
       - [K1b3](investigation/d06a6722-40fc-4e3e-95fc-e533001e1ee5.md) Which score features preserve the most value information at the same number of summary vectors?
       - [K1b2](investigation/b7586bd9-adb8-49fa-8a8b-1e2288f169b1.md) Can a streaming reader with up to four pages of lookahead recover the savings of global selection?
       - [K1b1](investigation/dc564b62-7a89-406d-ba42-b9a8fa821d73.md) Which shared value-page sets can certify the remaining groups within 48% of dense reads?
+      - Follow-ups to [ReKV](investigation/a595f4a2-f8d7-40b1-809e-8f879e21c343.md)
+        - [ReKV1](investigation/ee3fa03a-c7b4-4872-a1bf-7e8d23bb5917.md) Can a refresh beat feedback that switches among initial rankings?
+        - [ReKV2](investigation/b722ab1b-e9bc-4962-afe3-10dbc6d6cbd9.md) How often do refreshed rankings save exact work on decoder states?
+        - [ReKV3](investigation/233e72d4-6c93-4e55-b961-cad8b7223d64.md) Can feedback repay its device execution costs?
   - [K2](investigation/265b8204-fb91-4604-9d94-8c483145970e.md) What are the sharp read budgets with only public bounds, including randomized readers and separate key and value accesses?
     - [K2a](investigation/5b015514-8f1a-47da-b4d2-267a80b4a701.md) How early can an adaptive sampler stop on a flat cache while remaining accurate with high probability on every admissible cache?
     - [K2b](investigation/68eda7bf-19a5-4766-892f-561aac875c07.md) How do separate caps on key and value reads trade off as the allowed score spread grows?

@@ -68,6 +68,10 @@ jobs:
           lake --wfail build KVReads.RefineKV.Feedback KVReads.Replay.Feedback
           lake env lean -DwarningAsError=true KVReads/VerifyFeedback.lean
           lake env lean --run KVReads/Replay/Feedback.lean
+      - name: Verify the RefineKV initial-list switching proof
+        run: |
+          lake --wfail build KVReads.RefineKV.Switching KVReads.AxiomAudit
+          lake env lean -DwarningAsError=true KVReads/VerifySwitching.lean
       - name: Verify the score-feature research proof
         run: |
           lake --wfail build KVReads.Research.ScoreFeatures KVReads.AxiomAudit
