@@ -1,0 +1,756 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[font=small,labelfont=bf,labelsep=period,hypcap=false]{caption}
+\usepackage{xcolor,tikz}
+\definecolor{rulegray}{RGB}{85,108,129}
+\definecolor{pairblue}{RGB}{36,82,126}
+\definecolor{blockgray}{RGB}{214,227,237}
+\definecolor{focus}{RGB}{0,94,89}
+\definecolor{link}{RGB}{24,75,107}
+\usepackage[colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+  pdftitle={When Feedback Saves Reads in RefineKV}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\snapshot}{https://github.com/robbiemu/sufficient-work/blob/8d78dd9f905dfb43501cac62c1177965d225de30}
+\newcommand{\evidence}[2]{\href{\snapshot/#1}{#2}}
+\newcommand{\sprint}[2]{\evidence{artifacts/kv-summary-sprint/#1}{#2}}
+\newcommand{\mixed}[2]{\evidence{artifacts/rekv-solve/mixed-selection/#1}{#2}}
+\newcommand{\V}{V_{\max}}
+\newcommand{\cl}{C\notin S}
+\newcommand{\B}{\,\mathrm{B}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\linespread{1.085}
+\raggedbottom
+
+\title{When Feedback Saves Reads in RefineKV}
+\author{}
+\date{Working draft}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a theoretical answer to RefineKV's question of how to
+re-score unopened pages cheaply. Given fixed page coefficients, exact selection over all rounds has the same asymptotic
+work bound as sorting the pages once per head. We also prove
+that a single refresh can pay for itself. Four caches with
+identical initial summaries require reads from different blocks.
+The refreshed scores identify the required block in each cache.
+Including the refresh, mean modeled traffic is lower than for
+any order fixed before the first exact prompt-page read. Both
+readers stop adaptively under the same error certificate. A cheaper switch among
+initial per-head orders matches the page count on these inputs.
+\end{abstract}
+
+\section{What an exact read reveals}\label{sec:example}
+
+Thirty-two numbers range from \(-8\) to \(+8\) and average zero. \emph{How many times does \(+8\) appear?}
+
+One possibility is a single pair \(+8,-8\) followed by thirty
+zeros. Another is sixteen copies of the pair. Take these numbers
+as one key coordinate on a page of an attention cache. For the
+query we use below, a key entry \(k\) has weight
+\(e^{251k/(32\sqrt{128})}\). Write \(y\approx256.305\) for the
+weight at \(+8\). The weight at \(-8\) is \(1/y\), and at zero
+it is 1. The page's \emph{mass} is the sum of these weights.
+
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small,inner sep=0pt]
+  \node[anchor=west] at (0,57) {\textbf{Pairs of key entries}};
+  \node[anchor=west] at (234,57) {\textbf{Exact mass}};
+  \draw[line width=.45pt,rulegray] (0,46) -- (438,46);
+  \foreach \i in {0,...,15}{
+    \ifnum\i=0
+      \fill[pairblue] (13.5*\i,25) rectangle +(10.5,12);
+    \else
+      \draw[line width=.55pt,rulegray] (13.5*\i,25) rectangle +(10.5,12);
+    \fi
+    \fill[pairblue] (13.5*\i,3) rectangle +(10.5,12);
+  }
+  \node[anchor=west] at (234,31) {\(y+1/y+30\)};
+  \node[anchor=west] at (234,9) {\(16(y+1/y)\)};
+  \node[anchor=east] at (438,31) {\(\approx 286.31\)};
+  \node[anchor=east] at (438,9) {\(\approx 4\,100.95\)};
+\end{tikzpicture}
+\captionof{figure}{Each filled tile is a pair \(+8,-8\). Each
+empty tile is a pair of zeros. Replacing all 32 entries by their
+mean assigns both pages mass \(32\).}\label{fig:pairs}
+\end{center}
+
+The mean and range agree, yet the exact masses differ more than
+fourteenfold. Attention divides a weighted sum of values by the
+total mass. A head that gains little mass may still need to read
+pages that a head gaining much more can safely leave closed.
+
+Lian, Zhai and Liu ask how to keep re-scoring cheap during
+decoding. They suggest updating the normalizer incrementally or
+limiting the number of rounds
+\cite[\href{https://arxiv.org/html/2611.28171v1\#S7}{Sec.~7}]{refinekv}.
+We give a theoretical answer along both lines. Each head's
+remaining scores change through just two totals. We use them to
+select the next pages without rescanning all the others
+(Proposition~\ref{prop:hull}). Even one refresh can direct reads
+to the block that still matters and save enough traffic to cover
+its cost (Theorem~\ref{thm:main}).
+
+\newpage
+\section{The comparison and the four caches}\label{sec:model}\label{sec:construction}
+
+Both readers know the queries, page summaries, exact suffix,
+page IDs, layout and input distribution. Opening a prompt page
+reads all of its original keys and values once for the sharing
+heads. Unread pages retain their mean representatives and
+coordinate boxes even if their contents can be inferred. Partial
+reads and extra information identifying the input are excluded.
+
+RefineKV applies a one-shot threshold to individual Eq.~4 scores.
+We keep these scores and use a common stopping rule. At a checkpoint,
+twice the sum of the remaining scores on each head must be at most
+\(0.05\V\), where \(\V\) is the largest original value norm.
+
+A \emph{fixed} reader chooses a permutation before the first
+exact prompt-page read and follows it without skipping pages.
+Both readers may use what they learn to stop. Only the
+\emph{adaptive} reader may use it to change the order.
+
+\begin{theorem}[Feedback through one score refresh]\label{thm:main}
+On the four equiprobable BF16 caches below, ranking by the largest
+Eq.~4 score across heads and refreshing after 256 openings attains the earliest
+possible stop in every cache on the grid \(0,16,\ldots,512\).
+It opens 320 pages in each. The minimum mean for a fixed order
+is 408 on the grid and 398.5 with every count allowed. Even in
+the latter case, the expected charge for raw prompt pages alone
+exceeds the adaptive reader's entire grid bill at the prices of
+Section~\ref{sec:bill}.
+\end{theorem}
+
+Switching to one head's initial order after reading pages also
+uses feedback to choose where to read next. It matches the 320
+openings at lower cost here (Section~\ref{sec:hull}).
+
+\paragraph{Construction.}
+In cache \(w\in\{0,1,2,3\}\) there are 512 prompt pages of 32 rows
+and one exact suffix row with zero key and value. Let \(e_j\) denote
+coordinate vector \(j\) in 128 dimensions, indexed from zero.
+The six queries are
+\[
+ q_h=\alpha_h e_{j(h)},\qquad
+ \alpha_h=(249+h)/32,\qquad j(h)=h\bmod 4,\qquad 0\le h<6 .
+\]
+Row \(i=0,\ldots,31\) of every prompt page has value \((-1)^i e_0\),
+so \(\V=1\). All inputs are exactly representable in BF16.
+
+\begin{center}
+\captionof{table}{Keys in cache \(w\). Coordinates 4 through 127
+vanish. Pages are numbered consecutively through \(A,B_0,B_1,B_2,B_3\).}
+\label{tab:input}\medskip
+\begin{tabular}{@{}lrll@{}}
+\toprule
+Block & Pages & Coordinate & Key entries in row order\\
+\midrule
+\(A\) & 256 & \(w\) & \(8,-8,0,\ldots,0\)\\
+      &     & other three & \(8,-8\) repeated 16 times\\
+\addlinespace
+\(B_j\), \(j=0,1,2,3\) & 64 each & \(j\) & \(4.5,-4.5\) repeated 16 times\\
+      &     & other three & all zero\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All means are zero. Changing \(w\) permutes the first four
+coordinates of \(A\) without changing their ranges. The replay
+checks that every header field, including norm and rounding bounds,
+agrees byte for byte. All other initially observable data agree too.
+Opening one \(A\) page reveals \(w\). The count proof uses
+exact real arithmetic. Appendices~\ref{sec:verify}--\ref{sec:replay}
+check the numerical returns separately.
+
+\newpage
+\section{What changes when a page opens}\label{sec:eq4}
+
+Fix a head with query \(q\), key dimension \(d_k\) and logits
+\(s_i=q^\top k_i/\sqrt{d_k}\). Dense attention returns
+\(o=\sum_i e^{s_i}v_i/\sum_i e^{s_i}\). For page \(C\), let
+\(\bar s_C,\bar v_C\) be row means, \(V_C=\max_{i\in C}\|v_i\|_2\),
+and \(\V=\max_i\|v_i\|_2>0\) over all original rows, including the
+suffix. The key minima and maxima in each coordinate define a box.
+Let \(\delta_C\) be the maximum of \(|q^\top k/\sqrt{d_k}-\bar s_C|\)
+over keys \(k\) in this box.
+Define
+\[
+ \begin{gathered}
+ a_C=|C|e^{\bar s_C},\qquad z_C=\sum_{i\in C}e^{s_i},\qquad g_C=z_C-a_C,\\
+ m_C=a_C(\cosh\delta_C-1),\qquad
+ d_C=a_C(V_C/\V)\tanh(\delta_C/2).
+ \end{gathered}
+\]
+Here \(g_C\) is the mass gained on expansion. The margin \(m_C\)
+bounds this gain, and \(d_C\) accounts for distortion of the mean value.
+
+Let \(S\) be the set of open pages. The mixed output \(\hat o(S)\)
+uses \(a_C\bar v_C\) in the numerator for each closed page and the
+original weighted values on open pages and the suffix. Its denominator
+and the remaining sums are
+\[
+ Z=Z_{\rm suffix}+\sum_{\cl}a_C+\sum_{C\in S}z_C,\qquad
+ M=\sum_{\cl}m_C,\qquad D=\sum_{\cl}d_C,\qquad T=Z+M .
+\]
+In RefineKV Eq.~4 \cite[Sec.~3.2, App.~A]{refinekv}, exact rows are
+singletons with zero deviation. A closed page has probability
+\(a_C/Z\), and the probability-weighted sum of \(\cosh\delta\)
+over all clusters is \(T/Z\). The normalized score
+\(r_C=R_C/\V\) and certificate \(E\) become
+\begin{equation}\label{eq:risk}
+ r_C=\frac{m_C}{T}+\frac{d_C}{Z},\qquad
+ \frac{\|o-\hat o(S)\|_2}{\V}\le
+ E(S)=2\sum_{\cl}r_C=2\left(\frac{M}{T}+\frac{D}{Z}\right).
+\end{equation}
+
+All heads share \(\V\), so normalization preserves the order
+by \(\max_h r_{hC}\). The stop requires \(E_h\le1/20\) for every head.
+
+\paragraph{Why the bound holds.}
+Jensen's inequality gives \(g_C\ge0\). The chord of the exponential
+on \([-\delta_C,\delta_C]\) averages to \(\cosh\delta_C\) on the
+centered logits, so \(g_C\le m_C\). First replace each closed mean
+value by the softmax average on that page. The change in output has
+norm at most \(2\V D/Z\). Indeed, for uniform sampling on the page,
+put \(X=e^{s_i-\bar s_C}\), \(\mu=\mathbb E X\), \(l=e^{-\delta_C}\),
+\(u=e^{\delta_C}\). The chord of \(|X-\mu|\) on \([l,u]\) gives
+\[
+ \mathbb E|X/\mu-1|\le \frac{2(u-\mu)(\mu-l)}{\mu(u-l)}
+ \le 2\,\frac{\sqrt u-\sqrt l}{\sqrt u+\sqrt l}
+ =2\tanh(\delta_C/2).
+\]
+The first fraction is largest at \(\mu=\sqrt{ul}\). Multiplying by \(V_C\) bounds the
+change in the page average. Zero deviation gives zero change directly. Now add the missing masses
+\(G=\sum_{\cl}g_C\). The dense output mixes the intermediate
+average with another average weighted by the gains. Both have norm at most \(\V\). The mixing
+weight is \(G/(Z+G)\le M/T\), so the change is at most \(2\V M/T\).
+
+\paragraph{The update.}
+Opening \(C\) adds \(g_C\) to \(Z\) and removes \(m_C,d_C\)
+from \(M,D\). Thus \(Z\) rises or stays fixed, \(T\) falls or
+stays fixed, and \(E\) cannot increase. The two parts of a surviving
+score can move in opposite directions. Once \(z_C\) is known the
+scalar updates take constant work per head.
+
+\newpage
+\section{Exactly which sets pass}\label{sec:pass}
+
+Call a head \emph{light} if \(j(h)=w\) and \emph{heavy} otherwise.
+Head 2 sees the first row of Figure~\ref{fig:pairs} on each \(A\)
+page in cache 2 and the second row in every other cache.
+For a given head, write \(x_c=\alpha_h c/\sqrt{128}\), and put
+\[
+ m=32(\cosh x_8-1),\qquad n=32(\cosh x_{4.5}-1),\qquad
+ b=32\tanh(x_{4.5}/2).
+\]
+All prompt pages start with mass 32. The initial
+\(Z_0=512\cdot32+1=16\,385\) includes the suffix. Each query uses
+one coordinate, so the box bound is the true maximum deviation.
+On \(A\) the margin is \(m\) and the distortion is
+\(32\tanh(x_8/2)\). Each
+nonzero pair adds \(e^{x_8}+e^{-x_8}-2=m/16\) over its base mass.
+The gain is therefore \(m/16\) on a light head and \(m\) on a
+heavy head. On \(B_{j(h)}\) the gain and margin both equal \(n\)
+and the distortion is \(b\). The other three blocks have zero
+gain, margin and distortion for this head.
+
+After opening just \(A\), the mixed mass is \(L=Z_0+16m\) for
+a light head and \(U=Z_0+256m\) for a heavy one. We use only
+four inequalities, verified by rational arithmetic for the six
+query scales in Appendix~\ref{sec:verify}. They are
+\begin{equation}\label{eq:ratios}
+ m/n>10,\qquad 243<L/n<251,\qquad U/n>3000,\qquad 0<b/n<0.092 .
+\end{equation}
+
+\begin{lemma}\label{lem:pass}
+In cache \(w\), a shared set \(S\) passes the exact certificate
+if and only if it contains all of \(A\) and at least 57 pages of \(B_w\).
+\end{lemma}
+\begin{proof}
+For necessity take any light head. Its dense mass is \(Z^*=L+64n<315n\).
+Passing requires \(M/(Z+M)\le 1/40\), hence \(39M\le Z\le Z^*\).
+One closed \(A\) page would give \(39M\ge39m>390n\).
+With \(A\) open and \(k\) pages of \(B_w\) closed,
+\(M=kn\) and \(Z=Z^*-kn\). Thus \(40kn\le Z^*<315n\),
+so \(k\le7\).
+
+For sufficiency take all of \(A\) and exactly 57 pages of \(B_w\).
+On each light head, \(Z=L+57n\), \(M=7n\) and \(D=7b\).
+The certificate is
+\[
+ 14\left(\frac{n}{L+64n}+\frac{b}{L+57n}\right)
+ <14\left(\frac1{307}+\frac{0.092}{300}\right)<0.05 .
+\]
+On a heavy head even leaving its entire \(B_{j(h)}\) closed gives
+\[
+ 128\left(\frac{n}{U+64n}+\frac bU\right)
+ <128\left(\frac1{3064}+\frac{0.092}{3000}\right)<0.05 .
+\]
+By monotonicity any additional openings preserve the pass.
+\end{proof}
+
+\paragraph{Why the original scores find \(B_w\).}
+Initially \(A\) has strictly larger margin and distortion than
+any \(B_j\) on each head, so it comes first in the shared order.
+After 256 openings the score of a page in \(B_{j(h)}\) is
+\[
+ r_{hC}=
+ \begin{cases}
+ n/(L+64n)+b/L>1/315, & \text{light head},\\
+ n/(U+64n)+b/U<0.00036, & \text{heavy head}.
+ \end{cases}
+\]
+Each head gives zero to the other three blocks. Thus the refreshed
+maximum ranks all 64 pages of \(B_w\) ahead of every other page.
+Ties within blocks are immaterial.
+
+\newpage
+\section{Why a common order reads more}\label{sec:fixed}
+
+The sequential replay allows stopping at cumulative counts
+\(\G_P=\{\lceil iP/32\rceil: i=0,\ldots,32\}\) for \(P\) prompt
+pages. These are 32 expansion intervals plus an initial check.
+At \(P=512\) the intervals are 16 pages long. The grid constrains
+the \emph{number} open, with no requirement that a batch be
+contiguous or come from a single block.
+
+Lemma~\ref{lem:pass} rules out stopping before \(256+57=313\)
+openings in any cache. The next grid count is 320. The refreshed
+reader reaches it with \(A\cup B_w\) open. It checks after each
+batch but ranks just twice, at counts 0 and 256. Both rankings
+include the exact suffix, as do all aggregate checks.
+
+\paragraph{Nested prefixes.}
+Fix any common permutation. Sort the four stopping counts in
+nondecreasing order, \(K_{(1)},\ldots,K_{(4)}\), breaking ties
+arbitrarily. By count \(K_{(j)}\), the same prefix contains the
+stopping prefixes of the first \(j\) caches. Each has needed all of
+\(A\) and at least 57 pages of its own \(B_w\). The four \(B_w\) blocks are
+disjoint, while \(A\) counts only once. Taking the union gives
+\begin{equation}\label{eq:union}
+ K_{(j)}\ge 256+57j,\qquad
+ \mathbb E_w K\ge \tfrac14(313+370+427+484)=398.5 .
+\end{equation}
+On the grid, round \emph{each} lower bound up to the next
+multiple of 16 before averaging. The mean is at least \((320+384+432+496)/4=408\).
+
+\paragraph{Attainment.}
+Open \(A\), then 57 pages from each of \(B_0,B_1,B_2,B_3\) in
+turn, then the remaining seven from each. Figure~\ref{fig:prefixes}
+shows how this order attains all four bounds. Since opening more
+pages preserves a pass, the same order is optimal on the grid.
+
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small,inner sep=0pt]
+  % Prefix lengths are to scale.  One page occupies 0.56 pt.
+  \node at (16,99) {\textbf{Cache}};
+  \node at (117.68,99) {\(A\)};
+  \foreach \j in {0,...,3}
+    \node at (205.32+31.92*\j,99) {\(B_{\j}\)};
+  \node at (357,99) {\textbf{First pass}};
+  \node at (416,99) {\textbf{Grid stop}};
+  \draw[rulegray,line width=.45pt] (0,89)--(441,89);
+  \foreach \w/\first/\rounded in {0/313/320,1/370/384,2/427/432,3/484/496}{
+    \pgfmathsetmacro{\y}{74-21*\w}
+    \node at (16,\y) {\(\w\)};
+    \fill[blockgray] (46,\y-8) rectangle (189.36,\y+8);
+    \node at (117.68,\y) {\(256\)};
+    \foreach \j in {0,...,\w}{
+      \pgfmathsetmacro{\edge}{189.36+31.92*\j}
+      \ifnum\j=\w
+        \fill[focus] (\edge,\y-8) rectangle + (31.92,16);
+        \node[text=white] at (\edge+15.96,\y) {\(\mathbf{57}\)};
+      \else
+        \fill[blockgray] (\edge,\y-8) rectangle + (31.92,16);
+        \node at (\edge+15.96,\y) {\(57\)};
+      \fi
+      \draw[white,line width=1pt] (\edge,\y-8)--(\edge,\y+8);
+    }
+    \node at (357,\y) {\(\first\)};
+    \node at (416,\y) {\(\rounded\)};
+  }
+\end{tikzpicture}
+\captionof{figure}{Nested prefixes of an optimal common order,
+drawn to scale up to the first passing page. The dark segment supplies
+the required 57 pages of \(B_w\) for cache \(w\). Earlier \(B\) pages remain
+in the prefix. The last column rounds each count up to a checkpoint.}
+\label{fig:prefixes}
+\end{center}
+
+For example, cache 2 needs 57 pages of \(B_2\) but must also
+pay for 114 earlier pages of \(B_0,B_1\). On the grid it reads
+five more pages to reach 432. Simply keeping the initial shared
+scores in order serves whole blocks in the replay and gives
+\(320,384,448,512\) openings, averaging 416.
+
+\paragraph{Randomization and feedback.}
+Condition on the reader's random seed, independent of \(w\).
+The permutation is then common, and the union argument applies if
+the reader must pass in each cache with probability one.
+Averaging over seeds preserves the expected lower bound. A list
+chosen \emph{after} a read using its result need no longer be
+common, even if every possible list was computed in advance.
+
+\newpage
+\section{Charging the second ranking}\label{sec:bill}
+
+A BF16 key and value cost \(2\cdot128\cdot2=512\) bytes per row.
+Each prompt page costs \(32\cdot512=16\,384\) bytes. The prices
+below count logical transfers for one query group with prebuilt summaries and
+resident running totals (Section~\ref{sec:limits}). In the matched comparison every common permutation
+pays for one ranking, even if supplied by the analyst. The refreshed
+order pays for two. Each reader builds one final candidate.
+
+\begin{center}
+\captionof{table}{Charges in bytes for \(K\) opened pages.
+\(P=512\), \(H=6\). A ranking over \(s\) live pages costs
+\(J(s)=18Hs+P+16s\).}\label{tab:ledger}\medskip
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Transfer & Common order & One refresh\\
+\midrule
+Header scan and global norm bounds & \(16+1058P\) & \(16+1058P\)\\
+Exact suffix and prompt pages & \(512+16\,384K\) & \(512+16\,384K\)\\
+Write coefficients & \(74HP\) & \(82HP\)\\
+Rank and pass on page IDs & \(J(P)\) & \(J(P)+J(256)\)\\
+Update totals and mark opened IDs & \((58H+5)K\) & \((66H+5)K\)\\
+Read mass and mean value for closed pages &
+\((8H+512)(P-K)\) & \((8H+512)(P-K)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The header scan reads the FP32 mean key, two BF16 box corners
+and 34 bytes of scalar fields per page. Each head--page pair uses a two-byte exponent and
+eight bytes per scalar. A fixed order writes nine scalars and
+reads seven on expansion.
+Ranking reads two scalars and the exponent, visits a \(P\)-byte
+mask and charges 16 bytes per live page for score and ID transfers.
+The refresh writes and reads one extra scalar to maintain
+the nominal \(T\). Each opening reads a four-byte ID and writes
+a mask byte.
+
+Summing Table~\ref{tab:ledger} gives the common-order bill
+\(\F(K)=1\,120\,272+16\,177K\). It increases linearly, so the
+order minimizing mean count also minimizes this bill. The adaptive bill is
+\[\F(320)+8H(P+320)+J(256)=6\,369\,104\B.\]
+
+\begin{center}
+\captionof{table}{Matched grid comparison in bytes. The common
+order is \texttt{serve\_in\_turn} in Figure~\ref{fig:prefixes}.}
+\label{tab:cost}\medskip
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Order & \(w=0\) & \(w=1\) & \(w=2\) & \(w=3\) & Mean\\
+\midrule
+Optimal common & 6,296,912 & 7,332,240 & 8,108,736 & 9,144,064 & 7,720,488\\
+One refresh & 6,369,104 & 6,369,104 & 6,369,104 & 6,369,104 & 6,369,104\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The mean saving is \(1\,351\,384\B\), or \(17.50\%\) of the
+common-order mean. In cache 0 the refresh \emph{costs} \(72\,192\B\)
+extra.
+
+\paragraph{Free planning and every-page checks.}
+Let the fixed reader check after every page. Charge it only for
+prompt pages, waiving even the suffix along with all metadata,
+selection and output work. Keep the same information, prefix
+and certificate rules. By~\eqref{eq:union} the fixed reader
+still pays at least \(398.5\cdot16\,384=6\,529\,024\B\) on average.
+This exceeds the entire adaptive grid bill by \(159\,920\B\)
+and completes the proof of Theorem~\ref{thm:main}.
+
+\newpage
+\section{Exact selection across many rounds}\label{sec:hull}
+
+The adaptive reader in Theorem~\ref{thm:main} uses two full rankings.
+What if we want to select by current scores after every opening?
+A full scan each time can take quadratic work in the page count.
+Once the exact mass of a newly opened page is known, we can update
+\(Z_h\) and \(T_h\) in constant work per head. We now show how to
+use those updates without a fresh scan.
+
+\begin{proposition}[Dynamic planar maxima]\label{prop:hull}
+Given fixed coefficient pairs \((m_{hC},d_{hC})\) for \(H\) heads
+and \(P\ge1\) pages, exact selection by \(\max_h r_{hC}\) over
+any sequence of nonempty batches takes
+\[
+ O\big(HP\log(2+P)\big)\ \text{operations in total},\qquad
+ O(HP)\ \text{words of selection state}.
+\]
+The operation count is amortized over updates and includes initialization.
+Each page is
+selected at most once, scores are frozen within a batch, and ties
+may be resolved by any maximizing page. Arithmetic and comparisons
+on exact reals have unit cost.
+\end{proposition}
+\begin{proof}
+For each head store the coefficient pairs of the unopened pages
+as points in the plane. The score is their dot product with
+\((1/T_h,1/Z_h)\). A point furthest in this direction maximizes
+the score. The dynamic convex hull of Jacob and Brodal
+\cite[Thm.~1]{hull} supports directional extreme-point queries in
+logarithmic time and insertions and deletions in amortized
+logarithmic time, using linear space.
+
+To select one shared page, ask each head for a maximizer and
+compare the \(H\) returned scores. The winning page maximizes
+the shared score, since
+\[
+ \max_{C\ \mathrm{remaining}}\max_h r_{hC}
+   =\max_h\max_{C\ \mathrm{remaining}} r_{hC}.
+\]
+Delete its ID from \emph{every} head's structure. Coincident points
+can keep lists of IDs with direct handles for deletion. Remove
+the point when its list empties. Repeating with unchanged
+directions takes the highest remaining score each time, hence
+selects an exact top batch. Open the batch and compute the next
+directions from the new totals.
+
+There are at most \(HP\) insertions, \(HP\) queries and \(HP\)
+deletions. Comparing winners and forming directions costs
+\(O(H)\) per selection or batch. The structures, ID lists and
+handles fit in \(O(HP)\) words.
+\end{proof}
+
+This bound excludes computing coefficients from page summaries,
+reading exact rows, evaluating attention and certifying the returned
+vector. It gives no byte price for a hull or its geometric
+predicates. The reader priced in Section~\ref{sec:bill} does not
+implement this data structure.
+
+\paragraph{When a simpler selector suffices.}
+After \(A\) opens, choose the head with the largest \(E_h\).
+It is light, since all heavy heads already pass and all light
+heads fail. Among the remaining pages only \(B_w\) had positive
+\emph{initial} score on this head. Switching to that initial
+order therefore also stops at 320. The order within a head need never reverse. The list can be built on
+demand from the initial denominators. In the separate
+\sprint{policy_replay_v2.py}{BF16-output replay}, this costs
+\(6\,307\,664\B\) versus \(6\,370\,640\B\) for refreshing all
+heads, including a \(1\,536\B\) output write in each bill.
+
+\newpage
+\section{Scope and limitations}\label{sec:limits}
+
+The advantage depends on what the summaries leave out. If they
+identified the sparse coordinate, a fixed reader could put
+\(B_w\) immediately after \(A\). With the original summaries,
+switching among initial head orders also exploits the feedback
+(Section~\ref{sec:hull}). Can fresh scores beat such a switch?
+
+\paragraph{Work state and execution.}
+The byte model keeps running totals and the weighted numerator
+resident between batches. The replay budgets \(288\,800\B\) of
+working storage for the refresh and \(262\,592\B\) for a fixed
+order, including coefficients, two sorting buffers and a mask.
+Of these, \(24\,096\B\) and \(22\,464\B\), respectively, hold
+running totals and the numerator. Spilling and reloading the
+adaptive totals at every batch would add
+\(2\cdot20\cdot24\,096=963\,840\B\), more than the margin over
+the free-planning competitor. Table~\ref{tab:ledger} excludes
+prefill, internal sort traffic, such spills, writing the final
+vector, and execution costs such as kernel launches. It prices
+a specified schedule of logical transfers.
+
+\paragraph{When no order can save a batch.}
+For any head let \(Z^*\) be its dense mass and \(t=1/40\).
+Multiplying \(M/(Z+M)+D/Z\le t\) by \(Z+M\), dropping
+\(MD/Z\ge0\) and substituting \(Z=Z^*-\sum_{\cl}g_C\) gives
+\begin{equation}\label{eq:packing}
+ \sum_{\cl}\big[(1-t)m_C+d_C+t g_C\big]\le t Z^* .
+\end{equation}
+Every shared closed set must fit all head budgets at once.
+The \sprint{verify_kv_refinekv_shared.py}{supplementary verifier}
+uses lower bounds on these weights and upper bounds on the
+budgets. The
+\evidence{artifacts/kv_decoder_fresh_continuation_manifest.json}{pinned Qwen2.5-1.5B panel}
+has four near-32K prompts from PG-19 and RULER, three layers,
+two KV groups and four decoding positions. On all 96 groups,
+the original box certificate forces full expansion on
+\(\G_P\) for every order. With every count allowed, 95 groups
+still require every page. The remaining group can leave one
+page closed. No reordering can bypass the certificate.
+
+\paragraph{A different stopping test.}
+On the same panel, consider expanding until every remaining
+\emph{raw} \(R_{hC}\) is at most a threshold. For each surviving
+page, \(\V(m_{hC}+d_{hC})/T_h\) is a lower bound on \(R_{hC}\)
+that cannot decrease with expansion. Repeatedly open a page maximizing this lower bound over heads.
+Every proper open set misses a first page in this sequence. It
+contains all earlier pages, so the missed page retains at least
+its lower bound from that step. The
+\mixed{threshold_floor.py}{threshold audit} uses this fact to
+show that in each of the 96 groups, every proper open set leaves
+a raw risk greater than \(0.10585036\) on some head and page.
+Thus 0.01 and 0.1 force full expansion even off the grid.
+This tests stability under repeated expansion. RefineKV applies
+its mask once, and our 5\% certificate sums normalized risks.
+
+The construction gives no estimate of how often decoder inputs
+allow a saving or when fewer reads reduce serving latency.
+
+\paragraph{Conclusion.}
+With incremental updates and a planar convex hull per head,
+exact selection takes logarithmic amortized work per head and page. One refresh can pay for itself
+in bytes. Even with free planning and checks after every page, the
+best fixed order's raw prompt reads alone cost \(159\,920\B\) more
+on average over our four caches than the entire modeled adaptive bill.
+
+\newpage
+\appendix
+\section{Rational bounds for the construction}\label{sec:verify}
+
+The strict inequalities in~\eqref{eq:ratios} can be checked
+without floating-point transcendental functions. Table~\ref{tab:integers}
+gives integer endpoints for \(m,n\). In all six columns
+\(29<b<29.4\). For example, the first column gives
+\(L/n>(16\,385+16\cdot3891)/323>243\). Applying the same
+endpoint substitution to each ratio in each column gives
+\eqref{eq:ratios}.
+
+\begin{center}
+\captionof{table}{Each entry is a strict lower bound. Adding one
+to the entry gives a strict upper bound.}\label{tab:integers}\medskip
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Head \(h\) & 0 & 1 & 2 & 3 & 4 & 5\\
+\midrule
+Margin \(m\) on \(A\) & 3891 & 3979 & 4068 & 4160 & 4254 & 4350\\
+Margin \(n\) on \(B_{j(h)}\) & 322 & 326 & 330 & 335 & 340 & 344\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Enclosing the coefficients.}
+Take \(Q=10^{18}\), \(s=\lfloor\sqrt{128Q^2}\rfloor/Q\).
+Integer squaring checks that \(s<\sqrt{128}<s+1/Q\).
+For \(c=8,9/2\) enclose \(x_c\) between
+\(\alpha_h c/(s+1/Q)\) and \(\alpha_h c/s\). For either
+endpoint \(0<x<6\) use
+\[
+ p_{60}(x)=\sum_{k=0}^{60}\frac{x^k}{k!},\qquad
+ p_{60}(x)<e^x<
+ p_{60}(x)+\frac{x^{60}}{60!}\frac{x}{61-x}.
+\]
+After term 60 each successive ratio is at most \(x/61\).
+For \(y=e^x\ge1\), both \(16(y+1/y-2)\) and
+\(32(y-1)/(y+1)\) are increasing. They give the margin and
+distortion, respectively. This reproduces the table using the
+functions \texttt{eb} and \texttt{md} in the
+\sprint{replay_refinekv_quartet.py}{four-cache replay}.
+
+\paragraph{Checking the dense answer.}
+The same endpoints check the actual returned vectors independently
+of the issuance test. Only coordinate zero can be nonzero.
+Writing \(p=256\) for light heads and \(p=4096\) for heavy heads,
+there are \(p\) nonzero sign pairs in \(A\) and \(1024\) in
+\(B_{j(h)}\). Every other pair contributes zero to the numerator.
+The exact dense coordinate is
+\[
+ o_0=
+ \frac{p(e^{x_8}-e^{-x_8})+1024(e^{x_{4.5}}-e^{-x_{4.5}})}
+ {16\,385+(p/16)m+64n}.
+\]
+The function \texttt{rational\_oracle} uses the lower numerator
+and upper denominator for the lower endpoint, and reverses
+them for the upper endpoint. The replay checks that both
+endpoints lie within the issued radius of the binary64 output
+on each head, and that all other coordinates are zero.
+
+\paragraph{What the numerical guard adds.}
+The \evidence{scripts/kv_refinekv_rescore.py}{reader}
+uses ordinary floating-point scores for ranking and separate
+outward bounds for the stop. It sums stored mass coefficients
+exactly in integer units, encloses the denominators and adds
+an allowance for mean and output arithmetic errors. This procedure assumes IEEE binary64 arithmetic with gradual
+underflow and the stated reduction bounds in the
+\evidence{scripts/kv_cert_intervals.py}{interval routines}.
+The stop can be stricter than~\eqref{eq:risk}. The independent
+rational check above is specific to these inputs.
+
+\newpage
+\section{How to audit the supplement}\label{sec:replay}
+
+Links refer to the \evidence{records/a595f4a2-f8d7-40b1-809e-8f879e21c343.md}{research question}
+and evidence at commit
+\href{https://github.com/robbiemu/sufficient-work/tree/8d78dd9f905dfb43501cac62c1177965d225de30}{\texttt{8d78dd9f905d}}.
+From the checkout root, with Python 3 and NumPy, run
+\begin{verbatim}
+python3 -B artifacts/kv-summary-sprint/replay_refinekv_quartet.py 16
+\end{verbatim}
+This builds the caches in memory and needs no decoder captures.
+The checks below use Python 3.12 and NumPy 2.3.5 with assertions enabled.
+
+\paragraph{Proof and counts.}
+The first line reports \(7,\ 484,\ 797/2\) for the closed-page
+allowance, worst-case lower bound and mean lower bound before
+grid rounding. The function \texttt{bounds} uses~\eqref{eq:packing}
+for the union \(A\cup B_w\) and checks the heavy-head pass.
+Lemma~\ref{lem:pass} also proves that every \(A\) page is necessary
+and that seven closed \(B_w\) pages suffice. The printed raw mean
+\(6\,529\,536\B\) includes the suffix. Subtract \(512\B\) for the
+stronger comparison in Section~\ref{sec:bill}.
+
+\paragraph{Output and bill.}
+Compare \texttt{two} (one refresh) with \texttt{serve\_in\_turn}
+(the grid stops in Figure~\ref{fig:prefixes}). The label \texttt{fixed}
+keeps the initial score order. The two-pass
+returns have issued bounds below 0.04360 and measured normalized
+errors below 0.00206. In the \evidence{scripts/kv_refinekv_rescore.py}{reader source},
+follow \texttt{rank}, \texttt{expand}, \texttt{can\_stop},
+\texttt{candidate} and \texttt{report} to reconstruct
+Table~\ref{tab:ledger}. The offline harness precomputes exact
+page results, compares scores against a fresh evaluation and
+continues some diagnostics past acceptance. The bill ends at the
+accepted prefix. Orders marked \texttt{ORACLE} use hidden masses
+and are outside the comparison.
+
+\paragraph{Every-page and feedback checks.}
+To check after every page, make a scratch copy of the replay.
+In \texttt{controls}, replace \verb|order.reshape(32, -1)|
+with \verb|order.reshape(-1, 1)|. At scale 16,
+\texttt{serve\_in\_turn} gives the first-pass column of Figure~\ref{fig:prefixes}
+with the same directed output check. For the head switch,
+compare \texttt{two} and \texttt{deferred\_head} on the four
+\texttt{axis} inputs in the \sprint{rekv-policies.json.gz}{saved results}.
+To regenerate those results run
+\begin{verbatim}
+p=artifacts/kv-summary-sprint/policy_replay_v2.py
+REKV_REPO="$PWD" python3 -B "$p" --suite fixture --result out.json
+\end{verbatim}
+
+\paragraph{Decoder checks.}
+The \sprint{README.md}{aggregate replay guide} links the inputs,
+saved prices and verifier. Inspect \texttt{box/gain} in the
+\sprint{rekv-shared-summary.json}{summary}. The
+\mixed{README.md}{threshold replay guide} gives separate commands
+to check the saved results or rebuild them from the same captures.
+The \evidence{records/5a96fce4-672d-4b6d-9f38-6c8ec5a86be0.md}{selection proof}
+and \evidence{records/01c69cc2-2f07-4024-b069-c7d04c00fd0b.md}{shared-set analysis}
+describe the two theoretical arguments.
+
+\begin{thebibliography}{2}
+\bibitem{refinekv}
+K.~Lian, J.~Zhai and A.~Liu.
+\href{https://arxiv.org/html/2611.28171v1}{RefineKV: Query-Adaptive KV Cache Compression via Attention-Error Bounds}.
+arXiv:2611.28171v1, 2026.
+
+\bibitem{hull}
+R.~Jacob and G.~S.~Brodal.
+\href{https://arxiv.org/abs/1902.11169}{Dynamic Planar Convex Hull}.
+arXiv:1902.11169, 2019. Conference version by G.~S.~Brodal and
+R.~Jacob, \href{https://doi.org/10.1109/SFCS.2002.1181985}{FOCS 2002}, pp.~617--626.
+\end{thebibliography}
+\end{document}

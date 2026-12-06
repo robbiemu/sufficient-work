@@ -1,0 +1,30 @@
+--- swap.cu
++++ swap.cu
+@@ -307 +307,2 @@
+-    while (mask != all) {
++    int refinement = s.active > 1 ? 2 : SLOTS;
++    for (; mask != all && refinement > 0; --refinement) {
+@@ -312,0 +314,2 @@
++    for (unsigned rest = all ^ mask; rest; rest &= rest - 1)
++        out.id[n++] = id(s, first(rest));
+@@ -579,3 +582,7 @@
+-            float rank = ((remaining >> lane) & 1) ? s.gain[h][lane] : -1.f;
+-            int ranked = sortSlots(rank, lane);
+-            if (lane < s.count - n) out.id[n + lane] = id(s, ranked);
++            if (h == s.one) {
++                if (lane >= n && lane < s.count) out.id[lane] = id(s, slot);
++            } else {
++                float rank = ((remaining >> lane) & 1) ? s.gain[h][lane] : -1.f;
++                int ranked = sortSlots(rank, lane);
++                if (lane < s.count - n) out.id[n + lane] = id(s, ranked);
++            }
+@@ -586 +593,2 @@
+-    while (mask != all) {
++    int refinement = s.active > 1 ? 2 : SLOTS;
++    for (; mask != all && refinement > 0; --refinement) {
+@@ -591,0 +600,5 @@
++    }
++    unsigned rest = all ^ mask;
++    if ((rest >> lane) & 1) {
++        int offset = pop(rest & ((1u << lane) - 1));
++        out.id[n + offset] = id(s, lane);

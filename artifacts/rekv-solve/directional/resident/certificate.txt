@@ -1,0 +1,99 @@
+Stacked residual covariance for grouped attention
+
+Scope and inherited guard
+
+Use the represented BF16 grouped Q, K, V and the same restricted arithmetic domain, key and value proxy codec, lower value cap Vlo, upper value cap U, common value anchor a, exact suffix and directed signed mass/numerator issuance check as the directional whole-page reader. The threshold is t = down(down(0.05) Vlo). An exact read recovers both represented K and V for all 32 rows of one page. No change to the signed marginal identity is required.
+
+For page p let W be its dense value matrix, W' the represented proxy, c its represented proxy row mean, and use the notation of the directional certificate for exact and proxy scores, weights w, u*, computed upper weights u, the exact change in mass, and the error allowance E. Numerical weight, mean, exponential and logit enclosures follow that certificate. The new bound treats two families independently.
+
+  key family   H_p = W-c                     b_p = w-u*
+  value family H_p = W-W'                    b_p = u-mean(u)
+
+In both cases a correction vector is H_p^T b_p. For the value family there is also the separately billed mean-vector term M mu, where M bounds the total represented proxy mass on the page, and mu bounds the norm of the mean of W-W'. The nonnegative closed-page coefficient A includes t low, high ||c-a||, M mu and E(U+||a||+t). B is high+E. The remaining key and value uncertainty is bounded below. Coarse pages, if any, use only local bounds.
+
+One scalar cap for each family
+
+For every regular page let s_p be its sealed upper operator norm of H_p, increased to at least 2^-10. Stack all regular H_p/s_p by rows, obtaining a matrix T. Seal an upper bound Lambda on ||T||op^2. Access to the cap requires only one scalar per family at query time. Keeping batches z_p of coefficients for a subset S, with ||s_p b_p|| <= x_p, gives the enclosure
+
+   || sum_S H_p^T b_p || <= sqrt(Lambda) sqrt(sum_S x_p^2).
+
+Set unavailable or excluded coefficients to zero in the stack. In particular the same Lambda works for every set of openings and each of the six heads. No operator or eigenvector problem depends on the query.
+
+Interpolating local and stacked costs
+
+Fix any represented gamma > 0. Put a_p = min(x_p,gamma). Split b_p in the ratio a_p/x_p with zero retained when x_p = 0. The unretained part costs at most x_p-a_p by the local s_p bound. For the retained part Young's inequality gives
+
+    sqrt(Lambda sum_S a_p^2) <= Lambda gamma/2 + sum_S a_p^2/(2 gamma).
+
+For each page let h_p = max(x_p-gamma,0) + min(x_p,gamma)^2/(2 gamma). Also let l_p be any local cost for the whole correction after its separately billed mean allowance. Choose between the local and combined enclosures per page. Pay the local costs on one subset. Apply the preceding split only to the complementary subset. The resulting cost for all closed regular pages is bounded by
+
+    Lambda gamma/2 + sum_closed min(h_p,l_p).
+
+The offset is paid once per enabled family even if all pages have been opened. Alternatively disable the stacked bound for a family at a head to pay only local costs. The threshold gamma and the enable bits are selected using initial information and frozen for the query. They influence proposals and the shape of the certificate. They require no approximation assumption.
+
+For keys, take x = s_p f min(d||u||, max(u)D). The local cost is min(x,Mrow(W-c) f J). For values, take x = s_p H, where H bounds the distance from u to the constant vectors. The local cost is min(x,Mrow(W-W') M,s_p ||u||). Here the latter two candidates bound the entire correction, including its mean term. Billing M mu independently for every page is conservative. Thus individual choices of min are valid even when the local candidate is a bound on the whole value correction rather than the centered part. The resulting Au includes both additive offsets. Bu and all other signed guard terms are unchanged. The inherited guard tests actual compact cast loss and BF16 rounding loss. Passing certifies norm error <= Vlo/20 separately at all six heads. The portable stacked.py retires both A and B totals, including their offsets and subtraction residues, when the last opening would otherwise fail. With no closed pages both sums can be set exactly to zero. All signed mass, numerator, cast, and reduction error allowances remain. An unsupported arithmetic state or a failing fully refined guard triggers a fresh checked dense read. The ledger bills the additional 512 bytes per row and retains prior costs. Rejected preparations are billed the whole scan with wide folds. The event map records offset retirement, dense bytes and the reason for a dense return. If the independent reference cannot verify a BF16 vector, the reader raises. The original frozen harness raised on unsupported states. No unsupported state or retirement occurred on the checked development runs.
+
+Outward covariance cap
+
+All arithmetic below is binary64 with the reduction and underflow assumptions of the directional reader. There are at most 65536 represented rows. Compute the ordinary rounded entries X of the stack, checking max abs(X) <= 2. Subtraction of the represented centered values contributes <= 2^-37 per entry before division by s_p >= 2^-10. The division error contributes <= 2^-50. Thus each entry of X-T differs by less than 2^-26. Its Frobenius norm is less than 2^-13. An ordinary rounded Gram X^T X with up to 65536 products per entry has operator error below 2^-10. Indeed the usual relative accumulation allowance 2^-36 times 65536 times 4 per entry, multiplied by 128, gives 2^-11, leaving space for subnormal error. Call the represented Gram A.
+
+Five times form the rounded matrix D = A^T A and replace A by D. Save an outward upper bound 2^-27 max abs(A)^2 + 2^-840 for the product operator error at each step. A length-128 product and the factor of 128 for entrywise-to-operator conversion fit comfortably in this allowance. For finite products, starting with the final matrix's upper Frobenius norm, undo each squaring via the upward square root of the carried bound plus its saved error allowance. The identity ||A||op^2 = ||A^T A||op works even for an asymmetric rounded Gram. With upper result b, seal
+
+    Lambda = up[( sqrt_upper(add(b,2^-10)) + 2^-13 )^2]
+
+with each operation upward. The replay uses the imported upward norm for the Frobenius bound. A deployment can accumulate both initial Grams during the same traversal as page encoding. Their binary64 accumulators require 256 KiB at seal time, plus multiplication scratch. If they spill, the actual prefill cost exceeds the simple raw-read and sidecar-write model. The bound presupposes finite supported arithmetic. No claim is made for NaNs or overflow.
+
+Six nonnegative fields per page/head are serialized with 32 high bits of binary64 rounded upward. A second pass chooses gamma by a nominal closed-set forecast and bisection. Any finite representation >= 2^-460 is admissible. The min, positive part and addition are monotone, with outward endpoint arithmetic in their terms. A and B are rounded upward again. After an opening, both effective fields can be regenerated identically from the recovered words, key step, center, sealed caps, pivot and gamma. Updates subtract one represented coefficient with upward rounding. The baseline arithmetic radius covers signed updates over the entire ordered sequence, and all prefix checks use the actual current state. The CPU harness precomputes exact moments offline but only IDs supplied to the opening iterator can use them in a decision. The stored error against the dense empirical target is for verification only. A separate integer-dot and Decimal reference can be enabled.
+
+Resident shortlist
+
+Begin with a multihead LP based only on the initial page coefficients and, where selected, three six-head scalar forecast aggregates. Keep the final three or five planned pages and interleave the best alternatives for nearly limiting heads until 16 distinct candidates are stored. Short plans preserve the complete first ordering. Each entry stores the page ID in 16 bits and six approximate forecasted pressure reductions in one byte each. This is exactly 128 bytes. Byte 0 represents zero and byte 1 to 255 encodes 2^((byte-284)/16). Set the ID to a sentinel on use. Gains are heuristic and never enter issuance.
+
+After every issued opening the true guard may terminate either arm. Once the shared prefix has ended, identify heads with positive measured deficits e_h = pr_h-0.05. With g_hp the decoded initial gain at a surviving candidate, score each next page by summing over failing heads
+
+  min(1,b_hp) + 0.001 b_hp/(1+b_hp),    b_hp = g_hp/max(e_h,1e-10).
+
+Every observed state can change the ranking of the remaining candidates. Opening one candidate and keeping its updated signed state in the same resident exact stage incurs no new table traffic. Exhausting this list and still failing costs a complete reload of the 144-byte page records and a separate bidirectional wide state transfer for each broad replan.
+
+A fixed control uses the same candidate prefix and forecast but updates only virtual deficits. Other fixed controls generate arbitrary further orders by simulating initial-only LP decisions, rankings, drift, BF16 snapping and ridge predictions of the missing warm-page value coordinates from regular initial proxies. They get free predictor data and precomputation, free within-plan stop checks after any read and free joins across planned waves. An initial plan followed by blanket completion in index order with free prefix tests dominates the same order without those tests. The controls and adaptive reader certify with the same guard.
+
+Byte sensitivity
+
+The new regular and warm page sidecars retain the directional format and use two additional 8-byte global constants in the 128-byte extremum header line. The 512-byte anchor is separate. The tape costs 144 bytes per page in each direction, rounded to a 128-byte transaction at the end of each transfer. The 4 KiB initial accumulator checkpoint comprises 3288 bytes for the mixed fields, 512 bytes for the anchor, 48 bytes for the pivot and 16 bytes for the norm endpoints. During the initial scan three six-head scalar forecast aggregates cost another 144 bytes. In the exact stage these aggregates can be discarded, with 96 bytes for two six-head gamma fields and 128 bytes for the shortlist instead, totalling 4088 bytes. Lambda does not have to be stored after deriving the first total. The shortlist pays for a separate 128-byte write when an initial wave exists and a 128-byte read if it is needed, regardless of checkpoint padding. The archived replay bill includes 512-byte append, 1536-byte output and every suffix and exact page. Add 1536 bytes of query traffic equally to both arms and dense. The common coefficient scan, Huber selection, LP and first-wave indices are assumed resident during initial selection. LP workspace and spills have not been measured.
+
+Actual exact-stage arithmetic is resident binary64. The six masses and numerators require 6192 bytes. The four six-head allowance totals add 192 bytes. The additional anchor, norm endpoints, pivot, two gamma fields and shortlist give 7184 bytes of persistent state. The compact input transfer can fit in 4088 bytes when the prior checkpoint cast succeeded. The 8192-byte exact-stage charge covers a two-way compact handoff or one extra one-way wide handoff after the final scan fold already paid for its own transfers. The issued BF16 vector is paid separately. It is never necessary to serialize a final signed state for an exact wave that returns immediately. Extra scratch for queries, reductions, selection, spill handling and LPs is outside this persistent-field count. In particular, decode the six gains of one candidate at a time and clear used IDs in place. Up to 2048 pages can be tracked by an additional 256-byte resident bit mask for rescans, fitting in the wide record. The first-wave indices require their own staging sensitivity. Each 32 initial pages costs an 8 KiB bidirectional checkpoint, or 16 KiB for a wide checkpoint. The single exact execution stage similarly pays for its state. The counts of adaptive selection steps and fixed virtual segments appear separately in the replay. If the resident stage must be interrupted, preserving the current binary64 state fits the wide 8 KiB format, charged in both directions. An interruption after every 32 cumulative openings gives an equal stress comparator. Interrupting after every adaptive decision will generally exhaust savings. Device timings, resident state size and scheduling require independent measurement.
+
+In the frozen epoch prefill pays the raw reads and writes for all full-page proxies, including records bypassed by a direct suffix. Newly appended causal rows stay exact. The covariance cannot simply be reused after promoting pages into the regular family. A conservative update adds one to Lambda for each new regular matrix included, by subadditivity of the squared stacked norm, until paying to rebuild the header. Such evolving guards have not been tested.
+
+Prefix tests and domains
+
+The true issue routine forms the guard by upward nonnegative multiplications and additions. Its threshold is down(t z), with t = down(down(0.05) Vlo). For positive finite z, a prefix with Au greater than the ordinary floating multiplication 0.05 Vlo z necessarily fails. A second test computes exactly the same candidate BF16 vector and directed displacement d as issue. If the ordinary Au + Bu d exceeds the ordinary 0.05000000001 Vlo z, monotonicity implies failure too. This shortcut only rejects. Every accepted prefix invokes issue on all six heads. The original frozen prototype used an ordinary 128-channel displacement norm with a relative threshold cushion of 2e-10. That cushion exceeds its ordinary square/sum/square-root rounding at these represented BF16 and FP32 magnitudes, whose nonzero differences have magnitude at least 2^-149. Both versions give identical measured records on the 384 checked development comparisons. The proof of the portable shortcut needs only nonnegative monotonicity. Exact pops are accumulated in an identical order across joined virtual waves and measurements. A nearly failing pressure is used solely for choosing a proposal. It cannot alter the true stopping predicate.
+
+The portable setup bounds unopened exact exponential weights using public proxy upper endpoints times the directed exponential of the logit cap d. It rejects values exceeding 2^399, leaving margin to the inherited 2^400 implementation limit. The eager CPU harness still stores the exact moments of all pages for multi-policy replay. On supported input they are accessible to proposals only on a paid opening. General implementations must defer checking exact-page arithmetic until the named read or prove the required eligibility from public fields. No claim is made about the time or memory of a complete paired CPU harness as an online kernel.
+
+File-backed implementation
+
+The file-backed path stores the six original exponential errors alongside the
+144-byte coefficient tape. It regenerates the active A and B from the tape rows
+and the frozen Huber thresholds. Each opening reads both overlapping 128-byte
+lines. The raw backing uses one 16,384-byte paired BF16 record per page.
+
+The original and regenerated proxy weights are upper endpoints for the same
+scalars. Both enclosures apply because the exact stored page reproduces the
+proxy using a fixed reduction order, checked at sealing. Their pairwise
+difference in l1 is at most the sum of both error allowances. Add this to EX
+alongside the exact exponential error. The numerator error is bounded by the
+same allowance times U. The reopened represented proxy mass is at most the
+original sum plus the regenerated exponential allowance. The base already
+counts the original proxy mass twice. Add the exact upper mass and regenerated
+exponential allowance to DU. No exact moments are needed before a named read.
+
+The initial exact suffix emits pairs of score endpoints once, then reduces
+their maximum before folding the values. Retaining these endpoints uses at
+most 96 bytes per suffix row. The 32-page aperture and its short remainder
+need about 100 KiB of scratch before the exact stage. The packed coefficient
+builder and LP need separate temporary workspace. The ledger distinguishes
+equal command staging, comparator-only staging waiver, command lists resident
+on both sides, and two-way 16 KiB wide-state spills. The file-backed comparison
+verifies logical read order and bytes. It leaves GPU occupancy and off-chip
+transactions open.

@@ -1,5 +1,7 @@
 # Incremental re-scoring and read-budget bounds for RefineKV in Lean
 
+This guide accompanies the earlier certificate manuscript. Its shared certificate lemmas also support the [four-cache feedback proof](Feedback/README.md).
+
 The proof target is `KVReads.RefineKV`. The manuscript revision is `6b24ec0d7c96e5a9cd76998bcbc7423fd838b6f4` and the TeX SHA-256 is `ef31247e51e4ba6a7c931523fdb4ec497d152e171fea120dc181fd86d1803ed1`. [Pinned manuscript](https://github.com/robbiemu/sufficient-work/blob/6b24ec0d7c96e5a9cd76998bcbc7423fd838b6f4/drafts/refinekv-rescoring-certificate-audit.tex)
 
 ## Manuscript correspondence

@@ -1,0 +1,54 @@
+{
+  "gate": {
+    "0/0": "A_batch8",
+    "0/1": "F_drift_0.3_0.6_350_0_0_0",
+    "27/0": "F_snap_0.3_0.6_0_0_0_0",
+    "27/1": "F_drift_0_0_70_0_0_0"
+  },
+  "layout": {
+    "0/0": [
+      "83",
+      16,
+      0
+    ],
+    "0/1": [
+      "83",
+      0,
+      0
+    ],
+    "27/0": [
+      "73",
+      2,
+      0
+    ],
+    "27/1": [
+      "73",
+      2,
+      0
+    ]
+  },
+  "comparators": "147 initial-only fixed forecasts, virtual batch, and the 36 initial-only rounding-prior DP policies on the active profile. All architectures permit early stopping after every opening.",
+  "stress": "waive all fixed plan staging; separately charge adaptive decisions a full new transfer; allow fixed alternate apertures in a distinct physical-layout comparison",
+  "selection_data": "Earlier experiments and the third and fourth panels. Freeze the exact aperture, bounded FP32 ranker and passive fixed routes before reading fifth-panel decoder operands.",
+  "primary_offsets": [
+    0,
+    9,
+    18,
+    27,
+    36,
+    45,
+    54,
+    63
+  ],
+  "ruler_seeds": [
+    28,
+    29,
+    30,
+    31
+  ],
+  "third_reader_code_sha256": "f23595af0f9260e32a56eaf30ea1da38efca79da0c76c0f76b0935d21e643a36",
+  "code_pin_sha256": "674db8a99facd8854c26aac2f2ab3a23334e3551f62ac24e0da8787763b83d01",
+  "proposal_sha256": "9c81ca149d27a79d8bf167674c531f677bc43ace3873fcb37af7ff7fb4f6cb96",
+  "selector": "Two FP32 improving-swap passes, one proposed drop, a second two-pass check on the smaller set and clipped-gain completion. Live uses the same exact-prefix and guard as the batched controls.",
+  "layout_note": "The 16-page active aperture and zero-page passive layer-0 aperture reduced the best fixed total on the latest panel. The fixed comparator may also choose 32 or 64 active pages, 4 passive layer-0 pages and zero direct pages in layer 27."
+}

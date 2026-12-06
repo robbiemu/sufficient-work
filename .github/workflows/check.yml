@@ -36,6 +36,20 @@ jobs:
         run: python -m pip install --only-binary=numpy numpy==2.5.5
       - name: Audit ReKV re-scoring
         run: python scripts/audit_kv_refinekv_rescore.py
+      - name: Check ReKV native selector against the frozen Python oracle
+        run: |
+          src="$GITHUB_WORKSPACE/artifacts/rekv-solve/spark/live-selection/batch/optimized"
+          out="$RUNNER_TEMP/rekv-selector"
+          python -B "$src/verify_fixtures.py" --regression-dir "$out"
+          cp "$src"/{swap.cu,exp2.inc,two-tail.patch} "$out"
+          cd "$out"
+          c++ -O3 -std=c++17 -DCPU_ONLY -ffp-contract=off -x c++ swap.cu -o cpu
+          ./cpu "$src/synthetic-swap-python.bin"
+          ./cpu single-shrink-full.bin
+          patch -p0 -o swap_two.cu -i two-tail.patch
+          c++ -O3 -std=c++17 -DCPU_ONLY -ffp-contract=off -x c++ swap_two.cu -o cpu_two
+          ./cpu_two "$src/synthetic-two-tail-python.bin"
+          ./cpu_two single-shrink-two-tail.bin
       - name: Audit exact spectral Gram entries and box corners
         working-directory: scripts
         run: python -c 'from replay_kv_spectral_key_boxes import dyadic_fixture; print(dyadic_fixture())'

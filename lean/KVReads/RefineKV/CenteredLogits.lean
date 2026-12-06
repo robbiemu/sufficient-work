@@ -74,7 +74,8 @@ theorem centered_exp_bounds (x : ι → ℝ) (d : ℝ) (hmean : realMean x = 0)
       simpa only [realMean_add, realMean_mul_right, realMean_const, hmean, zero_mul, add_zero]
         using h
 
-private theorem tanh_half (d : ℝ) :
+/-- Rewrite the half-angle distortion factor by a single exponential. -/
+theorem tanh_half (d : ℝ) :
     Real.tanh (d / 2) = (Real.exp d - 1) / (Real.exp d + 1) := by
   have hd : Real.exp d = Real.exp (d / 2) * Real.exp (d / 2) := by
     rw [← Real.exp_add]; congr 1; ring

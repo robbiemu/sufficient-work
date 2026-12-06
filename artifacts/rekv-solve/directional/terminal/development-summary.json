@@ -1,0 +1,500 @@
+{
+  "training": {
+    "groups": 64,
+    "eligible": 16,
+    "terminal_adaptive_bytes": 179758464,
+    "all_adaptive_bytes": 573155024,
+    "eligible_bytes_saved_against_trigger_base": 297936,
+    "ambient_best_old": {
+      "fixed": "lpsn1~50:128",
+      "bytes_saved_by_adaptive": 297936
+    },
+    "ambient_best_old_waived": {
+      "fixed": "lpsn1~50:128",
+      "bytes_saved_by_adaptive": 240832
+    },
+    "primary": {
+      "dev_best": {
+        "fixed": "ssy0",
+        "bytes_saved_by_adaptive": 248832
+      },
+      "hindsight_best": {
+        "fixed": "ssy0",
+        "bytes_saved_by_adaptive": 248832
+      },
+      "savings_over_per_query_envelope": 120832
+    },
+    "free": {
+      "dev_best": {
+        "fixed": "ssc150-rate",
+        "bytes_saved_by_adaptive": 85632
+      },
+      "hindsight_best": {
+        "fixed": "ssc150-rate",
+        "bytes_saved_by_adaptive": 85632
+      },
+      "savings_over_per_query_envelope": 14720
+    },
+    "free_no_repair_charge": {
+      "dev_best": {
+        "fixed": "ssc150-rate",
+        "bytes_saved_by_adaptive": 69248
+      },
+      "hindsight_best": {
+        "fixed": "ssc150-rate",
+        "bytes_saved_by_adaptive": 69248
+      },
+      "savings_over_per_query_envelope": 9216
+    },
+    "merged128": {
+      "dev_best": {
+        "fixed": "128-ssy0",
+        "bytes_saved_by_adaptive": 237952
+      },
+      "hindsight_best": {
+        "fixed": "128-ssy0",
+        "bytes_saved_by_adaptive": 237952
+      },
+      "savings_over_per_query_envelope": 205312
+    },
+    "merged256": {
+      "dev_best": {
+        "fixed": "256-ssy0",
+        "bytes_saved_by_adaptive": 139648
+      },
+      "hindsight_best": {
+        "fixed": "256-ssy0",
+        "bytes_saved_by_adaptive": 139648
+      },
+      "savings_over_per_query_envelope": 107008
+    },
+    "merged512": {
+      "dev_best": {
+        "fixed": "512-ssy0",
+        "bytes_saved_by_adaptive": 106880
+      },
+      "hindsight_best": {
+        "fixed": "512-ssy0",
+        "bytes_saved_by_adaptive": 106880
+      },
+      "savings_over_per_query_envelope": 74240
+    },
+    "primary_dictionary": {
+      "dev_best": {
+        "fixed": "ssd0",
+        "bytes_saved_by_adaptive": 6656
+      },
+      "hindsight_best": {
+        "fixed": "ssd0",
+        "bytes_saved_by_adaptive": 6656
+      },
+      "savings_over_per_query_envelope": -23296
+    },
+    "free_dictionary": {
+      "dev_best": {
+        "fixed": "ssd0-fwd",
+        "bytes_saved_by_adaptive": 6656
+      },
+      "hindsight_best": {
+        "fixed": "ssd0-fwd",
+        "bytes_saved_by_adaptive": 6656
+      },
+      "savings_over_per_query_envelope": -12544
+    },
+    "free_no_repair_charge_dictionary": {
+      "dev_best": {
+        "fixed": "ssd0-fwd",
+        "bytes_saved_by_adaptive": -1536
+      },
+      "hindsight_best": {
+        "fixed": "ssd0-fwd",
+        "bytes_saved_by_adaptive": -1536
+      },
+      "savings_over_per_query_envelope": -12544
+    },
+    "merged128_dictionary": {
+      "dev_best": {
+        "fixed": "128-ssd0",
+        "bytes_saved_by_adaptive": -4224
+      },
+      "hindsight_best": {
+        "fixed": "128-ssd0",
+        "bytes_saved_by_adaptive": -4224
+      },
+      "savings_over_per_query_envelope": -17792
+    },
+    "merged256_dictionary": {
+      "dev_best": {
+        "fixed": "256-ssd0",
+        "bytes_saved_by_adaptive": -102528
+      },
+      "hindsight_best": {
+        "fixed": "256-ssd0",
+        "bytes_saved_by_adaptive": -102528
+      },
+      "savings_over_per_query_envelope": -116096
+    },
+    "merged512_dictionary": {
+      "dev_best": {
+        "fixed": "512-ssd0",
+        "bytes_saved_by_adaptive": -135296
+      },
+      "hindsight_best": {
+        "fixed": "512-ssd0",
+        "bytes_saved_by_adaptive": -135296
+      },
+      "savings_over_per_query_envelope": -148864
+    },
+    "ablations": {
+      "freeze_c": {
+        "extra_bytes": 288640,
+        "changed_id_sets": 12
+      },
+      "freeze_t": {
+        "extra_bytes": 5504,
+        "changed_id_sets": 2
+      },
+      "freeze_ct": {
+        "extra_bytes": 288640,
+        "changed_id_sets": 12
+      }
+    },
+    "pressure_mae_ppm_above_049": {
+      "apc": 6.328403034869073,
+      "ssy": 154.72332108285042,
+      "ssd": 78.49832705585924
+    }
+  },
+  "reserved": {
+    "groups": 64,
+    "eligible": 15,
+    "terminal_adaptive_bytes": 168676832,
+    "all_adaptive_bytes": 571101552,
+    "eligible_bytes_saved_against_trigger_base": 277648,
+    "ambient_best_old": {
+      "fixed": "lpvn4:128",
+      "bytes_saved_by_adaptive": 213696
+    },
+    "ambient_best_old_waived": {
+      "fixed": "lpsn1~25:128",
+      "bytes_saved_by_adaptive": 177856
+    },
+    "primary": {
+      "dev_best": {
+        "fixed": "ssy0",
+        "bytes_saved_by_adaptive": 149888
+      },
+      "hindsight_best": {
+        "fixed": "ssy25",
+        "bytes_saved_by_adaptive": 114176
+      },
+      "savings_over_per_query_envelope": -2816
+    },
+    "free": {
+      "dev_best": {
+        "fixed": "ssc150-rate",
+        "bytes_saved_by_adaptive": 27264
+      },
+      "hindsight_best": {
+        "fixed": "ssy50-rate",
+        "bytes_saved_by_adaptive": 8192
+      },
+      "savings_over_per_query_envelope": -30080
+    },
+    "free_no_repair_charge": {
+      "dev_best": {
+        "fixed": "ssc150-rate",
+        "bytes_saved_by_adaptive": 27264
+      },
+      "hindsight_best": {
+        "fixed": "ssy50-rate",
+        "bytes_saved_by_adaptive": 0
+      },
+      "savings_over_per_query_envelope": -21888
+    },
+    "merged128": {
+      "dev_best": {
+        "fixed": "128-ssy0",
+        "bytes_saved_by_adaptive": 128128
+      },
+      "hindsight_best": {
+        "fixed": "128-ssy25",
+        "bytes_saved_by_adaptive": 92416
+      },
+      "savings_over_per_query_envelope": 67968
+    },
+    "merged256": {
+      "dev_best": {
+        "fixed": "256-ssy0",
+        "bytes_saved_by_adaptive": 29824
+      },
+      "hindsight_best": {
+        "fixed": "256-ssy25",
+        "bytes_saved_by_adaptive": -5888
+      },
+      "savings_over_per_query_envelope": -30336
+    },
+    "merged512": {
+      "dev_best": {
+        "fixed": "512-ssy0",
+        "bytes_saved_by_adaptive": 5248
+      },
+      "hindsight_best": {
+        "fixed": "512-ssy25",
+        "bytes_saved_by_adaptive": -30464
+      },
+      "savings_over_per_query_envelope": -54912
+    },
+    "primary_dictionary": {
+      "dev_best": {
+        "fixed": "ssd0",
+        "bytes_saved_by_adaptive": -16384
+      },
+      "hindsight_best": {
+        "fixed": "ssd0",
+        "bytes_saved_by_adaptive": -16384
+      },
+      "savings_over_per_query_envelope": -30080
+    },
+    "free_dictionary": {
+      "dev_best": {
+        "fixed": "ssd0-fwd",
+        "bytes_saved_by_adaptive": -16384
+      },
+      "hindsight_best": {
+        "fixed": "ssd0-fwd",
+        "bytes_saved_by_adaptive": -16384
+      },
+      "savings_over_per_query_envelope": -30080
+    },
+    "free_no_repair_charge_dictionary": {
+      "dev_best": {
+        "fixed": "ssd0-fwd",
+        "bytes_saved_by_adaptive": -16384
+      },
+      "hindsight_best": {
+        "fixed": "ssd0-fwd",
+        "bytes_saved_by_adaptive": -16384
+      },
+      "savings_over_per_query_envelope": -21888
+    },
+    "merged128_dictionary": {
+      "dev_best": {
+        "fixed": "128-ssd0",
+        "bytes_saved_by_adaptive": -38144
+      },
+      "hindsight_best": {
+        "fixed": "128-ssd0",
+        "bytes_saved_by_adaptive": -38144
+      },
+      "savings_over_per_query_envelope": -51840
+    },
+    "merged256_dictionary": {
+      "dev_best": {
+        "fixed": "256-ssd0",
+        "bytes_saved_by_adaptive": -136448
+      },
+      "hindsight_best": {
+        "fixed": "256-ssd0",
+        "bytes_saved_by_adaptive": -136448
+      },
+      "savings_over_per_query_envelope": -150144
+    },
+    "merged512_dictionary": {
+      "dev_best": {
+        "fixed": "512-ssd0",
+        "bytes_saved_by_adaptive": -161024
+      },
+      "hindsight_best": {
+        "fixed": "512-ssd0",
+        "bytes_saved_by_adaptive": -161024
+      },
+      "savings_over_per_query_envelope": -174720
+    },
+    "ablations": {
+      "freeze_c": {
+        "extra_bytes": 196096,
+        "changed_id_sets": 11
+      },
+      "freeze_t": {
+        "extra_bytes": 0,
+        "changed_id_sets": 1
+      },
+      "freeze_ct": {
+        "extra_bytes": 196096,
+        "changed_id_sets": 11
+      }
+    },
+    "pressure_mae_ppm_above_049": {
+      "apc": 7.515081792438918,
+      "ssy": 105.52605240297366,
+      "ssd": 16.2834128961673
+    }
+  },
+  "all": {
+    "groups": 128,
+    "eligible": 31,
+    "terminal_adaptive_bytes": 348435296,
+    "all_adaptive_bytes": 1144256576,
+    "eligible_bytes_saved_against_trigger_base": 575584,
+    "ambient_best_old": {
+      "fixed": "lpvn4:128",
+      "bytes_saved_by_adaptive": 566784
+    },
+    "ambient_best_old_waived": {
+      "fixed": "lpsn1~25:128",
+      "bytes_saved_by_adaptive": 453888
+    },
+    "primary": {
+      "dev_best": {
+        "fixed": "ssy0",
+        "bytes_saved_by_adaptive": 398720
+      },
+      "hindsight_best": {
+        "fixed": "ssy25",
+        "bytes_saved_by_adaptive": 379392
+      },
+      "savings_over_per_query_envelope": 118016
+    },
+    "free": {
+      "dev_best": {
+        "fixed": "ssc150-rate",
+        "bytes_saved_by_adaptive": 112896
+      },
+      "hindsight_best": {
+        "fixed": "ssc150-rate",
+        "bytes_saved_by_adaptive": 112896
+      },
+      "savings_over_per_query_envelope": -15360
+    },
+    "free_no_repair_charge": {
+      "dev_best": {
+        "fixed": "ssc150-rate",
+        "bytes_saved_by_adaptive": 96512
+      },
+      "hindsight_best": {
+        "fixed": "ssc150-rate",
+        "bytes_saved_by_adaptive": 96512
+      },
+      "savings_over_per_query_envelope": -12672
+    },
+    "merged128": {
+      "dev_best": {
+        "fixed": "128-ssy0",
+        "bytes_saved_by_adaptive": 366080
+      },
+      "hindsight_best": {
+        "fixed": "128-ssy25",
+        "bytes_saved_by_adaptive": 346752
+      },
+      "savings_over_per_query_envelope": 273280
+    },
+    "merged256": {
+      "dev_best": {
+        "fixed": "256-ssy0",
+        "bytes_saved_by_adaptive": 169472
+      },
+      "hindsight_best": {
+        "fixed": "256-ssy25",
+        "bytes_saved_by_adaptive": 150144
+      },
+      "savings_over_per_query_envelope": 76672
+    },
+    "merged512": {
+      "dev_best": {
+        "fixed": "512-ssy0",
+        "bytes_saved_by_adaptive": 112128
+      },
+      "hindsight_best": {
+        "fixed": "512-ssy25",
+        "bytes_saved_by_adaptive": 92800
+      },
+      "savings_over_per_query_envelope": 19328
+    },
+    "primary_dictionary": {
+      "dev_best": {
+        "fixed": "ssd0",
+        "bytes_saved_by_adaptive": -9728
+      },
+      "hindsight_best": {
+        "fixed": "ssd0",
+        "bytes_saved_by_adaptive": -9728
+      },
+      "savings_over_per_query_envelope": -53376
+    },
+    "free_dictionary": {
+      "dev_best": {
+        "fixed": "ssd0-fwd",
+        "bytes_saved_by_adaptive": -9728
+      },
+      "hindsight_best": {
+        "fixed": "ssd0-fwd",
+        "bytes_saved_by_adaptive": -9728
+      },
+      "savings_over_per_query_envelope": -42624
+    },
+    "free_no_repair_charge_dictionary": {
+      "dev_best": {
+        "fixed": "ssd0-fwd",
+        "bytes_saved_by_adaptive": -17920
+      },
+      "hindsight_best": {
+        "fixed": "ssd0-fwd",
+        "bytes_saved_by_adaptive": -17920
+      },
+      "savings_over_per_query_envelope": -34432
+    },
+    "merged128_dictionary": {
+      "dev_best": {
+        "fixed": "128-ssd0",
+        "bytes_saved_by_adaptive": -42368
+      },
+      "hindsight_best": {
+        "fixed": "128-ssd0",
+        "bytes_saved_by_adaptive": -42368
+      },
+      "savings_over_per_query_envelope": -69632
+    },
+    "merged256_dictionary": {
+      "dev_best": {
+        "fixed": "256-ssd0",
+        "bytes_saved_by_adaptive": -238976
+      },
+      "hindsight_best": {
+        "fixed": "256-ssd0",
+        "bytes_saved_by_adaptive": -238976
+      },
+      "savings_over_per_query_envelope": -266240
+    },
+    "merged512_dictionary": {
+      "dev_best": {
+        "fixed": "512-ssd0",
+        "bytes_saved_by_adaptive": -296320
+      },
+      "hindsight_best": {
+        "fixed": "512-ssd0",
+        "bytes_saved_by_adaptive": -296320
+      },
+      "savings_over_per_query_envelope": -323584
+    },
+    "ablations": {
+      "freeze_c": {
+        "extra_bytes": 484736,
+        "changed_id_sets": 23
+      },
+      "freeze_t": {
+        "extra_bytes": 5504,
+        "changed_id_sets": 3
+      },
+      "freeze_ct": {
+        "extra_bytes": 484736,
+        "changed_id_sets": 23
+      }
+    },
+    "pressure_mae_ppm_above_049": {
+      "apc": 6.85328017764035,
+      "ssy": 132.9629907052126,
+      "ssd": 50.980191946764705
+    }
+  }
+}

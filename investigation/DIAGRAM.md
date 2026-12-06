@@ -73,7 +73,7 @@ flowchart TD
   n4 --> n32
   n33["K4c · Do value summaries save bytes at a certified tolerance?<br/>Open"]:::open
   n21 --> n33
-  n34["ReKV · Can mixed-state RefineKV re-scoring repay its cost?<br/>Open"]:::open
+  n34["ReKV · Can mixed-state RefineKV re-scoring repay its cost?<br/>Resolved"]:::resolved
   n52 --> n34
   n35["K4d · Do exact key scans with certified value reads cut decode traf…<br/>Open"]:::open
   n21 --> n35
