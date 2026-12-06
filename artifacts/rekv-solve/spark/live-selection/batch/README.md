@@ -13,3 +13,5 @@ rtk proxy ./batch synthetic.bin 20 32
 ```
 
 The 24 controls cover sparse and dense head deficits, a 1.38e−12 near tie, infeasible covers and partially filled candidate lists. Expected actions live in the input file for the host oracle. The timed device arms receive only the packets. Regenerate the controls with [the Python fixture generator](make_synthetic.py) and the [batched reader sources](../../../directional/resident/README.md) on the Python search path.
+
+The [optimized FP32 selector](optimized/README.md) preserves the measured byte result with fewer operations and a smaller device timing interval.

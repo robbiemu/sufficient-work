@@ -15,7 +15,7 @@ The third independent near-32K panel has 256 six-head groups at layers 0 and 27 
 
 With resident commands, the reader used 2,329,628,544 B versus 3,217,004,544 B for the cheapest tested packed exact scan. All 256 groups used fewer charged bytes than packed exact and passed the all-head 5% guard. P95 was 89.48% of packed exact including prefill and append. The resident margin versus the same-layout fixed portfolio was 75,648 B on PG-19 and 125,440 B on RULER. Letting fixed choose different exact suffix widths reduced the pooled lead to 3,456 B and gave fixed the lower bill on RULER. These receipts count logical accesses and modeled handoffs. [File-backed ledger](file-summary.json) · [Eager replay comparison](eager-summary.json)
 
-The [fourth panel](fourth/README.md) retests a single batched decision against stronger fixed forecasts based on rounding uncertainty. It includes the file-backed aperture sensitivity and a matched Spark screen.
+The [fourth panel](fourth/README.md) retests a single batched decision against stronger fixed forecasts based on rounding uncertainty. It includes a file-backed aperture sensitivity and a matched Spark screen. The [fifth panel](fifth/README.md) tests the cheaper FP32 selector, a wider fixed portfolio, and a shared-fallback control.
 
 ## Charged reads and issuance
 

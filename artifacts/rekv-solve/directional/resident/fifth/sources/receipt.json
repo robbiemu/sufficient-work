@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "selection_rule": "Traverse the complete pinned official PG-19 test split in lexicographic filename order. Skip books named in the prior manifests. Select the first four whole books reaching 32768 pinned Qwen tokens and use each first 32768-token prefix. Use consecutive unused RULER seeds 28 through 31. Selection uses source IDs and token lengths only.",
+  "list_url": "https://huggingface.co/datasets/Tanushreeeeee/pg19/resolve/f3b7166d67da89cc875a79c15b848fe5edf74221/data/test_files.txt",
+  "list_sha256": "c84c08139695f3312df83239a1a41e7b9cde1baf7c08bfcf230ae09eaaf18d8c",
+  "prior_manifests_sha256": {
+    "artifacts/kv_decoder_trace_manifest_16k.json": "1e18ae78bd0b7637d70c920a172aff012d186b9010782c535325d592ebc75f20",
+    "artifacts/kv_decoder_trace_manifest_16k_follow_up.json": "02b286b5036cb2d9119b75575ddd779249caf7ae34aa62d3c5c75a7a22223e9d",
+    "artifacts/kv_decoder_context_ladder_manifest.json": "a6021f784998a51840758618b6a6f9858bc1b2648a474e0af8add5f43e6c5fed",
+    "artifacts/kv_decoder_fresh_continuation_manifest.json": "11a63f582d4bd7ac46b05b32465bf47ad11d75d94568aff3b8e9c9d43ffa0e70",
+    "artifacts/rekv-solve/holdout-layer0.json": "e173a00b32ecb06ee1ed2ec8e3e0b67b62d651ec90a8e4edfe2918fdf5d2ffff",
+    "artifacts/rekv-solve/validation/tokens-second.json": "030f8bd647895c59f7fde1386cf43f451b35ed773d170f7711d7ffdc8e497588",
+    "artifacts/rekv-solve/validation/tokens-expanded.json": "7f5c0e972939ecbd9180f6c63c875f451bd093b7c1634c56303a6a91c9109d00",
+    "artifacts/rekv-solve/validation/tokens-compact-final.json": "a721ae76a9d9af550a4f2e1da7ae2340c2f34629a806fb576ecd398c84d37c4f",
+    "artifacts/rekv-solve/validation/terminal-holdout-tokens.json": "52795038845c4b0f926548ce5df501d8841e5d4dfe943b217b93c1d78724f073",
+    "artifacts/rekv-solve/directional/resident/source-pin.json": "1f2b18e771d3fd192cfe73ec3c26b3ef2d7c8ce1fcf59267f2001c6bbee3708f",
+    "artifacts/rekv-solve/directional/resident/token-pin.json": "70bbc6b4f4de048f5da7cca9a5c91de26422100de2b3a6817232830dabdea124",
+    "prior-fourth/source-receipt.json": "9d6c606d8e23e093a58507d3e92dd8920abbe638881ad65e33258d0109d16354",
+    "prior-fourth/prepared.json": "20eaa96c418ce5f7c24e5c63d49bce40e5d75b28d68f8403a01723caed299bd8",
+    "prior-fourth/capture-manifest.json": "179d3a343e9f87df880fc42d6b4def6e76204daee4578a58174f7d0a3f6c8694"
+  },
+  "excluded_book_ids": [
+    860,
+    2544,
+    3129,
+    3247,
+    3340,
+    3608,
+    3754,
+    3890,
+    4047,
+    4128,
+    5396,
+    5734,
+    5770,
+    5956,
+    5962,
+    6412,
+    6941,
+    7412,
+    7987,
+    8197,
+    8559,
+    8788,
+    9315,
+    9931,
+    10146,
+    10321,
+    10356,
+    10762
+  ],
+  "prior_ruler_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27
+  ],
+  "ruler_seeds": [
+    28,
+    29,
+    30,
+    31
+  ],
+  "scanned_pg19_objects": [
+    {
+      "id": "pg19-test-12204",
+      "book_id": 12204,
+      "url": "https://storage.googleapis.com/deepmind-gutenberg/test/12204.txt?generation=1568646214576695",
+      "sha256": "e1c79655be744bc89fd291f84b77ddb1819d117f2bba142373f94d5ab309d0d0",
+      "bytes": 24408,
+      "source_full_token_length": 6736
+    },
+    {
+      "id": "pg19-test-15562",
+      "book_id": 15562,
+      "url": "https://storage.googleapis.com/deepmind-gutenberg/test/15562.txt?generation=1568646214981134",
+      "sha256": "90eae481a404688312d407918b07e649643ce6c934a16ad31040614221673ca1",
+      "bytes": 222300,
+      "source_full_token_length": 56526
+    },
+    {
+      "id": "pg19-test-22424",
+      "book_id": 22424,
+      "url": "https://storage.googleapis.com/deepmind-gutenberg/test/22424.txt?generation=1568646214215868",
+      "sha256": "a3475140ed4763614c11c4f2e486e468ae5620bf539877bf769e16710d808a0d",
+      "bytes": 444287,
+      "source_full_token_length": 111333
+    },
+    {
+      "id": "pg19-test-24553",
+      "book_id": 24553,
+      "url": "https://storage.googleapis.com/deepmind-gutenberg/test/24553.txt?generation=1568646214202155",
+      "sha256": "b188fef90522bd12a523906162d9c3df9987e662025183e3a14e731d866a831a",
+      "bytes": 130627,
+      "source_full_token_length": 29735
+    },
+    {
+      "id": "pg19-test-25646",
+      "book_id": 25646,
+      "url": "https://storage.googleapis.com/deepmind-gutenberg/test/25646.txt?generation=1568646214489780",
+      "sha256": "04af5d410857dab7b4ef5a90d43bff622450b4bc9ee9abfc578487203f423d64",
+      "bytes": 103323,
+      "source_full_token_length": 24968
+    },
+    {
+      "id": "pg19-test-25773",
+      "book_id": 25773,
+      "url": "https://storage.googleapis.com/deepmind-gutenberg/test/25773.txt?generation=1568646214528725",
+      "sha256": "02dedc58fe901826fe05a6864f377ec2d38993bd8c4e27429152e5e047dd52c4",
+      "bytes": 488162,
+      "source_full_token_length": 125561
+    },
+    {
+      "id": "pg19-test-25830",
+      "book_id": 25830,
+      "url": "https://storage.googleapis.com/deepmind-gutenberg/test/25830.txt?generation=1568646214728220",
+      "sha256": "63a0e5ee09349c28a33fea6a19c88d741307731b2f1a68da9b3982aeda91694f",
+      "bytes": 123962,
+      "source_full_token_length": 29107
+    },
+    {
+      "id": "pg19-test-26183",
+      "book_id": 26183,
+      "url": "https://storage.googleapis.com/deepmind-gutenberg/test/26183.txt?generation=1568646215051617",
+      "sha256": "b73ddfcfe10430b96635b021312cbe21eaa6227bf1614b39846d4234d9e12a66",
+      "bytes": 475456,
+      "source_full_token_length": 127459
+    }
+  ],
+  "selected_pg19_books": [
+    15562,
+    22424,
+    25773,
+    26183
+  ]
+}
