@@ -36,7 +36,9 @@ error among 384 held-out head returns by \(0.532\%\) of the maximum value
 norm, below the \(5\%\) cap. The fixed reader keeps BF16 backing and adds
 about half its size in compact storage. Warm short-context results
 favor raw attention, and the intermediate lengths show where the latency
-advantage becomes sensitive to the cache condition.
+advantage becomes sensitive to the cache condition. A growing-cache
+replay through the full decoder preserves a smaller speed advantage
+over split-K for two long requests on the same device.
 \end{abstract}
 
 \section{The engineering question}
@@ -219,7 +221,10 @@ follows a fixed token sequence. We evaluate offsets 0 and 36 in
 the capture window at layers 0 and 27, with 31,962--32,741 visible
 rows. The model has two KV groups of six query heads each, giving 64
 group cases or 32 two-group layer cases on the same 384 head states.
-The prompt, position, and layer remain paired across arms.
+The pairing tests whether the advantage recurs across fresh prompts,
+two positions, and early and late layers under both cache conditions.
+Each prompt contributes four related layer cases. We also compare the
+sum of the four case medians within each prompt.
 
 The main controls are forced PyTorch Flash attention with grouped
 queries, tuned raw split-K, a fused lossless packed split-K reader,
@@ -243,8 +248,10 @@ timed replay, outside the timed
 region. Tables give synchronized wall times, first taking the median
 within a case and then across cases. A win means that the median
 paired reader/control ratio within a case is below one. The paired
-p95 is the 95th percentile of these case medians. Multiple observations
-share each prompt, so these statistics describe the tested panels.
+p95 takes the 95th percentile across the within-case median ratios.
+Each workload contributes 16 of those ratios in the main table. The 48
+repetitions measure timing variation on fixed operands, and the
+case-level statistics describe the tested panels.
 
 \section{Results}\label{sec:results}
 
@@ -276,12 +283,15 @@ reuse comparisons with packed exact and 31 of 32 scrubbed comparisons.
 The paired p95 ratios to packed exact are \(0.723\) and \(0.679\) with
 reuse on PG-19 and RULER, and \(0.964\) and \(0.977\) after the scrub.
 The fixed reader also beats raw split-K and Flash in all 32 cases in
-both conditions.
+both conditions. Summed over each prompt's four case medians, the fixed
+reader beats packed exact on all eight prompts under both conditions.
+Per-prompt reductions range from \(32.4\%\) to \(37.5\%\) with reuse and
+from \(4.2\%\) to \(8.8\%\) after the scrub.
 
 The fixed reader issues an exact wave in 10 of 64 group cases and
-completes the independent panel with compact and restored tiles.
-An independent directed enclosure of dense attention puts the maximum
-normalized error at \(0.005316\), with issued pressures at most
+completes the held-out panel without dense backup. An independent
+directed enclosure of dense attention bounds the maximum normalized
+error above by \(0.005316\), with issued pressures at most
 \(0.04855\). The five dense controls on the group panel also pass the
 tolerance and have worst directed upper bounds below \(0.00171\). A separate run
 with native seals reproduces all 64 measured BF16 group vectors bit
@@ -346,7 +356,100 @@ seal time is 0.30 ms per 128-row tile, down from 1.83 ms for the
 reference construction. That is \(2.34\)~\us per appended row and KV
 group amortized over a tile, before upload. The read-time results
 also require keeping the original BF16 backing resident. The packed
-copy and headers raise persistent KV capacity by about half.
+copy and headers increase persistent KV storage by about half.
+
+\section{Growing-cache decode}\label{sec:serving}
+
+We added a device cursor so one CUDA graph can append and read at
+successive positions. Two kernels compress a complete BF16 tile and
+measure its page bounds. The GPU seal uses the same affine layout as the
+host seal. Its tighter mode bounds the operator norms with integer Gram
+products and accounts for quantization and rounding in those bounds.
+A group can delay promotion by up to 127 rows while reading those
+rows from its exact suffix. Each promoted tile retains its raw backing.
+Across eight development group configurations, median in-graph GPU
+event time per tighter seal was \(12.29\)~\us without a scrub and
+\(13.98\)--\(14.34\)~\us after a 64 MiB buffer update. The isolated
+timing excludes append and attention.
+
+The serving replay starts each arm from a common Flash prefill of the
+pinned BF16 model, then appends each arm's actual projected keys and
+values. It runs all 28 decoder layers through logits and argmax.
+The graph includes staging, cache mutation, any promotion, attention,
+repair and broad checked completion, which revalidates live words.
+The synchronized interval also includes
+reduction of the compact path's per-head pressures. Prefill, cache
+initialization and graph capture have separate measurements. Eight
+arm-specific warmup rows and the diagnostic work between steps are
+outside the timed step sums. The main arms follow the same token
+sequence. The lossless control keeps
+its prefill word-exact in packed records and leaves its growing suffix
+raw. Raw split-K uses preallocated BF16 backing.
+
+In the primary comparison three cohorts from the earlier attention
+holdout each pair one PG-19 book with one RULER prompt. The decoder
+development uses a separate pair. Each cohort runs 256
+consecutive steps from 31,616 through 31,871 visible rows. This covers
+two promotion boundaries and uses a common token sequence across
+arms. Immediate promotion reduces total synchronized time by
+\(2.2\)--\(5.4\%\) against lossless packed split-K and by
+\(3.8\)--\(6.1\%\) against raw split-K across the three cohorts.
+Staggered promotion reduces it by \(2.3\)--\(6.2\%\) and
+\(4.0\)--\(7.1\%\), respectively. Staggering lowers the maximum
+scheduled promotions per step from 112 to one. It takes less time at
+five of the six aligned boundaries relative to immediate promotion, and its
+total latency is close to the immediate policy. Successive steps
+share a cache history, so the cohort comparisons describe the tested
+replays.
+
+Running the six prompts singly, each compact schedule wins against
+both split-K graph controls in four cases. Staggered total times range from
+\(2.5\%\) faster to \(1.1\%\) slower than packed exact. In one
+four-request cohort assembled from two of the tested pairs, immediate
+promotion uses \(12.5\%\) less total time than packed exact and
+\(14.3\%\) less than raw split-K. This batch shares model weights
+across four independent caches. At about 8K, both compact schedules
+lose to both split-K graph controls in both two-request cases.
+With 128 steps starting earlier in those same sequences, staggered
+compact gives near ties at 16K and gains of \(2.1\)--\(2.8\%\)
+against packed exact at 24K. In one
+near-32K eager replay, staggered compact takes \(4.6\%\) less time
+than raw split-K and \(3.8\%\) more than forced PyTorch Flash.
+
+\begin{samepage}
+We also substituted the vLLM FlashAttention-2 kernel into the same
+decoder graph. It reads device sequence lengths and uses a fixed
+table over its BF16 allocation. Staggered compact takes \(8.6\%\)
+and \(15.8\%\) less total decode time than that control in the repeated
+two- and four-request cohorts. These timings use the kernel in the
+Qwen replay.\par
+\end{samepage}
+
+The two-request compact cache reserves 2.585 GiB for backing, compact
+planes, and metadata, versus 1.702 GiB for raw KV alone. Inclusive of
+its scratch, the measured reader state uses 2.884--2.896 GiB.
+The staggered arm records 3,073 checked dense completions among
+516,096 head returns. A separate directed audit samples 576 returns
+from both schedules at four layers on the development prompts.
+All satisfy their issued pressures.
+The largest independent error bound is \(0.711\%\) of the maximum
+visible value norm. The staggered reader agrees
+with packed exact on 1,506 of 1,536 argmax predictions and changes
+mean teacher-forced next-token loss by \(+0.00260\) nats. The two split-K controls
+themselves disagree on 31 of these predictions.
+The staggered reader also beats both split-K controls in two fixed-length
+greedy rollouts. Once predicted tokens diverge, the arms follow
+different trajectories. It agrees with packed exact on 358 of 512
+generated positions, compared with 403 shared between the two controls.
+
+A separate two-slot experiment replaces one long request with a
+short one, then admits a new long request while keeping the other
+slot's history. Each arm reuses one graph. Same-arm fresh allocations
+reproduce every logit. On two runs with opposite arm order, staggered
+compact uses \(2.8\)--\(3.2\%\) less timed decode in the mixed-length
+phase than raw split-K. Admission pauses both slots. Compact cache
+installation takes about 10 ms for the short replacement and 29 ms
+for the long one. Prefill dominates both pauses.
 
 \section{Use and reproducibility}\label{sec:reproduce}
 
@@ -354,15 +457,19 @@ The result supports evaluating this reader in serving configurations
 with several active KV groups and long, reused contexts. The compact
 path covers single-query attention at width 128, six query heads per
 KV group, and fixed shapes with at most 65,536 visible rows.
-The numerical contract specifies finite operand ranges, validated seal fields, and the
-required rounding operations. Integration with a growing cache,
-continuous batching, data transfer for tile promotion, and propagation
-of layer errors through the full model remain open at this scope.
+The numerical contract specifies finite operand ranges, validated seal fields,
+and the required rounding operations. The main growing-cache results
+use fixed request cohorts and capacity, with a separate blocking
+replacement experiment. Paged storage, concurrent prefill, and adaptive
+scheduling remain open. The pressure
+guarantee covers each layer's actual query and visible operands. The
+effect of accumulated layer errors on generated output is an empirical
+question.
 
-The \href{\repo}{Sufficient Work repository} records the experiment at
-revision \path{2062f7530231f88a5618f93db09a1fbf18c26ede}.
-Start in \path{artifacts/rekv-engineering/}. Its \path{README.md}
-gives build and replay commands.
+The attention-panel experiment was recorded at
+\href{\repo/commit/2062f7530231f88a5618f93db09a1fbf18c26ede}{\texttt{2062f75}}.
+Start with the build and replay commands in
+\path{artifacts/rekv-engineering/README.md}.
 
 \begin{itemize}
   \setlength{\itemsep}{2pt}
@@ -376,10 +483,11 @@ The CPU bound ablations are in \path{bounds/}.
 building on \path{../rekv-solve/spark/integer/proof.md}.
 See \path{arithmetic/} for the dense proofs and
 \path{device/ruler-tight-reciprocal-tape.jsonl} for the integer audit.
-\item \path{reader.py} exposes the certified reader, and \path{seal/}
-contains the native seal, timing samples, and accuracy checks.
+\item \path{reader.py} and \path{seal/} contain the fixed reader and its native seal.
+\item \path{serving/} gives the promotion proof, decoder receipts, and rerun commands.
 \end{itemize}
 
+\clearpage
 \begingroup
 \small
 \begin{thebibliography}{9}

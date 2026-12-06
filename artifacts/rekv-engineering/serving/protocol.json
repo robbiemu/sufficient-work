@@ -1,0 +1,198 @@
+{
+  "capture_sha256": "dc42f933d03bc98b079a2dc893b69e333a1761838c9452f58ad5e3487493339b",
+  "warmup": 8,
+  "primary_job": "long-paired",
+  "primary_comparison": "Compare total synchronized wall time across the 256 measured steps in each two-request case against both lossless packed and raw split-K. Report every prompt pair, both boundary steps and all checked fallbacks.",
+  "compact_layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27
+  ],
+  "mixed_layer_rule": "On the separate two-request sixth-panel development profile, use staggered compact at layers at least 5 percent and 2 microseconds faster than both exact controls. Keep raw split-K at layer 8. The compact certificate applies to switched layers.",
+  "jobs": [
+    {
+      "id": "long-paired",
+      "prefix": 31615,
+      "steps": 256,
+      "execution": "graph",
+      "feedback": "teacher",
+      "arms": [
+        "raw_split",
+        "packed_lossless",
+        "compact",
+        "compact_stagger",
+        "mixed"
+      ],
+      "prompts": [
+        [
+          "pg19-test-29973-32768",
+          "ruler-niah_multikey_1-seed-37-32768"
+        ],
+        [
+          "pg19-test-30312-32768",
+          "ruler-niah_multikey_1-seed-38-32768"
+        ],
+        [
+          "pg19-test-30752-32768",
+          "ruler-niah_multikey_1-seed-39-32768"
+        ]
+      ]
+    },
+    {
+      "id": "long-single",
+      "prefix": 31615,
+      "steps": 256,
+      "execution": "graph",
+      "feedback": "teacher",
+      "arms": [
+        "raw_split",
+        "packed_lossless",
+        "compact",
+        "compact_stagger"
+      ],
+      "prompts": [
+        [
+          "pg19-test-29973-32768"
+        ],
+        [
+          "ruler-niah_multikey_1-seed-37-32768"
+        ],
+        [
+          "pg19-test-30312-32768"
+        ],
+        [
+          "ruler-niah_multikey_1-seed-38-32768"
+        ],
+        [
+          "pg19-test-30752-32768"
+        ],
+        [
+          "ruler-niah_multikey_1-seed-39-32768"
+        ]
+      ]
+    },
+    {
+      "id": "long-four",
+      "prefix": 31615,
+      "steps": 256,
+      "execution": "graph",
+      "feedback": "teacher",
+      "arms": [
+        "raw_split",
+        "packed_lossless",
+        "compact",
+        "compact_stagger"
+      ],
+      "prompts": [
+        [
+          "pg19-test-29973-32768",
+          "ruler-niah_multikey_1-seed-37-32768",
+          "pg19-test-30312-32768",
+          "ruler-niah_multikey_1-seed-38-32768"
+        ]
+      ]
+    },
+    {
+      "id": "short-paired",
+      "prefix": 7935,
+      "steps": 128,
+      "execution": "graph",
+      "feedback": "teacher",
+      "arms": [
+        "raw_split",
+        "packed_lossless",
+        "compact",
+        "compact_stagger"
+      ],
+      "prompts": [
+        [
+          "pg19-test-29973-32768",
+          "ruler-niah_multikey_1-seed-37-32768"
+        ],
+        [
+          "pg19-test-30752-32768",
+          "ruler-niah_multikey_1-seed-39-32768"
+        ]
+      ]
+    },
+    {
+      "id": "greedy-paired",
+      "prefix": 31615,
+      "steps": 128,
+      "execution": "graph",
+      "feedback": "greedy",
+      "arms": [
+        "raw_split",
+        "packed_lossless",
+        "compact_stagger"
+      ],
+      "prompts": [
+        [
+          "pg19-test-29973-32768",
+          "ruler-niah_multikey_1-seed-37-32768"
+        ],
+        [
+          "pg19-test-30752-32768",
+          "ruler-niah_multikey_1-seed-39-32768"
+        ]
+      ]
+    },
+    {
+      "id": "eager-paired",
+      "prefix": 31615,
+      "steps": 128,
+      "execution": "eager",
+      "feedback": "teacher",
+      "arms": [
+        "flash",
+        "raw_split",
+        "compact_stagger"
+      ],
+      "prompts": [
+        [
+          "pg19-test-30312-32768",
+          "ruler-niah_multikey_1-seed-38-32768"
+        ]
+      ]
+    }
+  ],
+  "sources_sha256": {
+    "decode.py": "7e6e4dd1f5c61526807d18bcb646541c6069ebdf4f7a302496b64746f4724679",
+    "growing.py": "c1e217ab639eb3126c55bf84be58b4f0077bff6855e530ec6032cfe4af4be02f",
+    "promotion.py": "a4cfae4278ff89e33dc7447d4ad13f39e13e06958e8f7052d18160b0bdb621c9",
+    "lossless_control.py": "6d011fad16ab57f0cb435b160cfde5bdcb974162039e733fda00d4c0d539ba1c",
+    "run_panel.py": "681c2b5f23199749839a64fb36e510bb6499cd087315f64465cfdc2f15951f2e",
+    "../device/fixed_reader.py": "0da0aa8b143aa2d33b0e0b304885457f4e6258440de3aaed21fba2e34f9f8570",
+    "../device/packed_variants.py": "da9e5cb21d20b62fc26e4b79748241ea49e78a46c018a348a0058b009dd0de23",
+    "../device/parallel_reader.py": "3c8bce225a3be7f8786109610dbd6dee912258f498d700247761167c34845403",
+    "../arithmetic/dense_limited.py": "f0e485d1714f91679036a0aa51ff999dc1eac5f92ca022197e2f6ab890c567d2",
+    "../arithmetic/dense_triton.py": "21259a22b161c64f2caf852276018f232deb4397d5b6be92065498eaa1e42ed9",
+    "../controls/packed_exact.py": "947b1eb5ae38c8ada90e031faf376203ae3afac2aad3dd7e5e21e5ee88621cb0",
+    "../controls/exponent_codec.py": "538731d6175e1d2caafcdd86096baaf6b4ead7412e52ba8c7c0fa509165e07b2",
+    "../../rekv-solve/spark/integer/integer_timing_graph.py": "a9d2d5f0d9578a496540044051bca43ec7df236a4671c03ade5e1b07f0e18c72"
+  }
+}

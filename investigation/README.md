@@ -11,6 +11,7 @@
       - [K1b · When do mixed moments pay for their reads?](f0247384-8ea4-4c67-8838-c8d20451306c.md) · Open
         - [ReKV · Can mixed-state RefineKV re-scoring repay its cost?](a595f4a2-f8d7-40b1-809e-8f879e21c343.md) · Resolved
           - [ReKV3 · Can mixed-state feedback pay for its execution on device?](233e72d4-6c93-4e55-b961-cad8b7223d64.md) · Open
+            - [ReKV3a · Does certified compact attention pay during growing-cache decode?](bb26c2ab-372c-4e78-87b8-03d29d1822b7.md) · Open
           - [ReKV2 · When do refreshed rankings save exact work on natural decoder states?](b722ab1b-e9bc-4962-afe3-10dbc6d6cbd9.md) · Open
           - [ReKV1 · Can refreshing scores beat feedback that switches initial rankings?](ee3fa03a-c7b4-4872-a1bf-7e8d23bb5917.md) · Open
         - [K1b2 · Can bounded page lookahead retain the savings of global page selection?](b7586bd9-adb8-49fa-8a8b-1e2288f169b1.md) · Open
