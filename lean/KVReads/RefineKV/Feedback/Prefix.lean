@@ -4,6 +4,7 @@ public import KVReads.RefineKV.Feedback.Layout
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Data.Fintype.Fin
 import Mathlib.Tactic
 
 /-!
@@ -34,15 +35,8 @@ theorem openingPrefix_mono (order : PageOrder) : Monotone (openingPrefix order) 
 
 theorem card_openingPrefix (order : PageOrder) (k : ℕ) :
     (openingPrefix order k).card = min k 512 := by
-  refine Finset.card_eq_of_bijective
-    (fun i hi => order.symm ⟨i, (lt_min_iff.mp hi).2⟩) ?_ ?_ ?_
-  · intro p hp
-    exact ⟨(order p).val, lt_min ((mem_openingPrefix ..).1 hp) (order p).isLt,
-      order.symm_apply_apply p⟩
-  · intro i hi
-    simpa using (lt_min_iff.mp hi).1
-  · intro i j hi hj he
-    exact congrArg Fin.val (order.symm.injective he)
+  rw [min_comm, ← Fin.card_filter_val_lt]
+  exact Finset.card_equiv order (by simp)
 
 /-- The initial check and the 32 checkpoints for 512 pages. -/
 def onGrid (k : ℕ) : Prop := k ≤ 512 ∧ 16 ∣ k
