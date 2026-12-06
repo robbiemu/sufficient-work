@@ -169,7 +169,7 @@ You can check the page allowance yourself. Sixteen pairs give a weighted average
 
 Now add the missing mass. Suppose the closed pages actually gain $G$ altogether. The new weight has share $G/(Z+G)$ of the full calculation. The average carried by the extra mass and the average before we add it both lie between −1 and +1. They can differ by at most 2. The change is at most $2G/(Z+G)$. The reader doesn't know $G$, but $G\le M$. Using $M$ gives the other term, $2M/(Z+M)$.
 
-This explains the certificate for our values. Section 2 of the [manuscript](refinekv-mixed-state-rescoring.pdf) proves the bound for vectors and general pages.
+This explains the certificate for our values. Section 3 of the [manuscript](refinekv-mixed-state-rescoring.pdf) proves the bound for vectors and general pages.
 
 ### Score each page
 

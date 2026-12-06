@@ -63,6 +63,11 @@ jobs:
         run: lake env lean --run KVReads/Replay/AttentionRefinement.lean | python3 KVReads/Replay/reference.py attention --check
       - name: Compare RefineKV exact replay with the Python reference
         run: lake env lean --run KVReads/Replay/RefineKV.lean | python3 KVReads/Replay/reference.py refinekv --check
+      - name: Build and verify the four-cache RefineKV feedback proof
+        run: |
+          lake --wfail build KVReads.RefineKV.Feedback KVReads.Replay.Feedback
+          lake env lean -DwarningAsError=true KVReads/VerifyFeedback.lean
+          lake env lean --run KVReads/Replay/Feedback.lean
       - name: Verify the score-feature research proof
         run: |
           lake --wfail build KVReads.Research.ScoreFeatures KVReads.AxiomAudit
