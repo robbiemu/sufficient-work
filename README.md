@@ -18,7 +18,7 @@ Selected answers to questions in the research tree.
   *OpenAI Codex (GPT-6, GPT-6.2 Astra)*
 - **K4a1.** The fixed staged reader fit 7,110 of 7,168 pinned 16K groups within 44% of dense reads under the packed-offset line model. Selecting a successful policy retrospectively covered 7,166 groups at 44% on logical bytes. [Fixed-policy replay](records/7697b28c-157f-4341-beeb-c184a265bbe7.md) · [Portfolio](records/643732cf-3302-4e0d-9f79-a0308d89015d.md)\
   *[Robert Thomas Collins (@robbiemu)](https://github.com/robbiemu) (direction) · OpenAI Codex (GPT-6, GPT-6.2 Sol)*
-- **ReKV.** Both bounded re-scoring schedules changed the next batch on every tested group. All tested policies still read every raw page under the aggregate certificate at 5% of the largest original value norm. [Matched replay](records/78e6b93f-ef22-410c-b229-067e2866f381.md)\
+- **ReKV.** A live shortlist passed the 5% all-head guard on 256 independent groups and used 91,648 fewer bytes than the strongest tested fixed plan with the same layout and staging. A different exact suffix let fixed recover the lead. Repeated application of RefineKV's threshold needed every page on its tested traces. [Batched replay](records/d39e5100-054d-4aed-ad3c-345623b8fc6c.md) · [Threshold floor](records/ed241f22-907e-4aa6-ba21-af3aef6a7a48.md)\
   *[@robbiemu](https://github.com/robbiemu) (re-scoring follow-up) · OpenAI Codex (GPT-6, GPT-6.2 Sol and Astra)*
 - **C2a.** A five-scalar-per-column summary certified all 81,936 fixed-order rounding codes on a paired full-rank control. The shortest certified prefix was one column on each of six Qwen traces, including in the exact-input audit. [Result and replay](records/53c8ecc3-1096-432a-b245-dff778d6c1c6.md)\
   *OpenAI Codex (GPT-6, GPT-6.2 Sol and Astra)*

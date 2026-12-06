@@ -1,0 +1,883 @@
+{
+  "source": "matched fixed copy and live microqueue decision",
+  "record_bytes_each_arm": 128,
+  "guarded_pressure_bytes_each_arm": 48,
+  "eligibility_and_fixed_control_bytes_each_arm": 4,
+  "total_input_bytes_each_arm": 180,
+  "output_bytes_each_arm": 4,
+  "action_encoding": {
+    "stop": 4294967295,
+    "fallback": 4294967294,
+    "page_max": 65534
+  },
+  "fixed_copy": "first eligible slot in frozen queue order, supplied as a precomputed slot",
+  "initial_only_guard_control": "frozen negative-pilot predictor at the matched prefix, using its original six-head forecast and the already-open page mask, with no late guarded pressure",
+  "public_raw_inputs": [
+    {
+      "name": "pg19-L0-g1.npz",
+      "pinned_sha256": "f1206df1b18b48b566069e448739403df678a21606ccbed9f78397f7b2540e48",
+      "sealed_prefill_rows": 32640,
+      "spec": [
+        "zero",
+        1.0,
+        1.5,
+        70,
+        5,
+        -2,
+        0
+      ],
+      "initial_max_pressure": 0.022231369331837225,
+      "late_decisions": 0,
+      "reader_result": [
+        8323712,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.022231369331837225,
+        0.0016408097630921865,
+        "bd162b46f2a7",
+        0
+      ]
+    },
+    {
+      "name": "pg19-L27-g0.npz",
+      "pinned_sha256": "851fda8bec48172824e4a5d201b0c31ac0fe93b5eea3b9a9f4bc03d676765ed8",
+      "sealed_prefill_rows": 32640,
+      "spec": [
+        "zero",
+        0.7,
+        0,
+        70,
+        3,
+        -2,
+        0
+      ],
+      "initial_max_pressure": 0.2657345214583236,
+      "late_decisions": 4,
+      "reader_result": [
+        9773696,
+        174,
+        1,
+        128,
+        128,
+        0,
+        0.04993217959424181,
+        0.00204561091243881,
+        "e655349fd8b9",
+        5
+      ]
+    },
+    {
+      "name": "ruler-L0-g1.npz",
+      "pinned_sha256": "614971d41c0748dda762e92d517a34255acf49fd65ba288c20640b773e0484c7",
+      "sealed_prefill_rows": 32000,
+      "spec": [
+        "zero",
+        1.0,
+        1.5,
+        70,
+        5,
+        -2,
+        0
+      ],
+      "initial_max_pressure": 0.881222328739155,
+      "late_decisions": 0,
+      "reader_result": [
+        8229376,
+        5,
+        1,
+        128,
+        0,
+        0,
+        0.04089480834782831,
+        0.0015489577449573026,
+        "562f0c573e51",
+        1
+      ]
+    },
+    {
+      "name": "ruler-L27-g0.npz",
+      "pinned_sha256": "ed45a3f02d57f5024cf7b267bf461e47209576c9bd156c453f2f3be3061c599b",
+      "sealed_prefill_rows": 32000,
+      "spec": [
+        "zero",
+        0.7,
+        0,
+        70,
+        3,
+        -2,
+        0
+      ],
+      "initial_max_pressure": 0.20445714149063926,
+      "late_decisions": 3,
+      "reader_result": [
+        7184768,
+        26,
+        1,
+        128,
+        128,
+        0,
+        0.049525647542630905,
+        0.0020648742523374187,
+        "09347adce5e6",
+        4
+      ]
+    }
+  ],
+  "fixtures": {
+    "highest_head_tie": {
+      "source": "synthetic",
+      "rule": "highest",
+      "input_sha256": "b5f232b4bdd9ac70a0628cbb8369808eac81e75fead1e066ced04f99e8ad0759",
+      "guarded_pressure": [
+        0.06,
+        0.06,
+        0.01,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 12,
+        "live": 91
+      }
+    },
+    "aggregate_covers_two_heads": {
+      "source": "synthetic",
+      "rule": "aggregate",
+      "input_sha256": "eedea1de8f857776edd5724ab5ae792b6f83221509439a4b7df6b22df9a9e79f",
+      "guarded_pressure": [
+        0.06,
+        0.06,
+        0.01,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 91,
+        "live": 12
+      }
+    },
+    "aggregate_stable_record_tie": {
+      "source": "synthetic",
+      "rule": "aggregate",
+      "input_sha256": "d1ad861f027b314b4e25285dc884deaa0285ce7b28413ebeff6a58763952e76f",
+      "guarded_pressure": [
+        0.06,
+        0.06,
+        0.01,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 12,
+        "live": 91
+      }
+    },
+    "aggregate_saturated_tie_term": {
+      "source": "synthetic",
+      "rule": "aggregate",
+      "input_sha256": "67e18d1e99f30b20f255f0c8c2a914f9d3548d9b04bcd138a5c1ab4507f60257",
+      "guarded_pressure": [
+        0.06,
+        0.06,
+        0.01,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 91,
+        "live": 12
+      }
+    },
+    "inactive_best_page": {
+      "source": "synthetic",
+      "rule": "highest",
+      "input_sha256": "3db0b8448eefb179f44d1d90dea50d0a04d84760e0459ea08e265c26877356be",
+      "guarded_pressure": [
+        0.06,
+        0.06,
+        0.01,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 12,
+        "live": 12
+      }
+    },
+    "ineligible_fixed_slot": {
+      "source": "synthetic",
+      "rule": "aggregate",
+      "input_sha256": "4f2789428439252c5ec77b1c4283f09f3711002189477932e0e9f92daef971e1",
+      "guarded_pressure": [
+        0.06,
+        0.06,
+        0.01,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 4294967294,
+        "live": 12
+      }
+    },
+    "passed_guard": {
+      "source": "synthetic",
+      "rule": "aggregate",
+      "input_sha256": "cea323c62f88d23ae3c89e365ba6c7b0a04a3344af7940fbd7f701bcb2dd2e51",
+      "guarded_pressure": [
+        0.03,
+        0.04,
+        0.05,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 4294967295,
+        "live": 4294967295
+      }
+    },
+    "exhausted_tape": {
+      "source": "synthetic",
+      "rule": "aggregate",
+      "input_sha256": "4b7c2e626e42bee729492674d928d195c7fedbfd35e66348fa13d26eb1b28332",
+      "guarded_pressure": [
+        0.06,
+        0.06,
+        0.01,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 4294967294,
+        "live": 4294967294
+      }
+    },
+    "nonfinite_pressure": {
+      "source": "synthetic",
+      "rule": "aggregate",
+      "input_sha256": "afb5ee0192d3955bfba049441a65f8118af16a384cfe13d205da787c1196be1c",
+      "guarded_pressure": [
+        "nan",
+        0.06,
+        0.01,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 4294967294,
+        "live": 4294967294
+      }
+    },
+    "negative_pressure": {
+      "source": "synthetic",
+      "rule": "highest",
+      "input_sha256": "24943f64bc2a4e255c9e047a0aee860ae6aefd0c0472d28407e213e9efc2afd9",
+      "guarded_pressure": [
+        -0.01,
+        0.06,
+        0.01,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 4294967294,
+        "live": 4294967294
+      }
+    },
+    "no_deficit_failed_guard": {
+      "source": "synthetic",
+      "rule": "highest",
+      "input_sha256": "fcd088d04a177748ab3c0291fa5b1a1c9760ca2ca924bd028382544f236ec710",
+      "guarded_pressure": [
+        0.03,
+        0.04,
+        0.05,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 4294967294,
+        "live": 4294967294
+      }
+    },
+    "inconsistent_pass": {
+      "source": "synthetic",
+      "rule": "aggregate",
+      "input_sha256": "7a9aeef7166fb8325d7b60bed939981d92f452fed4d1b7fb7e408215ef2a131f",
+      "guarded_pressure": [
+        0.06,
+        0.06,
+        0.01,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 4294967294,
+        "live": 4294967294
+      }
+    },
+    "invalid_active_page": {
+      "source": "synthetic",
+      "rule": "highest",
+      "input_sha256": "d1c83395133376de0ab7571d8a2b54118bd7ee0fa1d932098f3035cecd2b36fb",
+      "guarded_pressure": [
+        0.06,
+        0.06,
+        0.01,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 4294967294,
+        "live": 4294967294
+      }
+    },
+    "active_deficit_floor": {
+      "source": "synthetic",
+      "rule": "aggregate",
+      "input_sha256": "1794022b04c7c15b4c12c60554945cb30fa3fb32fba9b3e7c2ba4ad0f78be1cb",
+      "guarded_pressure": [
+        0.05000000000000001,
+        0.0,
+        0.01,
+        0.03,
+        0.04,
+        0.05
+      ],
+      "expected": {
+        "fixed": 13,
+        "live": 14
+      }
+    },
+    "aggregate_tiny_deficit_refinement": {
+      "source": "synthetic",
+      "rule": "aggregate",
+      "input_sha256": "e6d391ae0d70956d0fd2e19e8ddde6bdc6cddafaa2cb447716dfee2b79710b98",
+      "guarded_pressure": [
+        0.05000000000000001,
+        0.0,
+        0.01,
+        0.03,
+        0.04,
+        0.05
+      ],
+      "expected": {
+        "fixed": 91,
+        "live": 12
+      }
+    },
+    "all_zero_scores": {
+      "source": "synthetic",
+      "rule": "aggregate",
+      "input_sha256": "e52f90e4671adb2e2701da949c5dba14f3703ee111f68701ecf2a3510837a05b",
+      "guarded_pressure": [
+        0.06,
+        0.06,
+        0.01,
+        0.02,
+        0.01,
+        0.02
+      ],
+      "expected": {
+        "fixed": 12,
+        "live": 91
+      }
+    },
+    "all_six_heads_sixteen_records": {
+      "source": "synthetic",
+      "rule": "aggregate",
+      "input_sha256": "9608845699a9b945322a29d721584cfb5fbae498986b132c950e9a169f41370c",
+      "guarded_pressure": [
+        0.07,
+        0.06,
+        0.058,
+        0.061,
+        0.052,
+        0.063
+      ],
+      "expected": {
+        "fixed": 113,
+        "live": 115
+      }
+    },
+    "highest_sixteen_records_sparse": {
+      "source": "synthetic",
+      "rule": "highest",
+      "input_sha256": "ff398e91625167bffe9d6ba955045b53f3bb7fa168bae550a8d8cbd3dc9d9289",
+      "guarded_pressure": [
+        0.01,
+        0.01,
+        0.03,
+        0.03,
+        0.04,
+        0.15
+      ],
+      "expected": {
+        "fixed": 103,
+        "live": 114
+      }
+    },
+    "pg19-L27-g0-decision-01": {
+      "source": "pinned_public_cpu_replay",
+      "rule": "aggregate",
+      "input_sha256": "296dc5e7934873042fcc6d3624fc61653e2dd3cecabcee21e196709386c15565",
+      "guarded_pressure": [
+        0.05098398804056114,
+        0.05019937041013145,
+        0.04294050780575694,
+        0.05040458403364021,
+        0.04761127020931301,
+        0.051260198937462635
+      ],
+      "expected": {
+        "fixed": 762,
+        "live": 762
+      },
+      "capture": "pg19-L27-g0.npz",
+      "pinned_sha256": "851fda8bec48172824e4a5d201b0c31ac0fe93b5eea3b9a9f4bc03d676765ed8",
+      "selected_by_frozen_reader": 762,
+      "prefix_exact_operand_bytes": 2785280,
+      "eligible_page_ids": [
+        762,
+        705,
+        595,
+        530,
+        766,
+        449,
+        857,
+        679,
+        683,
+        793,
+        13,
+        659,
+        633,
+        492,
+        357,
+        622
+      ],
+      "untimed_fixed_after_next_action": {
+        "page": 762,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.050879404670243204
+      },
+      "untimed_live_after_next_action": {
+        "page": 762,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.050879404670243204
+      },
+      "initial_only_deficit": [
+        0.0005690357223737605,
+        0.0002775283975354134,
+        -0.00709887782150076,
+        0.0006360366156002231,
+        -0.00254989730732999,
+        0.0006620049682930229
+      ],
+      "untimed_initial_only_after_next_action": {
+        "page": 762,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.050879404670243204
+      }
+    },
+    "pg19-L27-g0-decision-02": {
+      "source": "pinned_public_cpu_replay",
+      "rule": "aggregate",
+      "input_sha256": "a910ba25d97a58b419cb1e68d2677e6330e6b20da9701649e99c4f05dd180056",
+      "guarded_pressure": [
+        0.050879404670243204,
+        0.04995272383891268,
+        0.04234859629566152,
+        0.0502046916591321,
+        0.04751739293958595,
+        0.050635105499585116
+      ],
+      "expected": {
+        "fixed": 705,
+        "live": 633
+      },
+      "capture": "pg19-L27-g0.npz",
+      "pinned_sha256": "851fda8bec48172824e4a5d201b0c31ac0fe93b5eea3b9a9f4bc03d676765ed8",
+      "selected_by_frozen_reader": 633,
+      "prefix_exact_operand_bytes": 2801664,
+      "eligible_page_ids": [
+        705,
+        595,
+        530,
+        766,
+        449,
+        857,
+        679,
+        683,
+        793,
+        13,
+        659,
+        633,
+        492,
+        357,
+        622
+      ],
+      "untimed_fixed_after_next_action": {
+        "page": 705,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.050758849715966024
+      },
+      "untimed_live_after_next_action": {
+        "page": 633,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.050831176283228884
+      },
+      "initial_only_deficit": [
+        0.00047044635829907727,
+        2.5562090240099922e-05,
+        -0.007696859654936404,
+        0.0004351606624138915,
+        -0.002646149541812824,
+        4.576838326199317e-05
+      ],
+      "untimed_initial_only_after_next_action": {
+        "page": 705,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.050758849715966024
+      }
+    },
+    "pg19-L27-g0-decision-03": {
+      "source": "pinned_public_cpu_replay",
+      "rule": "aggregate",
+      "input_sha256": "ddc93c259f6c117381c1af74307d0814f71f6fb14041b5de1d8a3b35d2942539",
+      "guarded_pressure": [
+        0.050831176283228884,
+        0.04987269401816147,
+        0.04230246140356998,
+        0.05000246497373841,
+        0.04719827363797568,
+        0.04921796504397743
+      ],
+      "expected": {
+        "fixed": 705,
+        "live": 530
+      },
+      "capture": "pg19-L27-g0.npz",
+      "pinned_sha256": "851fda8bec48172824e4a5d201b0c31ac0fe93b5eea3b9a9f4bc03d676765ed8",
+      "selected_by_frozen_reader": 530,
+      "prefix_exact_operand_bytes": 2818048,
+      "eligible_page_ids": [
+        705,
+        595,
+        530,
+        766,
+        449,
+        857,
+        679,
+        683,
+        793,
+        13,
+        659,
+        492,
+        357,
+        622
+      ],
+      "untimed_fixed_after_next_action": {
+        "page": 705,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.050710661529130494
+      },
+      "untimed_live_after_next_action": {
+        "page": 530,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.050270626667605574
+      },
+      "initial_only_deficit": [
+        0.000427530282755606,
+        -5.6620635701318256e-05,
+        -0.007743268985196131,
+        0.00023591457343576094,
+        -0.0029548993574307417,
+        -0.0013952607841332954
+      ],
+      "untimed_initial_only_after_next_action": {
+        "page": 595,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.05029060675222574
+      }
+    },
+    "pg19-L27-g0-decision-04": {
+      "source": "pinned_public_cpu_replay",
+      "rule": "aggregate",
+      "input_sha256": "dd3d59cf016c1a9095498589ecb50d2717c044049e3484da26111ba51c0de1c2",
+      "guarded_pressure": [
+        0.050270626667605574,
+        0.04977809249204106,
+        0.042298053319568346,
+        0.049997543979022785,
+        0.04716325475206897,
+        0.049214737360266124
+      ],
+      "expected": {
+        "fixed": 705,
+        "live": 595
+      },
+      "capture": "pg19-L27-g0.npz",
+      "pinned_sha256": "851fda8bec48172824e4a5d201b0c31ac0fe93b5eea3b9a9f4bc03d676765ed8",
+      "selected_by_frozen_reader": 595,
+      "prefix_exact_operand_bytes": 2834432,
+      "eligible_page_ids": [
+        705,
+        595,
+        766,
+        449,
+        857,
+        679,
+        683,
+        793,
+        13,
+        659,
+        492,
+        357,
+        622
+      ],
+      "untimed_fixed_after_next_action": {
+        "page": 705,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.050149470332267444
+      },
+      "untimed_live_after_next_action": {
+        "page": 595,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": true,
+        "max_checked_pressure": 0.04993217959424181
+      },
+      "initial_only_deficit": [
+        -0.00012075295188080509,
+        -0.00015053323265525054,
+        -0.007748553324696664,
+        0.00023119666806714623,
+        -0.0029925189833006696,
+        -0.00139797036635321
+      ],
+      "untimed_initial_only_after_next_action": {
+        "page": 449,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.050248081642534546
+      }
+    },
+    "ruler-L27-g0-decision-01": {
+      "source": "pinned_public_cpu_replay",
+      "rule": "aggregate",
+      "input_sha256": "78cdb9ec7517c93245a23b5a3e3a77021c146d7c861fa57cd96c83cc10b895b9",
+      "guarded_pressure": [
+        0.04684148604405223,
+        0.050927979276200776,
+        0.05140483721604059,
+        0.05177941585369451,
+        0.04567923558343852,
+        0.04395217021258687
+      ],
+      "expected": {
+        "fixed": 548,
+        "live": 49
+      },
+      "capture": "ruler-L27-g0.npz",
+      "pinned_sha256": "ed45a3f02d57f5024cf7b267bf461e47209576c9bd156c453f2f3be3061c599b",
+      "selected_by_frozen_reader": 49,
+      "prefix_exact_operand_bytes": 376832,
+      "eligible_page_ids": [
+        548,
+        49,
+        823,
+        69,
+        574,
+        357,
+        188,
+        557,
+        995,
+        111,
+        989,
+        52,
+        837,
+        93,
+        253,
+        90
+      ],
+      "untimed_fixed_after_next_action": {
+        "page": 548,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.05106371901020902
+      },
+      "untimed_live_after_next_action": {
+        "page": 49,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.05102417425006965
+      },
+      "initial_only_deficit": [
+        -0.0027636893024268055,
+        0.001286912479424758,
+        0.0016844311665512104,
+        0.001979193257159645,
+        -0.0039353645618369695,
+        -0.0056930329023704915
+      ],
+      "untimed_initial_only_after_next_action": {
+        "page": 49,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.05102417425006965
+      }
+    },
+    "ruler-L27-g0-decision-02": {
+      "source": "pinned_public_cpu_replay",
+      "rule": "aggregate",
+      "input_sha256": "df4addea53d96fde6c263652138951bfd4e5531e21dcb71f85e697f6efcd2362",
+      "guarded_pressure": [
+        0.046367798126150016,
+        0.05020134620106946,
+        0.050861156535790264,
+        0.05102417425006965,
+        0.04494977370137158,
+        0.04348893524647016
+      ],
+      "expected": {
+        "fixed": 548,
+        "live": 823
+      },
+      "capture": "ruler-L27-g0.npz",
+      "pinned_sha256": "ed45a3f02d57f5024cf7b267bf461e47209576c9bd156c453f2f3be3061c599b",
+      "selected_by_frozen_reader": 823,
+      "prefix_exact_operand_bytes": 393216,
+      "eligible_page_ids": [
+        548,
+        823,
+        69,
+        574,
+        357,
+        188,
+        557,
+        995,
+        111,
+        989,
+        52,
+        837,
+        93,
+        253,
+        90
+      ],
+      "untimed_fixed_after_next_action": {
+        "page": 548,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.05030840774314725
+      },
+      "untimed_live_after_next_action": {
+        "page": 823,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.050306750170158114
+      },
+      "initial_only_deficit": [
+        -0.003243462749928948,
+        0.0005538681750600835,
+        0.001139073024830746,
+        0.0012254172268727354,
+        -0.004668905220819926,
+        -0.006165241285855626
+      ],
+      "untimed_initial_only_after_next_action": {
+        "page": 548,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": false,
+        "max_checked_pressure": 0.05030840774314725
+      }
+    },
+    "ruler-L27-g0-decision-03": {
+      "source": "pinned_public_cpu_replay",
+      "rule": "aggregate",
+      "input_sha256": "752a79fcc5bd01c79a83fac2b3a826c1d4449c8f9ec3aa8e59c1b0f96c2ef764",
+      "guarded_pressure": [
+        0.046154759616937206,
+        0.04988994907069433,
+        0.050306750170158114,
+        0.050028581344437176,
+        0.04464457354395265,
+        0.04327741658462863
+      ],
+      "expected": {
+        "fixed": 548,
+        "live": 989
+      },
+      "capture": "ruler-L27-g0.npz",
+      "pinned_sha256": "ed45a3f02d57f5024cf7b267bf461e47209576c9bd156c453f2f3be3061c599b",
+      "selected_by_frozen_reader": 989,
+      "prefix_exact_operand_bytes": 409600,
+      "eligible_page_ids": [
+        548,
+        69,
+        574,
+        357,
+        188,
+        557,
+        995,
+        111,
+        989,
+        52,
+        837,
+        93,
+        253,
+        90
+      ],
+      "untimed_fixed_after_next_action": {
+        "page": 548,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": true,
+        "max_checked_pressure": 0.049661693369030833
+      },
+      "untimed_live_after_next_action": {
+        "page": 989,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": true,
+        "max_checked_pressure": 0.049525647542630905
+      },
+      "initial_only_deficit": [
+        -0.0034578766221512527,
+        0.0002450722114933773,
+        0.0005839191546109304,
+        0.0002221203284097223,
+        -0.00497468676598193,
+        -0.006380186642113268
+      ],
+      "untimed_initial_only_after_next_action": {
+        "page": 548,
+        "next_exact_operand_bytes": 16384,
+        "all_heads_directed_guard_pass": true,
+        "max_checked_pressure": 0.049661693369030833
+      }
+    }
+  }
+}

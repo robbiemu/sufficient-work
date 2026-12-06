@@ -97,3 +97,9 @@ The absolute FP32 live medians ranged from 3.532 to 4.067 µs for the one/two-pa
 On NVIDIA GB10, the native CUDA FP32 probe matched the independently produced action list on all 14 synthetic fixtures, before and after timing. Its paired device-event p95 premium over staged fixed selection was 1.89–2.31 µs with one or two candidates and 4.33 µs with twelve. The two directional fixtures were 2.28 and 2.30 µs. The FP64 probe used 15.68–16.56 µs for one or two and 48.04 µs for twelve. [FP32 receipt](gpu-fast.jsonl.gz) · [FP64 receipt](gpu-native.jsonl.gz)
 
 Three of the four pinned public captures needed a late decision. The real GPU-replayed compact prefix fed both selector variants. The FP32 selector reproduced the FP64 action lists and all three directed post-batch checks passed. Each of the two arms read the same number of bytes in the next exact batch in each case. The FP32 paired device-event premium at p95 was 3.19–3.29 µs. These timings measure selection with the prefix already available and retain the directed CPU verifier for issuance. [FP32 public replay](public-fast.json) · [FP64 public replay](public-gpu.json)
+
+## Follow-up selectors
+
+The resident warp benchmark and the fused exact-delta checkpoint measure two access paths for late re-scoring. The warp benchmark also verifies a next-page choice that passes after the same already-paid prefix where the strongest matched initial-only forecast needs more work. [Warp shortlist](microqueue/README.md) · [Fused checkpoint](fused/README.md)
+
+The [batch screen](batch/README.md) times the exhaustive shortlist policy with matched fixed-copy inputs and verifies all emitted orders against independent synthetic fixtures.
