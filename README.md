@@ -125,10 +125,13 @@ Expand a branch for a short description of each open question. Each node links t
 - **Certified KV-cache reads for long-context decoding.** A decoder can selectively refine keys and values while bounding its output error against dense attention. On 16K Qwen2.5 traces, a fixed reader stayed within 44% of dense modeled cache-line reads on 7,110 of 7,168 groups at a per-head tolerance of 5% of the largest value norm. The reader uses a compact key scan, the step Li’s missed-mass question asks a sublinear index to replace. [Working manuscript (PDF)](drafts/certifying-attention-refinement.pdf) · [Lean formalization](lean/KVReads/AttentionRefinement/README.md) · [Packed-layout replay](records/7697b28c-157f-4341-beeb-c184a265bbe7.md) · [Li’s related open question, §7](https://arxiv.org/html/2610.24991v1#S7)\
   *[@robbiemu](https://github.com/robbiemu) (lattice idea) · ChatGPT 6 Pro (assessment, initial value suggestions) · GPT-6, GPT-6.2 Sol and Astra (research) · GPT-6.2 Astra (audit)*
 
-- **A re-scoring pass can repay its reads in RefineKV.** On four constructed BF16 caches, one refresh saved 17.5% in mean charged bytes against the best common fixed order at the same checkpoints and certified per-head error tolerance. [Working manuscript (PDF)](drafts/refinekv-mixed-state-rescoring.pdf) · [Illustrated guide](drafts/refinekv-mixed-state-rescoring-guide.md) · [Proof and replay](records/e2dcfe08-a282-491c-8740-42e5d0f6e109.md) · [Lean formalization](lean/KVReads/RefineKV/Feedback/README.md) · [RefineKV’s open re-scoring question, §7](https://arxiv.org/html/2611.28171v1#S7)
+- **When does refining attention save work?** RefineKV asks how to cheaply update the scores of the remaining cache pages after reading some in full. [Open question, §7](https://arxiv.org/html/2611.28171v1#S7)
 
-  - [Engineering note (PDF)](drafts/rekv-certified-compact-attention.pdf)
-  - [Companion guide](drafts/rekv-certified-compact-attention-guide.md)
+  **Modeled read cost.** On four constructed BF16 caches, refreshing the scores once cut the mean byte cost by 17.5% relative to the best fixed order shared by all four. Both readers used the same checkpoints and per-head error test.\
+  [Working manuscript (PDF)](drafts/refinekv-mixed-state-rescoring.pdf) · [Illustrated guide](drafts/refinekv-mixed-state-rescoring-guide.md) · [Proof and replay](records/e2dcfe08-a282-491c-8740-42e5d0f6e109.md) · [Lean formalization](lean/KVReads/RefineKV/Feedback/README.md)
+
+  **Measured latency.** The compact reader chooses repairs once per query, executes them in parallel and rechecks each head. With immediate reuse on NVIDIA GB10, it was slower than lossless packed attention on each KV group alone and faster on both together in all 32 held-out Qwen2.5-1.5B-Instruct layer cases near 32K tokens.\
+  [Engineering note (PDF)](drafts/rekv-certified-compact-attention.pdf) · [Companion guide](drafts/rekv-certified-compact-attention-guide.md)
 
   *[@robbiemu](https://github.com/robbiemu) (direction) · GPT-6, GPT-6.2 Sol and Astra (research) · GPT-6.2 Astra (manuscript)*
 
