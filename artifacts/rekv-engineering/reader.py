@@ -106,7 +106,8 @@ class CertifiedGroup:
 
     def enqueue(self):
         """Queue one read. A GPU consumer must check the returned pressures."""
-        self._run()
+        with torch.cuda.device(self.query.device):
+            self._run()
         return self.output, self.pressure
 
     def read(self):

@@ -19,15 +19,17 @@ sys.path.insert(0, str(ENGINE.parents[0] / "rekv-solve/spark"))
 
 import integer_oracle as oracle
 from panel_oracle import audit
-from reader import CertifiedGroup, LIMIT
 
 
 def check(group, reference):
     y = group.read()
     words = y.view(torch.int16).cpu().numpy().view(np.uint16).copy()
+    # The relative audit reports zero when the value norm is zero.
+    if not np.any(reference.v & 0x7fff) and np.any(words & 0x7fff):
+        raise ArithmeticError("nonzero output on an all-zero value cache")
     enclosure = audit(reference)({"output": oracle.common.widen(words)})["output"]
     pressure = group.pressure.cpu().numpy()
-    if not np.all(enclosure <= pressure) or not np.all(enclosure <= LIMIT):
+    if not np.all(enclosure <= pressure) or not np.all(enclosure <= oracle.PASS):
         raise ArithmeticError("fresh native-sealed output differs from its directed guarantee")
     return words, enclosure
 
@@ -40,6 +42,9 @@ def main():
     parser.add_argument("--dense-lib", type=Path)
     parser.add_argument("--all", action="store_true", help="check both offsets in every capture group")
     args = parser.parse_args()
+
+    from reader import CertifiedGroup
+
     seen = set()
     checked_recovery = False
     with torch.inference_mode():
