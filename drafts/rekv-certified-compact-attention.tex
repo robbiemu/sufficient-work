@@ -5,8 +5,12 @@
 \usepackage{lmodern,microtype}
 \usepackage{amsmath,amssymb,booktabs}
 \usepackage[font=small,labelfont=bf,labelsep=period,hypcap=false]{caption}
-\usepackage{xcolor,xurl,xspace}
+\usepackage{xcolor,tikz,xurl,xspace}
 \definecolor{link}{RGB}{24,75,107}
+\definecolor{compact}{RGB}{0,102,95}
+\definecolor{backing}{RGB}{36,82,126}
+\definecolor{joint}{RGB}{155,63,17}
+\definecolor{rulegray}{RGB}{179,193,204}
 \usepackage[colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
   pdftitle={Certified Compact Attention at Decode Time}]{hyperref}
 \newcommand{\VM}{V_{\max}}
@@ -24,54 +28,94 @@
 \end{center}
 
 \begin{abstract}
-We implement a decoder attention reader that scans a compact affine copy of
-the key--value cache, restores selected tiles in one parallel wave, and
-uses checked dense attention for heads that still fail its error test.
-On held-out Qwen2.5-1.5B-Instruct states near 32K tokens, the median
-two-group layer time on NVIDIA GB10 was \(79.5\)--\(81.0\)~\us with
-immediate reuse, compared with \(126.8\)--\(126.9\)~\us for a losslessly
-packed reader. After a cache scrub it was \(166.6\)--\(168.0\)~\us versus
-\(181.8\)--\(182.6\)~\us. An independent directed check bounded the worst
-error among 384 held-out head returns by \(0.532\%\) of the maximum value
-norm, below the \(5\%\) cap. The fixed reader keeps BF16 backing and adds
-about half its size in compact storage. Warm short-context results
-favor raw attention, and the intermediate lengths show where the latency
-advantage becomes sensitive to the cache condition. A growing-cache
-replay through the full decoder preserves a smaller speed advantage
-over split-K for two long requests on the same device.
+Our attention reader scans a compact key--value cache, restores
+selected tiles in one parallel wave and checks each head's rounded
+return. Heads still failing use checked dense attention. With
+immediate reuse on NVIDIA GB10, compact was slower than lossless
+packed attention on each KV group alone and faster on both groups
+together in all 32 held-out
+Qwen2.5-1.5B-Instruct layer cases near 32K tokens. Median two-group
+times across the two workloads were \(79.5\)--\(81.0\)~\us versus
+\(126.8\)--\(126.9\)~\us with reuse and \(166.6\)--\(168.0\)~\us versus
+\(181.8\)--\(182.6\)~\us after a cache scrub. An independent check
+bounded the largest error among 384 head returns by \(0.532\%\) of
+the maximum value norm, below the \(5\%\) cap. The reader keeps the
+BF16 originals and adds about half their size in compact storage.
+The tested 8K cases favor dense readers. In three full-decoder replays
+with two long requests, staggered tile promotion reduced total timed
+decode by \(2.3\)--\(6.2\%\) against lossless packed split-K.
 \end{abstract}
 
 \section{The engineering question}
 
-A decoder can read a smaller representation of its cache and still
-check its output against dense attention. The practical question is
-whether the scan, the check, and any exact reads finish sooner than a
-well-tuned dense read. RefineKV asks how to keep mixed-state re-scoring
-cheap and how to tighten the key deviation estimate \cite[Sec.~7]{refinekv}.
-Our earlier note treats re-scoring in a logical-read model with mean
-representatives and coordinate boxes. It gives an exact selector for the
-RefineKV scores and exhibits inputs where a refresh earns its cost
-\cite{feedback}. Here we measure an attention step with affine integer
-proxies and a certificate built from their residuals. We compare fixed
-and refreshed restoration orders that use this certificate on decoder states.
+When can a compact scan, an error check and any necessary exact reads
+finish sooner than a tuned dense read? In the Qwen decoder studied here,
+six query heads share the keys and values in one KV group. We time a
+group alone, both groups of a layer together, and finally the full
+decoder as each request's cache grows.
 
-For one query head, let \(q,k_i,v_i\) be the original BF16 operands at
+For each head the reference \(y_*\) is dense softmax attention in real
+arithmetic on its current BF16 query and all visible original BF16
+keys \(k_i\) and values \(v_i\). The device's BF16 return \(y\) must satisfy
+\begin{equation}\label{eq:target}
+  \|y-y_*\|_2 \le 0.05\,\VM,\qquad \VM=\max_i\|v_i\|_2 .
+\end{equation}
+The scale is the largest visible value-vector norm. Figure~\ref{fig:reader}
+shows how a group can meet this target while most of its rows are
+read only in compact form.
+
+\begin{center}
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small,inner sep=0pt]
+  \node at (184,93) {\textbf{Sealed prefix}};
+  \node at (325,93) {\textbf{Live suffix}};
+  \node at (416,93) {\textbf{Heads passing}};
+  \node[anchor=west] at (3,72) {\textbf{First check}};
+  \node[anchor=west] at (3,12) {\textbf{Second check}};
+  \fill[compact] (89,61) rectangle (279,83);
+  \node[white] at (184,72) {255 compact tiles};
+  \fill[compact] (89,1) rectangle (199,23);
+  \node[white] at (144,12) {247 compact tiles};
+  \fill[backing] (201,1) rectangle (279,23);
+  \node[white] at (240,12) {8 BF16 tiles};
+  \foreach \y in {12,72}{
+    \fill[backing] (282,\y-11) rectangle (368,\y+11);
+    \node[white] at (325,\y) {101 BF16 rows};
+  }
+  \node at (416,72) {3 of 6};
+  \node at (416,12) {\textbf{6 of 6}};
+  \draw[backing,thick,->] (240,58) -- (240,26);
+  \node[anchor=east,backing] at (230,42) {One wave reads 8 tiles from BF16 backing};
+\end{tikzpicture}
+\captionof{figure}{Contribution sources for 32,741 visible rows
+(PG-19 book 29973, layer 27, group 1, offset 36). Each tile has 128
+rows. Widths are schematic. All originals stay resident. The first
+check fixes the repair list.
+All six heads reuse the other contributions and check the updated
+result. Any head still failing would use checked dense attention.}
+\label{fig:reader}
+\end{center}
+
+RefineKV asks how to keep mixed-state re-scoring cheap and how to
+tighten key deviation estimates \cite[Sec.~7]{refinekv}. Our earlier
+note gives an exact selector for its scores and constructs caches
+where refreshing the order saves bytes under a logical-read model
+\cite{feedback}. Here affine codes for individual rows replace page
+means, and reconstruction errors replace coordinate boxes in the
+check. We measure what a new ranking saves and what each schedule
+costs to execute.
+
+\section{One compact scan and one repair wave}\label{sec:reader}
+
+For one query head, let \(q,k_i,v_i\) be the BF16 operands at
 visible rows \(1,\ldots,n\), with width \(d=128\), and let \(s=1/\sqrt d\).
-For a common shift \(m\), define exact real quantities
+For a common shift \(m\), the exact real quantities are
 \[
   a_i=\exp(s k_i^\mathsf{T}q-m),\qquad
   Z=\sum_i a_i,\qquad N=\sum_i a_i v_i,\qquad y_*=N/Z .
 \]
-A common positive scale can be applied to \(N\) and \(Z\), as in the
-integer-weight implementation. The target for the actual BF16 vector
-\(y\) returned by the device is
-\begin{equation}\label{eq:target}
-  \|y-y_*\|_2 \le 0.05\,\VM,\qquad \VM=\max_i\|v_i\|_2 .
-\end{equation}
-The reader checks every head separately, including heads that share
-one cache. Admitted all-zero values give an exact zero return.
-
-\section{One compact scan and one repair wave}\label{sec:reader}
+The integer-weight implementation can apply a common positive scale
+to the weighted sum \(N\) and mass \(Z\). Admitted all-zero values
+give an exact zero return.
 
 Each sealed 128-row tile stores a signed ten-bit key code and six-bit
 value code for every coordinate pair. BF16 offsets and slopes define
@@ -91,7 +135,8 @@ reader merges local weighted sums and masses using a common softmax
 shift \cite{flashdecoding}.
 
 \begin{enumerate}
-\item Scan the packed tiles and the exact suffix. The packed producer
+\item Scan every visible row, using the packed tiles and the exact suffix.
+The packed producer
 uses signed byte planes and exact signed 32-bit matrix accumulations for
 the integer dots under its overflow bounds. For each tile and head the
 scan produces a shifted mass, a numerator, and their error bounds.
@@ -108,23 +153,33 @@ passing pressure. A head outside the supported arithmetic domain has
 infinite pressure.
 \end{enumerate}
 
-The restoration list is fixed per query before any packed tile is
-restored. The second check still uses current, mixed-state statistics.
-This allows equal numerical checks in a comparison of fixed and
-refreshed selection policies.
+In Figure~\ref{fig:reader} the wave reads 512~KiB of distinct BF16
+keys and values in addition to the compact scan. For head 1 the
+pressure drops from about \(6.07\%\) to \(2.19\%\). An independent
+check bounds the error of its final return by \(0.086\%\) of \(\VM\).
+A failed check leaves the actual error undetermined. We use the
+zero-based head, group, layer and tile indices of the archived runs.
 
+Repair replaces a tile's contribution for this query. The compact
+copy stays available for the next query. Fixed and refreshed
+selection orders can both use the same numerical check on each
+current mixture of compact and restored contributions.
+
+\newpage
 \section{What makes the check useful}\label{sec:guard}
 
+\begingroup
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
 \paragraph{The guarantee concerns the returned vector.}
 Let \(\widehat Z>0\) be the emitted mass in a common scale, and suppose
 the reader has outward bounds
 \[
   |Z-\widehat Z|\le B,\qquad \|N-\widehat Zy\|_2\le A .
 \]
-In particular, \(A\) accounts for rounding the output to BF16.
-For nonzero values, the seal supplies a positive lower bound
-\(\VL\le\VM\). Put \(\tau=0.05\VL\). If \(p\) bounds
-\((A+(\|y\|_2+\tau)B)/(\VL\widehat Z)\) from above and \(p\le0.05\), then
+Here \(A\) covers the final BF16 rounding. For nonzero values the
+seal supplies \(0<\VL\le\VM\). Put \(\tau=0.05\VL\).
+If \((A+(\|y\|_2+\tau)B)/(\VL\widehat Z)\le p\le0.05\), then
 \[
  \|N-Zy\|_2
  \le A+\|y\|_2 B
@@ -132,16 +187,16 @@ For nonzero values, the seal supplies a positive lower bound
  \le p\VL(\widehat Z-B)
  \le p\VL Z .
 \]
-Division by the positive mass proves \(\|y-y_*\|_2\le p\VM\).
-The compact check combines per-page logit, value, and arithmetic
-bounds to obtain \(A,B\). Its implementation rounds the threshold
-downward and includes outward allowances for the reductions, pivots,
-exponentials, and final cast. The supplement gives the numerical
-contract and constants.
+Dividing by \(Z>0\) gives \(\|y-y_*\|_2\le p\VM\).
+The check rounds the threshold down. It combines page bounds on
+logit and value errors with allowances for reductions, pivots,
+exponentials and the final cast. The supplement specifies the
+arithmetic and constants.
 
 \paragraph{Use the scales the codec already reads.}
-On a 32-row page of a packed tile, let \(E=K-K'\) be the real key
-reconstruction residual matrix. Write \(M(X)\) for the largest row
+A large key error on a coordinate the query barely uses can inflate
+an ordinary norm bound. On a 32-row page, let \(E=K-K'\) be the
+real key reconstruction residual matrix. Write \(M(X)\) for the largest row
 norm of \(X\) and \(S(X)\) for its spectral norm. The existing check
 uses \(s M(E)\|q\|_2\) and \(s S(E)\|q\|_2\). Let
 \(\sigma_{K,j}\) be the tile's affine key slope on coordinate \(j\)
@@ -150,21 +205,19 @@ and define
  w_j=\max(\sigma_{K,j},2^{-34}),\qquad E_w=E\operatorname{diag}(1/w).
 \]
 The identity \(Eq=E_w(q\odot w)\) gives the additional bounds
-\begin{align*}
-  \|sEq\|_\infty &\le s M(E_w)\|q\odot w\|_2,\\
-  \|sEq\|_2 &\le s S(E_w)\|q\odot w\|_2 .
-\end{align*}
-The check takes the smaller bound for each norm. RefineKV uses the
-same weighted Cauchy--Schwarz argument for a row bound on mean-centered
-keys, with a separate coordinate-radius vector
-\cite[App.~A.7.2, Eqs.~84--90]{refinekv}. Here the tile's codec slopes
-supply the weights, and the same scaling gives a page-level Euclidean bound.
-The seal stores two extra FP32 scalars per page, 32 bytes per tile,
-with outward rounding. The producer already forms \(q\odot\sigma_K\)
-to encode the query, and the scaled norm uses those products wherever
-the slope floor is inactive. On the admitted BF16 grids the scaled
-query products are exact in FP32. The residual of the chosen integer
-query code and the score arithmetic still enter the logit bounds.
+\[
+  \|sEq\|_\infty \le s M(E_w)\|q\odot w\|_2,\qquad
+  \|sEq\|_2 \le s S(E_w)\|q\odot w\|_2 .
+\]
+Take the smaller bound for each norm. RefineKV applies weighted
+Cauchy--Schwarz to mean-centered keys using a separate vector of
+coordinate radii for the row bound \cite[App.~A.7.2, Eqs.~84--90]{refinekv}.
+Here the codec slopes supply the weights for both bounds. The seal
+adds two outward-rounded FP32 fields per page, 32 bytes per tile.
+Where the slope floor is inactive the scan reuses \(q\odot\sigma_K\)
+from query encoding. The scaled products are exact in FP32 on the
+admitted BF16 grids. Query coding and score arithmetic errors
+still enter the logit bounds.
 
 \paragraph{Keep larger finite radii in the mass check.}
 Let \(r\) bound the infinity norm of the page's logit error.
@@ -172,25 +225,23 @@ For \(|x|\le r\le2\), the absolute exponential series gives
 \begin{equation}\label{eq:wide}
  |e^x-1|\le |x|\left(1+\frac r2+\frac{r^2}{3}\right).
 \end{equation}
-The terms of \(\sum_{j\ge3}r^{j-3}/j!\) begin at \(1/6\) and the
-ratio of consecutive terms is at most \(1/2\). Their sum is therefore
-at most \(1/3\). The former coefficient \(1/4\) still works on
-\(0\le r\le1\) by the same argument with ratio \(1/4\).
-Write \(f(r)\) for the applicable factor multiplying \(|x|\).
+The series \(\sum_{j\ge3}r^{j-3}/j!\) starts at \(1/6\) with
+successive ratios at most \(1/2\), so its sum is at most \(1/3\).
+For \(r\le1\) the ratios are at most \(1/4\) and we retain
+coefficient \(1/4\). Call the factor multiplying \(|x|\) \(f(r)\).
 For nonnegative coded page weights \(b_i\) and logit errors
-\(\delta_i\), take bounds \(\|\delta\|_\infty\le r\) and
-\(\|\delta\|_2\le D\). Applying the two norm inequalities gives
+\(\|\delta\|_\infty\le r\), \(\|\delta\|_2\le D\),
 \[
   \sum_i b_i |e^{\delta_i}-1|
   \le f(r)\min\{r\|b\|_1,D\|b\|_2\}.
 \]
-This bounds the logit contribution to the page's mass error.
-Weight coding and arithmetic errors enter separately. The former
-compact check failed at any packed page with \(r>1\).
-Equation~\eqref{eq:wide} lets pages with \(1<r\le2\) enter the guard
-with their shifted weights. A packed page with \(r>2\) still causes
-the check to fail for that head. The output tolerance remains
-\eqref{eq:target}.
+This bounds the logit contribution to mass error. Weight coding
+and arithmetic errors enter separately. Previously, any packed
+page with \(r>1\) failed the check for that head. With
+\eqref{eq:wide}, a page with \(1<r\le2\) can contribute little
+error if it carries little weight. A packed page with \(r>2\)
+still fails the check. The tolerance remains~\eqref{eq:target}.
+\endgroup
 
 \paragraph{Checked dense completion.}
 The fast dense path uses scalar FP32. A query-norm test guarantees
@@ -221,10 +272,11 @@ follows a fixed token sequence. We evaluate offsets 0 and 36 in
 the capture window at layers 0 and 27, with 31,962--32,741 visible
 rows. The model has two KV groups of six query heads each, giving 64
 group cases or 32 two-group layer cases on the same 384 head states.
-The pairing tests whether the advantage recurs across fresh prompts,
-two positions, and early and late layers under both cache conditions.
-Each prompt contributes four related layer cases. We also compare the
-sum of the four case medians within each prompt.
+We match each joint layer measurement to the two isolated groups
+by prompt, position and layer. We verify that the capture hashes,
+selected tiles, pressures and independent error bounds agree.
+Each prompt contributes four related layer cases. We also compare
+the sum of the four case medians within each prompt.
 
 The main controls are forced PyTorch Flash attention with grouped
 queries, tuned raw split-K, a fused lossless packed split-K reader,
@@ -253,14 +305,14 @@ Each workload contributes 16 of those ratios in the main table. The 48
 repetitions measure timing variation on fixed operands, and the
 case-level statistics describe the tested panels.
 
+\clearpage
 \section{Results}\label{sec:results}
 
 \begin{table}[htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4.3pt}
-\caption{Median wall time in \us\ for two KV groups near 32K tokens.
-Each workload contributes 16 layer cases.}
+\caption{Median wall time (\us) near 32K tokens, 16 two-group layer cases per workload.}
 \label{tab:main}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
@@ -282,11 +334,10 @@ Table~\ref{tab:main} shows a median wall-time reduction of
 reuse comparisons with packed exact and 31 of 32 scrubbed comparisons.
 The paired p95 ratios to packed exact are \(0.723\) and \(0.679\) with
 reuse on PG-19 and RULER, and \(0.964\) and \(0.977\) after the scrub.
-The fixed reader also beats raw split-K and Flash in all 32 cases in
-both conditions. Summed over each prompt's four case medians, the fixed
-reader beats packed exact on all eight prompts under both conditions.
-Per-prompt reductions range from \(32.4\%\) to \(37.5\%\) with reuse and
-from \(4.2\%\) to \(8.8\%\) after the scrub.
+Compact also beats raw split-K and Flash in all 32 cases under
+both conditions. Summing each prompt's four case medians,
+compact beats packed exact on all eight prompts by
+\(32.4\)--\(37.5\%\) with reuse and \(4.2\)--\(8.8\%\) after the scrub.
 
 The fixed reader issues an exact wave in 10 of 64 group cases and
 completes the held-out panel without dense backup. An independent
@@ -299,55 +350,168 @@ for bit. One intermediate-length RULER case exercises the dense backup
 for a single head and passes the directed check.
 
 \paragraph{Which changes to the bound mattered.}
-A directed CPU replay on 16 development cases from layer 0, group 0, shows
-why the modest change in geometry is useful. It keeps the old and new
-bound variants in the same sequential fixed-rank policy, with the rank
-formed from each variant's initial guard. At four restores, the
-original, slope-scaled, and slope-scaled plus wider checks certify
-9, 12, and 14 cases. At eight restores, these counts reach 13, 15,
-and 16. The corresponding total restore counts at the eight-tile
-cap are 61, 44, and 33. These counts include cases that exhaust
-the cap. The timing in Table~\ref{tab:main} uses a single
-parallel wave, so these sequential counts are a bound ablation.
+A directed CPU replay on 16 development cases from layer 0, group 0
+restores one tile at a time in the order fixed by each variant's
+initial check. With a four-tile cap the original, slope-scaled and
+slope-scaled plus wider checks certify 9, 12 and 14 cases.
+With an eight-tile cap they certify 13, 15 and 16, using 61, 44
+and 33 restores including cases that exhaust the cap. These
+sequential counts compare bounds. Table~\ref{tab:main} times a
+single parallel wave.
 
 \paragraph{Feedback and dispatch.}
-On the held-out group panel, sequential frozen and refreshed ranks share
-the tighter guard, cap, and conditional dispatch. Refreshing changes
-one of 64 paths, reducing that case from four to two restores
-and the panel total from 25 to 23. On that PG-19 case, warm wall time
-drops from 123 to \(92\)~\us. The fixed parallel wave issues eight
-tiles and takes \(67\)~\us. The corresponding scrubbed times are
-187, 147, and \(119\)~\us.
+The sequential frozen and refreshed orders share the tighter check,
+cap and conditional dispatch. Refreshing changes just one of 64 paths,
+the PG-19 case in Figure~\ref{fig:reader}. After restoring tile 174,
+refresh selects tile 150, sixth in the initial order. This cuts
+the restores from four to two and the panel total from 25 to 23. Counting
+the initial check, the two schedules require five and three checks.
+The parallel wave reads eight tiles but checks only twice. Median
+wall times with reuse are 123, 92 and \(67\)~\us, respectively.
+After a scrub they are 187, 147 and \(119\)~\us.
 
-The parallel arm issues 80 tiles across the panel and is faster than
-both sequential arms on all 64 groups in both conditions. It uses a
-static graph, so this is a comparison of complete execution schedules.
-The two sequential arms alone share the dispatch mechanism. The
-two-group layer table measures the fixed parallel reader and the
-dense controls.
+The parallel arm issues 80 tiles across the panel and beats both
+sequential arms on all 64 groups under both conditions. Its static
+graph also changes dispatch, so the timing compares complete schedules.
+Table~\ref{tab:main} uses this parallel arm.
 
-\paragraph{Where the advantage fades.}
-An isolated near-32K group with immediate reuse takes \(54.8\)~\us
-with fixed compact, \(50.1\)~\us with packed exact, and \(28.5\)~\us
-with raw split-K. With both groups active, median operand payloads are
-16.6 MiB compact (including its headers and raw tail), 24.2 MiB packed
-exact, and 31.9 MiB raw. This is consistent with the two-group
-advantage becoming larger on GB10's 24 MiB L2. The payload sizes
-describe represented operands. Hardware traffic and cache miss rates
-remain to be measured.
+\newpage
+\paragraph{One group or both together.}
+With reuse, isolated-group medians are \(54.8\)~\us for fixed compact,
+\(50.1\)~\us for packed exact and \(28.5\)~\us for raw split-K.
+Figure~\ref{fig:matched} shows the reversal on the same operands.
+In all 32 layer cases, compact loses to packed exact on each group
+alone and wins on the joint layer. The same holds against raw split-K.
+After a scrub, compact beats packed exact on 54 of 64 groups and
+31 of 32 layers. The only joint loss is the layer in
+Figure~\ref{fig:reader}.
 
-On the earlier depth ladder at layers 4, 13, and 27, packed exact
-beats the fixed reader on all twelve 8K cases in both cache conditions.
-On the same ladder near 32K, fixed compact wins all twelve reuse cases
-and eight scrubbed cases against packed exact. At 16K, raw split-K
-wins every case with reuse, and fixed compact beats packed exact in
-13 of 16 cases after the scrub. At near 24K, fixed wins 12 of 16 packed
-comparisons with reuse and 15 after scrubbing. The paired p95 ratios
-to packed exact there are \(1.369\) and \(1.080\). These middle-length
-experiments use two earlier PG-19 books and separately generated RULER
-prompts at each length. These panels use different sets of prompts
-and layers. Together they show how the results change with cache
-condition, context length, and the number of active KV groups.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small,inner sep=0pt]
+  \node[anchor=west] at (3,266) {\textbf{Fixed compact / packed exact}};
+  \draw[backing,thick] (191,261) -- (191,271);
+  \fill[backing] (191,261) circle (1.65) (191,271) circle (1.65);
+  \node[anchor=west] at (199,266) {Isolated groups};
+  \newcommand{\layerpoint}[2]{
+    \fill[joint] (#1,#2) ++(0,2.6) -- ++(2.6,-2.6)
+      -- ++(-2.6,-2.6) -- ++(-2.6,2.6) -- cycle;
+  }
+  \layerpoint{308}{266}
+  \node[anchor=west] at (316,266) {Both groups together};
+  \node[anchor=west] at (44,243) {\textbf{Immediate reuse}};
+  \node[anchor=west] at (44,121) {\textbf{After scrub}};
+  \foreach \i in {0,...,31}{
+    \ifodd\i\else
+      \fill[rulegray!17] (44+12.5*\i,137) rectangle +(12.5,90);
+      \fill[rulegray!17] (44+12.5*\i,0) rectangle +(12.5,108);
+    \fi
+  }
+  \foreach \i in {0,...,8}{
+    \draw[rulegray] (44+50*\i,137) -- +(0,90);
+    \draw[rulegray] (44+50*\i,0) -- +(0,108);
+  }
+  \foreach \y/\value in {137/0.5,159.5/0.75,204.5/1.25,227/1.5,
+                          0/0.8,36/0.9,108/1.1}{
+    \draw[rulegray!70] (44,\y) -- (444,\y);
+    \node[anchor=east] at (38,\y) {\value};
+  }
+  \foreach \y in {72,182}{
+    \draw[black!75,dashed,line width=.6pt] (44,\y) -- (444,\y);
+    \node[anchor=east] at (38,\y) {\textbf{1.0}};
+  }
+  \foreach \i/\id in {0/28988,1/29973,2/30312,3/30752,4/36,5/37,6/38,7/39}{
+    \node at (69+50*\i,-12) {\id};
+  }
+  \draw[rulegray] (44,-22) -- (241,-22) (247,-22) -- (444,-22);
+  \node at (144,-34) {\textbf{PG-19 book}};
+  \node at (344,-34) {\textbf{RULER seed}};
+  % Vertical scale differs by panel. One column per matched layer case.
+  \newcommand{\plotratios}[5]{
+    \pgfmathsetmacro{\ya}{#1+#2*(#3-1)}
+    \pgfmathsetmacro{\yb}{#1+#2*(#4-1)}
+    \pgfmathsetmacro{\yc}{#1+#2*(#5-1)}
+    \draw[backing,thick] (\caseleft,\ya) -- (\caseleft,\yb);
+    \fill[backing] (\caseleft,\ya) circle (1.65) (\caseleft,\yb) circle (1.65);
+    \layerpoint{\caseleft+5}{\yc}
+  }
+  \newcommand{\matchedcase}[7]{
+    \pgfmathsetmacro{\caseleft}{47.6+12.5*#1}
+    \plotratios{182}{90}{#2}{#3}{#4}
+    \plotratios{72}{360}{#5}{#6}{#7}
+  }
+  % Regenerate from the repository root with
+  % python3 -B artifacts/rekv-engineering/panel/figure_ratios.py --write
+% BEGIN MATCHED RATIOS
+  % pg19-test-28988-32768
+  \matchedcase{0}{1.368751}{1.062972}{0.630154}{1.048257}{0.849127}{0.949106}
+  \matchedcase{1}{1.073601}{1.069699}{0.597218}{0.880564}{0.874289}{0.897827}
+  \matchedcase{2}{1.073285}{1.071462}{0.695024}{0.876966}{0.883462}{0.930605}
+  \matchedcase{3}{1.066049}{1.081170}{0.683891}{0.900536}{0.900504}{0.923284}
+  % pg19-test-29973-32768
+  \matchedcase{4}{1.066849}{1.071764}{0.605300}{0.875163}{0.841125}{0.899562}
+  \matchedcase{5}{1.073996}{1.062763}{0.605649}{0.879352}{0.862264}{0.899337}
+  \matchedcase{6}{1.062923}{1.075008}{0.674793}{0.886943}{0.884858}{0.925053}
+  \matchedcase{7}{1.329345}{1.339954}{0.804948}{1.062196}{1.076131}{1.010000}
+  % pg19-test-30312-32768
+  \matchedcase{8}{1.071889}{1.072441}{0.587980}{0.874224}{0.855073}{0.902410}
+  \matchedcase{9}{1.081635}{1.071729}{0.591269}{0.884051}{0.852287}{0.898436}
+  \matchedcase{10}{1.080156}{1.076125}{0.665955}{0.889368}{0.880299}{0.929615}
+  \matchedcase{11}{1.073672}{1.075446}{0.653650}{0.886167}{0.886950}{0.922636}
+  % pg19-test-30752-32768
+  \matchedcase{12}{1.074454}{1.074096}{0.596704}{0.875367}{0.825428}{0.896427}
+  \matchedcase{13}{1.070695}{1.066251}{0.601466}{0.879318}{0.875326}{0.899787}
+  \matchedcase{14}{1.055406}{1.071049}{0.661288}{0.887428}{0.897647}{0.933151}
+  \matchedcase{15}{1.065106}{1.075516}{0.662306}{0.903868}{0.902869}{0.927907}
+  % ruler-niah_multikey_1-seed-36-32768
+  \matchedcase{16}{1.401756}{1.109945}{0.663112}{1.049208}{0.867426}{0.963780}
+  \matchedcase{17}{1.115794}{1.107592}{0.605410}{0.877526}{0.867739}{0.911151}
+  \matchedcase{18}{1.105473}{1.096495}{0.662909}{0.891324}{0.902843}{0.920235}
+  \matchedcase{19}{1.117825}{1.118334}{0.674362}{0.905001}{0.911753}{0.932877}
+  % ruler-niah_multikey_1-seed-37-32768
+  \matchedcase{20}{1.401551}{1.091201}{0.670290}{1.023592}{0.855795}{0.962547}
+  \matchedcase{21}{1.425559}{1.119294}{0.671370}{1.039846}{0.874260}{0.959895}
+  \matchedcase{22}{1.099465}{1.102850}{0.678441}{0.890511}{0.897727}{0.924415}
+  \matchedcase{23}{1.117284}{1.121237}{0.679425}{0.886001}{0.908727}{0.915723}
+  % ruler-niah_multikey_1-seed-38-32768
+  \matchedcase{24}{1.408660}{1.097361}{0.667023}{1.025514}{0.875445}{0.970664}
+  \matchedcase{25}{1.396524}{1.112240}{0.662840}{1.054396}{0.875224}{0.967574}
+  \matchedcase{26}{1.106904}{1.113688}{0.646497}{0.888399}{0.899878}{0.941240}
+  \matchedcase{27}{1.087927}{1.119197}{0.654013}{0.871434}{0.892265}{0.936525}
+  % ruler-niah_multikey_1-seed-39-32768
+  \matchedcase{28}{1.394391}{1.094833}{0.656092}{1.062816}{0.870914}{0.975843}
+  \matchedcase{29}{1.401543}{1.089908}{0.648959}{1.060678}{0.882275}{0.981349}
+  \matchedcase{30}{1.099745}{1.111380}{0.632162}{0.881019}{0.887792}{0.926454}
+  \matchedcase{31}{1.103385}{1.109088}{0.651680}{0.898270}{0.902891}{0.941996}
+% END MATCHED RATIOS
+\end{tikzpicture}
+\caption{Each column matches two isolated groups (connected dots) to
+their joint layer (diamond). Dots can overlap. Each mark is the median
+of 48 paired wall-time ratios on GB10. Below 1 favors compact.
+Both panels show offsets 0 and 36 at layer 0, then at layer 27
+for each prompt. The scrub panel uses a finer vertical scale.}
+\label{fig:matched}
+\end{figure}
+
+Joint execution also changes scheduling and includes assembly of
+the 12-head return. Across both groups the median represented
+payload is 16.6 MiB for compact, counting headers, the raw suffix
+and each repair once, versus 24.2 MiB for packed exact and
+31.9 MiB for raw. The GPU can request the same repair data for
+all six heads. These sizes relative to GB10's 24 MiB L2 suggest
+that cache residency may matter. We have not measured memory
+traffic or cache misses.
+
+\paragraph{Context length.}
+On an earlier panel at layers 4, 13 and 27, packed exact wins
+all twelve 8K cases under both conditions. Near 32K, compact wins
+all twelve with reuse and eight after a scrub. At 16K, raw split-K
+wins every case with reuse, and compact beats packed exact on
+13 of 16 after a scrub. Near 24K, compact wins 12 of 16 with
+reuse and 15 after a scrub against packed exact, with paired p95
+ratios of \(1.369\) and \(1.080\). The panels differ in prompts
+and layers. The middle lengths use two earlier PG-19 books and
+new RULER prompts at each length.
 
 \paragraph{The cost of owning the compact copy.}
 A native CPU sealer constructs the twelve-field geometry and the
@@ -365,13 +529,16 @@ successive positions. Two kernels compress a complete BF16 tile and
 measure its page bounds. The GPU seal uses the same affine layout as the
 host seal. Its tighter mode bounds the operator norms with integer Gram
 products and accounts for quantization and rounding in those bounds.
-A group can delay promotion by up to 127 rows while reading those
-rows from its exact suffix. Each promoted tile retains its raw backing.
+A group can delay promotion of a full tile by up to 127 steps.
+Until then the scan reads it in BF16 along with the new rows of the
+next tile. Promotion adds a compact copy for the current and subsequent
+scans. Each tile retains its raw backing for per-query repairs.
 Across eight development group configurations, median in-graph GPU
 event time per tighter seal was \(12.29\)~\us without a scrub and
 \(13.98\)--\(14.34\)~\us after a 64 MiB buffer update. The isolated
 timing excludes append and attention.
 
+\paragraph{Timing a full decoder step.}
 The serving replay starts each arm from a common Flash prefill of the
 pinned BF16 model, then appends each arm's actual projected keys and
 values. It runs all 28 decoder layers through logits and argmax.
@@ -382,10 +549,14 @@ reduction of the compact path's per-head pressures. Prefill, cache
 initialization and graph capture have separate measurements. Eight
 arm-specific warmup rows and the diagnostic work between steps are
 outside the timed step sums. The main arms follow the same token
-sequence. The lossless control keeps
+sequence. Earlier returns can still change later queries, keys and
+values. Equation~\eqref{eq:target} compares each compact return
+with real attention on that run's own current operands. The
+lossless control keeps
 its prefill word-exact in packed records and leaves its growing suffix
 raw. Raw split-K uses preallocated BF16 backing.
 
+\paragraph{Two long requests.}
 In the primary comparison three cohorts from the earlier attention
 holdout each pair one PG-19 book with one RULER prompt. The decoder
 development uses a separate pair. Each cohort runs 256
@@ -395,13 +566,18 @@ arms. Immediate promotion reduces total synchronized time by
 \(2.2\)--\(5.4\%\) against lossless packed split-K and by
 \(3.8\)--\(6.1\%\) against raw split-K across the three cohorts.
 Staggered promotion reduces it by \(2.3\)--\(6.2\%\) and
-\(4.0\)--\(7.1\%\), respectively. Staggering lowers the maximum
-scheduled promotions per step from 112 to one. It takes less time at
-five of the six aligned boundaries relative to immediate promotion, and its
-total latency is close to the immediate policy. Successive steps
-share a cache history, so the cohort comparisons describe the tested
-replays.
+\(4.0\)--\(7.1\%\), respectively. Each policy promotes 224 tiles
+per cohort. Staggering spreads those promotions over 224 steps,
+lowering the maximum per step from 112 to one. It takes less time at
+five of the six aligned boundaries and its total time is close to
+that of immediate promotion. In the first cohort both boundary steps
+are faster with staggering, yet the slowest step takes 23.473~ms
+versus 23.429~ms with immediate promotion. Repair counts also change
+between schedules. Successive steps share a cache history, so the
+comparisons describe the tested replays.
 
+\newpage
+\paragraph{Batch, length and execution mode.}
 Running the six prompts singly, each compact schedule wins against
 both split-K graph controls in four cases. Staggered total times range from
 \(2.5\%\) faster to \(1.1\%\) slower than packed exact. In one
@@ -425,9 +601,16 @@ two- and four-request cohorts. These timings use the kernel in the
 Qwen replay.\par
 \end{samepage}
 
+\paragraph{Capacity and setup.}
 The two-request compact cache reserves 2.585 GiB for backing, compact
 planes, and metadata, versus 1.702 GiB for raw KV alone. Inclusive of
 its scratch, the measured reader state uses 2.884--2.896 GiB.
+Setup can exceed the timed decode saving. For the first cohort,
+graph setup takes 2.355~s for immediate compact and 0.408~s for
+raw split-K, against 0.367~s saved over 256 decode steps.
+Setup can include first-use compilation.
+
+\paragraph{Head errors and token choices.}
 The staggered arm records 3,073 checked dense completions among
 516,096 head returns. A separate directed audit samples 576 returns
 from both schedules at four layers on the development prompts.
@@ -442,6 +625,7 @@ greedy rollouts. Once predicted tokens diverge, the arms follow
 different trajectories. It agrees with packed exact on 358 of 512
 generated positions, compared with 403 shared between the two controls.
 
+\paragraph{Request replacement.}
 A separate two-slot experiment replaces one long request with a
 short one, then admits a new long request while keeping the other
 slot's history. Each arm reuses one graph. Same-arm fresh allocations
@@ -451,6 +635,7 @@ phase than raw split-K. Admission pauses both slots. Compact cache
 installation takes about 10 ms for the short replacement and 29 ms
 for the long one. Prefill dominates both pauses.
 
+\clearpage
 \section{Use and reproducibility}\label{sec:reproduce}
 
 The result supports evaluating this reader in serving configurations
@@ -478,6 +663,8 @@ configuration, source code, prompts, and capture hashes.
 \item In \path{panel/results/}, \path{heldout-groups.jsonl.gz} and
 \path{heldout-layers.jsonl.gz} contain times, pressures, and directed
 error bounds. \path{panel/verify.py} checks both against the manifest.
+\path{panel/figure_ratios.py} checks the data in Figure~\ref{fig:matched}
+and regenerates them with \verb|--write|.
 The CPU bound ablations are in \path{bounds/}.
 \item \path{device/packed-guard-proof.md} gives the new bounds,
 building on \path{../rekv-solve/spark/integer/proof.md}.
@@ -487,7 +674,6 @@ See \path{arithmetic/} for the dense proofs and
 \item \path{serving/} gives the promotion proof, decoder receipts, and rerun commands.
 \end{itemize}
 
-\clearpage
 \begingroup
 \small
 \begin{thebibliography}{9}
