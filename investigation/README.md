@@ -10,6 +10,10 @@
       - [K1a · How many raw page reads can association metadata save?](2f86ab1f-4fe5-4a17-a2ca-7eb7e9899b1a.md) · Open
       - [K1b · When do mixed moments pay for their reads?](f0247384-8ea4-4c67-8838-c8d20451306c.md) · Open
         - [ReKV · Can mixed-state RefineKV re-scoring repay its cost?](a595f4a2-f8d7-40b1-809e-8f879e21c343.md) · Resolved
+          - [ReKV3 · Can mixed-state feedback pay for its execution on device?](233e72d4-6c93-4e55-b961-cad8b7223d64.md) · Open
+            - [ReKV3a · Does certified compact attention pay during growing-cache decode?](bb26c2ab-372c-4e78-87b8-03d29d1822b7.md) · Open
+          - [ReKV2 · When do refreshed rankings save exact work on natural decoder states?](b722ab1b-e9bc-4962-afe3-10dbc6d6cbd9.md) · Open
+          - [ReKV1 · Can refreshing scores beat feedback that switches initial rankings?](ee3fa03a-c7b4-4872-a1bf-7e8d23bb5917.md) · Open
         - [K1b2 · Can bounded page lookahead retain the savings of global page selection?](b7586bd9-adb8-49fa-8a8b-1e2288f169b1.md) · Open
         - [K1b3 · Which score features preserve the most about the values at a fixed summary size?](d06a6722-40fc-4e3e-95fc-e533001e1ee5.md) · Open
         - [K1b1 · Which shared value-page selections fit the remaining 48% read budget?](dc564b62-7a89-406d-ba42-b9a8fa821d73.md) · Open

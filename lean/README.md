@@ -15,6 +15,8 @@ The proofs use one pinned Lake project. Each manuscript has its own build target
 
 The separate `KVReads.Research.ScoreFeatures` target retains a finite-duality proof for studying alternatives to polynomial moments. [Score-feature proof guide](KVReads/Research/README.md)
 
+The `KVReads.RefineKV.Switching` target checks the newer separation against free switches among the initial scores. [Initial-list switching proof](KVReads/RefineKV/Switching/README.md)
+
 ## Walsh sign selection in Lean
 
 This package checks the deterministic construction in *Fast deterministic Walsh sign selection for low-bit quantization*, manuscript revision `d426bd17fe910c4fd6619d364b43b1b64c8772a4`. The TeX SHA-256 is `2496738b5de80563a107f83983ad98ada52fc09dc961887ff5cc736a1e7f4ee5`. [Pinned manuscript](https://github.com/robbiemu/sufficient-work/blob/d426bd17fe910c4fd6619d364b43b1b64c8772a4/drafts/deterministic-walsh-sign-selection.tex)

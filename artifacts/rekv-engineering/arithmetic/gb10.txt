@@ -1,0 +1,15 @@
+CPU dense verifier passed
+NVIDIA GB10 2.13.0+cu130 3.7.1
+dense_triton.py 21259a22b161c64f2caf852276018f232deb4397d5b6be92065498eaa1e42ed9
+dense.py 5ea886bf34be8d4eb5b44446da2a9f6d7652932c5ad0510eba9a8c8493c5f5fb
+test_dense.py 5eb52a8a5ed0a0437cbc52c6f1009a884ac01cda3d9cf484f0cbd1130b32c11e
+441a13fa70ef54b8481b2dc64d535f1e14278e90b69d7f91b5d570e236340c47 {'setp.ltu.f32': 1, 'setp.gtu.f32': 2, 'mul.rn.f32': 67, 'cvt.f64.bf16': 40, 'mul.rn.f64': 36, 'add.rn.f64': 44, 'cvt.f32.bf16': 72, 'add.rn.f32': 91, 'add.rn.f32x2': 2, 'mul.rn.f32x2': 3, 'cvt.f64.f32': 4, 'selp.f64': 4, 'max.f64': 7, 'sub.rn.f64': 4, 'cvt.rn.f32.f64': 4, 'ex2.approx.f32': 4, 'setp.lt.f64': 4, 'max.f32': 4, 'min.f32': 4, 'selp.f32': 4}
+f0a0fdac26a57fd1ac7ef87706f6ec527ad4ccb3055cb5218e03ca07c7db10e6 {'max.f64': 2, 'sub.rn.f64': 2, 'cvt.rn.f32.f64': 2, 'mul.rn.f32': 4, 'ex2.approx.f32': 2, 'setp.lt.f64': 2, 'max.f32': 2, 'min.f32': 2, 'selp.f32': 2, 'add.rn.f32': 4, 'div.rn.f32': 1, 'cvt.rn.bf16.f32': 1}
+checked upper 0.0004807692603143638
+checked upper 2.961774812251207e-11
+checked upper 2.961774812251207e-11
+checked upper 0.0
+checked upper 2.9105979114094413e-11
+checked upper 0.00025733958099496057
+checked upper 9.718232057057581e-06
+CUDA dense fallback passed

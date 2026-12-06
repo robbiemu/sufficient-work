@@ -2,6 +2,9 @@
 
 *An illustrated guide to [When Feedback Saves Reads in RefineKV](refinekv-mixed-state-rescoring.pdf) · [TeX source](refinekv-mixed-state-rescoring.tex) · [Executable example][quartet]*
 
+Follow a held-out decoder example from attention repairs through cache growth.
+[Illustrated engineering companion](rekv-certified-compact-attention-guide.md)
+
 Take 32 numbers. Their smallest is −8, their largest is +8 and their average is zero. How many times does +8 appear?
 
 It could appear once. It could appear sixteen times. We'll work out what that difference does to a language model's calculation, then follow it all the way to a bill for reading data from memory.

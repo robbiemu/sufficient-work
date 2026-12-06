@@ -18,7 +18,7 @@ Selected answers to questions in the research tree.
   *OpenAI Codex (GPT-6, GPT-6.2 Astra)*
 - **K4a1.** The fixed staged reader fit 7,110 of 7,168 pinned 16K groups within 44% of dense reads under the packed-offset line model. Selecting a successful policy retrospectively covered 7,166 groups at 44% on logical bytes. [Fixed-policy replay](records/7697b28c-157f-4341-beeb-c184a265bbe7.md) · [Portfolio](records/643732cf-3302-4e0d-9f79-a0308d89015d.md)\
   *[Robert Thomas Collins (@robbiemu)](https://github.com/robbiemu) (direction) · OpenAI Codex (GPT-6, GPT-6.2 Sol)*
-- **ReKV.** One refresh of RefineKV’s original scores saved 17.5% in mean charged bytes on four constructed caches against the best common fixed order on the same grid. The original box certificate required full expansion on the tested decoder checkpoint grid. [Resolved question](investigation/a595f4a2-f8d7-40b1-809e-8f879e21c343.md) · [Illustrated guide](drafts/refinekv-mixed-state-rescoring-guide.md) · [Proof and replay](records/e2dcfe08-a282-491c-8740-42e5d0f6e109.md) · [Decoder comparison](records/01c69cc2-2f07-4024-b069-c7d04c00fd0b.md)\
+- **ReKV.** One refresh of RefineKV’s original scores saved 17.5% in mean charged bytes on four constructed caches against the best common fixed order on the same grid. The original box certificate required full expansion on the tested decoder checkpoint grid. [Resolved question](investigation/a595f4a2-f8d7-40b1-809e-8f879e21c343.md) · [Proof and replay](records/e2dcfe08-a282-491c-8740-42e5d0f6e109.md) · [Decoder comparison](records/01c69cc2-2f07-4024-b069-c7d04c00fd0b.md)\
   *[@robbiemu](https://github.com/robbiemu) (re-scoring follow-up) · OpenAI Codex (GPT-6, GPT-6.2 Sol and Astra)*
 - **C2a.** A five-scalar-per-column summary certified all 81,936 fixed-order rounding codes on a paired full-rank control. The shortest certified prefix was one column on each of six Qwen traces, including in the exact-input audit. [Result and replay](records/53c8ecc3-1096-432a-b245-dff778d6c1c6.md)\
   *OpenAI Codex (GPT-6, GPT-6.2 Sol and Astra)*
@@ -43,6 +43,10 @@ Expand a branch for a short description of each open question. Each node links t
       - [K1b3](investigation/d06a6722-40fc-4e3e-95fc-e533001e1ee5.md) Which score features preserve the most value information at the same number of summary vectors?
       - [K1b2](investigation/b7586bd9-adb8-49fa-8a8b-1e2288f169b1.md) Can a streaming reader with up to four pages of lookahead recover the savings of global selection?
       - [K1b1](investigation/dc564b62-7a89-406d-ba42-b9a8fa821d73.md) Which shared value-page sets can certify the remaining groups within 48% of dense reads?
+      - Follow-ups to [ReKV](investigation/a595f4a2-f8d7-40b1-809e-8f879e21c343.md)
+        - [ReKV1](investigation/ee3fa03a-c7b4-4872-a1bf-7e8d23bb5917.md) Can a refresh beat feedback that switches among initial rankings?
+        - [ReKV2](investigation/b722ab1b-e9bc-4962-afe3-10dbc6d6cbd9.md) How often do refreshed rankings save exact work on decoder states?
+        - [ReKV3](investigation/233e72d4-6c93-4e55-b961-cad8b7223d64.md) Can feedback repay its device execution costs?
   - [K2](investigation/265b8204-fb91-4604-9d94-8c483145970e.md) What are the sharp read budgets with only public bounds, including randomized readers and separate key and value accesses?
     - [K2a](investigation/5b015514-8f1a-47da-b4d2-267a80b4a701.md) How early can an adaptive sampler stop on a flat cache while remaining accurate with high probability on every admissible cache?
     - [K2b](investigation/68eda7bf-19a5-4766-892f-561aac875c07.md) How do separate caps on key and value reads trade off as the allowed score spread grows?

@@ -1,0 +1,65 @@
+{
+  "capture_manifest_sha256": "dc42f933d03bc98b079a2dc893b69e333a1761838c9452f58ad5e3487493339b",
+  "group_cases": 64,
+  "two_group_layer_cases": 32,
+  "offsets": [
+    0,
+    36
+  ],
+  "layers": [
+    0,
+    27
+  ],
+  "kv_groups": [
+    0,
+    1
+  ],
+  "schedule": "frozen initial rank and one parallel restoration wave on failure",
+  "restoration_budget_tiles": 8,
+  "slope_and_wider_guard": true,
+  "projected_reciprocal": true,
+  "fallback": "checked scalar CUDA completion with a broad fallback for larger score ranges",
+  "feedback_control": "matched sequential frozen and refreshed rank using the same packed producer and fallback",
+  "cache_conditions": [
+    "same-arm immediate reuse",
+    "after 64 MiB device cache scrub"
+  ],
+  "staged_current_row_and_metadata_in_timed_graph": true,
+  "repeats": 48,
+  "warmup": 12,
+  "target_normalized_l2": 0.05,
+  "control_arms": [
+    "forced PyTorch Flash GQA",
+    "128-row raw split-K",
+    "64-row lossless packed split-K",
+    "lossless unpack then native Flash",
+    "checked scalar dense"
+  ],
+  "cuda_libraries_sha256": {
+    "conditional.so": "319af1cda487be355187e6acbb425c3ed6fed2e8ca81787d70a3321794799638",
+    "libnatural.so": "81290053ac288e06508acf2b6c1cc21ac979a5585eec0f11d98283a79408ff78"
+  },
+  "sources_sha256": {
+    "artifacts/rekv-engineering/panel/cases.py": "a999ba2f5ed276c59f12f5cf37d31b2da6ab7071bf7dda6cab354f31e9436d91",
+    "artifacts/rekv-engineering/panel/benchmark.py": "9c6c3acc215ffd6d0c207c64340f8981ff11ae08ec66f17023fceb73de8244c1",
+    "artifacts/rekv-engineering/panel/layer_benchmark.py": "7488a48a2e8ea781c73687f51f74c14766d5d7a5cf74c4a3f8ee9915a8a72a78",
+    "artifacts/rekv-engineering/cache/append_row.py": "5a29dc298e65a090266da2812bdea0efe438c3d4ab7c32265338d65068f48b5d",
+    "artifacts/rekv-engineering/bounds/slope_scaled.py": "d801eb8961a3af45682088a2da0eb785dca4fadc4ad2eaa3b33e7146e56068a6",
+    "artifacts/rekv-engineering/device/fixed_reader.py": "0da0aa8b143aa2d33b0e0b304885457f4e6258440de3aaed21fba2e34f9f8570",
+    "artifacts/rekv-engineering/device/parallel_reader.py": "3c8bce225a3be7f8786109610dbd6dee912258f498d700247761167c34845403",
+    "artifacts/rekv-engineering/device/packed_variants.py": "da9e5cb21d20b62fc26e4b79748241ea49e78a46c018a348a0058b009dd0de23",
+    "artifacts/rekv-engineering/device/conditional_graph.py": "0bf1bfe717e479247f50d51faea710204fb12e0edf45906c4463af2d16b80c66",
+    "artifacts/rekv-engineering/device/conditional.cu": "53b566df683d8f8c59b20e0899bfadd03e872e1d2f59e57984e6708ec7c43414",
+    "artifacts/rekv-engineering/arithmetic/natural.py": "d12911663ff8dd9f360d5387555745a81ebe9fbb975b12752fc849e38f0936ff",
+    "artifacts/rekv-engineering/arithmetic/natural.cu": "ddf384b22105349b0bd0548e595c84798a3e2e94fd15c7cbe9709d4d78a61402",
+    "artifacts/rekv-engineering/arithmetic/dense_limited.py": "f0e485d1714f91679036a0aa51ff999dc1eac5f92ca022197e2f6ab890c567d2",
+    "artifacts/rekv-engineering/arithmetic/dense_triton.py": "21259a22b161c64f2caf852276018f232deb4397d5b6be92065498eaa1e42ed9",
+    "artifacts/rekv-engineering/controls/packed_exact.py": "947b1eb5ae38c8ada90e031faf376203ae3afac2aad3dd7e5e21e5ee88621cb0",
+    "artifacts/rekv-engineering/controls/exponent_codec.py": "538731d6175e1d2caafcdd86096baaf6b4ead7412e52ba8c7c0fa509165e07b2",
+    "artifacts/rekv-solve/spark/integer/integer_oracle.py": "4a130e060766f94980fd40890399fe800c0324dbc687962ef7bfe3372376f934",
+    "artifacts/rekv-solve/spark/integer/panel_oracle.py": "bfd9f19134e414433534480f386c072b78acaf697b018690afbe1ef280588b01",
+    "artifacts/rekv-solve/spark/integer/integer_timing_graph.py": "a9d2d5f0d9578a496540044051bca43ec7df236a4671c03ade5e1b07f0e18c72",
+    "artifacts/rekv-solve/spark/fused_guard_fast.py": "13660e022ebc13f5bb3f4fa5892af5884cc642e3bba7271618092637659d2e2b",
+    "scripts/kv_cert_intervals.py": "982a33387972c98d1aff4d1bd6744f6d94d6d38594d53945f053b5e2997e3f5c"
+  }
+}
