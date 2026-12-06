@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "kind": "public 16K and 24K ReKV crossover BF16 captures",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "window": 4,
+  "primary_offsets": [
+    0,
+    3
+  ],
+  "contexts": [
+    16384,
+    24576
+  ],
+  "sixth_prepared_sha256": "a96988fc10067051074e8ed8f537f87b6a8535ce410880fc6c905e24e5d1b832",
+  "prompts": [
+    {
+      "id": "pg19-test-26239-16384",
+      "workload": "pg19",
+      "rows": 16384,
+      "prefill_length": 16380,
+      "query_positions": [
+        16380,
+        16381,
+        16382,
+        16383
+      ],
+      "token_ids_sha256_le_u32": "f34e4ed179308e52da2b7d0c37ffb556632dbb26419f276c46b13e9ca58b58d6",
+      "nominal_context": 16384,
+      "book_id": 26239,
+      "source_url": "https://storage.googleapis.com/deepmind-gutenberg/test/26239.txt?generation=1568646214804082",
+      "source_sha256": "550798583dc17a1b7f7300591a6531d1f0a3440b6d530c331186814225a36344",
+      "source_full_token_length": 87615,
+      "source_token_offset": 0,
+      "layer_file_sha256": {
+        "layer_00.npz": "b9ec42fdd05325fb8c0e997fce61306d28530064867a403efced7fd9eb3d4e47",
+        "layer_27.npz": "137082abdff4ec2f16dbb98b11708c37561ebe0cb7e6472c13dadd10950d97ab"
+      },
+      "operand_sha256_le_u16": {
+        "0": {
+          "q": "c7fec2b8036d9e75daf066ad92ffa8d176b50806b438a41492e0751dfe462d81",
+          "k": "f798a8256f48d1f0373b406286ea435faa24bd63540e3a97ab883cef75ea446d",
+          "v": "5ec1f60c2baaa26ac69285569bc3ba02acdab3335c7cb8865d44a55274520557"
+        },
+        "27": {
+          "q": "185e1fb466e7de7d273fdbd8d470af2b1ef54498cc7a4b89774724acc02fde1f",
+          "k": "f30b704876d93f73ea19d6854d8e480620e55f2a2de920cf296de2fdf31c7f4f",
+          "v": "27c528150b48e4e87b2ced98413c6102684cc3374bd4c943985fb1e4cb35e27f"
+        }
+      }
+    },
+    {
+      "id": "pg19-test-26493-16384",
+      "workload": "pg19",
+      "rows": 16384,
+      "prefill_length": 16380,
+      "query_positions": [
+        16380,
+        16381,
+        16382,
+        16383
+      ],
+      "token_ids_sha256_le_u32": "3bb4c509a10b97b7907377652ddf19da386724a25e7d4ca80ff1af5ca0041201",
+      "nominal_context": 16384,
+      "book_id": 26493,
+      "source_url": "https://storage.googleapis.com/deepmind-gutenberg/test/26493.txt?generation=1568646214638437",
+      "source_sha256": "f2088dc639475a627a830a819d2b4ade98e347a840a08980e0fdf35a7f836275",
+      "source_full_token_length": 137170,
+      "source_token_offset": 0,
+      "layer_file_sha256": {
+        "layer_00.npz": "13ef8286fd381ff3ec15189a1ee411c2f58428949dca21a02ba30b30ec3f7859",
+        "layer_27.npz": "8f076d4b900e8f045e3885e360f741686a7430ba1b55b0e31eb0f83c9cb3848a"
+      },
+      "operand_sha256_le_u16": {
+        "0": {
+          "q": "8735a1f56b613c5a7f741f6c63dbfb79afcb3975b9cbda175fea61d121183ed8",
+          "k": "8cbc726462beb82982c6cf334e8d6994b0c646b32228d14b0ddc1c3e8727e722",
+          "v": "c95352610cc9da356fa09ba78513161a2a9e79c1e314cbf9e0df61ed47da60e7"
+        },
+        "27": {
+          "q": "5fd6834a2750d513695e92e2634c8ba911bbf1d22046381083515080cd56773e",
+          "k": "caf2e11a9cb771794d66028198e701db270f9c152e0e4413a0df4734c9b458b3",
+          "v": "2ff69f786eb606125aaf981e579a412d21b57815717057ed494746299787d9e1"
+        }
+      }
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-40-16384",
+      "workload": "ruler",
+      "rows": 16249,
+      "prefill_length": 16245,
+      "query_positions": [
+        16245,
+        16246,
+        16247,
+        16248
+      ],
+      "token_ids_sha256_le_u32": "90400834cc759622df9b67744d67e3501fda39c6431790a3603cb6dc6a60f43c",
+      "nominal_context": 16384,
+      "generator_seed": 40,
+      "generator_revision": "c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a",
+      "generator_jsonl_sha256": "3692a7e0fed5b0f9772bb8b4d1dc2411bc557650d73ffe8b82fb9071260171b9",
+      "generated_prompt_utf8_sha256": "a9597bfe316d99ff59df50022536a77ecacbf7dd6a8fa4e773617c1eeb532ae1",
+      "generator_reserved_output_length": 128,
+      "verified_essay_words": 111877,
+      "haystack_search_upper_bound_words": 32507,
+      "layer_file_sha256": {
+        "layer_00.npz": "61f647e61b070d28b99bc8cb397f0b10d8bade8b9b315c4c3f64a3dc36e0483d",
+        "layer_27.npz": "219cff3206ae828cc79777ec282677253d62c271e01de6c5a9aae870fa797881"
+      },
+      "operand_sha256_le_u16": {
+        "0": {
+          "q": "678a32d4a23da4a68ea352f5df8ce095afd45a8da2e51775aab16a3bba798e63",
+          "k": "a5a0e06436e56163bf36b548dfe9b8af47bcbdf9173eed183eab5a038e10dec6",
+          "v": "af11fc6e9c67efc43dcbabc77b5075a78a0188efe189a55bfa7ad19c17ac2d02"
+        },
+        "27": {
+          "q": "ef15f8cd4d09d3813f53a106cd77cedb2ae00eb1043706db342c7c9f8f482d8d",
+          "k": "ba52d8423e6870d3c4237d37f82dad5e54c13d27cdc49d2c2ddc0a20b713c17a",
+          "v": "4bfdeacd16e37dc9e9fbe7cf2fc9025943196bb7af0a4976e13584626e5ad8b0"
+        }
+      }
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-41-16384",
+      "workload": "ruler",
+      "rows": 16253,
+      "prefill_length": 16249,
+      "query_positions": [
+        16249,
+        16250,
+        16251,
+        16252
+      ],
+      "token_ids_sha256_le_u32": "81242b324b1937047dfa40d7b7591bfbfe171c26582414d4de62b1111ab1e231",
+      "nominal_context": 16384,
+      "generator_seed": 41,
+      "generator_revision": "c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a",
+      "generator_jsonl_sha256": "cc3bb3f6f38498c59797e6398ee7f1a4b3599bc59db8a3c9bd7cffb71e28a443",
+      "generated_prompt_utf8_sha256": "276ae9d9253511fffcfc1766661eeb57af1e60da2b2c5a4a77ed26fe7f442d01",
+      "generator_reserved_output_length": 128,
+      "verified_essay_words": 111877,
+      "haystack_search_upper_bound_words": 32167,
+      "layer_file_sha256": {
+        "layer_00.npz": "db0dffe7b4c23c7506c191dc3a369135a87f54d0633510de1a2fc29ccade1f65",
+        "layer_27.npz": "4b1c9efc096b7a0fb57768165f6d7fd8e0d85088b85cd89f1b1f2b6b884fe17d"
+      },
+      "operand_sha256_le_u16": {
+        "0": {
+          "q": "41ce764af6e8339e7c2d760f441f63a121d183d86fa6dd2c8de3aa715a99d03a",
+          "k": "8c560de87703853b0775ae84495aba09e2bfd47a3b04fdcabbfeca2f27d8f8c7",
+          "v": "2dba3e92dcb523e2d91b2d716e8be5e189875827f6a7ba1d4030fe5596ea2c76"
+        },
+        "27": {
+          "q": "fd42dbdf0718bd2eeefc4ea9095b04190fa54e77123196479fc20d287fd5cd5f",
+          "k": "999b4a3c2c48d618ee2f5a87e3e65d79e5edcf85012628d03bc40c14f58d0552",
+          "v": "e4fda2635402608e4d5b548cdfba5f82741fd9acbe4573f40e03d90e7bbd4970"
+        }
+      }
+    },
+    {
+      "id": "pg19-test-26239-24576",
+      "workload": "pg19",
+      "rows": 24576,
+      "prefill_length": 24572,
+      "query_positions": [
+        24572,
+        24573,
+        24574,
+        24575
+      ],
+      "token_ids_sha256_le_u32": "6d27a4bec8b9a8dfb2470c6a93e56e27eebf4b7837302dc32a4c7f7515072ba6",
+      "nominal_context": 24576,
+      "book_id": 26239,
+      "source_url": "https://storage.googleapis.com/deepmind-gutenberg/test/26239.txt?generation=1568646214804082",
+      "source_sha256": "550798583dc17a1b7f7300591a6531d1f0a3440b6d530c331186814225a36344",
+      "source_full_token_length": 87615,
+      "source_token_offset": 0,
+      "layer_file_sha256": {
+        "layer_00.npz": "9e7692cc38678ffa9068265ce987a6400a4e91dba8b34f7a353b324d3bf1f581",
+        "layer_27.npz": "7a50571167e3e1b0f41093867d9bcd97303dd32b8ee9ea49a962946fae308cb1"
+      },
+      "operand_sha256_le_u16": {
+        "0": {
+          "q": "0442d9c49fb2feb30a60b17736e3b357a2080cb76db74d2beabc394bf69951be",
+          "k": "3e43a9b222c9f5e7ba9b045009a95c82480bbac4bf3cbab51c2cfba313695c19",
+          "v": "232bf0b1f76f5766dcfbbe337c10dbf49e02aa35e6bac1a2e869078e3b7f5bf3"
+        },
+        "27": {
+          "q": "2ffbc95910bc3718e90a9084de973231dec6821845395950b5a3df87cf1d5dc0",
+          "k": "3e80337031f33bb02aca252c1f62bd59c36390d5b7e36dd47440d3e420eaeef0",
+          "v": "56806389205ee5edc632e48eec706ea462177e50fb9cad31899219c2728832b1"
+        }
+      }
+    },
+    {
+      "id": "pg19-test-26493-24576",
+      "workload": "pg19",
+      "rows": 24576,
+      "prefill_length": 24572,
+      "query_positions": [
+        24572,
+        24573,
+        24574,
+        24575
+      ],
+      "token_ids_sha256_le_u32": "cfcdac2986fb8e8f90aa73a0e71723b354b08d9d01d22cd8d9c3dc4b683d4d96",
+      "nominal_context": 24576,
+      "book_id": 26493,
+      "source_url": "https://storage.googleapis.com/deepmind-gutenberg/test/26493.txt?generation=1568646214638437",
+      "source_sha256": "f2088dc639475a627a830a819d2b4ade98e347a840a08980e0fdf35a7f836275",
+      "source_full_token_length": 137170,
+      "source_token_offset": 0,
+      "layer_file_sha256": {
+        "layer_00.npz": "3d3db28314951b9b6852ac3169df13224c75b4c24a4392405a0b99a792bff447",
+        "layer_27.npz": "793a9b58486ff44c965597792c9fcea79e9d299ad3000b98a7263279692025dc"
+      },
+      "operand_sha256_le_u16": {
+        "0": {
+          "q": "55d5419f2c5ec552906a692bf80d5f3a0ddf17e13022f2cb7db2d97b4f23cdf1",
+          "k": "d5f0c9954047eed576a588d3ea2162d89830c4e48ee38f4eea9df29d0a5b54ec",
+          "v": "9cf66ed0ca3b31c5697b6a9e46cf61c47e62c353bf2d7c2808793c730d085b6b"
+        },
+        "27": {
+          "q": "62782d93e8612ab1d1fc6b13dfdeaf48334d953b011cf6c2c7420207b8b4356b",
+          "k": "3a09758e8c306a76992d82407073a3e159ed9b439dc48652303ce2e71bb27577",
+          "v": "aae5f9b4ac7c146c89369d6372aa091ce9e6d6d5da359732b8a5778c90d3d440"
+        }
+      }
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-40-24576",
+      "workload": "ruler",
+      "rows": 23857,
+      "prefill_length": 23853,
+      "query_positions": [
+        23853,
+        23854,
+        23855,
+        23856
+      ],
+      "token_ids_sha256_le_u32": "c640fd7a82efedeb7021bc88e3ca32c00c65d95b93fb85c01afb7b9fda7e6a86",
+      "nominal_context": 24576,
+      "generator_seed": 40,
+      "generator_revision": "c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a",
+      "generator_jsonl_sha256": "b8fcc207fff13b5e8e874bf66418ccacd6b26e4f8d36fcb109aaf5759ebff75d",
+      "generated_prompt_utf8_sha256": "97604d71326f496933b13d80b7a54c97572caa20d8f3c4213057eb43bbb1a927",
+      "generator_reserved_output_length": 128,
+      "verified_essay_words": 111877,
+      "haystack_search_upper_bound_words": 48761,
+      "layer_file_sha256": {
+        "layer_00.npz": "19240541d47657d06e5574930dfaf0a270b99f72caf8ba9941f18471dcc426b9",
+        "layer_27.npz": "cd18380b985b0e8bd1afb291fb28e291cca679186fc1c994857b259c8d582e05"
+      },
+      "operand_sha256_le_u16": {
+        "0": {
+          "q": "959d1d4dead66d99b69ed399de8be87a2499d1d79cd5b3aca2137183202a7d3a",
+          "k": "caf760818421d00df6b410cc5d74eb4e1360ffe823df5c9b9791ad5148ca3bff",
+          "v": "6ec3c706891bf294bca8a006f6df4c54204b226c677b84278d1f9b6c8377bfc5"
+        },
+        "27": {
+          "q": "a886d24edad1041c3f30a341a7b4b1ef0d1b71207857bb0f7e5dee1e6e24bdcf",
+          "k": "cb481f735bf94af86b78f2ae548fb8541f24d113a700137b862af73e712fa005",
+          "v": "b95f294ece1da4e0944b5d55fd371e95bf127869b58b33bb814818beb1c2822f"
+        }
+      }
+    },
+    {
+      "id": "ruler-niah_multikey_1-seed-41-24576",
+      "workload": "ruler",
+      "rows": 23851,
+      "prefill_length": 23847,
+      "query_positions": [
+        23847,
+        23848,
+        23849,
+        23850
+      ],
+      "token_ids_sha256_le_u32": "4b1a0d0399d40bf4849a7e0fca57c0693739602e652d868db90c715a89f7f385",
+      "nominal_context": 24576,
+      "generator_seed": 41,
+      "generator_revision": "c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a",
+      "generator_jsonl_sha256": "a705ad4be514cb7a1b2ca1865515aadea25517c44660ab473b220947ba76dfd2",
+      "generated_prompt_utf8_sha256": "70f63b1573ef01a8647382b9ee432b55a99bfec038a403075966a51f41374dd0",
+      "generator_reserved_output_length": 128,
+      "verified_essay_words": 111877,
+      "haystack_search_upper_bound_words": 48251,
+      "layer_file_sha256": {
+        "layer_00.npz": "d99221a1cf468fb858783fffc7366c1f50810100e5e4a4bc1b04089c59e78d40",
+        "layer_27.npz": "591f00b3cebf748b660ff8af610647368b1cdf86c16799ef7f499b119a59187a"
+      },
+      "operand_sha256_le_u16": {
+        "0": {
+          "q": "14a39ac5b3938eac9b6ee9fbfb2285b5b4f0ad65ff7804ef55255a29417f1050",
+          "k": "68e1d01ea265b8492b2f1a333f085e81a9c48f1f3bbdd564dba8a7e6f78a2681",
+          "v": "a8f8ccda0c885784418958c2cc36f8e0e7f141e0d28ad50afc785586bc1f2407"
+        },
+        "27": {
+          "q": "b8843b421fb8e9884e21d903e2fa0168175721c114076c72ca19f81bd10768ea",
+          "k": "acceb62fcce76e3f7105a1370c2f66478f5e201bf9a1b3998ca80039826abf35",
+          "v": "f5335258f769f300b4256c5209d9aeadd4c14b5129a3ba1e542c7fc71dee4941"
+        }
+      }
+    }
+  ],
+  "tokenizer_sha256": {
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+  },
+  "ruler_archives": {
+    "ruler.tar.gz": {
+      "url": "https://codeload.github.com/NVIDIA/RULER/tar.gz/c3f5e3b4f87f97e048793bb510a3a6b19a46bf3a",
+      "sha256": "e8fb7531a2c16c7d3cec4c6b1c58958adecca365a8a08a7d052f6058b04400bc"
+    },
+    "essays.tar.gz": {
+      "url": "https://codeload.github.com/gkamradt/needle-in-a-haystack/tar.gz/78774ab3e2ce64051713ca784d521ac4df5ac64e",
+      "sha256": "0e5854a9af18b1ec611b7072631add833ab67f1184d30f69f9529b49dd2ac33f"
+    },
+    "punkt_tab.zip": {
+      "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/tokenizers/punkt_tab.zip",
+      "sha256": "e57f64187974277726a3417ca6f181ec5403676c717672eef6a748a7b20e0106"
+    }
+  },
+  "reference_script_sha256": {
+    "capture_kv_context_ladder.py": "1b4c299f8854e44d8539f60b7061aab7afba0df2ec6292ee12fc4a92fd17d4ce",
+    "prepare_kv_decoder_prompts.py": "8502922d1281070b6e487114dbc69cd7b8019f83aca143fb1e1d6061f1386a55",
+    "capture_kv_decoder_traces.py": "1298bec099c036e00eb2a3acbeafbe7c86802a66de6891d6dc00f5c8e2637fee",
+    "kv_trace_provenance.py": "c75c490a04ecdf8f50c499dd09545e882742c6641b6bcea0546e5b0af3b8e199"
+  },
+  "parent_panel_sha256": "d6fce9958dd8a5f5f8d075affc9b192373b411b83f42cb895d9db7e2c7dd4826",
+  "checkpoint_sha256": {
+    "config.json": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+    "model.safetensors": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+  },
+  "layers": [
+    0,
+    27
+  ],
+  "kv_groups": [
+    0,
+    1
+  ],
+  "q_heads_per_group": 6,
+  "mlx": "0.32.5",
+  "numpy": "2.5.5",
+  "capture_python": "3.12.10",
+  "device": "Apple M3 Max",
+  "macos": "27.2.1",
+  "ordered_operand_sha256": "6b072daffbaa2e5c851d93fa4c0cc59f64cfef6ac849d499cbd11398cf90c28b"
+}

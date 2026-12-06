@@ -1,0 +1,26 @@
+9eb8c58a1210b071d09b8c43d2c4f76d003710de937c25ee2c0b2d9b9abdbcbf {'max.f32': 4, 'sub.rn.f32': 2, 'mul.rn.f32': 4, 'ex2.approx.f32': 2, 'setp.lt.f32': 2, 'min.f32': 2, 'selp.f32': 2, 'add.rn.f32': 4, 'div.rn.f32': 1, 'cvt.rn.bf16.f32': 1}
+9eb8c58a1210b071d09b8c43d2c4f76d003710de937c25ee2c0b2d9b9abdbcbf {'max.f32': 4, 'sub.rn.f32': 2, 'mul.rn.f32': 4, 'ex2.approx.f32': 2, 'setp.lt.f32': 2, 'min.f32': 2, 'selp.f32': 2, 'add.rn.f32': 4, 'div.rn.f32': 1, 'cvt.rn.bf16.f32': 1}
+9eb8c58a1210b071d09b8c43d2c4f76d003710de937c25ee2c0b2d9b9abdbcbf {'max.f32': 4, 'sub.rn.f32': 2, 'mul.rn.f32': 4, 'ex2.approx.f32': 2, 'setp.lt.f32': 2, 'min.f32': 2, 'selp.f32': 2, 'add.rn.f32': 4, 'div.rn.f32': 1, 'cvt.rn.bf16.f32': 1}
+natural mixed dispatch checks passed
+131364794195a2111b46ec13c1fb4f79bb115d861fbd5e7c462326d950e2265a  test_natural.py
+f1809d374bfbb24db69ab1f2dce832985fe6f0a22f1b3c0458849582bb207600  natural.ptx
+    189 add.rn.f32
+      6 ex2.approx.f32
+    540 fma.rn.f32
+      9 ld.global.f32
+      3 ld.param.f32
+    105 ld.shared.f32
+     24 max.f32
+      6 min.f32
+     36 mov.f32
+     33 mul.rn.f32
+     33 selp.f32
+     26 setp.gtu.f32
+      1 setp.le.f32
+      6 setp.lt.f32
+      9 setp.ltu.f32
+    174 shfl.sync.bfly.b32
+     15 st.global.f32
+     33 st.shared.f32
+      9 st.shared.v4.f32
+      6 sub.rn.f32
