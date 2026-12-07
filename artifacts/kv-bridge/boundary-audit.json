@@ -1,0 +1,240 @@
+{
+  "guard": {
+    "calls": 64,
+    "unambiguous_heads": 384,
+    "minimum_squared_RMS_margin": 0.7096283596013109,
+    "by_workload": {
+      "pg19": {
+        "groups": 32,
+        "min_groups": 7,
+        "oracle_groups": 11,
+        "min_heads": 85,
+        "oracle_heads": 111
+      },
+      "ruler": {
+        "groups": 32,
+        "min_groups": 6,
+        "oracle_groups": 12,
+        "min_heads": 74,
+        "oracle_heads": 134
+      }
+    }
+  },
+  "residual": {
+    "groups": 256,
+    "ledgers": 960,
+    "reconstructed": [
+      [
+        "pg19-test-28988-32768",
+        0,
+        0,
+        27,
+        "32-constant",
+        [
+          18,
+          44,
+          40,
+          44,
+          25,
+          42
+        ]
+      ],
+      [
+        "pg19-test-28988-32768",
+        0,
+        0,
+        27,
+        "128-constant",
+        [
+          18,
+          44,
+          40,
+          44,
+          25,
+          42
+        ]
+      ],
+      [
+        "pg19-test-28988-32768",
+        0,
+        0,
+        27,
+        "32-anchor",
+        [
+          17,
+          44,
+          40,
+          44,
+          24,
+          42
+        ]
+      ],
+      [
+        "pg19-test-28988-32768",
+        0,
+        0,
+        27,
+        "128-anchor",
+        [
+          18,
+          44,
+          40,
+          44,
+          24,
+          42
+        ]
+      ],
+      [
+        "ruler-niah_multikey_1-seed-36-32768",
+        27,
+        1,
+        27,
+        "32-constant",
+        [
+          31,
+          29,
+          34,
+          39,
+          35,
+          29
+        ]
+      ],
+      [
+        "ruler-niah_multikey_1-seed-36-32768",
+        27,
+        1,
+        27,
+        "128-constant",
+        [
+          31,
+          29,
+          34,
+          39,
+          35,
+          29
+        ]
+      ],
+      [
+        "ruler-niah_multikey_1-seed-36-32768",
+        27,
+        1,
+        27,
+        "32-anchor",
+        [
+          31,
+          29,
+          33,
+          39,
+          34,
+          29
+        ]
+      ],
+      [
+        "ruler-niah_multikey_1-seed-36-32768",
+        27,
+        1,
+        27,
+        "128-anchor",
+        [
+          31,
+          29,
+          34,
+          39,
+          35,
+          29
+        ]
+      ]
+    ],
+    "max_reconstructed_error_difference": 8.760353553682876e-17,
+    "summary": {
+      "pg19_32-constant": {
+        "groups": 128,
+        "reference_p95": 7526,
+        "samples_p95": 7180,
+        "potential_p95": 24072,
+        "fewer_samples": 128,
+        "model_p95": 8641248,
+        "li_floor_plus_sample_p95": 6637568,
+        "cheaper_than_li_floor_plus_samples": 35,
+        "p95_fraction_dense_kv": 0.5152000213681737
+      },
+      "pg19_128-constant": {
+        "groups": 128,
+        "reference_p95": 7526,
+        "samples_p95": 7390,
+        "potential_p95": 30299,
+        "fewer_samples": 126,
+        "model_p95": 9850872,
+        "li_floor_plus_sample_p95": 6637568,
+        "cheaper_than_li_floor_plus_samples": 32,
+        "p95_fraction_dense_kv": 0.5871577262878418
+      },
+      "pg19_32-anchor": {
+        "groups": 112,
+        "reference_p95": 7858,
+        "samples_p95": 6529,
+        "potential_p95": 23445,
+        "fewer_samples": 112,
+        "model_p95": 11010176,
+        "li_floor_plus_sample_p95": 6821376,
+        "cheaper_than_li_floor_plus_samples": 0,
+        "p95_fraction_dense_kv": 0.6564379254556
+      },
+      "pg19_128-anchor": {
+        "groups": 112,
+        "reference_p95": 7858,
+        "samples_p95": 7159,
+        "potential_p95": 30139,
+        "fewer_samples": 112,
+        "model_p95": 10360992,
+        "li_floor_plus_sample_p95": 6821376,
+        "cheaper_than_li_floor_plus_samples": 25,
+        "p95_fraction_dense_kv": 0.6177329130925853
+      },
+      "ruler_32-constant": {
+        "groups": 128,
+        "reference_p95": 6655,
+        "samples_p95": 6264,
+        "potential_p95": 23185,
+        "fewer_samples": 126,
+        "model_p95": 8078016,
+        "li_floor_plus_sample_p95": 6173696,
+        "cheaper_than_li_floor_plus_samples": 39,
+        "p95_fraction_dense_kv": 0.4838349842068141
+      },
+      "ruler_128-constant": {
+        "groups": 128,
+        "reference_p95": 6655,
+        "samples_p95": 6467,
+        "potential_p95": 29550,
+        "fewer_samples": 120,
+        "model_p95": 9376752,
+        "li_floor_plus_sample_p95": 6173696,
+        "cheaper_than_li_floor_plus_samples": 32,
+        "p95_fraction_dense_kv": 0.5616231331840903
+      },
+      "ruler_32-anchor": {
+        "groups": 112,
+        "reference_p95": 6767,
+        "samples_p95": 5403,
+        "potential_p95": 21318,
+        "fewer_samples": 112,
+        "model_p95": 9990656,
+        "li_floor_plus_sample_p95": 6220288,
+        "cheaper_than_li_floor_plus_samples": 0,
+        "p95_fraction_dense_kv": 0.5983930816645712
+      },
+      "ruler_128-anchor": {
+        "groups": 112,
+        "reference_p95": 6767,
+        "samples_p95": 5936,
+        "potential_p95": 29150,
+        "fewer_samples": 112,
+        "model_p95": 9815904,
+        "li_floor_plus_sample_p95": 6220288,
+        "cheaper_than_li_floor_plus_samples": 25,
+        "p95_fraction_dense_kv": 0.5986475409836065
+      }
+    }
+  }
+}

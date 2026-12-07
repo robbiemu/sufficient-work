@@ -1,0 +1,118 @@
+initial source 73a50f67940c6344ae2a2bc3ea33b853d147366f
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+✔ [7210/7291] Built KVReads.AxiomAudit (553ms)
+✔ [7212/7291] Built KVReads.AttentionRefinement.Replacement (1.4s)
+✔ [7214/7291] Built KVReads.AttentionRefinement.Output (1.8s)
+✔ [7216/7291] Built KVReads.AttentionRefinement.Centering (1.0s)
+✔ [7218/7291] Built KVReads.RefineKV.ReadBudget.Ranked (1.6s)
+✔ [7220/7291] Built KVReads.AttentionRefinement.SpectralGram (2.1s)
+✔ [7222/7291] Built KVReads.RefineKV.Redistribution (2.5s)
+✔ [7224/7291] Built KVReads.RefineKV.State (2.7s)
+✔ [7226/7291] Built KVReads.RefineKV.CenteredLogits (2.9s)
+✔ [7228/7291] Built KVReads.AttentionRefinement.PageResidual (2.0s)
+✔ [7230/7291] Built KVReads.AttentionRefinement.SpectralEnclosure (1.9s)
+✔ [7232/7291] Built KVReads.AttentionRefinement.SpectralSubset (1.9s)
+✔ [7234/7291] Built KVReads.Moments.FiniteDuality (3.8s)
+✔ [7236/7291] Built KVReads.RefineKV.ReadBudget.Count (2.2s)
+✔ [7238/7291] Built KVReads.RefineKV.PageBounds (1.9s)
+✔ [7240/7291] Built KVReads.AttentionRefinement.Guard (1.7s)
+✔ [7242/7291] Built KVReads.AttentionRefinement.SpectralWitness (1.7s)
+✔ [7244/7291] Built KVReads.RefineKV.ReadBudget.CountFloor (1.9s)
+✔ [7246/7291] Built KVReads.Moments.Approximation (2.2s)
+✔ [7248/7291] Built KVReads.RefineKV.Soundness (2.2s)
+✔ [7250/7291] Built KVReads.AttentionRefinement.SpectralCost (1.7s)
+✔ [7252/7291] Built KVReads.Replay.AttentionRefinement.CenteredPage (2.2s)
+✔ [7254/7291] Built KVReads.Moments.History (2.2s)
+✔ [7256/7291] Built KVReads.Moments.Interval (2.1s)
+✔ [7258/7291] Built KVReads.Moments.GridWitness (2.4s)
+✔ [7260/7291] Built KVReads.AttentionRefinement.Spectral (1.7s)
+✔ [7262/7291] Built KVReads.RefineKV.Certificate (1.9s)
+✔ [7264/7291] Built KVReads.Moments.Parity.Rows (1.9s)
+✔ [7266/7291] Built KVReads.Moments.Replication (2.3s)
+✔ [7268/7291] Built KVReads.RefineKV.ReadBudget.Example.Pages (1.0s)
+✔ [7270/7291] Built KVReads.Replay.AttentionRefinement.SelectedKey (2.0s)
+✔ [7272/7291] Built KVReads.Moments.Parity.History (1.9s)
+✔ [7274/7291] Built KVReads.Moments.Decision (1.9s)
+✔ [7276/7291] Built KVReads.RefineKV.ReadBudget.Example.Risk (1.9s)
+✔ [7278/7291] Built KVReads.Moments.Parity.Operands (2.1s)
+✔ [7280/7291] Built KVReads.Moments.Parity.Rational (2.1s)
+✔ [7282/7291] Built KVReads.Moments.Expected (1.9s)
+✔ [7284/7291] Built KVReads.Moments.Parity (1.0s)
+✔ [7286/7291] Built KVReads.Moments.Minimax (1.8s)
+✔ [7288/7291] Built KVReads.Replay.AttentionRefinement (2.5s)
+✔ [7290/7291] Built KVReads.AttentionRefinement (1.8s)
+Build completed successfully (7291 jobs).
+Audited 190 declarations in KVReads.AttentionRefinement for dependencies outside [propext, Classical.choice, Quot.sound]
+Audited 244 declarations in KVReads.Moments for dependencies outside [propext, Classical.choice, Quot.sound]
+Audited 254 declarations in KVReads.RefineKV for dependencies outside [propext, Classical.choice, Quot.sound]
+Audited 128 declarations in KVReads.Replay.AttentionRefinement for dependencies outside [propext,
+ Classical.choice,
+ Quot.sound]
+'KVReads.AttentionRefinement.weightedResidual_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.pageResidual_le_projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.pageResidual_le_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.pageResidual_le_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.output_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.DenominatorLower.ofWeightIntervals' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KVReads.AttentionRefinement.guard_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.groupGuard_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.denseOutput_zero_of_scale_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.replacePage_eq_recompute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.replacePage_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.bestError_polynomial_minimax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.bestError_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.best_polynomial_estimator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.indistinguishable_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.sharpMinimax_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.expected_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.Parity.card_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.Parity.history_observe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.Parity.history_value_multiset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.Parity.history_half_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.Parity.bf16_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.Parity.bf16_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.Parity.bf16_witness128' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.Parity.bf16_operand_multisets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Moments.Parity.bf16_degree_one_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.keyNumerator_le_largestEigenvalue' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KVReads.AttentionRefinement.largestEigenvalue_le_gramDefect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.checkSpectralWitness_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.checked_weightedGram_rayleighUpper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KVReads.AttentionRefinement.guard_sound_of_gramDefect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.HeadCertificate.withCheckedSpectralKey_keyCap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KVReads.AttentionRefinement.keyNumerator_le_subset_spectral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.DenseSpectral.gram_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.DenseSpectral.gram_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.DenseSpectral.witness_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.AttentionRefinement.DenseSpectral.witness_arithmetic_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KVReads.RefineKV.updatedBound_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.RefineKV.PageTable.countFloor_le_bound_of_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.RefineKV.Example.surviving_page_risk_increases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Replay.AttentionRefinement.spectralBoundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KVReads.Replay.AttentionRefinement.spectralFixture_rayleighUpper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KVReads.Replay.AttentionRefinement.Joint.guardFixture_certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KVReads.Replay.AttentionRefinement.CenteredPage.selected_page_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KVReads.Replay.AttentionRefinement.CenteredPage.guard_certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'KVReads.Replay.AttentionRefinement.SelectedKey.improvement_and_fallback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+All 15 attention lines agree with the independent Fraction replay.

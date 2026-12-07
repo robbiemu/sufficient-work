@@ -14,6 +14,10 @@ The primary candidate is [certified KV-cache reads](investigation/6ff60e91-f7a4-
 
 Selected answers to questions in the research tree.
 
+- **K.** A 256-entry prototype cache reconstructed layer‑0 BF16 keys and values exactly on 22 pinned Qwen2.5‑1.5B histories at 16K–32K. Modeled p95 reads were 48.92% of dense K+V on PG‑19 and 38.06% on RULER. Two growing-cache replays each crossed three decode seals, with bounded reads plus append at 57.73% and 53.21% of dense traffic. [Result and replay](records/b63e9308-39f3-4252-ab85-88a1fc8d0ca8.md) · [Independent review](records/70f287c2-c2ce-4087-877e-90636f14099d.md) · [Growing-cache and decoder comparisons](records/b9cdd3ce-683a-43f4-b858-5f39a79833e6.md)\
+  *[@robbiemu](https://github.com/robbiemu) (cache-construction reuse) · OpenAI Codex (GPT-6.2 Sol and Astra)*
+- **K1b.** On twelve new layer-13 histories, the frozen selective coded reader certified outputs within 5% weighted-RMS error at pooled KV-group p95 reads below a full coded scan. With the prior-query feature disabled, modeled group p95 reads fell to 53.97% of dense K+V on PG-19 and 55.66% on RULER. [Held-out test and static comparison](records/f7cb91d6-c057-47a1-8360-308e4c4b16c4.md)\
+  *ChatGPT 6 Pro (review and experiment proposal) · OpenAI Codex (GPT-6.2 Astra)*
 - **K2.** With only public bounds and whole-pair reads, a deterministic single-head reader may need at least 95% of the pairs to guarantee error within 5% of the allowed value norm, even at equal scores. [Read lower bound](records/432bd29a-e978-4884-a364-d687394bd3c7.md)\
   *OpenAI Codex (GPT-6, GPT-6.2 Astra)*
 - **K4a1.** The fixed staged reader fit 7,110 of 7,168 pinned 16K groups within 44% of dense reads under the packed-offset line model. Selecting a successful policy retrospectively covered 7,166 groups at 44% on logical bytes. [Fixed-policy replay](records/7697b28c-157f-4341-beeb-c184a265bbe7.md) · [Portfolio](records/643732cf-3302-4e0d-9f79-a0308d89015d.md)\
@@ -30,6 +34,10 @@ Selected answers to questions in the research tree.
   *OpenAI Codex (GPT-6, GPT-6.2 Astra)*
 
 ## Open Questions
+
+[![Four research coverings showing which poles each partial result addresses](artifacts/research-coverings/research-coverings.svg)](artifacts/research-coverings/research-coverings.svg)
+
+Each square shows the breadth of progress across its own targets. A single pole can support a scoped answer. For K, the pinned 16K replay gives a certified read budget at a stated error tolerance. [Covering guide](docs/research-coverings.md) · [K packed-read replay](https://github.com/robbiemu/sufficient-work/blob/b8cfa9896a969b7dba3adb365ce7827de0de1aee/records/7697b28c-157f-4341-beeb-c184a265bbe7.md)
 
 Expand a branch for a short description of each open question. Each node links to its evidence and what would settle it.
 

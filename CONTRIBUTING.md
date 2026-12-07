@@ -18,6 +18,8 @@ ruby scripts/new_record.rb result R
 
 Edit the printed file under `records/`. Keep the UUID in its filename and header. Fill in the title, credit, disclosure, and Markdown body. For a new question, run `ruby scripts/new_record.rb question R` and supply a settlement criterion. The question record's UUID becomes its node ID. Replace `R` with another node ID to work under that question.
 
+The attempt and result templates provide Markdown prompts you can adapt to the work.
+
 Regenerate and check the pages, then commit the record and generated changes and open a pull request against `main`.
 
 ```sh
@@ -36,6 +38,8 @@ ruby scripts/build_map.rb --check
 | `decision` | Set `question`, `action` (`resolve` or `reopen`), and `basis` to the IDs of the records that justify the decision. A resolution cites both the result and an independent supporting or reproducing review. |
 
 Give each contributor a consistent public name or handle in `by` and name their roles, such as who proposed the question, developed the argument, or checked the evidence. Pseudonyms are welcome. Cite relevant prior work and link a public issue or source file in `source` where applicable. For a computation, include the inputs, command, relevant seed, and expected result. An optional `artifacts` list can identify repository files by `path` and `sha256`.
+
+For a Lean result, link the exact theorem and record how it was checked. [Lean formalization guide](docs/lean-formalization.md)
 
 Set `ai_use` to `used`, `none`, `unknown`, or `undisclosed`. For each model, add a `tools` entry with `kind: model`, the `provider`, displayed `name`, `client`, `version` (`null` if unknown), `roles`, the specific `contribution`, and what was checked in `check`. If a check is pending, say so. For other software, use `kind: software`, `name`, `version`, and `contribution`. In joint work, say which contributor used which tool in the disclosure or body.
 

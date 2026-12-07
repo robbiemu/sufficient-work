@@ -1,0 +1,161 @@
+--- cert_projection.py
++++ hybrid_engine.py
+@@ -9,9 +9,11 @@
+ import gzip
+ import hashlib
+ import json
++import zlib
+ from pathlib import Path
+ 
+ import numpy as np
++from replay_kv_coded_value_scan import pack as pack_residual, unpack as unpack_residual
+ import kv_cert_intervals as ci
+ from kv_region_tree import round_bf16
+ from replay_kv_joint_summary import spectral_upper
+@@ -19,6 +21,10 @@
+ 
+ B,D,H=128,128,6
+ BINS=257
++RESIDUAL_BITS=16
++RESIDUAL_MARGIN=.006
++TAIL_PRIORITY=False
++COMPRESS_SPOOL=False
+ TARGET=.05
+ TINY=np.nextafter(0.,1.)
+ 
+@@ -137,6 +143,23 @@
+     cut=(int(idx[-1])+1) if len(idx) else 0
+     return bucket>=cut,cut
+ 
++def opening_plan(code, units, sig, scale, tail_scale, fixed):
++    h,p,b=code.shape
++    bucket=bins(code,units,sig,np.where(tail_scale>0,tail_scale,1.))
++    offsets=(np.arange(p)*BINS)[:,None]
++    assigns=(bucket+offsets).ravel()
++    curve=np.zeros((h,BINS))
++    for j in range(h):
++        power=code[j].astype(float)**2
++        sums=np.bincount(assigns,weights=power.ravel(),minlength=p*BINS).reshape(p,BINS)
++        root=ci.sqrt_upper(np.cumsum(sums,axis=1))
++        curve[j]=ps(prod(prod(root,units[j,:,None]),sig[:,None]).T)
++    allowance=np.maximum(0.,ci.down((TARGET-.001)*scale))
++    accepted=np.where(np.all(add(curve,fixed[:,None])<=allowance[:,None],axis=0))[0]
++    cut=(int(accepted[-1])+1) if len(accepted) else 0
++    remainder=curve[:,cut-1] if cut else np.zeros(h)
++    return bucket>=cut,cut,remainder
++
+ def rounding_magnitude(zhi,coef,stotal,point,decoded,vcap,center):
+     # Gamma for point products, raw-minus-center subtraction, either reduction ordering,
+     # and final additions. Norm-l1 majorants avoid any coordinate cancellation.
+@@ -158,6 +181,7 @@
+     if not np.all(np.isfinite(wh)):raise ArithmeticError('exponential range: dense fallback required')
+     z=w.sum(1);zl=ci.positive_sum_bounds(w)[0];zh=ps(wh)
+     qlo=np.maximum(0.,ci.down(w*np.r_[energy.ravel().astype(float),np.maximum(0.,ci.down(vl*vl))][None]))
++    per_row_qlo=qlo
+     qlo=ci.positive_sum_bounds(qlo)[0]
+     scale=np.maximum(0.,ci.down(rootlo(zl)*rootlo(qlo)))
+     if np.any(scale<=0):raise ArithmeticError('zero RMS lower endpoint: dense fallback required')
+@@ -174,11 +198,38 @@
+     rlo=ci.down(ci.down(wp-alpha[:,:,None])-ci.up(coef[:,:,None]*f))
+     rhi=ci.up(ci.up(wp-alpha[:,:,None])-ci.down(coef[:,:,None]*f))
+     rmax=np.max(np.abs(r),axis=2)
+-    power=np.frexp(rmax)[1];ex=np.maximum(-1074,power-15).astype('<i2')
+-    unit=np.ldexp(np.ones((H,p)),ex)
+-    code=np.clip(np.rint(r/unit[:,:,None]),-32767,32767).astype('<i2')
+-    decoded=code.astype(float)*unit[:,:,None]
+-    delta=np.maximum(ci.up(rhi-decoded),ci.up(decoded-rlo)); eq=nrm(delta)
++    power=np.frexp(rmax)[1]
++
++    def candidate(bits):
++        exponent=np.maximum(-1074,power-(bits-1)).astype('<i2')
++        unit=np.ldexp(np.ones((H,p)),exponent)
++        limit=(1 << (bits-1))-1
++        rounded=np.clip(np.rint(r/unit[:,:,None]),-limit,limit).astype('<i2')
++        if bits!=16:
++            stored=pack_residual(rounded.astype('i1').reshape(-1,B),bits)
++            rounded=unpack_residual(stored,bits).reshape(H,p,B)
++        exact=rounded.astype(float)*unit[:,:,None]
++        delta=np.maximum(ci.up(rhi-exact),ci.up(exact-rlo))
++        return rounded, unit, exact, nrm(delta)
++
++    if RESIDUAL_BITS:
++        code,unit,decoded,eq=candidate(RESIDUAL_BITS)
++        widths=np.full(p,RESIDUAL_BITS)
++    else:
++        code,unit,decoded,eq=candidate(16)
++        widths=np.full(p,16)
++        local_mass=ci.positive_sum_bounds(wp)[0]
++        local_energy=ci.positive_sum_bounds(per_row_qlo[:,:pool].reshape(H,p,B))[0]
++        local_budget=np.maximum(0.,ci.down(ci.down(RESIDUAL_MARGIN)*rootlo(
++            np.maximum(0.,ci.down(local_mass*local_energy)))))
++        for bits in (8,6,4):
++            alt,aus,ade,aeq=candidate(bits)
++            take=np.all(prod(sig[None],aeq)<=local_budget,axis=0)
++            widths[take]=bits
++            code[:,take]=alt[:,take]
++            unit[:,take]=aus[:,take]
++            decoded[:,take]=ade[:,take]
++            eq[:,take]=aeq[:,take]
+     base=add(add(prod(prod(B,np.abs(alpha)),gamma0[None]),prod(prod(np.abs(coef),fsum),gerr)),prod(sig[None],eq))
+     num0=(zpage[:,:,None]*center[None]+(coef*fsum)[:,:,None]*vold).sum(1)+w[:,pool:]@tv
+     abs_mag, peak=rounding_magnitude(zh,coef,fsum,vold,decoded,vmax,center)
+@@ -189,7 +240,14 @@
+     if need_write and capture_hook is None:
+         peakw=wp.max(2,keepdims=True)
+         current_feature=np.clip(np.rint(255*(wp/np.where(peakw>0,peakw,1.))),0,255).astype('u1')
+-    mask,cut=choose(code,unit,sig,scale,fixed,.049)
++    if TAIL_PRIORITY:
++        wz=ci.positive_sum_bounds(w[:,pool:])[0]
++        wq=ci.positive_sum_bounds(per_row_qlo[:,pool:])[0]
++        seed=rootlo(np.maximum(0.,ci.down(wz*wq)))
++        mask,cut,unpaid_radius=opening_plan(code,unit,sig,scale,seed,fixed)
++    else:
++        mask,cut=choose(code,unit,sig,scale,fixed,TARGET-.001)
++        unpaid_radius=None
+     def emit(mask):
+         keep=mask.ravel()
+         paid=v[:pool][keep]
+@@ -197,8 +255,11 @@
+         num=num0+decoded.reshape(H,-1)[:,keep]@delta_v
+         x=num/z[:,None]
+         # Verify final masks using the directed integer-code norm; permit any order and cut.
+-        unpaid=np.where(mask[None],0,code)
+-        e=ps(prod(prod(nrm(unpaid.astype(float)),unit),sig[None]))
++        if unpaid_radius is None:
++            unpaid=np.where(mask[None],0,code)
++            e=ps(prod(prod(nrm(unpaid.astype(float)),unit),sig[None]))
++        else:
++            e=unpaid_radius
+         error=add(add(fixed,e),add(rounded_residual(num,z,x),prod(zerr,nrm(x))))
+         pressure=ci.up(error/scale)
+         return x,pressure,paid
+@@ -216,7 +277,19 @@
+     unread=(mass*(~mask)[None]).sum((1,2))/zz
+     row=dict(kept=int(mask.sum()),bound=bound.tolist(),observed=obs.tolist(),unread_probability=unread.tolist(),
+         cut=cut,fallback=fallback,bank_idx=index.tolist(),mask_sha=hashes(np.packbits(mask.ravel(),bitorder='little')),
+-        output_sha=hashes(x.astype('<f8')))
++        
++        output_sha=hashes(x.astype('<f8')),mask=mask,widths=widths)
++    if COMPRESS_SPOOL:
++        stream_bytes=[]
++        for tile in code.transpose(1,0,2):
++            plain=tile.astype('<i2',copy=False)
++            # Put the high and low coefficient bytes in separate streams so
++            # repeated sign bytes can compress within this independent tile.
++            payload=plain.view('u1').reshape(-1,2).T.tobytes()
++            packed_bytes=zlib.compress(payload,level=1)
++            assert zlib.decompress(packed_bytes)==payload
++            stream_bytes.append(align(min(len(packed_bytes)+2,len(payload))))
++        row["compressed_spool"]=np.asarray(stream_bytes)
+     return row,newer
+ 
+ def execute(q,k,v,pool,static,cap_global,bank,need_write,capture_hook=None):
+@@ -255,7 +328,7 @@
+     stat=align(p*D*2)+2*align(4*p)+align(4*pool)+128
+     archive=H*(align(pool)+align(p*D*2)+align(p*4)+align(2*D))
+     ex=align(2*H*p)
+-    spool=align(2*H*pool)
++    spool=align((RESIDUAL_BITS or 16)*H*pool//8)
+     # Second/third steps fetch each residual+scale; the spectral field twice, the center once.
+     stage=3*(spool+ex)+2*align(4*p)+align(p*D*2)
+     # If harvesting, current compact features pass through scratch before the selected V rows are known.

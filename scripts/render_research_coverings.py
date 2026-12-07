@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Render the research coverings embedded in the README."""
+
+import argparse
+import json
+import math
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+
+ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts" / "research-coverings"
+DATA = ARTIFACTS / "coverings.json"
+FIGURE = ARTIFACTS / "research-coverings.svg"
+
+WIDTH = 928
+MARGIN = 26
+COLUMN_GAP = 22
+ROW_GAP = 15
+PANEL_WIDTH = (WIDTH - 2 * MARGIN - COLUMN_GAP) // 2
+HALF_SIDE = 114
+PANEL_TOP = 44
+LEGEND_TOP = 344
+LEGEND_STEP = 21
+BACKGROUND = "#ffffff"
+FOREGROUND = "#1a1c1f"
+GRID = "#e0e2e5"
+AXIS = "#b7bbc2"
+
+
+def svg_element(parent, tag, text=None, **attributes):
+    element = ET.SubElement(parent, tag, {
+        key.replace("_", "-"): str(value) for key, value in attributes.items()
+    })
+    element.text = text
+    return element
+
+
+def ray(center, angle, reach):
+    """Map a reach of 100 to the end of the ray on the square."""
+    x, y = math.cos(angle), math.sin(angle)
+    distance = reach / 100 * HALF_SIDE / max(abs(x), abs(y))
+    return center[0] + x * distance, center[1] + y * distance
+
+
+def region_path(center, poles, reach):
+    points = []
+    for index, pole in enumerate(poles):
+        next_pole = poles[(index + 1) % len(poles)]
+        start = math.radians(pole["degrees"])
+        end = math.radians(next_pole["degrees"])
+        span = (end - start) % math.tau
+        low = reach.get(pole["id"], 0)
+        high = reach.get(next_pole["id"], 0)
+        samples = max(1, math.ceil(24 * span))
+        for sample in range(samples):
+            u = sample / samples
+            weight = u * u * (3 - 2 * u)
+            angle = start + u * span
+            x, y = ray(center, angle, low + weight * (high - low))
+            points.append(f"{x:.2f},{y:.2f}")
+    return "M" + " L".join(points) + " Z"
+
+
+def draw_pole(panel, pole, center):
+    point = ray(center, math.radians(pole["degrees"]), 100)
+    x, y = point
+    dx, dy = x - center[0], y - center[1]
+    mark = svg_element(panel, "g")
+    svg_element(mark, "title", pole["target"])
+    svg_element(mark, "line", x1=center[0], y1=center[1], x2=x, y2=y, stroke=AXIS)
+    svg_element(mark, "circle", cx=x, cy=y, r=2.5)
+
+    line_height = 16
+    text_height = (len(pole["label"]) - 1) * line_height
+    if abs(dx) > abs(dy):
+        anchor = "start" if dx > 0 else "end"
+        x += math.copysign(8, dx)
+        y += 5 - text_height / 2
+    else:
+        anchor = "middle"
+        y += 18 if dy > 0 else -8 - text_height
+    label = svg_element(mark, "text", text_anchor=anchor, font_size=15)
+    for index, line in enumerate(pole["label"]):
+        svg_element(label, "tspan", line, x=f"{x:.2f}", y=f"{y + index * line_height:.2f}")
+
+
+def draw_covering(svg, covering, x, y):
+    panel = svg_element(svg, "g", id=f"covering-{covering['key'].lower()}")
+    svg_element(panel, "text", f"{covering['key']} · {covering['name']}",
+                x=x, y=y + 17, font_size=19, font_weight=600)
+    center = x + PANEL_WIDTH / 2, y + 174
+
+    for fraction in (.25, .5, .75, 1):
+        radius = HALF_SIDE * fraction
+        svg_element(panel, "rect", x=center[0] - radius, y=center[1] - radius,
+                    width=2 * radius, height=2 * radius, fill="none",
+                    stroke=AXIS if fraction == 1 else GRID)
+
+    poles = sorted(covering["poles"], key=lambda pole: pole["degrees"])
+    for partial in covering["partials"]:
+        shape = svg_element(panel, "path", d=region_path(center, poles, partial["reach"]),
+                            fill=partial["color"], fill_opacity=.36)
+        svg_element(shape, "title", f"{partial['label']}. {partial['note']}")
+
+    for pole in poles:
+        draw_pole(panel, pole, center)
+    svg_element(panel, "circle", cx=center[0], cy=center[1], r=2.5)
+    svg_element(panel, "rect", x=center[0] + 5, y=center[1] - 8.5, width=26, height=17,
+                rx=3, fill=BACKGROUND, fill_opacity=.93)
+    svg_element(panel, "text", "0%", x=center[0] + 7, y=center[1] + 5, font_size=14)
+
+    for index, partial in enumerate(covering["partials"]):
+        row, column = divmod(index, 2)
+        label_x = x + column * PANEL_WIDTH / 2
+        label_y = y + LEGEND_TOP + row * LEGEND_STEP
+        legend = svg_element(panel, "g")
+        svg_element(legend, "title", partial["note"])
+        svg_element(legend, "rect", x=label_x, y=label_y - 9, width=10, height=10,
+                    rx=2, fill=partial["color"])
+        svg_element(legend, "text", partial["label"], x=label_x + 17, y=label_y, font_size=14)
+
+
+def render(coverings):
+    legend_rows = max(math.ceil(len(covering["partials"]) / 2) for covering in coverings)
+    panel_height = LEGEND_TOP + (legend_rows - 1) * LEGEND_STEP + 12
+    rows = math.ceil(len(coverings) / 2)
+    height = PANEL_TOP + rows * panel_height + (rows - 1) * ROW_GAP + 10
+    svg = ET.Element("svg", {
+        "xmlns": "http://www.w3.org/2000/svg",
+        "width": str(WIDTH), "height": str(height), "viewBox": f"0 0 {WIDTH} {height}",
+        "role": "img", "aria-labelledby": "coverings-title coverings-description",
+        "font-family": "system-ui, -apple-system, Segoe UI, Arial, sans-serif",
+        "fill": FOREGROUND,
+    })
+    svg_element(svg, "title", "Four research coverings", id="coverings-title")
+    svg_element(svg, "desc",
+                "Colored partial results extend from the center of four squares toward research targets. "
+                "The square edge is 100% of the estimated difficulty on each pole. "
+                "The accompanying drawing data lists all targets, estimates, and sources.",
+                id="coverings-description")
+    svg_element(svg, "rect", width=WIDTH, height=height, fill=BACKGROUND)
+    svg_element(svg, "text", "0% at the center · 100% at each pole’s edge",
+                x=MARGIN, y=23, fill="#5d626a", font_size=14)
+
+    for index, covering in enumerate(coverings):
+        row, column = divmod(index, 2)
+        x = MARGIN + column * (PANEL_WIDTH + COLUMN_GAP)
+        y = PANEL_TOP + row * (panel_height + ROW_GAP)
+        draw_covering(svg, covering, x, y)
+
+    ET.indent(svg, space="  ")
+    return ET.tostring(svg, encoding="utf-8", xml_declaration=True) + b"\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify the existing SVG")
+    args = parser.parse_args()
+    cover_data = json.loads(DATA.read_text(encoding="utf-8"))
+    figure = render(cover_data["coverings"])
+    if args.check:
+        if not FIGURE.is_file() or FIGURE.read_bytes() != figure:
+            parser.exit(1, "Regenerate with python3 scripts/render_research_coverings.py\n")
+    else:
+        FIGURE.write_bytes(figure)
+
+
+if __name__ == "__main__":
+    main()

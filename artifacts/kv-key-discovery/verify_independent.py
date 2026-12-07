@@ -1,0 +1,208 @@
+"""Audit the frozen first-entry/ordinary masks using dense evidence only as truth."""
+from collections import Counter
+import gzip
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import kv_cert_intervals as c
+import replay_kv_progressive_key_mass as wire
+from replay_join import li, read_operands
+
+base = Path("/private/tmp/k3-key-discovery.jmMsgM")
+captures = Path("/private/tmp/sufficient-work-rekv-engineering.1Fs0sTnw/seventh-bf16")
+panel = json.loads(Path("/private/tmp/k3-hierarchy.nWAE5t/seventh-manifest.json").read_text())
+paid = json.load(gzip.open(base/"mass/paired.json.gz", "rt"))
+rms = json.loads((base/"retained-rms.json").read_text())
+stops = json.loads((base/"mass/stops_first_entry.json").read_text())
+reference = json.load(gzip.open("/Users/Shared/Public/Github/sufficient-work/artifacts/kv-bridge/progressive_first_entry.json.gz", "rt"))
+def index(doc):
+    return {(r["prompt"],r["layer"],r["group"],r["position"]):r for r in doc["rows"]}
+paired, rmsrows, stoprows, old = map(index,(paid,rms,stops,reference))
+assert len(paired) == len(rmsrows) == len(stoprows) == len(old) == 256
+counts = Counter()
+min_cut_margin = math.inf
+min_dense_slack = math.inf
+min_analytic_slack = math.inf
+max_reported_error_difference = 0.
+
+def unpack(arm, pairs):
+    chunk = np.frombuffer(bytes.fromhex(arm["opened_hex"]), dtype=np.uint8)
+    mask = np.unpackbits(chunk, bitorder="little")
+    assert len(mask) == pairs
+    return mask.astype(bool)
+
+def packed_data(src):
+    cache = wire.Cache()
+    cache.append(src)
+    reader = wire.Reader(cache)
+    lobits, hibits, raw = [], [], []
+    for i, original in enumerate(src.reshape(-1,128,128)):
+        peek, widths = reader.peek(i)
+        restored = reader.reveal(i, peek, widths, wire.REGIONS)
+        assert np.array_equal(restored, original)
+        lower = wire.decode(peek)
+        upper = lower if widths is None else wire.decode(peek|((1<<widths)-1).astype(np.uint16))
+        floor, ceiling = np.minimum(lower,upper), np.maximum(lower,upper)
+        assert np.all(floor<=wire.decode(original)) and np.all(wire.decode(original)<=ceiling)
+        lobits.append(floor)
+        hibits.append(ceiling)
+        raw.append(widths is None)
+    assert reader.exact_bytes==reader.fixed+reader.raw+reader.prefix+reader.suffix
+    counts["verified_packed_pages"]+=len(raw)
+    counts["raw_pages"]+=sum(raw)
+    return reader, np.concatenate(lobits),np.concatenate(hibits),np.repeat(raw,64)
+
+def exact_ratio_lower(u_lo,d_hi):
+    return c.down(u_lo/c.up(d_hi+u_lo))
+
+def exact_ratio_upper(u_hi,d_lo):
+    return c.up(u_hi/c.down(d_lo+u_hi))
+
+for pi,p in enumerate(panel["prompts"]):
+    for name,digest in p["layer_file_sha256"].items():
+        layer=int(Path(name).stem.rsplit("_",1)[1])
+        qq,kk,vv=read_operands(captures,p,name,digest)
+        for group in range(2):
+            cache, last_m = None, 0
+            dense_k, dense_v = wire.decode(kk[:,group]), wire.decode(vv[:,group])
+            norm2=np.einsum("ij,ij->i",dense_v,dense_v)
+            for off in panel["primary_offsets"]:
+                pos=p["query_positions"][off]
+                ident=p["id"],layer,group,pos
+                row, rr, stage = paired[ident], rmsrows[ident], stoprows[ident]["methods"]["first_entry"]
+                n,m=pos+1,row["pool"]
+                assert n==row["n"] and m==(n-64)//128*128 and not stage["fallback"]
+                if m!=last_m:
+                    cache=packed_data(kk[:m,group])
+                    last_m=m
+                reader, lows, highs, raw=cache
+                assert (reader.fixed,reader.prefix,reader.raw,reader.exact_bytes+(n-m)*256)==(
+                    row["directory_bytes"],row["prefix_bytes"],row["raw_page_bytes"],row["packed_bytes"])
+                q=wire.decode(qq[off,group*6:group*6+6])
+                slo,shi=c.scores(q,dense_k[:n])
+                corners=c.box_scores(q,lows,highs)
+                low,high=corners[0][0],corners[1][1]
+                shift=np.maximum(high.max(1),shi[:,m:].max(1))[:,None]
+                assert np.array_equal(shift[:,0],row["mass_shift"])
+                prelo,prehi=c.exp_bounds(c.down(low-shift),c.up(high-shift))
+                prehi=np.minimum(1.,prehi)
+                pair_hi=c.up(prehi[:,0::2]+prehi[:,1::2])
+                exact_lo,exact_hi=c.exp_bounds(c.down(slo-shift),c.up(shi-shift))
+                scale=(np.sqrt(prelo)*np.sqrt(prehi)).sum(1)+exact_lo[:,m:].sum(1)
+                order=np.argsort(-np.max(pair_hi/scale[:,None],axis=0),kind="stable")
+                # Reconstruct sampling from upper and lower first-entry levels independently.
+                u=1.-np.random.default_rng(np.random.SeedSequence([7,pi,layer,group,pos])).random(m)
+                tau=li.GRID
+                end=np.array(stage["levels"])[:,None]
+                pivotlo=slo.max(1)[:,None]
+                pivothi=shi.max(1)[:,None]
+                sample_lo,sample_hi=c.exp_bounds(c.down(low-pivothi),c.up(high-pivotlo))
+                sample_hi=np.minimum(1.,sample_hi)
+                def entry(a,b):
+                    early=np.searchsorted(-tau,-c.up(b/u),side="left")
+                    late=np.searchsorted(-tau,-c.down(a/u),side="left")
+                    return np.where(early<=end,early,len(tau)),np.where(late<=end,late,len(tau))
+                early,late=entry(sample_lo,sample_hi)
+                possible_heavy=sample_hi>=tau[end]
+                needed=((early!=late)|possible_heavy|(high>=pivotlo)).any(0)
+                sample=needed.reshape(-1,2).any(1)|raw
+                assert np.array_equal(sample,unpack(row["sample"],m//2))
+                assert row["sample"]["paid_key_bytes"]==old[ident]["methods"]["first_entry_light_only"]["paid_key_bytes"]
+                # Real-input exact-score interval also forces the same finite-grid events.
+                rwlo,rwhi=c.exp_bounds(c.down(slo[:,:m]-pivothi),c.up(shi[:,:m]-pivotlo))
+                real_early,real_late=entry(rwlo,np.minimum(1.,rwhi))
+                assert np.array_equal(real_early,real_late)
+                assert np.array_equal(rwlo>=tau[end],np.minimum(1.,rwhi)>=tau[end])
+                unpaid=np.repeat(~sample,2)
+                assert np.array_equal(real_early[:,unpaid],early[:,unpaid])
+                assert np.array_equal(early[:,unpaid],late[:,unpaid])
+                assert not possible_heavy[:,unpaid].any()
+                sample_rows=(real_early<len(tau)).any(0)
+                assert int(sample_rows.sum())==stage["sampled_rows"]
+                nominal=q@dense_k[:n].T/np.sqrt(128.)
+                weights=np.exp(nominal-nominal.max(1)[:,None])
+                normalized=weights/weights.sum(1)[:,None]
+                truth=normalized@dense_v[:n]
+                rms_true=np.sqrt(normalized@norm2[:n])
+                def check_arm(a,mask,cert_threshold=None):
+                    poolkeep=np.repeat(mask,2)
+                    dlo=c.positive_sum_bounds(np.c_[exact_lo[:,m:],exact_lo[:,:m][:,poolkeep]])[0]
+                    upper=c.positive_sum_bounds(pair_hi[:,~mask])[1]
+                    cap=exact_ratio_upper(upper,dlo) if (~mask).any() else np.zeros(6)
+                    assert np.array_equal(dlo,a["D"]) and np.array_equal(upper,a["U"]) and np.array_equal(cap,a["cap"])
+                    assert np.all(cap<=c.down(cert_threshold)) if cert_threshold else True
+                    dense_upper=c.positive_sum_bounds(exact_hi[:,:m][:,~poolkeep])[1]
+                    true_upper=exact_ratio_upper(dense_upper,dlo) if (~mask).any() else np.zeros(6)
+                    assert np.all(true_upper<=cap)
+                    global min_dense_slack
+                    min_dense_slack=min(min_dense_slack,float((cap-true_upper).min()))
+                    want=np.sum(normalized[:,:m][:,~poolkeep],axis=1)
+                    assert np.allclose(want,a["true_missed"],atol=2e-14,rtol=2e-13)
+                    nlines=int((mask & ~raw).sum())
+                    assert nlines==a["lines"] and a["paid_key_bytes"]==row["packed_bytes"]-128*int((~mask).sum())
+                    assert a["retained_value_bytes"]==256*(n-2*int((~mask).sum()))
+                    assert a["sampled_value_rows_outside_retained"]==int((sample_rows & ~poolkeep).sum())
+                    counts["verified_masks"]+=1
+                    return np.r_[poolkeep,np.ones(n-m,dtype=bool)]
+                check_arm(row["sample"],sample)
+                for denom in (40,20):
+                    arms=row["arms"][str(denom)]
+                    masks={key:unpack(arms[key],m//2) for key in ("pure","joint","independent_union")}
+                    assert np.array_equal(masks["independent_union"],masks["pure"]|sample)
+                    assert np.all(masks["joint"]<=masks["independent_union"])
+                    assert int((masks["pure"]&sample&~raw).sum())==arms["shared_lines"]
+                    assert int((masks["independent_union"]&~masks["joint"]).sum())==arms["saved_vs_independent_union"]
+                    check_arm(arms["independent_union"],masks["independent_union"],1/denom)
+                    for method,seed in (("pure",raw),("joint",sample)):
+                        a,mask=arms[method],masks[method]
+                        keep=check_arm(a,mask,1/denom)
+                        sequence=order[~seed[order]]
+                        l=int((mask&~seed).sum())
+                        assert l>0
+                        assert np.all(mask[seed]) and mask[sequence[:l]].all() and not mask[sequence[l:]].any()
+                        previous=mask.copy()
+                        previous[sequence[l-1]]=False
+                        # If even the non-rounded optimal test using the given bounds fails here,
+                        # every shorter prefix fails since each added line only decreases U/(D+U).
+                        u_floor=c.positive_sum_bounds(pair_hi[:,~previous])[0]
+                        d_ceiling=c.positive_sum_bounds(np.c_[exact_lo[:,m:],exact_lo[:,:m][:,np.repeat(previous,2)]])[1]
+                        fail_margin=float(exact_ratio_lower(u_floor,d_ceiling).max()-1/denom)
+                        assert fail_margin>0
+                        min_cut_margin=min(min_cut_margin,fail_margin)
+                        counts["proved_earliest_ordered_cut"]+=1
+                        if denom!=40:
+                            continue
+                        v=dense_v[:n][keep]
+                        conditional=weights[:,keep]/weights[:,keep].sum(1)[:,None]
+                        center=conditional@v
+                        conditional_scale=np.sqrt(conditional@norm2[:n][keep])
+                        vr=rr["arms"][method]
+                        eta=np.asarray(a["cap"])
+                        assert np.array_equal(eta,vr["eta"])
+                        vmax=math.sqrt(float(norm2[:n].max()))
+                        analytic=eta*(vmax+np.linalg.norm(center,axis=1))/(np.sqrt(1.-eta)*conditional_scale)
+                        press=np.asarray(vr["pressure"])
+                        assert np.all(analytic<=press)
+                        min_analytic_slack=min(min_analytic_slack,float((press-analytic).min()))
+                        obs=np.linalg.norm(center-truth,axis=1)/rms_true
+                        assert np.all(obs<=press)
+                        max_reported_error_difference=max(max_reported_error_difference,float(abs(obs-vr["observed_error"]).max()))
+                        assert vr["passes"]==bool((press<=c.down(.05)).all())
+                        if vr["passes"]:
+                            expected_k=a["paid_key_bytes"]
+                            expected_v_rows=int(keep.sum())
+                            if method=="joint":
+                                expected_v_rows+=int((sample_rows & ~keep[:m]).sum())
+                        else:
+                            expected_k=row["packed_bytes"]
+                            expected_v_rows=n
+                            assert np.max(vr["dense_fallback_pressure"])<=c.down(.05)
+                        assert (expected_k,expected_k+256*expected_v_rows+128)==(vr["priced_key_bytes"],vr["priced_key_value_bytes"])
+                        counts["verified_rms_arms"]+=1
+                counts["calls"]+=1
+    print(p["id"],flush=True)
+print(json.dumps(dict(counts=counts,min_cut_margin=min_cut_margin,min_dense_cap_slack=min_dense_slack,
+                      min_reported_minus_analytic_pressure=min_analytic_slack,
+                      max_reported_vs_nominal_error_difference=max_reported_error_difference),indent=2))
