@@ -47,6 +47,8 @@ For an append-only grouped-query KV cache, give an index whose disjoint unopened
 - [Packed suffix reads certify ordinary mass and weighted-RMS output](../records/cbe39955-05ea-4424-8308-85555b40bcfa.md) · result · computation · robbiemu (selected the K3 direction, requested a combined answer and follow-through on key discovery), OpenAI Codex (derived and replayed the joint reader, checked exact-retention floors and assembled the evidence) · GPT-6.2 Astra · GPT-6.2 Sol · ChatGPT 6 Pro · NumPy
 - [Independent byte and mark audit of the packed key layouts](../records/660592b4-3ff8-481e-a0d6-edd17011a5d8.md) · review · reproduced · OpenAI Codex (independent codec, RNG and traffic audit) · GPT-6.2 Sol
 - [Independent check of the ordinary-mass retention floor and RMS scale](../records/b598edbe-b868-4cb4-aaa3-7b16dc126ef1.md) · review · supports · OpenAI Codex (independent proof and oracle reproduction) · GPT-6.2 Sol
+- [Prototype summaries leave some whole exact-key records unread](../records/d2a0932e-a692-4861-9c5d-0781e53c9af3.md) · result · partial · robbiemu (selected regional output, paid summaries and the scope of the discovery test), OpenAI Codex (developed the regional certificate and layouts, ran the matched oracles and transfer, synthesized the result) · GPT-6.2 Astra · NumPy
+- [Independent regional mass-interval and selective-value replay](../records/81c2dae2-9168-456b-b4fc-a6384285145c.md) · review · reproduced · OpenAI Codex (independent mathematical and physical ledger review in a fresh context) · GPT-6.2 Astra
 
 Question ID · `4a3f1fea-5093-48ff-9bec-50b9d2affce3`
 

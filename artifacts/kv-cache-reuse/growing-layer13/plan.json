@@ -1,0 +1,25 @@
+{
+  "status": "frozen before new QKV capture",
+  "baseline_revision": "ca646452ef26f22fd6d5a2d1b9fb48aa347ff288",
+  "checkpoint_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "layer": 13,
+  "cohorts": [
+    {"context": 16384, "books": [10146, 10321], "ruler_seeds": [71, 72]},
+    {"context": 24576, "books": [10356, 10762], "ruler_seeds": [73, 74]},
+    {"context": 32768, "books": [15562, 22424], "ruler_seeds": [75, 76]}
+  ],
+  "source_selection": "Use the first six PG-19 evaluation books from the archived fourth and fifth panels in panel order, two per length in increasing context. All six reach 32K and are disjoint from the prior layer-13 development and holdout books. Use six consecutive new RULER seeds, one per history in increasing context and order. Generate each RULER case at its native nominal context. No replacements or selection by QKV.",
+  "greedy_steps": 256,
+  "capture": "Greedy pinned BF16 Qwen2.5-1.5B-Instruct, with at most nominal context minus 256 source tokens and EOS censoring. Capture both six-head groups at every reached generated offset. Use the same original operands for all arms.",
+  "written_cache": "Cold seal and then append each 128-row tile once when all its rows precede the last 64 visible rows. Retain the suffix raw and exact. Charge cold and incremental reads and writes to the invocation where needed. Preserve all spent work on fallback.",
+  "arms": {
+    "static": "Packed exact K, selective 2 percent row-relative V coding, sealed centers and spectral caps, 16-bit lossless compressed residual spool, fixed tail-priority histogram.",
+    "shared": "The static reader plus one shared feature harvested from the first paid query. Replace it at each decode seal using only the rows paid for by that invocation. At the seal query the previous snapshot applies to its original tiles and is zero on the new tiles.",
+    "complete": "Matched packed exact K and all 4.5 percent row-relative coded V plus raw suffix, with its own certificate and possible exact fallback."
+  },
+  "tolerance": "Each returned head is within 5 percent of exact attention-weighted RMS of original BF16 values on the same QKV.",
+  "primary_unit": "Total across both KV groups at one layer invocation. Compute measured nearest-rank p95 fractions of raw BF16 K+V bytes, plus p95 of same-invocation paired differences, by workload and context. Include offset zero and subsequent seals in the main distribution.",
+  "secondary_unit": "Separate group comparisons and phase breakdowns. Report absolute byte totals and full lifetime differences for each reached history. Failed or censored histories, losses, retries, and completion charges remain visible.",
+  "gate": "For each named workload and context cell and for the pooled workloads, a candidate passes only with both histories reaching the full schedule, all head checks passing, a lower marginal p95, a negative paired p95, and lower lifetime bytes on each history. Report all arms and cells. A scoped result names every passing and failing cell.",
+  "traffic_scope": "128-byte cold serialized format lines, including persistent writes and append bookkeeping, selected V, directional state, spool traffic and fallback. Report operation times during the CPU replay and logical scratch separately from device latency. No serving crossover or closed-loop quality inference from this comparison."
+}
