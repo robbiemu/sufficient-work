@@ -1,0 +1,3517 @@
+{
+  "arm": "spectral-rolling",
+  "panels": {
+    "HuggingFaceTB/SmolLM3-3B/16384": {
+      "sampled_stack_calls": 44,
+      "warm_stack_calls": 36,
+      "warm_p05_savings_B": 32428672,
+      "warm_mean_savings_B": 41508113.777777776,
+      "warm_p05_savings_B_per_group_tile": 1787.294532627866,
+      "warm_p05_savings_lines_per_group_tile": 13.963238536155202,
+      "ideal_margin_us_at_200_GBps": 162.14336,
+      "ideal_margin_us_at_400_GBps": 81.07168,
+      "staged_group_payload": {
+        "fields": {
+          "raw_suffix_KV_B": 97792,
+          "decode_buffer_B": 195584,
+          "query_numerator_and_output_B": 12288,
+          "weight_endpoints_B": 12224,
+          "certificate_line_window_B": 1024
+        },
+        "payload_B": 318912
+      },
+      "sampled_deltas": [
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 22514560,
+          "complete_B": 2426645248,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 35782144,
+          "complete_B": 628364672,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 37638272,
+          "complete_B": 629470592,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 40333056,
+          "complete_B": 631829888,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 47810048,
+          "complete_B": 634189184,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 42821760,
+          "complete_B": 636548480,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 49126400,
+          "complete_B": 637580672,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 44088832,
+          "complete_B": 648378752,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 43568000,
+          "complete_B": 633321344,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 41964672,
+          "complete_B": 634500992,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 46809472,
+          "complete_B": 636860288,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 37477120,
+          "complete_B": 639219584,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 46032128,
+          "complete_B": 641578880,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 41812352,
+          "complete_B": 642611072,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 38747520,
+          "complete_B": 653324416,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 32428672,
+          "complete_B": 638309376,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 39759104,
+          "complete_B": 639489024,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 36305152,
+          "complete_B": 641848320,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 43821184,
+          "complete_B": 644207616,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 44558720,
+          "complete_B": 646566912,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 45543424,
+          "complete_B": 647599104,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-pg19-16384",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 43061760,
+          "complete_B": 658354688,
+          "group_tiles": 18288
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 29799808,
+          "complete_B": 2430523648,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 35434496,
+          "complete_B": 630303872,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 44485120,
+          "complete_B": 631409792,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 45528576,
+          "complete_B": 633769088,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 31562368,
+          "complete_B": 636128384,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 39751040,
+          "complete_B": 638487680,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 38094976,
+          "complete_B": 639519872,
+          "group_tiles": 17856
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 37889664,
+          "complete_B": 650323840,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 42182528,
+          "complete_B": 635263488,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 44062720,
+          "complete_B": 636443136,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 34560128,
+          "complete_B": 638802432,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 44784256,
+          "complete_B": 641161728,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 44502528,
+          "complete_B": 643521024,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 47404032,
+          "complete_B": 644553216,
+          "group_tiles": 18000
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 38120960,
+          "complete_B": 655310336,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 44313984,
+          "complete_B": 640273408,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 40488576,
+          "complete_B": 641453056,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 34415488,
+          "complete_B": 643812352,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 47168128,
+          "complete_B": 646171648,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 44749824,
+          "complete_B": 648530944,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 37211648,
+          "complete_B": 649563136,
+          "group_tiles": 18144
+        },
+        {
+          "case": "smollm3-ruler-16384",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 37362560,
+          "complete_B": 660024576,
+          "group_tiles": 18288
+        }
+      ]
+    },
+    "HuggingFaceTB/SmolLM3-3B/32768": {
+      "sampled_stack_calls": 44,
+      "warm_stack_calls": 36,
+      "warm_p05_savings_B": 71211008,
+      "warm_mean_savings_B": 87048917.33333333,
+      "warm_p05_savings_B_per_group_tile": 1954.6280193236714,
+      "warm_p05_savings_lines_per_group_tile": 15.270531400966183,
+      "ideal_margin_us_at_200_GBps": 356.05504,
+      "ideal_margin_us_at_400_GBps": 178.02752,
+      "staged_group_payload": {
+        "fields": {
+          "raw_suffix_KV_B": 97792,
+          "decode_buffer_B": 195584,
+          "query_numerator_and_output_B": 12288,
+          "weight_endpoints_B": 12224,
+          "certificate_line_window_B": 1024
+        },
+        "payload_B": 318912
+      },
+      "sampled_deltas": [
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 55932800,
+          "complete_B": 4923637760,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 79589888,
+          "complete_B": 1272881152,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 70428416,
+          "complete_B": 1273987072,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 83147264,
+          "complete_B": 1276346368,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 86038912,
+          "complete_B": 1278705664,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 80977664,
+          "complete_B": 1281064960,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 84579840,
+          "complete_B": 1282097152,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 77925888,
+          "complete_B": 1293507840,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 80252032,
+          "complete_B": 1277849216,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 84691200,
+          "complete_B": 1279028864,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 87100032,
+          "complete_B": 1281388160,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 71211008,
+          "complete_B": 1283747456,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 87316352,
+          "complete_B": 1286106752,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 76742656,
+          "complete_B": 1287138944,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 81878528,
+          "complete_B": 1298536064,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 83315712,
+          "complete_B": 1282884224,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 82174720,
+          "complete_B": 1284063872,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 85706752,
+          "complete_B": 1286423168,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 86198528,
+          "complete_B": 1288782464,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 90111232,
+          "complete_B": 1291141760,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 80573056,
+          "complete_B": 1292173952,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-pg19-32768",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 79246464,
+          "complete_B": 1303578240,
+          "group_tiles": 36720
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 66151808,
+          "complete_B": 4929659904,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 96167808,
+          "complete_B": 1275892224,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 97783040,
+          "complete_B": 1276998144,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 88462464,
+          "complete_B": 1279357440,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 101790848,
+          "complete_B": 1281716736,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 100689408,
+          "complete_B": 1284076032,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 103041664,
+          "complete_B": 1285108224,
+          "group_tiles": 36288
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 87496960,
+          "complete_B": 1296457984,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 90685696,
+          "complete_B": 1280829824,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 92676736,
+          "complete_B": 1282009472,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 87215616,
+          "complete_B": 1284368768,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 94194432,
+          "complete_B": 1286728064,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 89766784,
+          "complete_B": 1289087360,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 94176896,
+          "complete_B": 1290119552,
+          "group_tiles": 36432
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 88534912,
+          "complete_B": 1301037440,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 95059328,
+          "complete_B": 1285625216,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 84976640,
+          "complete_B": 1286804864,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 80528768,
+          "complete_B": 1289164160,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 92057728,
+          "complete_B": 1291523456,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 89002752,
+          "complete_B": 1293882752,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 75329152,
+          "complete_B": 1294914944,
+          "group_tiles": 36576
+        },
+        {
+          "case": "smollm3-ruler-32768",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 83869696,
+          "complete_B": 1305412992,
+          "group_tiles": 36720
+        }
+      ]
+    },
+    "HuggingFaceTB/SmolLM3-3B/65536": {
+      "sampled_stack_calls": 44,
+      "warm_stack_calls": 36,
+      "warm_p05_savings_B": 135749504,
+      "warm_mean_savings_B": 165506517.33333334,
+      "warm_p05_savings_B_per_group_tile": 1852.0724732591136,
+      "warm_p05_savings_lines_per_group_tile": 14.469316197336825,
+      "ideal_margin_us_at_200_GBps": 678.74752,
+      "ideal_margin_us_at_400_GBps": 339.37376,
+      "staged_group_payload": {
+        "fields": {
+          "raw_suffix_KV_B": 97792,
+          "decode_buffer_B": 195584,
+          "query_numerator_and_output_B": 12288,
+          "weight_endpoints_B": 12224,
+          "certificate_line_window_B": 1024
+        },
+        "payload_B": 318912
+      },
+      "sampled_deltas": [
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 100148608,
+          "complete_B": 9930705408,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 157517696,
+          "complete_B": 2568455424,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 167649280,
+          "complete_B": 2569561344,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 141912192,
+          "complete_B": 2571920640,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 132028416,
+          "complete_B": 2574279936,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 168557696,
+          "complete_B": 2576639232,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 162014464,
+          "complete_B": 2577671424,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 143690496,
+          "complete_B": 2590261760,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 135749504,
+          "complete_B": 2573423488,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 137777792,
+          "complete_B": 2574603136,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 142827520,
+          "complete_B": 2576962432,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 187103872,
+          "complete_B": 2579321728,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 146555648,
+          "complete_B": 2581681024,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 159228160,
+          "complete_B": 2582713216,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 157034624,
+          "complete_B": 2595268736,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 169569152,
+          "complete_B": 2578447872,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 176923520,
+          "complete_B": 2579627520,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 162087424,
+          "complete_B": 2581986816,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 173911424,
+          "complete_B": 2584346112,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 173791616,
+          "complete_B": 2586705408,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 144783488,
+          "complete_B": 2587737600,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-pg19-65536",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 165682304,
+          "complete_B": 2600066560,
+          "group_tiles": 73584
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 123567872,
+          "complete_B": 9930412032,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 177915264,
+          "complete_B": 2568308736,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 185098752,
+          "complete_B": 2569414656,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 190547200,
+          "complete_B": 2571773952,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 165164800,
+          "complete_B": 2574133248,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 140160384,
+          "complete_B": 2576492544,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 181974656,
+          "complete_B": 2577524736,
+          "group_tiles": 73152
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 167825536,
+          "complete_B": 2590115328,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 169144320,
+          "complete_B": 2573276928,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 163897984,
+          "complete_B": 2574456576,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 171494784,
+          "complete_B": 2576815872,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 161246720,
+          "complete_B": 2579175168,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 185142144,
+          "complete_B": 2581534464,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 181377280,
+          "complete_B": 2582566656,
+          "group_tiles": 73296
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 181586048,
+          "complete_B": 2595099136,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 174753536,
+          "complete_B": 2578289792,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 155133952,
+          "complete_B": 2579469440,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 160276736,
+          "complete_B": 2581828736,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 172321920,
+          "complete_B": 2584188032,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 186668800,
+          "complete_B": 2586547328,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 195926528,
+          "complete_B": 2587579520,
+          "group_tiles": 73440
+        },
+        {
+          "case": "smollm3-ruler-65536",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 189671168,
+          "complete_B": 2600106880,
+          "group_tiles": 73584
+        }
+      ]
+    },
+    "Qwen/Qwen2.5-1.5B-Instruct/16384": {
+      "sampled_stack_calls": 44,
+      "warm_stack_calls": 36,
+      "warm_p05_savings_B": 9146112,
+      "warm_mean_savings_B": 14988035.555555556,
+      "warm_p05_savings_B_per_group_tile": 1306.5874285714285,
+      "warm_p05_savings_lines_per_group_tile": 10.207714285714285,
+      "ideal_margin_us_at_200_GBps": 45.73056,
+      "ideal_margin_us_at_400_GBps": 22.86528,
+      "staged_group_payload": {
+        "fields": {
+          "raw_suffix_KV_B": 97792,
+          "decode_buffer_B": 195584,
+          "query_numerator_and_output_B": 18432,
+          "weight_endpoints_B": 18336,
+          "certificate_line_window_B": 1024
+        },
+        "payload_B": 331168
+      },
+      "sampled_deltas": [
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 10775680,
+          "complete_B": 943258112,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 15950720,
+          "complete_B": 244145408,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 12087296,
+          "complete_B": 244575488,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 11180928,
+          "complete_B": 245492992,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 15361664,
+          "complete_B": 246410496,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 16923136,
+          "complete_B": 247328000,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 17729024,
+          "complete_B": 247729408,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 17195648,
+          "complete_B": 251891456,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 15306368,
+          "complete_B": 246054400,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 16175872,
+          "complete_B": 246513152,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 17039488,
+          "complete_B": 247430656,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 17293312,
+          "complete_B": 248348160,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 13227520,
+          "complete_B": 249265664,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 12731392,
+          "complete_B": 249667072,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 15610112,
+          "complete_B": 253734912,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 14588160,
+          "complete_B": 247944960,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 15487744,
+          "complete_B": 248403712,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 16320256,
+          "complete_B": 249321216,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 14200960,
+          "complete_B": 250238720,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 16226432,
+          "complete_B": 251156224,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 17076864,
+          "complete_B": 251557632,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-pg19-16384",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 13661440,
+          "complete_B": 255583744,
+          "group_tiles": 7112
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 10449920,
+          "complete_B": 945203200,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 15915776,
+          "complete_B": 245117952,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 10741376,
+          "complete_B": 245548032,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 17857792,
+          "complete_B": 246465536,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 15161216,
+          "complete_B": 247383040,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 13831168,
+          "complete_B": 248300544,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 17037696,
+          "complete_B": 248701952,
+          "group_tiles": 6944
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 15448320,
+          "complete_B": 252902912,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 16844288,
+          "complete_B": 247046400,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 9146112,
+          "complete_B": 247505152,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 7442816,
+          "complete_B": 248422656,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 14969984,
+          "complete_B": 249340160,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 16959488,
+          "complete_B": 250257664,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 17707776,
+          "complete_B": 250659072,
+          "group_tiles": 7000
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 15943168,
+          "complete_B": 254717184,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 15698048,
+          "complete_B": 248932096,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 15595008,
+          "complete_B": 249390848,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 16037120,
+          "complete_B": 250308352,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 13770880,
+          "complete_B": 251225856,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 15498368,
+          "complete_B": 252143360,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 14447232,
+          "complete_B": 252544768,
+          "group_tiles": 7056
+        },
+        {
+          "case": "qwen2-ruler-16384",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 12104576,
+          "complete_B": 256496384,
+          "group_tiles": 7112
+        }
+      ]
+    },
+    "Qwen/Qwen2.5-1.5B-Instruct/32768": {
+      "sampled_stack_calls": 44,
+      "warm_stack_calls": 36,
+      "warm_p05_savings_B": 22713344,
+      "warm_mean_savings_B": 29778883.555555556,
+      "warm_p05_savings_B_per_group_tile": 1609.5056689342405,
+      "warm_p05_savings_lines_per_group_tile": 12.574263038548754,
+      "ideal_margin_us_at_200_GBps": 113.56672,
+      "ideal_margin_us_at_400_GBps": 56.78336,
+      "staged_group_payload": {
+        "fields": {
+          "raw_suffix_KV_B": 97792,
+          "decode_buffer_B": 195584,
+          "query_numerator_and_output_B": 18432,
+          "weight_endpoints_B": 18336,
+          "certificate_line_window_B": 1024
+        },
+        "payload_B": 331168
+      },
+      "sampled_deltas": [
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 13284096,
+          "complete_B": 1912410880,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 23238272,
+          "complete_B": 493840768,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 25580032,
+          "complete_B": 494270848,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 28534912,
+          "complete_B": 495188352,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 25558144,
+          "complete_B": 496105856,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 37183616,
+          "complete_B": 497023360,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 27827968,
+          "complete_B": 497424768,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 27136768,
+          "complete_B": 501848192,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 30774272,
+          "complete_B": 495765760,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 31901312,
+          "complete_B": 496224512,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 31630720,
+          "complete_B": 497142016,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 29722496,
+          "complete_B": 498059520,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 35483264,
+          "complete_B": 498977024,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 31098496,
+          "complete_B": 499378432,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 25830272,
+          "complete_B": 503641600,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 28181504,
+          "complete_B": 497639296,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 31334272,
+          "complete_B": 498098048,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 27862784,
+          "complete_B": 499015552,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 29150080,
+          "complete_B": 499933056,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 33239680,
+          "complete_B": 500850560,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 33347456,
+          "complete_B": 501251968,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-pg19-32768",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 32842112,
+          "complete_B": 505462912,
+          "group_tiles": 14280
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 5605248,
+          "complete_B": 1917321728,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 22713344,
+          "complete_B": 496296192,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 25726976,
+          "complete_B": 496726272,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 25993472,
+          "complete_B": 497643776,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 37744640,
+          "complete_B": 498561280,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 37280000,
+          "complete_B": 499478784,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 34896896,
+          "complete_B": 499880192,
+          "group_tiles": 14112
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 29869184,
+          "complete_B": 504306688,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 27900032,
+          "complete_B": 498222720,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 31263616,
+          "complete_B": 498681472,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 20629888,
+          "complete_B": 499598976,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 32249088,
+          "complete_B": 500516480,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 26769536,
+          "complete_B": 501433984,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 32042368,
+          "complete_B": 501835392,
+          "group_tiles": 14168
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 32915840,
+          "complete_B": 506086272,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 26816000,
+          "complete_B": 500090112,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 30667904,
+          "complete_B": 500548864,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 32130560,
+          "complete_B": 501466368,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 30520576,
+          "complete_B": 502383872,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 28209536,
+          "complete_B": 503301376,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 26836096,
+          "complete_B": 503702784,
+          "group_tiles": 14224
+        },
+        {
+          "case": "qwen2-ruler-32768",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 23878656,
+          "complete_B": 507908096,
+          "group_tiles": 14280
+        }
+      ]
+    },
+    "Qwen/Qwen2.5-1.5B-Instruct/65536": {
+      "sampled_stack_calls": 44,
+      "warm_stack_calls": 36,
+      "warm_p05_savings_B": 36732928,
+      "warm_mean_savings_B": 55740451.55555555,
+      "warm_p05_savings_B_per_group_tile": 1291.230596175478,
+      "warm_p05_savings_lines_per_group_tile": 10.087739032620922,
+      "ideal_margin_us_at_200_GBps": 183.66464,
+      "ideal_margin_us_at_400_GBps": 91.83232,
+      "staged_group_payload": {
+        "fields": {
+          "raw_suffix_KV_B": 97792,
+          "decode_buffer_B": 195584,
+          "query_numerator_and_output_B": 18432,
+          "weight_endpoints_B": 18336,
+          "certificate_line_window_B": 1024
+        },
+        "payload_B": 331168
+      },
+      "sampled_deltas": [
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 10633984,
+          "complete_B": 3862583552,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 36984960,
+          "complete_B": 999165056,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 36732928,
+          "complete_B": 999595136,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 50849408,
+          "complete_B": 1000512640,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 46849920,
+          "complete_B": 1001430144,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 58085504,
+          "complete_B": 1002347648,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 70260864,
+          "complete_B": 1002749056,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 60449536,
+          "complete_B": 1007651712,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 62044160,
+          "complete_B": 1001100288,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 58642944,
+          "complete_B": 1001559040,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 70932480,
+          "complete_B": 1002476544,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 60009088,
+          "complete_B": 1003394048,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 66529024,
+          "complete_B": 1004311552,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 61536000,
+          "complete_B": 1004712960,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 51960320,
+          "complete_B": 1009539328,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 58327936,
+          "complete_B": 1003026048,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 63041024,
+          "complete_B": 1003484800,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 49200768,
+          "complete_B": 1004402304,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 67396096,
+          "complete_B": 1005319808,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 59614464,
+          "complete_B": 1006237312,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 63193984,
+          "complete_B": 1006638720,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-pg19-65536",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 56214784,
+          "complete_B": 1011400320,
+          "group_tiles": 28616
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 29853568,
+          "complete_B": 3861634560,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 53822976,
+          "complete_B": 998690560,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 35638656,
+          "complete_B": 999120640,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 45443456,
+          "complete_B": 1000038144,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 59761920,
+          "complete_B": 1000955648,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 64869376,
+          "complete_B": 1001873152,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 54074752,
+          "complete_B": 1002274560,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 54714368,
+          "complete_B": 1007170304,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 50866944,
+          "complete_B": 1000622336,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 58223488,
+          "complete_B": 1001081088,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 57226240,
+          "complete_B": 1001998592,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 55544448,
+          "complete_B": 1002916096,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 62284416,
+          "complete_B": 1003833600,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 62079104,
+          "complete_B": 1004235008,
+          "group_tiles": 28504
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 50019712,
+          "complete_B": 1008950528,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 46911232,
+          "complete_B": 1002492672,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 57918976,
+          "complete_B": 1002951424,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 50773504,
+          "complete_B": 1003868928,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 42941696,
+          "complete_B": 1004786432,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 56750080,
+          "complete_B": 1005703936,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 51293440,
+          "complete_B": 1006105344,
+          "group_tiles": 28560
+        },
+        {
+          "case": "qwen2-ruler-65536",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 52510336,
+          "complete_B": 1010824192,
+          "group_tiles": 28616
+        }
+      ]
+    },
+    "Qwen/Qwen3-0.6B/16384": {
+      "sampled_stack_calls": 44,
+      "warm_stack_calls": 36,
+      "warm_p05_savings_B": 56190464,
+      "warm_mean_savings_B": 71064192.0,
+      "warm_p05_savings_B_per_group_tile": 1990.875283446712,
+      "warm_p05_savings_lines_per_group_tile": 15.553713151927438,
+      "ideal_margin_us_at_200_GBps": 280.95232,
+      "ideal_margin_us_at_400_GBps": 140.47616,
+      "staged_group_payload": {
+        "fields": {
+          "raw_suffix_KV_B": 97792,
+          "decode_buffer_B": 195584,
+          "query_numerator_and_output_B": 6144,
+          "weight_endpoints_B": 6112,
+          "certificate_line_window_B": 1024
+        },
+        "payload_B": 306656
+      },
+      "sampled_deltas": [
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 49545216,
+          "complete_B": 3786989312,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 56652288,
+          "complete_B": 983560064,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 61814016,
+          "complete_B": 985280384,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 63903232,
+          "complete_B": 988950400,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 65771136,
+          "complete_B": 992620416,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 75852800,
+          "complete_B": 996290432,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 77240064,
+          "complete_B": 997896064,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 70998400,
+          "complete_B": 1014710400,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 74738048,
+          "complete_B": 991279104,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 70866176,
+          "complete_B": 993114112,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 74621824,
+          "complete_B": 996784128,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 72807680,
+          "complete_B": 1000454144,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 77083264,
+          "complete_B": 1004124160,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 77717760,
+          "complete_B": 1005729792,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 70847104,
+          "complete_B": 1022339328,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 69921792,
+          "complete_B": 999010432,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 72475648,
+          "complete_B": 1000845440,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 72083072,
+          "complete_B": 1004515456,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 72312192,
+          "complete_B": 1008185472,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 76675968,
+          "complete_B": 1011855488,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 69879808,
+          "complete_B": 1013461120,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-pg19-16384",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 61662208,
+          "complete_B": 1029727616,
+          "group_tiles": 28448
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 48571520,
+          "complete_B": 3794374144,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 68524160,
+          "complete_B": 987252480,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 50491392,
+          "complete_B": 988972800,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 75169280,
+          "complete_B": 992642816,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 69490304,
+          "complete_B": 996312832,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 74267520,
+          "complete_B": 999982848,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 77256704,
+          "complete_B": 1001588480,
+          "group_tiles": 27776
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 69277568,
+          "complete_B": 1018532352,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 74637440,
+          "complete_B": 995036288,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 72378752,
+          "complete_B": 996871296,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 75889408,
+          "complete_B": 1000541312,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 71335680,
+          "complete_B": 1004211328,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 69672704,
+          "complete_B": 1007881344,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 73221376,
+          "complete_B": 1009486976,
+          "group_tiles": 28000
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 72984576,
+          "complete_B": 1026426752,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 72924160,
+          "complete_B": 1002932736,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 71449216,
+          "complete_B": 1004767744,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 73419008,
+          "complete_B": 1008437760,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 77029888,
+          "complete_B": 1012107776,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 56190464,
+          "complete_B": 1015777792,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 72546688,
+          "complete_B": 1017383424,
+          "group_tiles": 28224
+        },
+        {
+          "case": "qwen3-ruler-16384",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 68075008,
+          "complete_B": 1034317568,
+          "group_tiles": 28448
+        }
+      ]
+    },
+    "Qwen/Qwen3-0.6B/32768": {
+      "sampled_stack_calls": 44,
+      "warm_stack_calls": 36,
+      "warm_p05_savings_B": 111256576,
+      "warm_mean_savings_B": 143982748.44444445,
+      "warm_p05_savings_B_per_group_tile": 1955.437570303712,
+      "warm_p05_savings_lines_per_group_tile": 15.27685601799775,
+      "ideal_margin_us_at_200_GBps": 556.28288,
+      "ideal_margin_us_at_400_GBps": 278.14144,
+      "staged_group_payload": {
+        "fields": {
+          "raw_suffix_KV_B": 97792,
+          "decode_buffer_B": 195584,
+          "query_numerator_and_output_B": 6144,
+          "weight_endpoints_B": 6112,
+          "certificate_line_window_B": 1024
+        },
+        "payload_B": 306656
+      },
+      "sampled_deltas": [
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 81557248,
+          "complete_B": 7678215424,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 131707776,
+          "complete_B": 1989649024,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 141685632,
+          "complete_B": 1991369344,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 149798400,
+          "complete_B": 1995039360,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 154826240,
+          "complete_B": 1998709376,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 156029696,
+          "complete_B": 2002379392,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 158214912,
+          "complete_B": 2003985024,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 143648640,
+          "complete_B": 2021751424,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 148803328,
+          "complete_B": 1997385344,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 143248000,
+          "complete_B": 1999220352,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 156874752,
+          "complete_B": 2002890368,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 150038656,
+          "complete_B": 2006560384,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 149934592,
+          "complete_B": 2010230400,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 152669184,
+          "complete_B": 2011836032,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 139647616,
+          "complete_B": 2029185664,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 145883008,
+          "complete_B": 2005027968,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 147225600,
+          "complete_B": 2006862976,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 138064256,
+          "complete_B": 2010532992,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 137169536,
+          "complete_B": 2014203008,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 142299520,
+          "complete_B": 2017873024,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 149717376,
+          "complete_B": 2019478656,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-pg19-32768",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 147055360,
+          "complete_B": 2035904384,
+          "group_tiles": 57120
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 67652864,
+          "complete_B": 7696161792,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 127607296,
+          "complete_B": 1998622208,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 140623616,
+          "complete_B": 2000342528,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 155563264,
+          "complete_B": 2004012544,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 158390272,
+          "complete_B": 2007682560,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 158941184,
+          "complete_B": 2011352576,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 143078784,
+          "complete_B": 2012958208,
+          "group_tiles": 56448
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 131527424,
+          "complete_B": 2030730752,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 110272640,
+          "complete_B": 2006361600,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 147024768,
+          "complete_B": 2008196608,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 147782400,
+          "complete_B": 2011866624,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 146053888,
+          "complete_B": 2015536640,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 147807232,
+          "complete_B": 2019206656,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 135696000,
+          "complete_B": 2020812288,
+          "group_tiles": 56672
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 127894016,
+          "complete_B": 2037733376,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 111256576,
+          "complete_B": 2013789952,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 139279488,
+          "complete_B": 2015624960,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 141411200,
+          "complete_B": 2019294976,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 142432384,
+          "complete_B": 2022964992,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 144975744,
+          "complete_B": 2026635008,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 130991744,
+          "complete_B": 2028240640,
+          "group_tiles": 56896
+        },
+        {
+          "case": "qwen3-ruler-32768",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 126217216,
+          "complete_B": 2044592640,
+          "group_tiles": 57120
+        }
+      ]
+    },
+    "Qwen/Qwen3-0.6B/65536": {
+      "sampled_stack_calls": 44,
+      "warm_stack_calls": 36,
+      "warm_p05_savings_B": 239294848,
+      "warm_mean_savings_B": 280266250.6666667,
+      "warm_p05_savings_B_per_group_tile": 2102.9145106861642,
+      "warm_p05_savings_lines_per_group_tile": 16.429019614735658,
+      "ideal_margin_us_at_200_GBps": 1196.47424,
+      "ideal_margin_us_at_400_GBps": 598.23712,
+      "staged_group_payload": {
+        "fields": {
+          "raw_suffix_KV_B": 97792,
+          "decode_buffer_B": 195584,
+          "query_numerator_and_output_B": 6144,
+          "weight_endpoints_B": 6112,
+          "certificate_line_window_B": 1024
+        },
+        "payload_B": 306656
+      },
+      "sampled_deltas": [
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 147376640,
+          "complete_B": 15498110720,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 250944896,
+          "complete_B": 4020548480,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 239294848,
+          "complete_B": 4022268800,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 246964224,
+          "complete_B": 4025938816,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 297216000,
+          "complete_B": 4029608832,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 321882624,
+          "complete_B": 4033278848,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 266557312,
+          "complete_B": 4034884480,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 270892416,
+          "complete_B": 4054513792,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 272113920,
+          "complete_B": 4028298752,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 299089280,
+          "complete_B": 4030133760,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 276279808,
+          "complete_B": 4033803776,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 295745280,
+          "complete_B": 4037473792,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 320359680,
+          "complete_B": 4041143808,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 290603008,
+          "complete_B": 4042749440,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 273034240,
+          "complete_B": 4062101248,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 275780864,
+          "complete_B": 4036024960,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 238439424,
+          "complete_B": 4037859968,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 276112896,
+          "complete_B": 4041529984,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 291043200,
+          "complete_B": 4045200000,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 276774784,
+          "complete_B": 4048870016,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 283675648,
+          "complete_B": 4050475648,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-pg19-65536",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 273328000,
+          "complete_B": 4069585792,
+          "group_tiles": 114464
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 0,
+          "phase": "cold",
+          "saved_B": 176968448,
+          "complete_B": 15497367296,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 1,
+          "phase": "warm",
+          "saved_B": 280920576,
+          "complete_B": 4020176768,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 16,
+          "phase": "warm",
+          "saved_B": 263812096,
+          "complete_B": 4021897088,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 48,
+          "phase": "warm",
+          "saved_B": 268186880,
+          "complete_B": 4025567104,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 80,
+          "phase": "warm",
+          "saved_B": 300014848,
+          "complete_B": 4029237120,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 112,
+          "phase": "warm",
+          "saved_B": 312589824,
+          "complete_B": 4032907136,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 126,
+          "phase": "warm",
+          "saved_B": 293114624,
+          "complete_B": 4034512768,
+          "group_tiles": 113792
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 127,
+          "phase": "seal",
+          "saved_B": 275408384,
+          "complete_B": 4054111104,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 128,
+          "phase": "warm",
+          "saved_B": 274648576,
+          "complete_B": 4027911552,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 144,
+          "phase": "warm",
+          "saved_B": 291071488,
+          "complete_B": 4029746560,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 176,
+          "phase": "warm",
+          "saved_B": 291592320,
+          "complete_B": 4033416576,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 208,
+          "phase": "warm",
+          "saved_B": 290807424,
+          "complete_B": 4037086592,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 240,
+          "phase": "warm",
+          "saved_B": 272187008,
+          "complete_B": 4040756608,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 254,
+          "phase": "warm",
+          "saved_B": 246184192,
+          "complete_B": 4042362240,
+          "group_tiles": 114016
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 255,
+          "phase": "seal",
+          "saved_B": 232216960,
+          "complete_B": 4061379712,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 256,
+          "phase": "warm",
+          "saved_B": 240457984,
+          "complete_B": 4035470592,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 272,
+          "phase": "warm",
+          "saved_B": 287053440,
+          "complete_B": 4037305600,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 304,
+          "phase": "warm",
+          "saved_B": 295351296,
+          "complete_B": 4040975616,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 336,
+          "phase": "warm",
+          "saved_B": 302230016,
+          "complete_B": 4044645632,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 368,
+          "phase": "warm",
+          "saved_B": 290395904,
+          "complete_B": 4048315648,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 382,
+          "phase": "warm",
+          "saved_B": 270088832,
+          "complete_B": 4049921280,
+          "group_tiles": 114240
+        },
+        {
+          "case": "qwen3-ruler-65536",
+          "offset": 383,
+          "phase": "seal",
+          "saved_B": 263019264,
+          "complete_B": 4068822272,
+          "group_tiles": 114464
+        }
+      ]
+    }
+  },
+  "cases": {
+    "qwen2-pg19-16384": {
+      "layer_count": 28,
+      "sharing_heads": 6,
+      "workload": "pg19",
+      "candidate_peak_persistent_B": 257267072,
+      "complete_peak_persistent_B": 251528960,
+      "peak_matched_additional_B": 5781376
+    },
+    "qwen2-pg19-32768": {
+      "layer_count": 28,
+      "sharing_heads": 6,
+      "workload": "pg19",
+      "candidate_peak_persistent_B": 512748288,
+      "complete_peak_persistent_B": 501223296,
+      "peak_matched_additional_B": 11568256
+    },
+    "qwen2-pg19-65536": {
+      "layer_count": 28,
+      "sharing_heads": 6,
+      "workload": "pg19",
+      "candidate_peak_persistent_B": 1029955968,
+      "complete_peak_persistent_B": 1006610048,
+      "peak_matched_additional_B": 23389312
+    },
+    "qwen2-ruler-16384": {
+      "layer_count": 28,
+      "sharing_heads": 6,
+      "workload": "ruler",
+      "candidate_peak_persistent_B": 258253312,
+      "complete_peak_persistent_B": 252516096,
+      "peak_matched_additional_B": 5780608
+    },
+    "qwen2-ruler-32768": {
+      "layer_count": 28,
+      "sharing_heads": 6,
+      "workload": "ruler",
+      "candidate_peak_persistent_B": 515249536,
+      "complete_peak_persistent_B": 503674112,
+      "peak_matched_additional_B": 11618944
+    },
+    "qwen2-ruler-65536": {
+      "layer_count": 28,
+      "sharing_heads": 6,
+      "workload": "ruler",
+      "candidate_peak_persistent_B": 1029446656,
+      "complete_peak_persistent_B": 1006076672,
+      "peak_matched_additional_B": 23413248
+    },
+    "qwen3-pg19-16384": {
+      "layer_count": 28,
+      "sharing_heads": 2,
+      "workload": "pg19",
+      "candidate_peak_persistent_B": 1035716480,
+      "complete_peak_persistent_B": 1013346432,
+      "peak_matched_additional_B": 22542336
+    },
+    "qwen3-pg19-32768": {
+      "layer_count": 28,
+      "sharing_heads": 2,
+      "workload": "pg19",
+      "candidate_peak_persistent_B": 2064448128,
+      "complete_peak_persistent_B": 2019363968,
+      "peak_matched_additional_B": 45256960
+    },
+    "qwen3-pg19-65536": {
+      "layer_count": 28,
+      "sharing_heads": 2,
+      "workload": "pg19",
+      "candidate_peak_persistent_B": 4140850304,
+      "complete_peak_persistent_B": 4050360960,
+      "peak_matched_additional_B": 90661632
+    },
+    "qwen3-ruler-16384": {
+      "layer_count": 28,
+      "sharing_heads": 2,
+      "workload": "ruler",
+      "candidate_peak_persistent_B": 1039632896,
+      "complete_peak_persistent_B": 1017268736,
+      "peak_matched_additional_B": 22536192
+    },
+    "qwen3-ruler-32768": {
+      "layer_count": 28,
+      "sharing_heads": 2,
+      "workload": "ruler",
+      "candidate_peak_persistent_B": 2073199232,
+      "complete_peak_persistent_B": 2028125952,
+      "peak_matched_additional_B": 45246080
+    },
+    "qwen3-ruler-65536": {
+      "layer_count": 28,
+      "sharing_heads": 2,
+      "workload": "ruler",
+      "candidate_peak_persistent_B": 4140296448,
+      "complete_peak_persistent_B": 4049806592,
+      "peak_matched_additional_B": 90662784
+    },
+    "smollm3-pg19-16384": {
+      "layer_count": 36,
+      "sharing_heads": 4,
+      "workload": "pg19",
+      "candidate_peak_persistent_B": 661937664,
+      "complete_peak_persistent_B": 647525376,
+      "peak_matched_additional_B": 14523136
+    },
+    "smollm3-pg19-32768": {
+      "layer_count": 36,
+      "sharing_heads": 4,
+      "workload": "pg19",
+      "candidate_peak_persistent_B": 1321147520,
+      "complete_peak_persistent_B": 1292100224,
+      "peak_matched_additional_B": 29158400
+    },
+    "smollm3-pg19-65536": {
+      "layer_count": 36,
+      "sharing_heads": 4,
+      "workload": "pg19",
+      "candidate_peak_persistent_B": 2646186880,
+      "complete_peak_persistent_B": 2587663872,
+      "peak_matched_additional_B": 58633856
+    },
+    "smollm3-ruler-16384": {
+      "layer_count": 36,
+      "sharing_heads": 4,
+      "workload": "ruler",
+      "candidate_peak_persistent_B": 663886208,
+      "complete_peak_persistent_B": 649489408,
+      "peak_matched_additional_B": 14507648
+    },
+    "smollm3-ruler-32768": {
+      "layer_count": 36,
+      "sharing_heads": 4,
+      "workload": "ruler",
+      "candidate_peak_persistent_B": 1323876992,
+      "complete_peak_persistent_B": 1294841216,
+      "peak_matched_additional_B": 29146880
+    },
+    "smollm3-ruler-65536": {
+      "layer_count": 36,
+      "sharing_heads": 4,
+      "workload": "ruler",
+      "candidate_peak_persistent_B": 2646012544,
+      "complete_peak_persistent_B": 2587505792,
+      "peak_matched_additional_B": 58619136
+    }
+  }
+}

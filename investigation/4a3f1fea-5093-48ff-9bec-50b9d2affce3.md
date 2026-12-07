@@ -60,6 +60,7 @@ For an append-only grouped-query KV cache, give an index whose disjoint unopened
 - [Independent adaptive-mark and ordinary proxy audit](../records/0cd4a252-774f-4df1-aaae-0a9e3cf34649.md) · review · supports · OpenAI Codex (independent proof and exact replay in a fresh context) · GPT-6.2 Astra
 - [Independent ordinary-mass bound and integer bank audit](../records/533ee5cf-f576-41bf-ac68-4ac3b3f8047e.md) · review · supports · OpenAI Codex (independent proof and exact replay in a fresh context) · GPT-6.2 Astra
 - [Frozen whole-key routing loses paid joint tails on three additional layers](../records/b30f833c-5253-424d-8b74-756f3eb8ede3.md) · result · computation · robbiemu (requested the transfer test beyond the previously successful layers), OpenAI Codex (recaptured native trajectories, reproduced the anchor, and ran matched regional transfers) · GPT-6.2 Sol
+- [Native sparse sample demand leaves a tight budget for maintained key caps](../records/46165cec-6cf0-4277-9123-92f7efc92916.md) · result · computation · robbiemu (requested the native bridge test for sublinear candidate discovery), OpenAI Codex (froze the endpoint diagnostic and tested paid caps against exact K comparators) · GPT-6.2 Astra
 
 Question ID · `4a3f1fea-5093-48ff-9bec-50b9d2affce3`
 
