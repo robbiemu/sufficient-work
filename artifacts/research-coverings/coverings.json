@@ -5,7 +5,7 @@
       "key": "K",
       "name": "Certified KV-cache reads",
       "question": "investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md",
-      "evidence_revision": "86e26a875f66c6e2e284bb7651d3ff550141f4f2",
+      "evidence_revision": "a5a6958b9fd5d453fef40d9eb8de4432b5341ec3",
       "poles": [
         {
           "id": "output",
@@ -278,12 +278,24 @@
           "label": "Rolling value refinement",
           "color": "#207a62",
           "reach": {
-            "output": 98,
-            "reads": 96,
-            "serving": 57
+            "output": 99,
+            "reads": 97,
+            "serving": 59
           },
-          "note": "One exact-key policy certifies 179,520 sampled head outputs on 18 histories across three decoders and nominal 16K, 32K and 64K. Each history crosses three new seals. The byte comparison pays all writer work, and serving latency remains open.",
+          "note": "Lean checks the shared rolling decision, emitted-vector bound under directed enclosures, and ordinary-query byte break-even. On 18 histories through three seals, the exact-key reader certifies 179,520 sampled head outputs and saves 5.78% against the cheapest tested complete encoding after writer charges. One staged Metal pilot has a +5.75 ms median paired warm change.",
           "sources": [
+            {
+              "label": "Reviewed proof draft",
+              "path": "drafts/certified-value-refinement-for-growing-kv-caches.md"
+            },
+            {
+              "label": "Lean formalization",
+              "path": "lean/KVReads/RollingValue/README.md"
+            },
+            {
+              "label": "Matched Metal pilot",
+              "path": "records/370a7f72-f73b-49d0-b1e3-022c424a7c84.md"
+            },
             {
               "label": "Frozen three-model result",
               "path": "records/85e4e1f5-9dd9-4370-9764-53820b9e2d16.md"
@@ -306,11 +318,11 @@
           "label": "Per-head indexed bounds",
           "color": "#8b5592",
           "reach": {
-            "index": 61,
+            "index": 62,
             "raw": 44,
             "output": 58
           },
-          "note": "A charged append-only bank supports ordinary missed-mass and adaptive shared-mark guarantees under its proxy assumptions. Native sample demand can be sparse. The tested maintained BF16 box caps exceed the full signed-key byte bill.",
+          "note": "The append-only bank supports ordinary missed mass and adaptive shared marks under its proxy assumptions. Native demand was 317 sampled rows from 65,408 at the final 64K call. The rank-31 cap proposed all rows and paid 17.81 MB against 4.53 MB for the signed selective scan. This locates a stricter cap and pivot cost target for native sublinear retrieval.",
           "sources": [
             {
               "label": "Ordinary mass with a proxy margin",
@@ -331,6 +343,10 @@
             {
               "label": "Three-model sample and cap test",
               "path": "records/46165cec-6cf0-4277-9123-92f7efc92916.md"
+            },
+            {
+              "label": "Paid projection-cap limit",
+              "path": "records/1f98a614-4fea-4fa9-97cf-0250bc9b04f0.md"
             }
           ]
         }
