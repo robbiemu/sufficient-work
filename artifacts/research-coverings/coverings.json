@@ -5,7 +5,7 @@
       "key": "K",
       "name": "Certified KV-cache reads",
       "question": "investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md",
-      "evidence_revision": "0aa6bead3a13133ee71a5f1383878fce087840fd",
+      "evidence_revision": "cdab3c32140c8597c864d7e213386c6480967877",
       "poles": [
         {
           "id": "output",
@@ -233,18 +233,63 @@
           "label": "Staged layer-0 keys",
           "color": "#8ab43f",
           "reach": {
-            "output": 87,
-            "reads": 88
+            "output": 91,
+            "reads": 93,
+            "serving": 40
           },
-          "note": "Deferred key precision and centered values won all 128 nominal-32K warm calls against complete exact keys with sparse values. Both groups certified 5% weighted-RMS error. The byte model includes each published prefix and observed exact-tail appends.",
+          "note": "Immutable staged BF16 keys with centered value certification won all 770 calls on two 385-call trajectories through three seals each, saving 33.02 MB including publication and append charges. Each head certified 5% weighted value RMS.",
           "sources": [
             {
-              "label": "Staged key reads",
-              "path": "records/f053b177-41d8-4dac-94c8-ea0c80c0f4eb.md"
+              "label": "Repeated-seal replay",
+              "path": "records/7e83eb54-6f89-4afd-8aa6-d70e4fbcb5f9.md"
             },
             {
-              "label": "Independent key and traffic review",
-              "path": "records/499f55e7-8a91-4aeb-8fef-cd716a1dcce1.md"
+              "label": "Independent replay and backing audit",
+              "path": "records/49769be0-6265-4445-bea7-88a3dffd091e.md"
+            },
+            {
+              "label": "Original staged comparison",
+              "path": "records/f053b177-41d8-4dac-94c8-ea0c80c0f4eb.md"
+            }
+          ]
+        },
+        {
+          "label": "Whole layer-13 tiles",
+          "color": "#406aba",
+          "reach": {
+            "output": 96,
+            "reads": 95,
+            "serving": 49,
+            "index": 43
+          },
+          "note": "The append-only writer supports a 2.5% ordinary missed-mass gate and a 5% output certificate. Joint key-side p95 is below a raw BF16 and a packed scan on both panels. Joint paired p95 improves on three transfer cells. The reader visits linearly many records.",
+          "sources": [
+            {
+              "label": "Ordinary mass and transfer replay",
+              "path": "records/960edff5-716b-41d3-89d3-c0157599889d.md"
+            },
+            {
+              "label": "Independent check",
+              "path": "records/e0bf06bd-2844-4634-bdfe-5faedda94333.md"
+            }
+          ]
+        },
+        {
+          "label": "Weighted lazy clocks",
+          "color": "#8b5592",
+          "reach": {
+            "index": 51,
+            "raw": 44
+          },
+          "note": "A regional sum distortion bound gives a conditional expected sublinear traversal for Li's sampled candidates. Providing the caps within that work bound remains open on native trajectories.",
+          "sources": [
+            {
+              "label": "Cost theorem and separation",
+              "path": "records/a4a03a51-1d43-4cd8-8911-5b8fb85f31f7.md"
+            },
+            {
+              "label": "Independent proof review",
+              "path": "records/d9961fa7-b0ac-4546-a12a-0aac1d3873ee.md"
             }
           ]
         }
