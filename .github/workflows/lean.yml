@@ -63,6 +63,10 @@ jobs:
         run: lake env lean --run KVReads/Replay/AttentionRefinement.lean | python3 KVReads/Replay/reference.py attention --check
       - name: Compare RefineKV exact replay with the Python reference
         run: lake env lean --run KVReads/Replay/RefineKV.lean | python3 KVReads/Replay/reference.py refinekv --check
+      - name: Check the growing-cache rolling value certificate
+        run: |
+          lake --wfail build KVReads.RollingValue.Fixtures KVReads.AxiomAudit
+          lake env lean -DwarningAsError=true KVReads/VerifyRollingValue.lean
       - name: Build and verify the four-cache RefineKV feedback proof
         run: |
           lake --wfail build KVReads.RefineKV.Feedback KVReads.Replay.Feedback

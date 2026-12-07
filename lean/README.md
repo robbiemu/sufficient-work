@@ -6,6 +6,7 @@ The proofs use one pinned Lake project. Each manuscript has its own build target
 | --- | --- | --- |
 | Fast deterministic Walsh sign selection | `WalshSigns` | [Walsh sign selection](#walsh-sign-selection-in-lean) |
 | Certifying Attention While Refining Keys and Values | `KVReads.AttentionRefinement` | [Attention refinement](KVReads/AttentionRefinement/README.md) |
+| Certified value refinement for growing KV caches | `KVReads.RollingValue` | [Growing-cache rolling value refinement](KVReads/RollingValue/README.md) |
 | When Feedback Saves Reads in RefineKV | `KVReads.RefineKV.Feedback` | [RefineKV feedback](KVReads/RefineKV/Feedback/README.md) |
 | Sharp error and attainable products in fixed-grid contraction quantization | `FixedGridQuantization` | [Fixed-grid quantization](FixedGridQuantization/README.md) |
 | Certifying gradient top-k and update alignment from partial observations | `GradientSelection` | [Gradient selection](GradientSelection/README.md) |
