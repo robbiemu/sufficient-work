@@ -49,6 +49,8 @@ For an append-only grouped-query KV cache, give an index whose disjoint unopened
 - [Independent check of the ordinary-mass retention floor and RMS scale](../records/b598edbe-b868-4cb4-aaa3-7b16dc126ef1.md) · review · supports · OpenAI Codex (independent proof and oracle reproduction) · GPT-6.2 Sol
 - [Prototype summaries leave some whole exact-key records unread](../records/d2a0932e-a692-4861-9c5d-0781e53c9af3.md) · result · partial · robbiemu (selected regional output, paid summaries and the scope of the discovery test), OpenAI Codex (developed the regional certificate and layouts, ran the matched oracles and transfer, synthesized the result) · GPT-6.2 Astra · NumPy
 - [Independent regional mass-interval and selective-value replay](../records/81c2dae2-9168-456b-b4fc-a6384285145c.md) · review · reproduced · OpenAI Codex (independent mathematical and physical ledger review in a fresh context) · GPT-6.2 Astra
+- [Centered value certificates leave exact key regions unread at layer zero](../records/805401e2-1eb9-4fe7-9fb2-ffa44e505536.md) · result · partial · robbiemu (selected the growing-cache and whole-region investigation), OpenAI Codex (derived the residual bound, implemented and replayed the paid regional reader, compared the exact-key alternatives) · GPT-6 · GPT-6.2 Astra · NumPy
+- [Independent review of the centered regional certificate and traffic](../records/dbabfd40-9f06-4d97-8a2d-020906855aa2.md) · review · reproduced · OpenAI Codex (independent proof, numerical, and byte ledger review in a fresh context) · GPT-6.2 Sol
 
 Question ID · `4a3f1fea-5093-48ff-9bec-50b9d2affce3`
 
