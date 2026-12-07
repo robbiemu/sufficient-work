@@ -48,7 +48,8 @@ py "$packet/summarize.py" "$out/transfer.json.gz" "$out/transfer-summary.json"
 
 py "$planes/key_planes.py" "$repo" "$dev" "$dev_stores" "$out/development-planes.json.gz" \
     --layout 2:0 2:16 3:24 4:24 4:32 --control-layout 1:0 3:0 4:0 --budgets .0025 .005 .01 \
-    --mass-out "$out/development-masses" --export-method drop4-keep24-budget0.005
+    --mass-out "$out/development-masses" \
+    --export-method drop2-keep0-budget0.005 drop4-keep24-budget0.005 drop4-keep32-budget0.005
 py "$planes/fourth.py" "$repo" "$fourth" "$out/fourth-stores" "$out/fourth-stores.json" \
     "$out/fourth-planes.json.gz" --mass-out "$out/fourth-masses"
 py "$planes/fifth.py" "$repo" "$fifth" "$out/fifth-stores" "$out/fifth-stores.json" \
