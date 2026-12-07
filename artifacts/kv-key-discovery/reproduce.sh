@@ -44,6 +44,13 @@ replay "$packet/refine_rms.py" "$captures" "$pin" "$scratch/paired.json.gz" \
   "$old/stops_first_entry.json.gz" "$scratch/refined-rms.json.gz"
 replay "$packet/summarize_settlement.py" "$scratch/paired.json.gz" "$scratch/formats.json.gz" \
   "$scratch/refined-rms.json.gz" "$scratch/combined-summary.json"
+replay "$packet/verify_combined.py" --masks "$scratch/paired.json.gz" \
+  --formats "$scratch/formats.json.gz" --refined "$scratch/refined-rms.json.gz" \
+  --summary "$scratch/combined-summary.json"
+replay "$packet/verify_continuation.py" --captures "$captures" --reader-root "$scratch" \
+  --manifest "$pin" --masks "$scratch/paired.json.gz" --retained "$scratch/retained-rms.json" \
+  --stops "$scratch/stops.json" --reference "$old/progressive_first_entry.json.gz" \
+  --refined "$scratch/refined-rms.json.gz"
 replay "$packet/test_mass_boundaries.py"
 replay "$packet/check_rms_boundaries.py"
 

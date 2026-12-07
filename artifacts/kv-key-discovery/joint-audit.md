@@ -43,8 +43,12 @@ I located all 200 extra ordinary cuts by binary search directly on their recompu
 | Compressed keys / full compressed-format keys | 94.35% | 93.48% |
 | Compressed joint K+V / dense BF16 K+V | 74.22% | 73.67% |
 | Compressed joint K+V / full compressed keys plus dense values | 88.28% | 87.11% |
+| Compressed joint K+V / dense BF16 K+V with Li's modeled draw staging | 75.78% | 75.23% |
+| Compressed joint K+V / dense BF16 K+V with verbatim Float64 draw staging | 77.33% | 76.78% |
 
-For the compressed join I used the complete stored key size from each of the 40 layouts, added the exact tail, and subtracted one 128-byte line for every two omitted rows. Adding the union of retained and sampled values and one 128-byte norm read reproduced all 18 reported rank-122 fractions across both workloads, without using the author's prefix-delta arithmetic. The exact K+V comparison in this table charges its full keys and dense values. The earlier uncompressed refinement receipt adds 128 bytes to that baseline. Omitting the unneeded norm read there gives 88.613788% / 88.246597%. The arithmetic for cross-format transfer relies on the verified premise that the compressed layout preserves upper endpoints, line mapping and raw-page status on these inputs. Its codec audit is separate.
+For the compressed join I used the complete stored key size from each of the 40 layouts, added the exact tail, and subtracted one 128-byte line for every two omitted rows. Adding the union of retained and sampled values and one 128-byte norm read reproduced the rank-122 fractions across both workloads independently of the author's prefix-delta arithmetic. The exact K+V comparison in this table charges its full keys and dense values. The earlier uncompressed refinement receipt adds 128 bytes to that baseline. Omitting the unneeded norm read there gives 88.613788% / 88.246597%. The arithmetic for cross-format transfer relies on the verified premise that the compressed layout preserves upper endpoints, line mapping and raw-page status on these inputs. Its codec audit is separate.
+
+The PR review prompted separate staging comparisons. The independent calculation adds Li's modeled 8 B or the verbatim Float64 16 B per pooled row to each call before ranking. [PR review](https://github.com/robbiemu/sufficient-work/pull/15#issuecomment-7481711626)
 
 ## Boundaries and reproducibility
 
@@ -59,28 +63,8 @@ Full, byte-identical replays used Python 3.12 and NumPy 2.5.5. The panel manifes
 | Original RMS | `dad06f4fe0bf3e33b8f4dfa9b9e9aa9e49ae54c1232d5d696de1fedac54524f2` | `fe418b407b96131ce9bbb82503441d9ed34dbf490ead4244e53c7ea5ebe6367c` |
 | Corrected RMS | `c26c17c90a4c4e1e55dfc98364412420dfcab4749c0dcaf91c2b3db0f8ccc232` | `186daed2c5d0d1c42c3c4e67bb28a11d95fc1003d21187e0d7eb88d1e7057c94` |
 | Refined RMS, corrected dependency as above | `d37a366294aba4d4373cde0c19abe8fe16990ffd9c2622b774def66e67aa7a53` | `e3f77a2a99bd6a461c922d7a570236e67dc6697f8de4dd0a4d8aa958a4ee1530` |
-| Compressed cost join | `cfc93da6ccb2bfc67713b636b4bb58fd2b4feb0ba5a9ee3acb33ef640f776bd1` | `435d0fdeb3ed0a50dc2d2108ac4810b9004ce819cae6daaf1b54750d6468402d` |
+| Compressed cost join | `4b50460d033a7b84ab4b8914d62f5e69b958d150c1fa7c30cb9ee314bd5c2587` | `865b191fd73faeeaf13f6e4c97db757ee562e16468bce6b6b21bddf95479997f` |
 
-The compressed-cost input receipt is `1a894c27acea34616715eb3249110882acbcf5bbf5a8d626222abb8a3ebf267d`. Independent checker hashes are `714302f6dbcb844e9725b74b5c143b922d1cdbe2e47977cd6923c7bc74f8abb3` for the combined mask and RMS decisions and `921f3d442ed2bb4c476bf566435549abdd16eb9cfa65ee59411694b1f3558c47` for the compressed cost arithmetic. The continuation's original provenance header names its entry script. Pin the corrected RMS dependency separately as above.
+The compressed-cost input receipt is `1a894c27acea34616715eb3249110882acbcf5bbf5a8d626222abb8a3ebf267d`. Independent checker hashes are `f18f3265dbdee8b141b18bbcc28adb107ad920d147fbc7ef1182307130f30970` for the combined mask and RMS decisions and `1eb170ec941233b52ef7a8ad2351f3fa4dbbc218b5d47bfb945663395cf400a4` for the compressed cost arithmetic. The continuation's original provenance header names its entry script. Pin the corrected RMS dependency separately as above.
 
-The following shell commands reproduce the updated runs and the independent checks. The working directory contains a copy of the packed reader's original `artifacts/kv_decoder_exact_exponents_16k.json`. The original standalone RMS run can use the archived `retained_rms_before_boundary.py`, which has the SHA above.
-
-~~~sh
-k3=/private/tmp/k3-key-discovery.jmMsgM
-pin=/private/tmp/k3-hierarchy.nWAE5t/seventh-manifest.json
-cap=/private/tmp/sufficient-work-rekv-engineering.1Fs0sTnw/seventh-bf16
-repo=/Users/Shared/Public/Github/sufficient-work
-hist=/private/tmp/k3-hierarchy.nWAE5t/documented-repro
-py=/private/tmp/sufficient-work-kv-round/capture/venv/bin/python
-cd "$k3/review-joint"
-export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-export PYTHONPATH="$k3:$k3/mass:/private/tmp/rekv-mlx-pinned:$hist/scripts:$hist/artifacts/kv-summary-sprint:$repo/artifacts/kv-bridge:$repo/artifacts/kv-lazy-tree"
-rtk proxy "$py" -B "$k3/mass/replay_paired_mass.py" "$cap" "$pin" "$k3/mass/stops_first_entry.json" "$repo/artifacts/kv-bridge/progressive_first_entry.json.gz" paired.json.gz
-rtk proxy "$py" -B "$k3/mass/replay_stream_mass.py" "$cap" "$pin" stream.json.gz
-rtk proxy "$py" -B retained_rms.py "$cap" "$pin" paired.json.gz retained-rms-corrected.json
-rtk proxy "$py" -B refine_rms.py "$cap" "$pin" paired.json.gz "$repo/artifacts/kv-bridge/stops_first_entry.json.gz" refined-rms.json.gz
-rtk proxy "$py" -B "$k3/mass/test_mass_boundaries.py"
-rtk proxy "$py" -B check_rms_boundaries.py
-rtk proxy "$py" -B verify_continuation.py
-rtk proxy "$py" -B verify_combined.py
-~~~
+The portable commands in the [package reproduction guide](README.md#reproduce) verify the committed cost summary and reconstruct the ordinary and RMS decisions once the seventh BF16 capture is available. The full driver archives the original packed-reader dependencies from `b8cfa98`, including its original exponent dictionary, and passes the regenerated receipts to both independent checkers. The historical standalone RMS run used `retained_rms_before_boundary.py` with the source hash above.

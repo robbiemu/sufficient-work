@@ -83,5 +83,14 @@ replay "$packet/coded_projection.py" "$greedy" "$manifest" "$greedy_formats" "$w
   --offset 1 3 7 15 23 31 39 47 55 63 --budget 0.02 --residual-bits 16 --tail-priority --compress-spool
 replay "$packet/coded_projection.py" "$greedy" "$manifest" "$greedy_formats" "$work/coded-projection-mixed.json.gz" \
   --offset 1 3 7 15 23 31 39 47 55 63 --budget 0.02 --residual-bits 0
+replay - "$packet/coded-projection-mixed.json.gz" "$work/coded-projection-mixed.json.gz" <<'PY'
+import gzip
+import json
+import sys
+
+with gzip.open(sys.argv[1], "rt") as archived, gzip.open(sys.argv[2], "rt") as proof:
+    if json.load(archived) != json.load(proof):
+        sys.exit("The mixed-width replay differs from its archived receipt.")
+PY
 replay "$packet/audit_receipts.py" "$work" --replay
 printf '%s\n' "$work"

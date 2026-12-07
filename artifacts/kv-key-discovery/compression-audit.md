@@ -10,14 +10,16 @@ Each 128-row seal stores a line-padded head of exact exponents and signs, follow
 
 For the first PG-19 call, 2,176 directory bytes, 1,645,952 exponent and sign bytes, 16,640 exact-window bytes and 15,797 distinct refinement lines give 3,686,784 key bytes. The shared sample and exact-window BF16 key floor is 1,047,552 bytes. The difference is 2,639,232 bytes, or 80.8588 B/pool row, at 32,640 pooled rows. Full packed keys use 5,320,448 bytes. The accounting uses all distinct verified 128-byte line addresses.
 
-| Workload | Key-read excess p95 / max, B/pool row | Calls below 84 | Calls below 84 with 8 B staged draws | Paid keys p95, % dense | Full packed keys p95, % dense |
-|---|---:|---:|---:|---:|---:|
-| PG-19 | 81.8039 / 83.7529 | 128/128 | 74/128 | 46.3772 | 65.2931 |
-| RULER | 80.8996 / 82.2892 | 128/128 | 92/128 | 44.8939 | 64.7777 |
+| Workload | Key-read excess p95 / max, B/pool row | Calls below 84 | Calls below 84 with Li's 8 B allowance | Calls below 84 with verbatim 16 B staging | Paid keys p95, % dense | Full packed keys p95, % dense |
+|---|---:|---:|---:|---:|---:|---:|
+| PG-19 | 81.8039 / 83.7529 | 128/128 | 74/128 | 1/128 | 46.3772 | 65.2931 |
+| RULER | 80.8996 / 82.2892 | 128/128 | 92/128 | 0/128 | 44.8939 | 64.7777 |
 
-The excess metric is paid key traffic less the sampled-row and exact-window key floor. The resident packed footprint includes every mantissa band. Keys, exact sample/window values, and one 128-byte norm line amount to p95 32.0256% and 30.1167% of dense BF16 K+V. The increment of eight bytes per pooled row represents staged shared Float64 draw traffic. It pushes the p95 excess to 89.8039 and 88.8996 B/row. The cold-line ledger excludes in-memory prefix and width arrays, interval scores, line masks, buffer initialization, temporary copies, compressor work, RNG computation, and hardware transactions. The seal has one 32 KiB BF16 page of input and uses per-page profiling/compression. The evidence measures compressed bytes and append locality. Allocator peak space, append latency and query latency remain unmeasured.
+The excess metric is paid key traffic less the sampled-row and exact-window key floor. The resident packed footprint includes every mantissa band. Keys, exact sample/window values, and one 128-byte norm line amount to p95 32.0256% and 30.1167% of dense BF16 K+V. Li's four-byte write and read model adds 8 B per pooled row, giving p95 excess of 89.8039 and 88.8996 B per pooled row. Staging verbatim Float64 marks adds 16 B per pooled row, giving 97.8039 and 96.8996 B per pooled row. Each cost is added to the same fixed decisions in the signed receipt. The cold-line ledger excludes in-memory prefix and width arrays, interval scores, line masks, buffer initialization, temporary copies, compressor work, RNG computation, and hardware transactions. The seal has one 32 KiB BF16 page of input and uses per-page profiling/compression. The evidence measures compressed bytes and append locality. Allocator peak space, append latency and query latency remain unmeasured.
 
 ## Page-local regeneration
+
+The PR review identified the separate staging prices and checked rounding on the first pinned seed. Regenerating seed `[7, 0, 0, 0, 32704]` with NumPy 2.5.5 confirms that all 32,640 marks change after a Float32 round trip. [PR review](https://github.com/robbiemu/sufficient-work/pull/15#issuecomment-7481711626)
 
 A fresh PCG64 `SeedSequence` state has consumed no words. Float64 `Generator.random` in the pinned NumPy 2.5.5 uses one 64-bit output word per draw, maps its top 53 bits to `(raw >> 11) * 2**-53`, and the replay takes the Float64 complement. A `jumped(0)` copy followed by `advance(page*128)` reaches the exact state for the first row of that page. An independent raw-word calculation matched all six repeated and out-of-order page requests for each of the 256 seeds and left the retained machine unchanged. The batch has at most 128 uniforms and never requires materializing all pool draws. The reported batch size measures generated marks per invocation. Temporary arrays and full query scratch still apply. The 16 active frozen-stop calls regenerate 548–1,275 page batches, about 2.16–5.00 times the unique page count. See `check_raw_marks.py`.
 
@@ -34,7 +36,7 @@ Each unopened pair is disjoint. Let `U` upper-bound the ordinary unnormalized we
 
 ## Reproduction
 
-The commands assume the existing capture bundle and scratch trees. Source and receipt SHA-256 values match the revisions under review. Outputs were written under `review-compressed`. The physical receipt rerun differs in its output argument and the paid receipt rerun references the same rows in the 256-call panel. Results and source hashes agree.
+The [package reproduction driver](README.md#reproduce) regenerates the format, paid signed and page-mark receipts. The commands below record the original compression audit with its capture bundle and scratch trees. Source and receipt SHA-256 values match the revisions under review. Outputs were written under `review-compressed`. The physical receipt rerun differs in its output argument and the paid receipt rerun references the same rows in the 256-call panel. Results and source hashes agree.
 
 ```sh
 audit=/private/tmp/k3-key-discovery.jmMsgM

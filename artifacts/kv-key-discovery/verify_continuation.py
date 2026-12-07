@@ -1,27 +1,97 @@
-"""Audit the frozen first-entry/ordinary masks using dense evidence only as truth."""
+#!/usr/bin/env python3
+"""Audit the frozen first-entry and ordinary masks against pinned dense operands."""
+import argparse
 from collections import Counter
 import gzip
 import json
 import math
+import os
 from pathlib import Path
+import sys
 
+
+PACKET = Path(__file__).resolve().parent
+REPO = PACKET.parents[1]
+BRIDGE = PACKET.parent / "kv-bridge"
+
+
+def read_json(path):
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt") as stream:
+        return json.load(stream)
+
+
+def index(doc):
+    return {(r["prompt"], r["layer"], r["group"], r["position"]): r for r in doc["rows"]}
+
+
+def input_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--captures", required=True, type=Path,
+                        help="pinned seventh BF16 capture directory from the capture recipe")
+    parser.add_argument("--reader-root", type=Path, default=REPO,
+                        help="checkout or archive of the packed-reader dependencies")
+    parser.add_argument("--manifest", type=Path,
+                        default=REPO / "artifacts/rekv-engineering/panel/pins/manifest.json",
+                        help="seventh capture manifest (default: committed manifest)")
+    parser.add_argument("--masks", type=Path, default=PACKET / "paired.json.gz",
+                        help="paid mask receipt (default: committed paired.json.gz)")
+    parser.add_argument("--retained", type=Path, default=PACKET / "retained-rms.json.gz",
+                        help="initial RMS receipt (default: committed retained-rms.json.gz)")
+    parser.add_argument("--stops", type=Path, default=BRIDGE / "stops_first_entry.json.gz",
+                        help="frozen first-entry stops (default: committed stops_first_entry.json.gz)")
+    parser.add_argument("--reference", type=Path, default=BRIDGE / "progressive_first_entry.json.gz",
+                        help="first-entry accounting baseline (default: committed progressive_first_entry.json.gz)")
+    parser.add_argument("--refined", type=Path, default=PACKET / "refined-rms.json.gz",
+                        help="RMS continuation receipt (default: committed refined-rms.json.gz)")
+    args = parser.parse_args()
+    if not args.captures.is_dir():
+        parser.error(f"--captures directory is missing at {args.captures}. "
+                     "Supply the pinned seventh BF16 capture from the capture recipe.")
+    for name in ("manifest", "masks", "retained", "stops", "reference", "refined"):
+        path = getattr(args, name)
+        if not path.is_file():
+            parser.error(f"--{name} file is missing at {path}")
+
+    panel = read_json(args.manifest)
+    for prompt in panel["prompts"]:
+        for name in prompt["layer_file_sha256"]:
+            path = args.captures / prompt["id"] / name
+            if not path.is_file():
+                parser.error(f"Missing BF16 operand file from --manifest in --captures at {path}")
+
+    reader_root = args.reader_root.resolve()
+    for name in ("scripts/replay_kv_progressive_key_mass.py",
+                 "artifacts/kv_decoder_exact_exponents_16k.json",
+                 "artifacts/kv-summary-sprint/replay_li_levels.py"):
+        if not (reader_root / name).is_file():
+            parser.error(f"--reader-root is missing {reader_root / name}")
+    args.reader_root = reader_root
+    return args, panel
+
+
+args, panel = input_args()
+sys.path[:0] = list(map(str, (
+    args.reader_root / "scripts", args.reader_root / "artifacts/kv-summary-sprint",
+    BRIDGE, PACKET.parent / "kv-lazy-tree",
+)))
 import numpy as np
 import kv_cert_intervals as c
-import replay_kv_progressive_key_mass as wire
 from replay_join import li, read_operands
 
-base = Path("/private/tmp/k3-key-discovery.jmMsgM")
-captures = Path("/private/tmp/sufficient-work-rekv-engineering.1Fs0sTnw/seventh-bf16")
-panel = json.loads(Path("/private/tmp/k3-hierarchy.nWAE5t/seventh-manifest.json").read_text())
-paid = json.load(gzip.open(base/"mass/paired.json.gz", "rt"))
-rms = json.loads((base/"retained-rms.json").read_text())
-stops = json.loads((base/"mass/stops_first_entry.json").read_text())
-reference = json.load(gzip.open("/Users/Shared/Public/Github/sufficient-work/artifacts/kv-bridge/progressive_first_entry.json.gz", "rt"))
-def index(doc):
-    return {(r["prompt"],r["layer"],r["group"],r["position"]):r for r in doc["rows"]}
-paired, rmsrows, stoprows, old = map(index,(paid,rms,stops,reference))
-refined = index(json.load(gzip.open(base/"refined-rms.json.gz", "rt")))
-assert len(paired) == len(rmsrows) == len(stoprows) == len(old) == 256
+# The original packed reader loads its exponent book relative to the working directory.
+working_dir = Path.cwd()
+try:
+    os.chdir(args.reader_root)
+    import replay_kv_progressive_key_mass as wire
+finally:
+    os.chdir(working_dir)
+
+captures = args.captures
+paired, rmsrows, stoprows, old, refined = (
+    index(read_json(path)) for path in (args.masks, args.retained, args.stops, args.reference, args.refined)
+)
+assert len(paired) == len(rmsrows) == len(stoprows) == len(old) == len(refined) == 256
 counts = Counter()
 min_cut_margin = math.inf
 min_dense_slack = math.inf

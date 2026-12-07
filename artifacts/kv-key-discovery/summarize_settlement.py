@@ -70,7 +70,10 @@ def main():
                 "rms_keys_as_fraction_same_full_pack": Fraction(kbytes, comp["packed"]),
                 "rms_kv_as_fraction_dense": Fraction(total, 2 * dense_k),
                 "rms_kv_as_fraction_same_full_pack_plus_dense_values": Fraction(total, comp["packed"] + dense_k),
-                "rms_kv_as_fraction_dense_with_staged_draws": Fraction(total + 8 * row["pool"], 2 * dense_k),
+                "rms_kv_as_fraction_dense_with_li_draw_allowance": Fraction(
+                    total + 8 * row["pool"], 2 * dense_k),
+                "rms_kv_as_fraction_dense_with_float64_draw_staging": Fraction(
+                    total + 16 * row["pool"], 2 * dense_k),
                 "rms_retained_rows_fraction": Fraction(row["retained_value_rows"], row["n"]),
                 "rms_both_outputs_value_rows_fraction": Fraction(row["retained_value_rows"] +
                                                                  row["extra_sampled_value_rows"], row["n"]),

@@ -53,4 +53,7 @@ replay "$layer0/replay_exact.py" "$pin" "$seventh" "$work/seventh" \
   "$work/seventh-v2" "$work/seventh-audit.json" --formats "$discovery/formats.json.gz"
 replay "$layer0/replay_exact.py" "$middle_pin" "$middle" "$work/middle" \
   "$work/middle-v2" "$work/middle-audit.json"
+replay "$layer0/check_receipts.py" "$layer0" "$work"
+replay "$layer0/review_fixture.py" "$work/review-fixture.json"
+rtk proxy cmp "$layer0/review-fixture.json" "$work/review-fixture.json"
 printf '%s\n' "$work"
