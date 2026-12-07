@@ -1,0 +1,594 @@
+{
+  "evidence_revision": "b8cfa9896a969b7dba3adb365ce7827de0de1aee",
+  "coverings": [
+    {
+      "key": "K",
+      "name": "Certified KV-cache reads",
+      "question": "investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md",
+      "poles": [
+        {
+          "id": "output",
+          "label": [
+            "Output",
+            "certificate"
+          ],
+          "degrees": -122.5937,
+          "target": "Certify each head’s output against dense attention on identical inputs at the stated tolerance."
+        },
+        {
+          "id": "reads",
+          "label": [
+            "Read",
+            "savings"
+          ],
+          "degrees": -63.5912,
+          "target": "Show held-out read savings against dense attention with metadata, refinements, and fallback charged."
+        },
+        {
+          "id": "serving",
+          "label": [
+            "Growing",
+            "cache"
+          ],
+          "degrees": 10.3265,
+          "target": "Establish the serving crossover with fixed memory budgets, growing caches, and changing requests."
+        },
+        {
+          "id": "index",
+          "label": [
+            "Sublinear",
+            "index"
+          ],
+          "degrees": 70.7968,
+          "target": "Bound missed attention mass with sublinear candidate generation and account for index reads and append work."
+        },
+        {
+          "id": "raw",
+          "label": [
+            "Raw-read",
+            "limits"
+          ],
+          "degrees": 167.4715,
+          "target": "Characterize sharp raw-read budgets under public bounds, including randomized and separate key and value reads."
+        }
+      ],
+      "partials": [
+        {
+          "label": "Page certificate",
+          "color": "#339cff",
+          "reach": {
+            "output": 85,
+            "reads": 35,
+            "serving": 15,
+            "index": 10,
+            "raw": 40
+          },
+          "note": "Lean checks the grouped output guard and the ambiguity left by fixed mixed moments.",
+          "sources": [
+            {
+              "label": "Proof",
+              "path": "records/e062ed25-389e-448f-88b1-343f99fba0f1.md"
+            }
+          ]
+        },
+        {
+          "label": "Raw-read bounds",
+          "color": "#f3883b",
+          "reach": {
+            "output": 35,
+            "index": 10,
+            "raw": 80
+          },
+          "note": "At equal scores, a 5% error cap can require reading at least 95% of the raw pairs.",
+          "sources": [
+            {
+              "label": "Bound",
+              "path": "records/432bd29a-e978-4884-a364-d687394bd3c7.md"
+            }
+          ]
+        },
+        {
+          "label": "Packed-read replay",
+          "color": "#5dc977",
+          "reach": {
+            "output": 65,
+            "reads": 85,
+            "serving": 20,
+            "index": 15
+          },
+          "note": "At 16K, 7,110 of 7,168 groups fit within 44% of modeled dense reads at the 5% per-head tolerance.",
+          "sources": [
+            {
+              "label": "Replay",
+              "path": "records/7697b28c-157f-4341-beeb-c184a265bbe7.md"
+            }
+          ]
+        },
+        {
+          "label": "Missed-mass replay",
+          "color": "#eb77b1",
+          "reach": {
+            "output": 45,
+            "reads": 55,
+            "index": 35,
+            "raw": 5
+          },
+          "note": "Adaptive mantissa reads certified a 2.5% omitted-mass cap on 96 groups while scanning every key prefix.",
+          "sources": [
+            {
+              "label": "Replay",
+              "path": "records/af0191c4-68fa-4a57-9055-5d606456d1f3.md"
+            }
+          ]
+        },
+        {
+          "label": "Growing-cache replay",
+          "color": "#9b79ec",
+          "reach": {
+            "output": 60,
+            "reads": 55,
+            "serving": 60
+          },
+          "note": "Near-32K decode was 2.3–6.2% faster than packed split-K with staggered promotion. Dense led at 8K.",
+          "sources": [
+            {
+              "label": "Serving replay",
+              "path": "artifacts/rekv-engineering/serving/README.md"
+            }
+          ]
+        },
+        {
+          "label": "RefineKV refresh",
+          "color": "#3ab9b1",
+          "reach": {
+            "output": 20,
+            "reads": 55
+          },
+          "note": "One refresh saved 17.5% in mean charged bytes on four constructed caches against the best common fixed order.",
+          "sources": [
+            {
+              "label": "Proof and replay",
+              "path": "records/e2dcfe08-a282-491c-8740-42e5d0f6e109.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "C",
+      "name": "Quantization calibration sketches",
+      "question": "investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md",
+      "poles": [
+        {
+          "id": "loss",
+          "label": [
+            "Loss and",
+            "winner bounds"
+          ],
+          "degrees": -102.9364,
+          "target": "Certify calibration regret or the exact winner for a fixed objective and declared quantizer bank."
+        },
+        {
+          "id": "rounding",
+          "label": [
+            "Exact",
+            "rounding"
+          ],
+          "degrees": -15.7576,
+          "target": "Recover the sequential full-input rounding decisions with charged sketching and fallback."
+        },
+        {
+          "id": "scale",
+          "label": [
+            "Deferred",
+            "scale choice"
+          ],
+          "degrees": 53.5918,
+          "target": "Certify the exact winner for a deferred bank of activation scales with state and refinements accounted for."
+        },
+        {
+          "id": "cost",
+          "label": [
+            "Total",
+            "calibration cost"
+          ],
+          "degrees": 123.5766,
+          "target": "Demonstrate a lower total calibration cost against the strongest exact comparator in a stated regime."
+        },
+        {
+          "id": "finite",
+          "label": [
+            "Finite-rate",
+            "theory"
+          ],
+          "degrees": 180.7983,
+          "target": "Characterize sharp finite-rate distortion and the governing invariants across the models in the related published question."
+        }
+      ],
+      "partials": [
+        {
+          "label": "Covariance sketch",
+          "color": "#339cff",
+          "reach": {
+            "loss": 80,
+            "rounding": 20,
+            "cost": 35,
+            "finite": 10
+          },
+          "note": "The sketch bounds regret and certifies separated winners. The measured CPU win was on rank-four controls.",
+          "sources": [
+            {
+              "label": "Bound",
+              "path": "records/d3e8c5fe-277a-4c44-91f3-e3e3015e472e.md"
+            },
+            {
+              "label": "Replay",
+              "path": "records/bed373e5-afba-402a-898e-b4bc2afa8518.md"
+            }
+          ]
+        },
+        {
+          "label": "Rounding prefix",
+          "color": "#f3883b",
+          "reach": {
+            "loss": 35,
+            "rounding": 55,
+            "cost": 25
+          },
+          "note": "The summary certified all 81,936 paired-control codes. Six Qwen panels reached exact fallback after one column.",
+          "sources": [
+            {
+              "label": "Proof and replay",
+              "path": "records/53c8ecc3-1096-432a-b245-dff778d6c1c6.md"
+            }
+          ]
+        },
+        {
+          "label": "BF16 scale winners",
+          "color": "#5dc977",
+          "reach": {
+            "loss": 45,
+            "scale": 85,
+            "cost": 45,
+            "finite": 5
+          },
+          "note": "Coarse moments recover the exact winner with refinement. A fine bank forced a full reread and lost all 40 A100 pairs.",
+          "sources": [
+            {
+              "label": "Certificate",
+              "path": "records/11860bb4-bcce-4e98-aa5b-4ff295ec0dc8.md"
+            },
+            {
+              "label": "A100 replay",
+              "path": "records/b4cd67b3-e485-4480-98ad-b0ddfa8b3553.md"
+            }
+          ]
+        },
+        {
+          "label": "Fixed-grid distortion",
+          "color": "#eb77b1",
+          "reach": {
+            "loss": 25,
+            "rounding": 5,
+            "finite": 55
+          },
+          "note": "Lean checks sharp scalar fixed-grid distortion and in-range matrix reachability gaps for the stated grids.",
+          "sources": [
+            {
+              "label": "Proof",
+              "path": "records/2237bcf1-15a2-4511-8ecc-f79113c0c1d5.md"
+            },
+            {
+              "label": "Manuscript",
+              "path": "drafts/fixed-grid-contraction-quantization.pdf"
+            }
+          ]
+        },
+        {
+          "label": "Sample-side sketch",
+          "color": "#9b79ec",
+          "reach": {
+            "loss": 45,
+            "rounding": 10,
+            "cost": 30
+          },
+          "note": "At matched state, sample-side projection won on rank-twelve CPU controls and sent all candidates to fallback on the held-out projections.",
+          "sources": [
+            {
+              "label": "Replay",
+              "path": "records/54167b04-5f08-49f8-8965-3f14c8565cee.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H",
+      "name": "Deterministic Hadamard signs",
+      "question": "investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md",
+      "poles": [
+        {
+          "id": "walsh",
+          "label": [
+            "Walsh peak",
+            "theorem"
+          ],
+          "degrees": -115.152,
+          "target": "Give a near-linear exact-real shared-mask construction with a simultaneous peak guarantee for Sylvester–Walsh."
+        },
+        {
+          "id": "arithmetic",
+          "label": [
+            "Finite",
+            "arithmetic"
+          ],
+          "degrees": -10.1732,
+          "target": "Check the guarantee for finite BF16 inputs and measure its selection and verification costs."
+        },
+        {
+          "id": "layer",
+          "label": [
+            "Held-out INT4",
+            "layer error"
+          ],
+          "degrees": 59.4413,
+          "target": "Control actual held-out INT4 layer-output error at a calibration cost competitive with seed search."
+        },
+        {
+          "id": "tails",
+          "label": [
+            "Severe",
+            "error tails"
+          ],
+          "degrees": 116.4977,
+          "target": "Control severe held-out error tails across the declared layers and domains."
+        },
+        {
+          "id": "general",
+          "label": [
+            "Any",
+            "Hadamard"
+          ],
+          "degrees": 195.726,
+          "target": "Achieve the near-linear peak guarantee for any supplied Hadamard after charging representation access and preprocessing."
+        }
+      ],
+      "partials": [
+        {
+          "label": "Walsh theorem",
+          "color": "#339cff",
+          "reach": {
+            "walsh": 100,
+            "arithmetic": 40,
+            "layer": 15,
+            "tails": 5,
+            "general": 20
+          },
+          "note": "Lean verifies the shared mask, peak bound, and near-linear exact-real work for Sylvester–Walsh.",
+          "sources": [
+            {
+              "label": "Lean result",
+              "path": "records/73193263-8646-4757-b4e3-57aab9e79b51.md"
+            }
+          ]
+        },
+        {
+          "label": "Exact crest audit",
+          "color": "#f3883b",
+          "reach": {
+            "walsh": 60,
+            "arithmetic": 70,
+            "layer": 20,
+            "tails": 10
+          },
+          "note": "The exact checker audits stored inputs and catches an integer-overflow case at the crest threshold.",
+          "sources": [
+            {
+              "label": "Audit replay",
+              "path": "records/c15a931d-b304-4b52-8e59-39364c98a084.md"
+            }
+          ]
+        },
+        {
+          "label": "Matched-cost INT4",
+          "color": "#5dc977",
+          "reach": {
+            "walsh": 30,
+            "arithmetic": 40,
+            "layer": 65,
+            "tails": 40
+          },
+          "note": "Seven of eight held-out medians improved. All nine random searches led on layer-12 Python attention.",
+          "sources": [
+            {
+              "label": "Replay",
+              "path": "records/69b284f3-5c28-4c29-8aeb-db3b8af891ce.md"
+            }
+          ]
+        },
+        {
+          "label": "Clipped-loss proof",
+          "color": "#eb77b1",
+          "reach": {
+            "walsh": 20,
+            "arithmetic": 15,
+            "layer": 40,
+            "tails": 30,
+            "general": 5
+          },
+          "note": "A deterministic rule controls fixed-grid reconstruction loss relative to a random shared mask for the stated inputs.",
+          "sources": [
+            {
+              "label": "Proof",
+              "path": "records/e377198a-e707-42aa-988b-bedc55b1c3b6.md"
+            }
+          ]
+        },
+        {
+          "label": "Frozen A4 replay",
+          "color": "#9b79ec",
+          "reach": {
+            "walsh": 10,
+            "arithmetic": 15,
+            "layer": 45,
+            "tails": 45
+          },
+          "note": "The hybrid improved attention projection error and mean KL. Next-token loss favored different policies across cohorts.",
+          "sources": [
+            {
+              "label": "Replay",
+              "path": "records/dcaca273-bf13-491c-a2a6-650424afe98c.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "T",
+      "name": "Deterministic training-data selection",
+      "question": "investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md",
+      "poles": [
+        {
+          "id": "cutoff",
+          "label": [
+            "Cutoff",
+            "guarantee"
+          ],
+          "degrees": -108.287,
+          "target": "Certify a fixed gradient score’s strict cutoff with exact evaluation for ambiguous examples."
+        },
+        {
+          "id": "ties",
+          "label": [
+            "Near-tie",
+            "decisions"
+          ],
+          "degrees": -18.7224,
+          "target": "Recover strict decisions near the cutoff under the arithmetic used in the measured implementation."
+        },
+        {
+          "id": "scores",
+          "label": [
+            "Fewer",
+            "full scores"
+          ],
+          "degrees": 55.7102,
+          "target": "Characterize how many full score evaluations are avoided under stated margin and input conditions."
+        },
+        {
+          "id": "speed",
+          "label": [
+            "Fully charged",
+            "speed"
+          ],
+          "degrees": 116.1182,
+          "target": "Show the latency crossover with setup, certification, compaction, and fallback charged against exact scoring."
+        },
+        {
+          "id": "topk",
+          "label": [
+            "Head vs.",
+            "full top-k"
+          ],
+          "degrees": 173.2787,
+          "target": "Characterize when partial gradient observations recover full-gradient top-k or certify update alignment."
+        }
+      ],
+      "partials": [
+        {
+          "label": "Class-block screen",
+          "color": "#339cff",
+          "reach": {
+            "cutoff": 80,
+            "ties": 40,
+            "scores": 65,
+            "speed": 45,
+            "topk": 5
+          },
+          "note": "Staging beat the fastest tested dense scorer on 4 of 16 tuned-cutoff cases and 0 of 16 zero-cutoff cases.",
+          "sources": [
+            {
+              "label": "Replay",
+              "path": "records/d9afdea2-9872-456c-acba-c515310bd8e6.md"
+            }
+          ]
+        },
+        {
+          "label": "Strict arithmetic audit",
+          "color": "#f3883b",
+          "reach": {
+            "cutoff": 60,
+            "ties": 80,
+            "scores": 25,
+            "speed": 20
+          },
+          "note": "Directed checks confirmed BF16 decision errors near zero. The repaired guard agreed at the tested tuned cutoff and cost more.",
+          "sources": [
+            {
+              "label": "Audit and replay",
+              "path": "records/ca58c176-f342-4732-878a-7f872358a062.md"
+            }
+          ]
+        },
+        {
+          "label": "Full-gradient top-k",
+          "color": "#5dc977",
+          "reach": {
+            "cutoff": 70,
+            "ties": 40,
+            "scores": 55,
+            "speed": 10,
+            "topk": 80
+          },
+          "note": "Sharp top-k and update-alignment guarantees specify exactly which gradient observations are supplied.",
+          "sources": [
+            {
+              "label": "Manuscript",
+              "path": "drafts/certifying-gradient-selection.pdf"
+            },
+            {
+              "label": "Lean proof",
+              "path": "lean/GradientSelection/README.md"
+            }
+          ]
+        },
+        {
+          "label": "Staged backward pass",
+          "color": "#eb77b1",
+          "reach": {
+            "cutoff": 60,
+            "ties": 35,
+            "scores": 70,
+            "speed": 40,
+            "topk": 15
+          },
+          "note": "A wide synthetic CPU case used 24.7% of full reverse work. The tested CUDA cases favored exact batching.",
+          "sources": [
+            {
+              "label": "Replay",
+              "path": "records/85bc38e0-14ce-42b4-8f08-4e112c777a3f.md"
+            }
+          ]
+        },
+        {
+          "label": "Cosine timing",
+          "color": "#9b79ec",
+          "reach": {
+            "cutoff": 55,
+            "ties": 45,
+            "scores": 45,
+            "speed": 35,
+            "topk": 50
+          },
+          "note": "Projected screening won some fresh CPU cases. Retained exact scoring led on the fixed GPU pools.",
+          "sources": [
+            {
+              "label": "Replay",
+              "path": "records/10be59e0-0eeb-4b6d-bea4-fe941709a641.md"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+seed-20261329-history-128: 1 layers, 8 cumulative groups
+seed-20277585-history-16384: 1 layers, 8 cumulative groups
+{
+  "scope": "CPU numeric smoke on synthetic inputs",
+  "revision": "a11ed6000781f682c49ba25e4d9e5c063c42db6f",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.3",
+  "numpy": "2.4.6",
+  "tolerance": 0.05,
+  "cases": {
+    "128": {
+      "seed": 20261329,
+      "positions": [
+        128,
+        129,
+        130,
+        131
+      ],
+      "sha256_of_little_endian_arrays": {
+        "q": "64402389b530ee520524d15bc5c03a83f7de79f1d8720d133e180f8d70fd1012",
+        "k": "a71c6e9dff0dcd623890461183be38a66d725224fb4a7f005d8f4244135bf450",
+        "v": "6bbbdfb967effd05685219647c6e756001016d13b669cb2e69ace048c39eb346",
+        "query_positions": "e94bd641348b186557bbf5b8d3450ca2e62f5ad2f8e0aae3584f5fc9eb52b53a"
+      },
+      "command": [
+        "/Users/macdev/.local/bin/python3",
+        "scripts/replay_kv_coded_value_scan.py",
+        "/var/folders/jr/27j8hrm57rnbk2jj0y81_g1h0000gp/T/k4d-seeded-bf16-7ydbxdje",
+        "/Users/Shared/Public/Github/sufficient-work/artifacts/qualia-k4d-smoke-2026-12-01/groups-128.jsonl",
+        "--summary",
+        "/Users/Shared/Public/Github/sufficient-work/artifacts/qualia-k4d-smoke-2026-12-01/summary-128.json",
+        "--split",
+        "smoke",
+        "--nominal-history",
+        "128",
+        "--audit-per-prompt",
+        "8"
+      ],
+      "cpu_replay_wall_seconds": 1.091849833028391,
+      "methods": {
+        "fixed_int8": {
+          "certified_heads": 48,
+          "max_certified_upper": 0.04500000005921936,
+          "max_binary64_dense_error": 0.0014357938663502284,
+          "directed_groups": 8,
+          "max_directed_error_upper": 0.0014357938663502278,
+          "exact_shift_rereads": 0,
+          "dense_completions": 0
+        },
+        "adaptive_4_6_8": {
+          "certified_heads": 48,
+          "max_certified_upper": 0.04500000005927219,
+          "max_binary64_dense_error": 0.0058731253724721546,
+          "directed_groups": 8,
+          "max_directed_error_upper": 0.005873125372472141,
+          "exact_shift_rereads": 0,
+          "dense_completions": 0
+        },
+        "adaptive_4_6_8_records_128": {
+          "certified_heads": 48,
+          "max_certified_upper": 0.04500000005927219,
+          "max_binary64_dense_error": 0.0058731253724721546,
+          "directed_groups": 8,
+          "max_directed_error_upper": 0.005873125372472141,
+          "exact_shift_rereads": 0,
+          "dense_completions": 0
+        }
+      }
+    },
+    "16384": {
+      "seed": 20277585,
+      "positions": [
+        16384,
+        16385,
+        16386,
+        16387
+      ],
+      "sha256_of_little_endian_arrays": {
+        "q": "287c062845e58ae05b0ba2117cf2d34e2e218c46a5a16da2c9d49da7693a5ada",
+        "k": "bdf5d660a5d3a38a6c779d443d113bd1046b705fb411f614d4bda38a8eb59f3e",
+        "v": "e6e37a1628c7c983125b95ffe4a7350411fffd25bf39c746ec82e933f88a2883",
+        "query_positions": "736ffc1fb1baa596c87e579148fa75533db111d7df8833f640edc2a743a106e4"
+      },
+      "command": [
+        "/Users/macdev/.local/bin/python3",
+        "scripts/replay_kv_coded_value_scan.py",
+        "/var/folders/jr/27j8hrm57rnbk2jj0y81_g1h0000gp/T/k4d-seeded-bf16-7ydbxdje",
+        "/Users/Shared/Public/Github/sufficient-work/artifacts/qualia-k4d-smoke-2026-12-01/groups-16384.jsonl",
+        "--summary",
+        "/Users/Shared/Public/Github/sufficient-work/artifacts/qualia-k4d-smoke-2026-12-01/summary-16384.json",
+        "--split",
+        "smoke",
+        "--nominal-history",
+        "16384",
+        "--audit-per-prompt",
+        "1"
+      ],
+      "cpu_replay_wall_seconds": 9.893095916952007,
+      "methods": {
+        "fixed_int8": {
+          "certified_heads": 48,
+          "max_certified_upper": 0.04500000028784976,
+          "max_binary64_dense_error": 8.573007760892008e-05,
+          "directed_groups": 1,
+          "max_directed_error_upper": 4.6510510654484715e-05,
+          "exact_shift_rereads": 0,
+          "dense_completions": 0
+        },
+        "adaptive_4_6_8": {
+          "certified_heads": 48,
+          "max_certified_upper": 0.04500000028784846,
+          "max_binary64_dense_error": 0.00036903281893409804,
+          "directed_groups": 1,
+          "max_directed_error_upper": 0.0003062753267545281,
+          "exact_shift_rereads": 0,
+          "dense_completions": 0
+        },
+        "adaptive_4_6_8_records_128": {
+          "certified_heads": 48,
+          "max_certified_upper": 0.04500000028784846,
+          "max_binary64_dense_error": 0.00036903281893409804,
+          "directed_groups": 1,
+          "max_directed_error_upper": 0.0003062753267545281,
+          "exact_shift_rereads": 0,
+          "dense_completions": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+The coded comparator opens every exact packed key and every coded value.
+It fetches the raw suffix first and uses its maximum upper score as the
+shift. Each historical 128-row tile contributes a numerator, denominator,
+energy lower bound and rounding majorants while its decoded values are
+live. All comparisons to the original raw values occur after the output
+decision. The previous baseline receipt supplies expected costs and
+audit errors only.
+
+Use Python with NumPy 2.5.5. Set repo, audit, captures, manifest, baseline
+and destination to absolute paths. The audit directory contains
+coded_value_stream.py and greedy_baselines.py; the latter may instead
+be placed anywhere on PYTHONPATH. The first three data arguments are
+the generated BF16 capture directory, greedy manifest JSON, and full
+greedy-baselines JSON.GZ. The last is a new output pathname.
+
+From the repository checkout, the following commands reproduce the
+independent replay. python_bin names the Python interpreter.
+
+    pins=$(rtk proxy mktemp -d)
+    rtk proxy git -C "$repo" archive b8cfa9896a969b7dba3adb365ce7827de0de1aee scripts artifacts/kv-summary-sprint/replay_li_levels.py artifacts/kv_decoder_exact_exponents_16k.json | rtk proxy tar -x -C "$pins"
+    imports="$audit:$repo/artifacts/kv-key-discovery:$pins/scripts:$pins/artifacts/kv-summary-sprint:$repo/artifacts/kv-bridge:$repo/artifacts/kv-lazy-tree"
+    cd "$pins"
+    rtk proxy env VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH="$imports${PYTHONPATH:+:$PYTHONPATH}" "$python_bin" -B "$audit/coded_value_stream.py" "$captures" "$manifest" "$baseline" "$destination"
+
+The Apple replay used Python 3.12.10 with the pinned NumPy build. The
+396 groups match both the full-key and full-code ledger components.
+The maximum composed error bound is 0.04500121904144077, and the maximum
+observed error against original dense BF16 values is 0.03264147074186324.
+All 396 groups completed the first pass. The appended 129-row fixture
+uses a large common logit offset. It gives 0.9984403093904644 and an
+original-domain bound of 0.04500000000784763 at a true output of
+0.9984402647567068. The separately charged retry reads 17,664 additional
+key bytes and 9,216 additional value bytes, including aligned directories.
+
+Expected SHA-256 values:
+
+    coded_value_stream.py        35a0260b85aaa8562e9ca00c81597cf807bebfc3a504e1c710fb2714a87920e5
+    greedy_baselines.py         a734a9db15a427ac07a1dc46764c7224663e714930be7eb98a1b40962832e0a9
+    greedy-manifest.json        a558711665e30e101d2cebd11467899133dbfe8a09ca62938c4d86124a1e727a
+    greedy-baselines.json.gz    fcdf0b7b31e94129e1ddcb90f679b66dc69cb3c051004ec8fc5f0c37a9920d7a
+    coded-value-stream.json.gz   8914e62317e99e55958f1c204297c25a8c2e0aff18a006bc8eafe0e7d04fb776
+
+The value format has a 32-byte header and eight-byte offsets to aligned
+128-row tiles. Each tile starts with 32 bytes of two-bit row tags.
+The row then has its float32 scale and signed 4-, 6-, or 8-bit
+coordinates, or the original BF16 coordinates for a verbatim tag.
+The replay serializes those interleaved rows and reads them back, checks
+all original packed keys and reconstructed coded values at every seal,
+and counts the two directories and all payload and raw suffix accesses.
+The scan uses exact integer BF16 dots to find its maximum on a retry,
+then scans the keys and coded values again for the outward enclosure.
+This control measures logical reads for the prescribed access model.

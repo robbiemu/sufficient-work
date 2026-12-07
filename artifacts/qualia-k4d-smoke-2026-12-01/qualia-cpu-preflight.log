@@ -1,0 +1,92 @@
+a11ed6000781f682c49ba25e4d9e5c063c42db6f
+Linux x86_64
+Python 3.12.15
+NumPy 2.5.5
+--- shipped exact dense reference ---
+{
+  "primitives": {
+    "score_intervals": 432,
+    "box_corner_intervals": 144,
+    "exact_shift_intervals": 432,
+    "int8_dot_intervals": 432,
+    "exp_intervals": 5391,
+    "vector_norms": 75,
+    "vector_distances": 72,
+    "sum_intervals": 144
+  },
+  "adversarial": {
+    "tiny_gap_and_scale": {
+      "method_groups": 9,
+      "head_outputs": 54,
+      "max_directed_error": 1.387778780781446e-17
+    },
+    "zero_scale": {
+      "method_groups": 9,
+      "head_outputs": 54,
+      "max_directed_error": 0.0
+    },
+    "large_common_offset": {
+      "method_groups": 9,
+      "head_outputs": 54,
+      "max_directed_error": 2.6645352591003757e-15
+    },
+    "loose_box_with_one_row_tail": {
+      "method_groups": 9,
+      "head_outputs": 54,
+      "max_directed_error": 0.029413388403225608
+    },
+    "cancelling_centers": {
+      "method_groups": 9,
+      "head_outputs": 54,
+      "max_directed_error": 0.04651162790697674
+    },
+    "tolerance_equality": {
+      "method_groups": 9,
+      "head_outputs": 54,
+      "max_directed_error": 2.220446049250313e-16
+    },
+    "bf16_output_gap": {
+      "method_groups": 9,
+      "head_outputs": 54,
+      "max_directed_error": 0.0
+    },
+    "binary32_norm_overflow": {
+      "method_groups": 9,
+      "head_outputs": 54,
+      "max_directed_error": 0.0
+    }
+  }
+}
+dense_reference_exit=0
+--- shipped scalar100 self-check ---
+{
+  "verified_midpoints": 31,
+  "proved_worst_cell": 1,
+  "proved_worst_squared_ratio": "8934929703/4477607848351",
+  "legacy_failing_cell": [
+    170290,
+    191244
+  ],
+  "legacy_worst_squared_ratio": "6915354327/3158144249983",
+  "epsilon": "44671/1000000",
+  "counterexample": {
+    "peak": 248.0,
+    "other_63": 42.75,
+    "blocks": 2,
+    "legacy_squared_relative_error": "1656823427343/758664902213632",
+    "corrected_squared_relative_error": "340888368303/189666225553408",
+    "legacy_decoded_nonpeak": 40.27549743652344,
+    "corrected_decoded_nonpeak": 44.994842529296875,
+    "legacy_radius": 26.755215554478877,
+    "corrected_radius": 28.503603527671846,
+    "corrected_payload_sha256": "bf34d63152d52198f8f06edfc8006854e114650f4225de0e2be40b2750ad209e"
+  },
+  "finite_edge_rows": 4,
+  "physical_boundary_checks": {
+    "finite_peak_magnitude_pairs": 12247,
+    "exact_midpoint_pairs": 0
+  },
+  "forced_completion_max": 0.045000000000000415,
+  "forced_completion_directed_error_max": 0.04207103023469905
+}
+scalar100_self_check_exit=0

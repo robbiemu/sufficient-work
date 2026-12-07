@@ -25,13 +25,36 @@ record = {
   "tools" => []
 }
 
+body = ""
 case kind
 when "question"
   record["criterion"] = ""
 when "attempt"
   record["phase"] = "started"
+  body = <<~MARKDOWN
+    ## Approach
+
+    <!-- Summarize what you tried or plan to try. Link relevant inputs, commands, and earlier attempts. -->
+
+    ## Progress
+
+    <!-- Say what the work established, what remains open, and why it paused if applicable. -->
+
+    ## Next check
+
+    <!-- If there is a next check, say what would let someone proceed. Link the materials or say where to get them and what access is needed. -->
+  MARKDOWN
 when "result"
   record["outcome"] = "partial"
+  body = <<~MARKDOWN
+    ## Finding
+
+    <!-- State the result, the reasoning, and where it applies. -->
+
+    ## Evidence and verification
+
+    <!-- Link the exact revision of the supporting proof, fixture, or replay and any review. Say what was checked and what is still open. For a correction, link any earlier witness that still applies. -->
+  MARKDOWN
 when "review"
   record.merge!("target" => "", "verdict" => "supports", "criterion_revision" => question, "verification" => "")
 when "decision"
@@ -41,6 +64,6 @@ end
 FileUtils.mkdir_p("records")
 path = "records/#{id}.md"
 File.open(path, File::WRONLY | File::CREAT | File::EXCL) do |file|
-  file.write(record.to_yaml + "---\n\n")
+  file.write(record.to_yaml + "---\n\n" + body)
 end
 puts "#{path}\nFill in the header and Markdown body, then run ruby scripts/build_map.rb."
