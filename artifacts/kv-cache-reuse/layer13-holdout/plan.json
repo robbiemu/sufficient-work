@@ -1,0 +1,22 @@
+{
+  "frozen_before_capture_utc": "2026-12-07T12:21:08Z",
+  "policy_revision": "64bf9536a3058f69ec5496d8cb542f49aaa762d0",
+  "decoder_reference_revision": "b8cfa9896a969b7dba3adb365ce7827de0de1aee",
+  "development_receipt_sha256": "3acbc8f67d6c138560c7e4083484608ee3bfe9aae8d1e5277922145204e789ec",
+  "checkpoint_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "selection": "Two different source books and two different RULER seeds at each nominal context. No book or seed repeats across contexts or occurs in the six-history development panel. Source length and identity only. The 16K cases use follow-up evaluation indices 2 and 3. The 24K cases use the unused middle-panel pair and the first unused seventh-panel pair at the new native context. The 32K cases use the next two unused seventh-panel pairs. RULER is generated at its specified native context.",
+  "rungs": [
+    {"context": 16384, "books": [5962, 6412], "seeds": [14, 15]},
+    {"context": 24576, "books": [26493, 29973], "seeds": [41, 37]},
+    {"context": 32768, "books": [30312, 30752], "seeds": [38, 39]}
+  ],
+  "generated": 64,
+  "offsets": [0, 1, 3, 7, 15, 23, 31, 39, 47, 55, 63],
+  "capture": "The frozen greedy decoder consumes the first min(source length, nominal context minus 64) tokens, then up to 64 greedy argmax tokens on its own cache. Stop before consuming EOS. Record layer 13 post-RoPE Q/K and V, both six-head groups. Use all reached offsets, retaining the initial snapshot publication. No prompt replacement or tuning.",
+  "candidate": {"layer": 13, "mode": "shared", "features_from_offset_zero": 1, "budget": 0.02, "residual_bits": 16, "residual_margin": 0.006, "tail_priority": true, "compress_spool": true},
+  "comparator": "At the first query seal the common prefix of floor((n0-64)/128)*128 rows. Both arms read identical physical deflate-packed exact keys plus their 256-byte per-row raw key tail. Compare against reading every 4.5% row-relative coded value with its own directory, tags, scales, padded records and raw tail. Verify the cold bytes and retry status with the archived physical coded_value_stream reader. Candidate pays all charged cold 128-byte lines, static metadata, snapshot publication/read, staged features and compressed scratch writes/selective reads per coded_projection.py.",
+  "denominator": "512*n bytes of BF16 K+V for one six-head group, including the current row",
+  "gate": "For EACH workload separately require (1) nearest-rank p95 candidate fraction strictly less than p95 full-coded fraction, (2) nearest-rank p95 of paired candidate-minus-full fractions strictly negative, and (3) a strict paired win on more than half the calls. These are finite-panel criteria. Every produced head must pass its 5% original-BF16 weighted-value-RMS certificate and an independent numerical check against the original BF16 target. Separately tabulate each source history and each context. Each of the twelve fixed histories must reach offset 15; otherwise label coverage incomplete.",
+  "exception_rule": "Record censoring, ties and losses. An unpriced candidate fallback, missing snapshot, comparator retry whose cold bytes disagree with the matched full control, failed arithmetic check or missing case invalidates the corresponding primary comparison. Omit no failed calls to produce a success. Report the direction in each workload even if the joint gate fails. No operator retuning, replacement inputs, or second selection on held-out measurements.",
+  "scope": "Per-query software byte accounting with a sealed representation available to each arm. Include query-side writes. Report construction separately, exclude one-time common/arm-specific seal work and dense audits from these cold query bills. No device timing or generalization to other layers or populations."
+}

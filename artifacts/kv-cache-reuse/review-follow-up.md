@@ -1,0 +1,29 @@
+# PR 15 review follow-up
+
+## Corrections
+
+The K3 tables now separate Li's modeled eight-byte write-and-read allowance from the 16 bytes per row needed to write and reread the actual Float64 marks. The 128-row retention floor uses all visible rows as the denominator, including the exact recent window. The independent K3 verifiers accept portable inputs and run from the documented driver. [Review](https://github.com/robbiemu/sufficient-work/pull/15#issuecomment-7481711626) · [K3 accounting and reproduction](../kv-key-discovery/README.md)
+
+The layer-0 replay compares every field in its three regenerated per-history receipts and summary against the committed receipts. The complete package also compares the regenerated mixed-width receipt, including its source hashes. The measured fields of all 756 mixed-width evaluations agree with the prior version. A changed archived attention digest was rejected. [Layer-0 receipt check](layer0/check_receipts.py) · [Mixed-width receipt](coded-projection-mixed.json.gz)
+
+The 22 original histories derive from 16 source-prompt IDs. Some teacher-forced and greedy prefixes overlap. The original pooled p95 describes that fixture with one fixed sealed prefix per history. [Original protocol](layer0/README.md)
+
+## Where exact reuse survived
+
+The original 256-entry Qwen reader remains exact in a deliberate all-miss case. Cycling 257 prototype classes through 256 slots made each of 768 sealed positions miss, including same-token K and V variants. The first query used 853,632 bytes against 851,968 bytes for dense BF16. This gives a concrete limit on the read saving when locality fails. [Physical fixture](layer0/review-fixture.json)
+
+Two additional native Qwen histories use three cached prefill chunks and 385 greedy single-token forwards each. Both crossed three decode seals. New same-token variants reached the sealed dictionary and both physical readers recovered every word in the checked snapshots. The modeled append-plus-decode totals for the bounded reader were 57.73% of dense on PG-19 and 53.21% on RULER. Among layer 1, 2, 4, 8, 13 and 27 rows of these 1,345-row histories, complete pre-RoPE K, V and joint prototype rows were distinct. Smaller exact chunks and lossless page-local XOR predictors left little room against the complete exact codecs. The best deeper-layer hybrid saved 2,304 external bytes and incurred 199,680 bytes of additional predictor-row traffic in fast workspace. [Growing-cache and codec evidence](generalization/README.md)
+
+In the PG-19 replay, token 374 reuses the same unrotated prototype across positions 534 and 960. Applying the position-specific rotation produces different exact keys. Token 323 has different projected value words at positions 6 and 995, so the writer assigns separate IDs. The same-token variant and the all-miss fixture test exactness and locality separately. [Growing-cache examples](generalization/README.md#repeated-seals)
+
+On the Torch CPU backend, the layer-0 SmolLM2 reader recovered every K and V word on four 4,112-row histories. Replacing the original cache with the reconstructed words reproduced all 393,216 native logits across eight queries. On PG-19 the bounded reader used 46.20%–48.05% of dense bytes and 74.04%–76.34% of a complete exact packed scan at the tested endpoints. Every sealed access missed in the 257-token cycle, costing 8,192 bytes above dense. Moving all RoPE rounding to the end changed the native result for 4,111 of 4,112 rows in each history. [Second decoder and backend](second-decoder/README.md)
+
+Two captured attention layers also consumed an explicitly shared layer-0 value tensor in a separate routing fixture. Its exact dictionary served both consumers. The bounded variant used 95.13%–99.04% of the matched cold coded-alias traffic. This tests the representation when an architecture already routes the same values word for word. [Shared-value architecture fixture](shared-value-architecture/README.md)
+
+## Held-out layer 13
+
+We froze the layer, policy, comparator and tests before capturing twelve new greedy histories. At a 5% weighted-RMS output tolerance, the candidate used p95 reads of 55.17% and 56.19% of dense K+V on PG-19 and RULER. The fully coded comparison used 56.80% and 56.67%. The paired p95 differences were −1.51 and −0.38 percentage points. The pooled gates passed on both workloads. At 16K the paired p95 differences were positive on both. [Frozen plan](layer13-holdout/plan.json) · [Held-out summary](layer13-holdout/summary.json)
+
+Disabling the earlier-query feature reduced pooled p95 reads further to 53.97% and 55.66% with the same selective coded reader. All 24 cold outputs and selected rows agreed under the ablation, with the snapshot and feature staging charges removed. The frozen query-byte gate prices a sealed representation. In a sensitivity check, distributing the extra persistent seal writes evenly over the eleven measured query positions brought the primary reader's paired p95 to −0.96 points on PG-19 and +0.19 on RULER. [Static control](layer13-holdout/static-control.json) · [Seal counts](layer13-holdout/summary.json)
+
+We also joined the warm-query ledgers on the six original development histories. The dispatch uses the exact dictionary at layer 0, static selective coding at layer 13, and the full coded scan at layer 27. Summed across both groups and the three layers, modeled p95 traffic was 51.51% and 48.52% of dense on PG-19 and RULER. Full coding at all three used 56.65% and 56.61%. The join holds each captured query fixed and covers only those three layers. A next comparison is whether this fixed dispatch repays its construction costs across a complete decoder and changes the generated sequence. [Joined ledger](review-layer-dispatch.json) · [Recompute the join](review-layer-dispatch.py)

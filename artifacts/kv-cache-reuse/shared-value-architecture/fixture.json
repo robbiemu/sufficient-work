@@ -1,0 +1,494 @@
+{
+  "source_sha256": "d68f02b911d0a6623b12cb5f54a86ae6a511967bebb5b2628e23bcf3c03f27a5",
+  "manifest_sha256": "a558711665e30e101d2cebd11467899133dbfe8a09ca62938c4d86124a1e727a",
+  "baseline_sha256": "fcdf0b7b31e94129e1ddcb90f679b66dc69cb3c051004ec8fc5f0c37a9920d7a",
+  "fixture": "layer-zero V wired into one group at each of two captured consumers",
+  "rows": [
+    {
+      "prompt": "pg19-test-28988-32768",
+      "workload": "pg19",
+      "n": 32768,
+      "pool": 32640,
+      "classes": 4833,
+      "prototype_residency_bytes": 1237248,
+      "append_writes": {
+        "metadata": 65408,
+        "prototypes": 1237248,
+        "tail": 32768
+      },
+      "coded_alias_control": {
+        "cold_read_bytes": 49377024,
+        "resident_read_bytes": 45001344,
+        "resident_payload_bytes": 4375680
+      },
+      "read_bytes": {
+        "cold": 43296512,
+        "bounded": 47762688,
+        "resident": 42059264
+      },
+      "calls": [
+        {
+          "layer": 13,
+          "common_byte_control": 20287104,
+          "arms": {
+            "cold": {
+              "metadata": 65408,
+              "prototypes": 1237248,
+              "tail": 32768,
+              "misses": 0,
+              "alias_bytes": 1335424
+            },
+            "bounded": {
+              "metadata": 65408,
+              "prototypes": 3470336,
+              "tail": 32768,
+              "misses": 13556,
+              "alias_bytes": 3568512
+            },
+            "resident": {
+              "metadata": 65408,
+              "prototypes": 0,
+              "tail": 32768,
+              "misses": 0,
+              "alias_bytes": 98176
+            }
+          },
+          "output_sha256_le_f64": "60ed617010e91060d8654bda137321f6115a5312e73601d31083ac1a533ca327"
+        },
+        {
+          "layer": 27,
+          "common_byte_control": 20338560,
+          "arms": {
+            "cold": {
+              "metadata": 65408,
+              "prototypes": 1237248,
+              "tail": 32768,
+              "misses": 0,
+              "alias_bytes": 1335424
+            },
+            "bounded": {
+              "metadata": 65408,
+              "prototypes": 3470336,
+              "tail": 32768,
+              "misses": 13556,
+              "alias_bytes": 3568512
+            },
+            "resident": {
+              "metadata": 65408,
+              "prototypes": 0,
+              "tail": 32768,
+              "misses": 0,
+              "alias_bytes": 98176
+            }
+          },
+          "output_sha256_le_f64": "ecb973c30e59e88f9d65410e61c28852de1f8291452a739e4ce20c6d158ccc42"
+        }
+      ]
+    },
+    {
+      "prompt": "ruler-niah_multikey_1-seed-36-32768",
+      "workload": "ruler",
+      "n": 32700,
+      "pool": 32512,
+      "classes": 4387,
+      "prototype_residency_bytes": 1123072,
+      "append_writes": {
+        "metadata": 65152,
+        "prototypes": 1123072,
+        "tail": 48128
+      },
+      "coded_alias_control": {
+        "cold_read_bytes": 49306240,
+        "resident_read_bytes": 44932992,
+        "resident_payload_bytes": 4373248
+      },
+      "read_bytes": {
+        "cold": 43032448,
+        "bounded": 47013248,
+        "resident": 41909376
+      },
+      "calls": [
+        {
+          "layer": 13,
+          "common_byte_control": 20264192,
+          "arms": {
+            "cold": {
+              "metadata": 65152,
+              "prototypes": 1123072,
+              "tail": 48128,
+              "misses": 0,
+              "alias_bytes": 1236352
+            },
+            "bounded": {
+              "metadata": 65152,
+              "prototypes": 3113472,
+              "tail": 48128,
+              "misses": 12162,
+              "alias_bytes": 3226752
+            },
+            "resident": {
+              "metadata": 65152,
+              "prototypes": 0,
+              "tail": 48128,
+              "misses": 0,
+              "alias_bytes": 113280
+            }
+          },
+          "output_sha256_le_f64": "257e02531380590975193524a0d964bebbb2e4d28bcd48ca8d0d9dd79ac62b24"
+        },
+        {
+          "layer": 27,
+          "common_byte_control": 20295552,
+          "arms": {
+            "cold": {
+              "metadata": 65152,
+              "prototypes": 1123072,
+              "tail": 48128,
+              "misses": 0,
+              "alias_bytes": 1236352
+            },
+            "bounded": {
+              "metadata": 65152,
+              "prototypes": 3113472,
+              "tail": 48128,
+              "misses": 12162,
+              "alias_bytes": 3226752
+            },
+            "resident": {
+              "metadata": 65152,
+              "prototypes": 0,
+              "tail": 48128,
+              "misses": 0,
+              "alias_bytes": 113280
+            }
+          },
+          "output_sha256_le_f64": "8399c460939573469742cdb0e524c4382e01002e92828137d87e1c8c5009b350"
+        }
+      ]
+    },
+    {
+      "prompt": "pg19-test-26239-16384",
+      "workload": "pg19",
+      "n": 16384,
+      "pool": 16256,
+      "classes": 3759,
+      "prototype_residency_bytes": 962304,
+      "append_writes": {
+        "metadata": 32640,
+        "prototypes": 962304,
+        "tail": 32768
+      },
+      "coded_alias_control": {
+        "cold_read_bytes": 24732288,
+        "resident_read_bytes": 22536448,
+        "resident_payload_bytes": 2195840
+      },
+      "read_bytes": {
+        "cold": 22396032,
+        "bounded": 24495232,
+        "resident": 21433728
+      },
+      "calls": [
+        {
+          "layer": 13,
+          "common_byte_control": 10160000,
+          "arms": {
+            "cold": {
+              "metadata": 32640,
+              "prototypes": 962304,
+              "tail": 32768,
+              "misses": 0,
+              "alias_bytes": 1027712
+            },
+            "bounded": {
+              "metadata": 32640,
+              "prototypes": 2011904,
+              "tail": 32768,
+              "misses": 7859,
+              "alias_bytes": 2077312
+            },
+            "resident": {
+              "metadata": 32640,
+              "prototypes": 0,
+              "tail": 32768,
+              "misses": 0,
+              "alias_bytes": 65408
+            }
+          },
+          "output_sha256_le_f64": "df77c34ebd1e82319aac9f722f4dc952149c7751f224cc8df6cf78b849080d02"
+        },
+        {
+          "layer": 27,
+          "common_byte_control": 10180608,
+          "arms": {
+            "cold": {
+              "metadata": 32640,
+              "prototypes": 962304,
+              "tail": 32768,
+              "misses": 0,
+              "alias_bytes": 1027712
+            },
+            "bounded": {
+              "metadata": 32640,
+              "prototypes": 2011904,
+              "tail": 32768,
+              "misses": 7859,
+              "alias_bytes": 2077312
+            },
+            "resident": {
+              "metadata": 32640,
+              "prototypes": 0,
+              "tail": 32768,
+              "misses": 0,
+              "alias_bytes": 65408
+            }
+          },
+          "output_sha256_le_f64": "6f7b409786ebe1ccbde95a3df4522ef3e4e71b70198c2b31a0eedc960ff75aec"
+        }
+      ]
+    },
+    {
+      "prompt": "ruler-niah_multikey_1-seed-40-16384",
+      "workload": "ruler",
+      "n": 16313,
+      "pool": 16128,
+      "classes": 2698,
+      "prototype_residency_bytes": 690688,
+      "append_writes": {
+        "metadata": 32384,
+        "prototypes": 690688,
+        "tail": 47360
+      },
+      "coded_alias_control": {
+        "cold_read_bytes": 24634880,
+        "resident_read_bytes": 22441856,
+        "resident_payload_bytes": 2193024
+      },
+      "read_bytes": {
+        "cold": 21789696,
+        "bounded": 23435776,
+        "resident": 21099008
+      },
+      "calls": [
+        {
+          "layer": 13,
+          "common_byte_control": 10112896,
+          "arms": {
+            "cold": {
+              "metadata": 32384,
+              "prototypes": 690688,
+              "tail": 47360,
+              "misses": 0,
+              "alias_bytes": 770432
+            },
+            "bounded": {
+              "metadata": 32384,
+              "prototypes": 1513728,
+              "tail": 47360,
+              "misses": 5913,
+              "alias_bytes": 1593472
+            },
+            "resident": {
+              "metadata": 32384,
+              "prototypes": 0,
+              "tail": 47360,
+              "misses": 0,
+              "alias_bytes": 79744
+            }
+          },
+          "output_sha256_le_f64": "8d8960fefab2067b63bc2a2d77c11b999d6b8427209957187f8fc72fe95ee26f"
+        },
+        {
+          "layer": 27,
+          "common_byte_control": 10135936,
+          "arms": {
+            "cold": {
+              "metadata": 32384,
+              "prototypes": 690688,
+              "tail": 47360,
+              "misses": 0,
+              "alias_bytes": 770432
+            },
+            "bounded": {
+              "metadata": 32384,
+              "prototypes": 1513728,
+              "tail": 47360,
+              "misses": 5913,
+              "alias_bytes": 1593472
+            },
+            "resident": {
+              "metadata": 32384,
+              "prototypes": 0,
+              "tail": 47360,
+              "misses": 0,
+              "alias_bytes": 79744
+            }
+          },
+          "output_sha256_le_f64": "be4afccc64a862f766f5542be905509b4cae8eb58d4e47867c9984c76d5eff32"
+        }
+      ]
+    },
+    {
+      "prompt": "pg19-test-26239-24576",
+      "workload": "pg19",
+      "n": 24576,
+      "pool": 24448,
+      "classes": 4495,
+      "prototype_residency_bytes": 1150720,
+      "append_writes": {
+        "metadata": 49024,
+        "prototypes": 1150720,
+        "tail": 32768
+      },
+      "coded_alias_control": {
+        "cold_read_bytes": 37060352,
+        "resident_read_bytes": 33774464,
+        "resident_payload_bytes": 3285888
+      },
+      "read_bytes": {
+        "cold": 32953600,
+        "bounded": 36425984,
+        "resident": 31802880
+      },
+      "calls": [
+        {
+          "layer": 13,
+          "common_byte_control": 15229568,
+          "arms": {
+            "cold": {
+              "metadata": 49024,
+              "prototypes": 1150720,
+              "tail": 32768,
+              "misses": 0,
+              "alias_bytes": 1232512
+            },
+            "bounded": {
+              "metadata": 49024,
+              "prototypes": 2886912,
+              "tail": 32768,
+              "misses": 11277,
+              "alias_bytes": 2968704
+            },
+            "resident": {
+              "metadata": 49024,
+              "prototypes": 0,
+              "tail": 32768,
+              "misses": 0,
+              "alias_bytes": 81792
+            }
+          },
+          "output_sha256_le_f64": "3bc16bd6d4c4e81dc05cb66471ffaecf64a8b3c3227af4baa3ec25dc506f7f3a"
+        },
+        {
+          "layer": 27,
+          "common_byte_control": 15259008,
+          "arms": {
+            "cold": {
+              "metadata": 49024,
+              "prototypes": 1150720,
+              "tail": 32768,
+              "misses": 0,
+              "alias_bytes": 1232512
+            },
+            "bounded": {
+              "metadata": 49024,
+              "prototypes": 2886912,
+              "tail": 32768,
+              "misses": 11277,
+              "alias_bytes": 2968704
+            },
+            "resident": {
+              "metadata": 49024,
+              "prototypes": 0,
+              "tail": 32768,
+              "misses": 0,
+              "alias_bytes": 81792
+            }
+          },
+          "output_sha256_le_f64": "f0181ad3a0890a91db7319dc12401b542a42a17782f93a29f8d2e8ced1d593d1"
+        }
+      ]
+    },
+    {
+      "prompt": "ruler-niah_multikey_1-seed-40-24576",
+      "workload": "ruler",
+      "n": 23921,
+      "pool": 23680,
+      "classes": 3471,
+      "prototype_residency_bytes": 888576,
+      "append_writes": {
+        "metadata": 47488,
+        "prototypes": 888576,
+        "tail": 61696
+      },
+      "coded_alias_control": {
+        "cold_read_bytes": 36121856,
+        "resident_read_bytes": 32909952,
+        "resident_payload_bytes": 3211904
+      },
+      "read_bytes": {
+        "cold": 31693568,
+        "bounded": 34415872,
+        "resident": 30804992
+      },
+      "calls": [
+        {
+          "layer": 13,
+          "common_byte_control": 14837504,
+          "arms": {
+            "cold": {
+              "metadata": 47488,
+              "prototypes": 888576,
+              "tail": 61696,
+              "misses": 0,
+              "alias_bytes": 997760
+            },
+            "bounded": {
+              "metadata": 47488,
+              "prototypes": 2249728,
+              "tail": 61696,
+              "misses": 8788,
+              "alias_bytes": 2358912
+            },
+            "resident": {
+              "metadata": 47488,
+              "prototypes": 0,
+              "tail": 61696,
+              "misses": 0,
+              "alias_bytes": 109184
+            }
+          },
+          "output_sha256_le_f64": "100c609db2cac42cabdcc8db0d8430e03cb7d0a604e1eff3ff4bcaaf90bbd761"
+        },
+        {
+          "layer": 27,
+          "common_byte_control": 14860544,
+          "arms": {
+            "cold": {
+              "metadata": 47488,
+              "prototypes": 888576,
+              "tail": 61696,
+              "misses": 0,
+              "alias_bytes": 997760
+            },
+            "bounded": {
+              "metadata": 47488,
+              "prototypes": 2249728,
+              "tail": 61696,
+              "misses": 8788,
+              "alias_bytes": 2358912
+            },
+            "resident": {
+              "metadata": 47488,
+              "prototypes": 0,
+              "tail": 61696,
+              "misses": 0,
+              "alias_bytes": 109184
+            }
+          },
+          "output_sha256_le_f64": "1e2d992c126f455e67cac84ed8b2af3c2c7c7c8f6b58f991e788d61b827b4d04"
+        }
+      ]
+    }
+  ]
+}
