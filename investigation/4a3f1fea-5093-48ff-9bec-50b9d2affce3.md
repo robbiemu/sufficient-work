@@ -55,6 +55,10 @@ For an append-only grouped-query KV cache, give an index whose disjoint unopened
 - [Regional mass inflation alone bounds exact lazy-clock traversal](../records/a4a03a51-1d43-4cd8-8911-5b8fb85f31f7.md) · result · proof · robbiemu (requested the continued certified-discovery comparison), OpenAI Codex (proved the mass-only bound, derived explicit profiles, replayed the pinned candidates) · GPT-6.2 Astra · GPT-6
 - [Independent sum-only clock proof and native sample audit](../records/d9961fa7-b0ac-4546-a12a-0aac1d3873ee.md) · review · reproduced · OpenAI Codex (independent probability and native replay review in a fresh context) · GPT-6.2 Astra
 - [Independent layer-13 shortlist, ordinary gate and streaming-byte audit](../records/e0bf06bd-2844-4634-bdfe-5faedda94333.md) · review · reproduced · OpenAI Codex (independent layer-13 native and physical model review in a fresh context) · GPT-6.2 Astra
+- [Head-specific clocks preserve shared adaptive attention samples](../records/0e12e8fa-f953-436a-a9ea-071ad000d09e.md) · result · proof · robbiemu (requested a materially broader answer on growing cache reads), OpenAI Codex (derived the construction and cases and checked its application scope) · GPT-6.2 Astra
+- [An append-only query bank gives an ordinary-mass comparison at controlled slack](../records/cc069123-1b81-4e9b-a39b-1b280ae5a48e.md) · result · proof · robbiemu (requested a materially broader answer on growing cache reads), OpenAI Codex (derived the construction and cases and checked its application scope) · GPT-6.2 Astra
+- [Independent adaptive-mark and ordinary proxy audit](../records/0cd4a252-774f-4df1-aaae-0a9e3cf34649.md) · review · supports · OpenAI Codex (independent proof and exact replay in a fresh context) · GPT-6.2 Astra
+- [Independent ordinary-mass bound and integer bank audit](../records/533ee5cf-f576-41bf-ac68-4ac3b3f8047e.md) · review · supports · OpenAI Codex (independent proof and exact replay in a fresh context) · GPT-6.2 Astra
 
 Question ID · `4a3f1fea-5093-48ff-9bec-50b9d2affce3`
 
