@@ -86,10 +86,10 @@ rtk proxy bash "$PACKET/reproduce.sh" "$REPO" "$PYTHON" "$GREEDY_BF16" "$GREEDY_
   "$SEVENTH_BF16" "$SEVENTH_JOINT" "$SEVENTH_MANIFEST" "$MIDDLE_BF16" "$MIDDLE_JOINT" "$OUT"
 ```
 
-The deterministic summaries alone need only standard-library Python and the committed evidence. [Checksums](SHA256SUMS)
+The deterministic summaries alone need Python 3.10 or newer and the committed evidence. [Checksums](SHA256SUMS)
 
 ```sh
-rtk proxy python3 -B "$PACKET/summarize.py" "$PACKET/oracle.json.gz" "$PACKET/development.json.gz" \
+rtk proxy "$PYTHON" -B "$PACKET/summarize.py" "$PACKET/oracle.json.gz" "$PACKET/development.json.gz" \
   "$PACKET/transfer.json.gz" "$OUT/summary.json"
 rtk proxy cmp "$PACKET/summary.json" "$OUT/summary.json"
 ```

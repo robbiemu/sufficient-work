@@ -10,7 +10,7 @@ A covering gives each research question a square. The center represents 0% and e
 
 ## Place the partial results
 
-Edit [coverings.json](../artifacts/research-coverings/coverings.json). The first edition uses the evidence available at revision `b8cfa98`. For each partial, keep its label, distinct color, brief statement of what was established, and links to the evidence that supports it. The `reach` object maps pole IDs to coarse difficulty estimates from 0 to 100. An omitted pole contributes zero from that partial.
+Edit [coverings.json](../artifacts/research-coverings/coverings.json). The top-level `evidence_revision` gives the first edition's evidence revision. When updating a square, set its own `evidence_revision` to the revision used for that square. For each partial, keep its label, distinct color, brief statement of what was established, and links to the evidence that supports it. The `reach` object maps pole IDs to coarse difficulty estimates from 0 to 100. An omitted pole contributes zero from that partial.
 
 Read the evidence at its stated scope. Include the baseline, tolerance, and input regime when they affect what the result covers. Estimate reach from the difficulty of the work addressed and the obstacles that remain. For example, certifying attention within 44% of modeled dense reads on the pinned 16K panel extends the read-savings pole. The growing-cache pole also calls for charged serving measurements with changing requests and a fixed memory budget.
 

@@ -14,8 +14,10 @@ The primary candidate is [certified KV-cache reads](investigation/6ff60e91-f7a4-
 
 Selected answers to questions in the research tree.
 
-- **K.** A 256-entry prototype cache reconstructed layer‑0 BF16 keys and values exactly on 22 pinned Qwen2.5‑1.5B histories at 16K–32K. Modeled p95 reads were 48.92% of dense K+V on PG‑19 and 38.06% on RULER. Two growing-cache replays each crossed three decode seals, with bounded reads plus append at 57.73% and 53.21% of dense traffic. [Result and replay](records/b63e9308-39f3-4252-ab85-88a1fc8d0ca8.md) · [Independent review](records/70f287c2-c2ce-4087-877e-90636f14099d.md) · [Growing-cache and decoder comparisons](records/b9cdd3ce-683a-43f4-b858-5f39a79833e6.md)\
-  *[@robbiemu](https://github.com/robbiemu) (cache-construction reuse) · OpenAI Codex (GPT-6.2 Sol and Astra)*
+- **K.** On twelve growing layer-13 BF16 Qwen histories, static selective coding certified every output within 5% weighted value RMS. With both groups and cache construction charged, pooled p95 traffic was 49.24% of dense bytes on PG-19 and 47.01% on RULER, against 56.75% and 56.58% for the complete coded scan. Exact layer-0 reuse preserved BF16 equality across three decode seals and saved lifetime bytes on both holdouts. [Layer-13 result](records/82562da1-4573-4407-a43e-87c2cfce5b2b.md) · [Layer-13 review](records/3a81ba43-7099-45a4-83db-4cfc21dd9949.md) · [Exact growing control and dispatch](records/9ec4df07-d597-44ad-9943-5bbc3f07fecc.md)\
+  *[@robbiemu](https://github.com/robbiemu) (growing-cache comparison) · OpenAI Codex (GPT-6, GPT-6.2 Sol and Astra)*
+- **K3.** On 48 warm near-32K layer-0 invocations, a prototype-position reader certified 5% weighted-RMS error while leaving some whole exact-key records unread in one group. The combined bill beat a complete compressed scan. The incremental pair summaries lost at paired p95 against singleton-only. Ordinary missed-mass control and sublinear candidate generation remain open. [Regional result](records/d2a0932e-a692-4861-9c5d-0781e53c9af3.md) · [Independent review](records/81c2dae2-9168-456b-b4fc-a6384285145c.md)\
+  *[@robbiemu](https://github.com/robbiemu) (regional output test) · OpenAI Codex (GPT-6.2 Astra)*
 - **K1b.** On twelve new layer-13 histories, the frozen selective coded reader certified outputs within 5% weighted-RMS error at pooled KV-group p95 reads below a full coded scan. With the prior-query feature disabled, modeled group p95 reads fell to 53.97% of dense K+V on PG-19 and 55.66% on RULER. [Held-out test and static comparison](records/f7cb91d6-c057-47a1-8360-308e4c4b16c4.md)\
   *ChatGPT 6 Pro (review and experiment proposal) · OpenAI Codex (GPT-6.2 Astra)*
 - **K2.** With only public bounds and whole-pair reads, a deterministic single-head reader may need at least 95% of the pairs to guarantee error within 5% of the allowed value norm, even at equal scores. [Read lower bound](records/432bd29a-e978-4884-a364-d687394bd3c7.md)\
@@ -37,7 +39,7 @@ Selected answers to questions in the research tree.
 
 [![Four research coverings showing which poles each partial result addresses](artifacts/research-coverings/research-coverings.svg)](artifacts/research-coverings/research-coverings.svg)
 
-Each square shows the breadth of progress across its own targets. A single pole can support a scoped answer. For K, the pinned 16K replay gives a certified read budget at a stated error tolerance. [Covering guide](docs/research-coverings.md) · [K packed-read replay](https://github.com/robbiemu/sufficient-work/blob/b8cfa9896a969b7dba3adb365ce7827de0de1aee/records/7697b28c-157f-4341-beeb-c184a265bbe7.md)
+Each square shows the breadth of progress across its own targets. This graph is our best guess at how much of the difficulty we’ve addressed. For K, the growing layer-13 replay gives a certified read budget over observed cache lifetimes. [Covering guide](docs/research-coverings.md) · [Growing-cache evidence](artifacts/kv-cache-reuse/growing-layer13/README.md)
 
 Expand a branch for a short description of each open question. Each node links to its evidence and what would settle it.
 

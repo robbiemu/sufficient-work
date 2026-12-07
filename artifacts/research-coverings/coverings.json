@@ -5,6 +5,7 @@
       "key": "K",
       "name": "Certified KV-cache reads",
       "question": "investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md",
+      "evidence_revision": "b004363d64e8154086440d97639ca10c65bccc17",
       "poles": [
         {
           "id": "output",
@@ -105,19 +106,23 @@
           ]
         },
         {
-          "label": "Missed-mass replay",
+          "label": "Missed-mass and RMS replay",
           "color": "#eb77b1",
           "reach": {
-            "output": 45,
-            "reads": 55,
+            "output": 75,
+            "reads": 70,
             "index": 35,
-            "raw": 5
+            "raw": 15
           },
-          "note": "Adaptive mantissa reads certified a 2.5% omitted-mass cap on 96 groups while scanning every key prefix.",
+          "note": "On 256 pinned near-32K calls, the packed reader bounded ordinary missed mass by 2.5% and the continuation bounded weighted-RMS output error by 5%. Joint p95 reads were 74.22% and 73.67% of dense K+V on PG-19 and RULER. The reader scans every key prefix.",
           "sources": [
             {
-              "label": "Replay",
-              "path": "records/af0191c4-68fa-4a57-9055-5d606456d1f3.md"
+              "label": "Combined result",
+              "path": "records/cbe39955-05ea-4424-8308-85555b40bcfa.md"
+            },
+            {
+              "label": "Independent replay",
+              "path": "records/0699f7b2-377f-4931-a640-6dc233b3bc1a.md"
             }
           ]
         },
@@ -149,6 +154,74 @@
             {
               "label": "Proof and replay",
               "path": "records/e2dcfe08-a282-491c-8740-42e5d0f6e109.md"
+            }
+          ]
+        },
+        {
+          "label": "Exact layer-0 reuse",
+          "color": "#d94b4b",
+          "reach": {
+            "output": 93,
+            "reads": 92,
+            "serving": 60
+          },
+          "note": "Two 16K Qwen holdouts preserved all native BF16 layer-0 words through three decode seals and grew to 3,511 and 2,731 classes. Bounded exact reads plus the writer cost 86.47% and 74.72% of the best complete exact comparator. The 257-class locality cycle loses.",
+          "sources": [
+            {
+              "label": "Long growing writer",
+              "path": "records/9ec4df07-d597-44ad-9943-5bbc3f07fecc.md"
+            },
+            {
+              "label": "Exact layer-0 replay",
+              "path": "records/b63e9308-39f3-4252-ab85-88a1fc8d0ca8.md"
+            },
+            {
+              "label": "Growing replay and second decoder",
+              "path": "records/b9cdd3ce-683a-43f4-b858-5f39a79833e6.md"
+            }
+          ]
+        },
+        {
+          "label": "Growing layer-13 reads",
+          "color": "#d7a928",
+          "reach": {
+            "output": 96,
+            "reads": 93,
+            "serving": 48
+          },
+          "note": "Both selective readers certified 5% weighted-RMS error over twelve growing histories and beat the complete coded scan in all six paired workload and context cells. The static reader spent 73.33–82.29% of complete coded lifetime traffic including the writer.",
+          "sources": [
+            {
+              "label": "Growing lifetime comparison",
+              "path": "records/82562da1-4573-4407-a43e-87c2cfce5b2b.md"
+            },
+            {
+              "label": "Independent replay",
+              "path": "records/3a81ba43-7099-45a4-83db-4cfc21dd9949.md"
+            },
+            {
+              "label": "Earlier holdout and 16K losses",
+              "path": "records/f7cb91d6-c057-47a1-8360-308e4c4b16c4.md"
+            }
+          ]
+        },
+        {
+          "label": "Prototype regions",
+          "color": "#996241",
+          "reach": {
+            "output": 80,
+            "reads": 70,
+            "index": 24
+          },
+          "note": "A frozen layer-0 transfer closed two-position exact-key records in one group within a 5% output bound. Its warm bill beat complete compressed K and V. Sparse values with full exact keys beat the combined regional variant on the development comparison.",
+          "sources": [
+            {
+              "label": "Regional comparison and limits",
+              "path": "records/d2a0932e-a692-4861-9c5d-0781e53c9af3.md"
+            },
+            {
+              "label": "Independent transfer",
+              "path": "records/81c2dae2-9168-456b-b4fc-a6384285145c.md"
             }
           ]
         }
