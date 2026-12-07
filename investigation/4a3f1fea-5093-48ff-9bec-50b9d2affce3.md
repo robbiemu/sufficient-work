@@ -59,6 +59,7 @@ For an append-only grouped-query KV cache, give an index whose disjoint unopened
 - [An append-only query bank gives an ordinary-mass comparison at controlled slack](../records/cc069123-1b81-4e9b-a39b-1b280ae5a48e.md) · result · proof · robbiemu (requested a materially broader answer on growing cache reads), OpenAI Codex (derived the construction and cases and checked its application scope) · GPT-6.2 Astra
 - [Independent adaptive-mark and ordinary proxy audit](../records/0cd4a252-774f-4df1-aaae-0a9e3cf34649.md) · review · supports · OpenAI Codex (independent proof and exact replay in a fresh context) · GPT-6.2 Astra
 - [Independent ordinary-mass bound and integer bank audit](../records/533ee5cf-f576-41bf-ac68-4ac3b3f8047e.md) · review · supports · OpenAI Codex (independent proof and exact replay in a fresh context) · GPT-6.2 Astra
+- [Frozen whole-key routing loses paid joint tails on three additional layers](../records/b30f833c-5253-424d-8b74-756f3eb8ede3.md) · result · computation · robbiemu (requested the transfer test beyond the previously successful layers), OpenAI Codex (recaptured native trajectories, reproduced the anchor, and ran matched regional transfers) · GPT-6.2 Sol
 
 Question ID · `4a3f1fea-5093-48ff-9bec-50b9d2affce3`
 

@@ -1,3 +1,4 @@
+from argparse import ArgumentParser
 import gzip
 import hashlib
 import itertools
@@ -8,12 +9,7 @@ from pathlib import Path
 import numpy as np
 
 
-ROOT = Path('/Users/macdev/.codex/worktrees/k-growing-cache/sufficient-work/artifacts')
-DRAFT = Path('/private/tmp/k-multilaw-sprint.n55lToRe')
-CAP7 = Path('/private/tmp/sufficient-work-rekv-engineering.1Fs0sTnw/seventh-bf16')
-CAP13 = Path('/private/tmp/kv-layer13-heldout-20261207/bf16')
-MAN7 = ROOT / 'rekv-engineering/panel/pins/manifest.json'
-MAN13 = ROOT / 'kv-cache-reuse/layer13-holdout/manifest.json'
+PACKET = Path(__file__).resolve().parent
 PROMPT7 = 'pg19-test-28988-32768'
 
 
@@ -47,7 +43,7 @@ def integer_coefficient(value):
 
 
 def rank_packing(name, manifest, captures, prompt, layer, head):
-    reference_receipt = read(DRAFT / name)
+    reference_receipt = read(PACKET / name)
     assert sha(manifest) == reference_receipt['evaluation_manifest_sha256']
     row = next(r for r in reference_receipt['rows'] if (r['prompt'],r['layer'],r['head']) == (prompt,layer,head))
     raw_q, raw_k, pos = load(manifest, captures, prompt, layer)
@@ -87,17 +83,17 @@ def partition(values, width):
     return groups
 
 
-def check_bucket():
-    r = read(DRAFT / 'seventh-buckets-fixed.json')
+def check_bucket(root, manifest, captures):
+    r = read(PACKET / 'seventh-buckets-fixed.json.gz')
     ref = next(x for x in r['calls'] if (x['prompt'],x['layer'],x['group'],x['offset']) == (PROMPT7,0,0,54))
-    q, k, pos = load(MAN7, CAP7, PROMPT7, 0)
+    q, k, pos = load(manifest, captures, PROMPT7, 0)
     q, k = q[:,:6],k[:,0]
     n = pos[54] + 1
     pool = 128*((n-64)//128)
     assert (pool, n) == (ref['pool'], ref['rows'])
-    signed_path = ROOT / 'kv-key-discovery/signed-panel.json.gz'
-    stop_path = ROOT / 'kv-bridge/stops_first_entry.json.gz'
-    assert r['inputs'] == {p.name:sha(p) for p in (MAN7,signed_path,stop_path)}
+    signed_path = root / 'kv-key-discovery/signed-panel.json.gz'
+    stop_path = root / 'kv-bridge/stops_first_entry.json.gz'
+    assert r['inputs'] == {p.name:sha(p) for p in (manifest,signed_path,stop_path)}
     def matching(rows):
         return next(x for x in rows if (x['prompt'],x['layer'],x['group'],x['position']) == (PROMPT7,0,0,pos[54]))
     signed = matching(read(signed_path)['rows'])
@@ -138,7 +134,7 @@ def check_bucket():
         np.testing.assert_allclose(measured,[receipt[x] for x in ('exact_K_B','index_B','headers_B','total_B','proposal_work_bound')],rtol=1e-11)
         print('bucket',name,n,pool,'raw, index, headers, total, proposals',measured,'heavy',int((marks == 1).sum()),'signed',ref['signed_B'],flush=True)
 
-    prior = read(DRAFT / 'seventh-prior-bands.json')
+    prior = read(PACKET / 'seventh-prior-bands.json.gz')
     prior_ref = next(x for x in prior['calls'] if (x['prompt'],x['layer'],x['group'],x['offset']) == (PROMPT7,0,0,54))
     score_bank = q[:54] @ k[:pool].T / math.sqrt(k.shape[-1])
     prior_union = np.zeros(pool)
@@ -156,8 +152,21 @@ def check_bucket():
     print('prior all', n,pool, 'probable, overlay, signed',free,overlay,ref['signed_B'],flush=True)
 
 
-if __name__ == '__main__':
-    rank_packing('seventh-cover.json',MAN7,CAP7,PROMPT7,0,0)
-    rank_packing('seventh-cover.json',MAN7,CAP7,PROMPT7,27,0)
-    rank_packing('thirteen-cover.json',MAN13,CAP13,'pg19-test-5962-16384',13,0)
-    check_bucket()
+def main():
+    parser = ArgumentParser(description="Independently check the pinned native rank and cap diagnostics.")
+    parser.add_argument("repo", type=Path)
+    parser.add_argument("seventh_captures", type=Path)
+    parser.add_argument("layer13_captures", type=Path)
+    args = parser.parse_args()
+
+    root = args.repo / "artifacts"
+    seventh_manifest = root / "rekv-engineering/panel/pins/manifest.json"
+    layer13_manifest = root / "kv-cache-reuse/layer13-holdout/manifest.json"
+    rank_packing("seventh-cover.json.gz", seventh_manifest, args.seventh_captures, PROMPT7, 0, 0)
+    rank_packing("seventh-cover.json.gz", seventh_manifest, args.seventh_captures, PROMPT7, 27, 0)
+    rank_packing("thirteen-cover.json.gz", layer13_manifest, args.layer13_captures, "pg19-test-5962-16384", 13, 0)
+    check_bucket(root, seventh_manifest, args.seventh_captures)
+
+
+if __name__ == "__main__":
+    main()
