@@ -5,7 +5,7 @@
       "key": "K",
       "name": "Certified KV-cache reads",
       "question": "investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md",
-      "evidence_revision": "b004363d64e8154086440d97639ca10c65bccc17",
+      "evidence_revision": "0aa6bead3a13133ee71a5f1383878fce087840fd",
       "poles": [
         {
           "id": "output",
@@ -213,7 +213,7 @@
             "reads": 70,
             "index": 24
           },
-          "note": "A frozen layer-0 transfer closed two-position exact-key records in one group within a 5% output bound. Its warm bill beat complete compressed K and V. Sparse values with full exact keys beat the combined regional variant on the development comparison.",
+          "note": "Layer-0 prototype summaries closed whole two-position exact-key records within a 5% output bound. The centered regional variant closed 43–120 pairs on the fourth panel, with higher paired p95 traffic than complete exact keys and sparse values.",
           "sources": [
             {
               "label": "Regional comparison and limits",
@@ -222,6 +222,29 @@
             {
               "label": "Independent transfer",
               "path": "records/81c2dae2-9168-456b-b4fc-a6384285145c.md"
+            },
+            {
+              "label": "Centered regional comparison",
+              "path": "records/805401e2-1eb9-4fe7-9fb2-ffa44e505536.md"
+            }
+          ]
+        },
+        {
+          "label": "Staged layer-0 keys",
+          "color": "#8ab43f",
+          "reach": {
+            "output": 87,
+            "reads": 88
+          },
+          "note": "Deferred key precision and centered values won all 128 nominal-32K warm calls against complete exact keys with sparse values. Both groups certified 5% weighted-RMS error. The byte model includes each published prefix and observed exact-tail appends.",
+          "sources": [
+            {
+              "label": "Staged key reads",
+              "path": "records/f053b177-41d8-4dac-94c8-ea0c80c0f4eb.md"
+            },
+            {
+              "label": "Independent key and traffic review",
+              "path": "records/499f55e7-8a91-4aeb-8fef-cd716a1dcce1.md"
             }
           ]
         }
