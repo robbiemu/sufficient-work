@@ -4,23 +4,29 @@ The [frozen plan](freeze.json) pins the CPU reader, certificate decision, source
 
 ## Recreate the BF16 operands
 
-The [native capture recipe](capture/README.md) uses public checkpoint revisions and corpus sources. Build the inputs and run the native capture once. Capture manifests pin every Q, K and V array, including the 384 contiguous positions. Wall-time and peak-memory fields are specific to each run. Compare the input IDs, generated IDs and operands when checking recaptures. The analysis only needs the manifests and captured arrays. [Pinned inputs](inputs.json) · [Model file hashes](models/)
+The capture recipe uses public checkpoint revisions and corpus sources. Build the inputs and run the native capture once. Stage the verified recapture to pair its byte-identical operands with the published case manifests and retain its own elapsed-time and peak-memory observations. [Native capture and staging recipe](capture/README.md#stage-a-verified-recapture) · [Pinned inputs](inputs.json) · [Model file hashes](models/)
 
 ## CPU-only replay
 
-Set REPO to this checkout, PACKET to this directory, CAPTURE to the scratch root from the capture recipe, and OUT to a separate writable output directory. Use Python 3.12.10, NumPy 2.5.5 and zlib 1.2.12. The runner loads the existing codec code from REPO and verifies the code and data identities before any new work. It can resume using already-verified individual layer receipts.
+Set REPO to this checkout, PACKET to this directory, CAPTURE to the verified staged root, and OUT to a separate writable output directory. Use Python 3.12.10, NumPy 2.5.5 and zlib 1.2.12. The runner loads the existing codec code from REPO and verifies the code and data identities before any new work. It can resume using already-verified individual layer receipts.
 
 ~~~sh
 rtk proxy "$PYTHON" -B "$PACKET/run_panel.py" "$REPO" "$CAPTURE" "$OUT/holdout" "$PACKET/freeze.json" --jobs 7
+rtk proxy "$PYTHON" -B "$PACKET/verify_panel.py" "$PACKET/freeze.json" "$CAPTURE" "$OUT/holdout" "$OUT/verified-panel.json"
 rtk proxy "$PYTHON" -B "$PACKET/report.py" "$OUT/holdout" "$OUT/holdout-summary.json"
 rtk proxy "$PYTHON" -B "$PACKET/panel_cells.py" "$CAPTURE" "$OUT/holdout" "$PACKET/freeze.json" "$OUT/holdout-cells.json"
-rtk proxy "$PYTHON" -B "$PACKET/verify_panel.py" "$PACKET/freeze.json" "$CAPTURE" "$OUT/holdout" "$OUT/verified-panel.json"
 rtk proxy "$PYTHON" -B "$PACKET/serving_margin.py" "$OUT/holdout" spectral-rolling "$OUT/serving-margin.json"
 ~~~
 
 The aggregation and billing checks can also use the published layer receipts. Solver runtime and filesystem layout are immaterial to the byte ledger. Absolute output hashes reflect the replay's binary64 numerical environment.
 
 For a CPU-only analysis of the committed ledgers, replace CAPTURE with `$PACKET/capture-manifests` and the input receipt directory with `$PACKET/holdout` in the report, per-cell, and verification commands. Those commands check the archived manifests and bills without loading the raw arrays.
+
+Within each layer receipt the verifier requires one wire record for every KV group and one row for every scheduled group and offset. Each row must contain exactly the complete reader and the frozen candidate. The coverage fixture duplicates a wire record and changes the skipped group's error bound to 100%. It rejects the receipt before checking any of its bills.
+
+~~~sh
+rtk proxy "$PYTHON" -B "$PACKET/check_panel_coverage.py"
+~~~
 
 ## Recreate the six development arms
 

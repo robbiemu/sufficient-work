@@ -39,9 +39,12 @@ The basis publishes once for 7,936 B. A standalone writer with a fresh basis loa
 
 ## Replay
 
-The packet uses Python 3.12 and NumPy 2.5.5. Set REPO to the checkout, PACKET to this directory, PYTHON to that interpreter, and RAW to the SmolLM3 subdirectory of the reproduced native captures. The capture hashes pin the 32K training book and distinct 64K evaluation book from revision `0fe489fd2f3bea791e9d3ffec4b6efe502b0a82a`. [Capture recipe](../../rolling-generalization/capture/README.md)
+The packet uses Python 3.12 and NumPy 2.5.5. Set REPO to the checkout, PACKET to this directory, PYTHON to that interpreter, and CAPTURE to the fresh native capture root. Set STAGED to a new scratch path. The two selected histories must contain their full layer archives. Staging supplies the published manifest bytes needed to reproduce the frozen training digest. The archive hashes pin the 32K training book and distinct 64K evaluation book from revision `0fe489fd2f3bea791e9d3ffec4b6efe502b0a82a`. [Capture and staging recipe](../../rolling-generalization/capture/README.md#stage-a-verified-recapture)
 
 ~~~sh
+rtk proxy "$PYTHON" -B "$REPO/artifacts/kv-cache-reuse/rolling-generalization/capture/stage_recapture.py" \
+  "$CAPTURE" "$STAGED" --case smollm3-pg19-32768 --case smollm3-pg19-65536
+RAW="$STAGED/raw/smollm3"
 OUT=$(rtk proxy mktemp -d)
 rtk proxy "$PYTHON" -B "$PACKET/freeze_projection.py" "$RAW/pg19-32768/layer_17.npz" "$OUT"
 rtk proxy cmp "$OUT/freeze.json" "$PACKET/freeze.json"

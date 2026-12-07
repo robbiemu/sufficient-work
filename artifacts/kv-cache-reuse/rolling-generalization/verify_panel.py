@@ -86,6 +86,35 @@ def cost(wire, row, old_pages, arm):
     assert measured["capacity_B"] == live
 
 
+def check_group_coverage(data, policy):
+    label = f'{data["case"]} layer {data["layer"]}'
+    group_ids = range(data["groups"])
+    wire_ids = [wire["group"] for wire in data["wire"]]
+    if (
+        len(wire_ids) != len(group_ids)
+        or any(type(group) is not int for group in wire_ids)
+        or set(wire_ids) != set(group_ids)
+    ):
+        raise ValueError(f"{label}: wire group IDs must cover {group_ids} exactly once, got {wire_ids}")
+
+    schedule = {(group, offset) for group in group_ids for offset in data["offsets"]}
+    expected_arms = {"complete", policy}
+    rows = {}
+    for row in data["rows"]:
+        group, offset = row["group"], row["offset"]
+        identity = group, offset
+        if type(group) is not int or type(offset) is not int or identity not in schedule:
+            raise ValueError(f"{label}: unexpected row identity {identity}")
+        if identity in rows:
+            raise ValueError(f"{label}: duplicate row identity {identity}")
+        if not isinstance(row["arms"], dict) or row["arms"].keys() != expected_arms:
+            raise ValueError(f"{label}: row {identity} must have exactly the arms {sorted(expected_arms)}")
+        rows[identity] = row
+    if missing := schedule - rows.keys():
+        raise ValueError(f"{label}: missing row identities {sorted(missing)}")
+    return rows
+
+
 def validate(freeze, captures, receipts, allow_partial):
     plan = json.loads(freeze.read_bytes())
     cells = {case["id"]: case for case in plan["cells"]}
@@ -119,26 +148,23 @@ def validate(freeze, captures, receipts, allow_partial):
         groups, heads = data["groups"], data["sharing_heads"]
         assert groups == manifest["kv_heads"] and heads*groups == manifest["query_heads"]
         assert data["unmeasured_append_B"] == (384 - len(data["offsets"])) * 2*RAW_ROW*groups
-        assert len(data["wire"]) == groups
-        assert len(data["rows"]) == groups*len(data["offsets"])
+        rows = check_group_coverage(data, plan["policy"])
+        seal_offsets = cells[case]["seal_offsets"]
+        boundaries = [0, *seal_offsets, len(data["query_positions"])]
         for wire in data["wire"]:
-            records = [row for row in data["rows"] if row["group"] == wire["group"]]
-            assert [row["offset"] for row in records] == data["offsets"]
-            by_offset = {row["offset"]: row for row in records}
-            seal_offsets = cells[case]["seal_offsets"]
-            boundaries = [0, *seal_offsets, len(data["query_positions"])]
+            group = wire["group"]
             assert len(wire["capacity_states"]) == len(boundaries)-1
             for state, start, stop in zip(wire["capacity_states"], boundaries, boundaries[1:]):
-                last = by_offset[stop-1]
+                last = rows[group, stop-1]
                 assert (state["first"], state["last"], state["pages"]) == (start, stop-1, last["pages"])
                 exact = {arm: measurement["capacity_B"] for arm, measurement in last["arms"].items()}
                 assert state["capacity_at_last"] == exact
             before = 0
-            for row in records:
-                index = row["offset"]
+            for index in data["offsets"]:
+                row = rows[group, index]
                 assert row["position"] == data["query_positions"][index]
                 assert row["pages"] == (row["position"] + 1 - 64)//LINE
-                wanted_phase = "cold" if index == 0 else "seal" if index in cells[case]["seal_offsets"] else "warm"
+                wanted_phase = "cold" if index == 0 else "seal" if index in seal_offsets else "warm"
                 assert row["phase"] == wanted_phase
                 phase[wanted_phase] += 1
                 counts["group_calls"] += 1

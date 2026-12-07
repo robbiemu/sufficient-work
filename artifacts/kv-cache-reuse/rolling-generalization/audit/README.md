@@ -36,7 +36,7 @@ The initial index protocol named Qwen3-1.7B. The captured and hashed checkpoint 
 
 ## Reproduction
 
-Use Python 3.12 and NumPy 2.5.5 with the pinned repository sources. Pass the captured native root containing `qwen2`, `qwen3` and `smollm3`, the all-layer development capture root, the holdout ledger directory and the index directory containing `rows`, `paid_signed`, `margin` and `bands`. The driver compares every regenerated receipt against the included reference. Repricing the development arm totals alone needs only the committed packet and the Python standard library. [Replay driver](reproduce.py)
+Use Python 3.12 and NumPy 2.5.5 with the pinned repository sources. For a recapture, set NATIVE_RAW to `$STAGED/raw` after verifying and staging it with the published manifests. The driver needs the native cases `qwen2-pg19-16384`, `qwen2-ruler-16384`, `qwen3-pg19-32768` and `smollm3-pg19-65536`. Pass the all-layer development capture root, the holdout ledger directory and the index directory containing `rows`, `paid_signed`, `margin` and `bands`. The driver compares every regenerated receipt against the included reference. Repricing the development arm totals alone needs only the committed packet and the Python standard library. [Verified recapture staging](../capture/README.md#stage-a-verified-recapture) · [Replay driver](reproduce.py)
 
 ```sh
 rtk proxy "$PYTHON" -B reproduce.py "$REPO" "$NATIVE_RAW" "$DEVELOPMENT_RAW" "$HOLDOUT" "$INDEX" "$OUTPUT_DIR"

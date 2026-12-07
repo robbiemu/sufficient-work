@@ -42,6 +42,26 @@ python verify_captures.py "$ROOT"
 
 Researchers sharing the local capture scratch can replay from its prefill IDs with `python unpack_prefills.py inputs/manifest.json frozen-prefills.npz "$ROOT"`. This verifies the local archive, every reconstructed token array, and every reconstructed NPY file digest.
 
+### Stage a verified recapture
+
+Run this step on a fresh capture before reproducing the committed ledgers, independent numerical audits, or projection freeze. Set PACKET to the current checkout's `artifacts/kv-cache-reuse/rolling-generalization` directory, ROOT to the capture root from the previous step, and STAGED to a separate scratch path that does not exist yet. Use the pinned Python and NumPy environment.
+
+```sh
+rtk proxy "$PYTHON" -B "$PACKET/capture/stage_recapture.py" "$ROOT" "$STAGED"
+```
+
+The stager compares each regenerated manifest with the published manifest. The two run-local fields excluded from identity are `elapsed_seconds` and `mlx_peak_active_bytes`. It checks the pinned input manifest and prefill, generated and full token IDs, model and source identities, complete layer inventory, query positions, archive digests, and exact Q/K/V hashes. The model pin files provide the checkpoint identities. After verification, the staged cases carry the published manifest bytes used by the frozen readers. The full regenerated manifests, including the new timing and memory observations, are kept under `$STAGED/regenerated-manifests`. [Published case manifests](../capture-manifests/raw/) · [Staging code](stage_recapture.py)
+
+The default stages all 18 histories. For a smaller replay, repeat `--case` with each required case ID, such as `smollm3-pg19-32768`. Each selected history requires all its layer archives. On a filesystem that supports copy-on-write clones the stage can share disk blocks with the original files. Otherwise it needs space for independent copies. [CPU replay](../reproduction.md#cpu-only-replay) · [Independent audit](../audit/README.md#reproduction) · [Projection replay](../../rolling-pilots/projection/README.md#replay)
+
+The staging regression uses a synthetic capture. Timing and memory changes pass. A one-word operand change fails both with its original manifest and with newly computed local digests.
+
+```sh
+rtk proxy "$PYTHON" -B "$PACKET/capture/test_stage_recapture.py"
+```
+
+### Native forward checks
+
 The full Qwen2.5 implementation witness replays the 16K PG-19 trajectory using the earlier repository code. It compares every generated ID and every complete operand array at 28 layers. The short forwards compare the three native implementations with the official Hugging Face Transformers architectures using CPU eager BF16 attention on the same fixed sentence.
 
 ```sh
