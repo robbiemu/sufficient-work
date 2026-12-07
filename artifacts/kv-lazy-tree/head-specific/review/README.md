@@ -8,6 +8,8 @@ I checked the propositions against repository revision `daa7366` and the fixed-i
 | `ordinary.md` | `aa120b2e96ec1d19db8e251ce5708bd514e85806589025b76f2fdb8a94ac35f1` |
 | `margin.md` | `4e6079c4bd5c5a1fc927fcf31a7b6d4d789e630b69006a67f4a63730f1b71581` |
 
+The ordinary and margin digests identify the audited texts at `000a9124db40cafe864a819101569f0fcad295ac`. The follow-up repairs their links to the current shared-mark proof.
+
 ## Independent proposals and a shared sample
 
 The conditioning history includes all previously detected exact proposals and all resolved true marks. A row still awaiting its first proposal contributes only coordinatewise lower bounds on the independent proposal uniforms, one for each head. The policy observes the true sample transcript. Decisions are constant on completions of that transcript. Given this history, the evidence on each unresolved row therefore restricts its proposal uniforms to a product of intervals. An implementation that exposes exponential minima or clocks elsewhere can be analyzed against a dense array of proposal uniforms by ignoring those additional disclosures in the semantic history. This step requires the supplemental row draws to be independent and the future policy to use true samples and fixed inputs.

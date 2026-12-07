@@ -14,7 +14,7 @@ from growing_wire import Values
 from split_values import METADATA, TILE, SplitValues
 
 
-sys.path.insert(0, "/private/tmp/k-whole-regions-transfer.SJiv5NmQ")
+sys.path.insert(0, str(Path(__file__).resolve().with_name("controls")))
 from deflate_control import seal_records
 
 

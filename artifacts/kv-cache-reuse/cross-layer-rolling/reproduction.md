@@ -43,6 +43,35 @@ rtk proxy cmp "$OUT/space.json" "$PACKET/space.json"
 
 Regenerate the stronger complete comparison with the independent checker. It reads the capture tensors to rebuild all physical records, checks every paid line and writes the paired ledgers. Its compact pass also takes the physical sample receipts. [Complete comparator and numerical commands](review/README.md#reproduction)
 
+## CPU-only value-wire check
+
+Run the synthetic raw and Deflate round trips with checked-in dependencies and an external scratch directory. Pass any native layer archives after "$OUT".
+
+~~~sh
+rtk proxy "$PYTHON" -B - "$REPO" "$PACKET" "$OUT" <<'PY'
+import runpy
+import sys
+from pathlib import Path
+
+repo, packet, scratch = map(Path, sys.argv[1:4])
+sys.path.insert(0, str(packet))
+from rolling_replay import modules
+
+work = scratch / "wire-dependencies"
+work.mkdir(parents=True, exist_ok=True)
+modules(repo, work)
+checker = packet / "check_split_wire.py"
+sys.argv = [str(checker), *sys.argv[4:]]
+runpy.run_path(str(checker), run_name="__main__")
+PY
+~~~
+
+The CPU-only [unavailable-certificate witness](check_unavailable.py) runs the two original gates on the reviewer's 192-row fixture and checks its independent high-precision target.
+
+~~~sh
+rtk proxy "$PYTHON" -B "$PACKET/check_unavailable.py" "$REPO" "$OUT/wire-dependencies"
+~~~
+
 ## Earlier selective comparison
 
 The two archived static receipt sets use identical Q/K/V captures to the corresponding rolling receipts. Rebuild each with the static screening reader and match offsets by group and the capture's SHA-256. [Static screen commands](controls/README.md#reproduction-files)
