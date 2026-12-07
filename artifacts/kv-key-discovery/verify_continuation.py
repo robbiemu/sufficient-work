@@ -13,6 +13,8 @@ import sys
 PACKET = Path(__file__).resolve().parent
 REPO = PACKET.parents[1]
 BRIDGE = PACKET.parent / "kv-bridge"
+GROUPS = (0, 1)
+EXPECTED_CALL_COUNT = 256
 
 
 def read_json(path):
@@ -21,8 +23,38 @@ def read_json(path):
         return json.load(stream)
 
 
-def index(doc):
-    return {(r["prompt"], r["layer"], r["group"], r["position"]): r for r in doc["rows"]}
+def layer_index(name):
+    return int(Path(name).stem.rsplit("_", 1)[1])
+
+
+def manifest_identities(panel):
+    identities = set()
+    for prompt in panel["prompts"]:
+        for name in prompt["layer_file_sha256"]:
+            layer = layer_index(name)
+            for offset in panel["primary_offsets"]:
+                position = prompt["query_positions"][offset]
+                for group in GROUPS:
+                    ident = (prompt["id"], layer, group, position)
+                    if ident in identities:
+                        raise SystemExit(f"Manifest repeats call identity {ident}.")
+                    identities.add(ident)
+    if len(identities) != EXPECTED_CALL_COUNT:
+        raise SystemExit(f"Manifest covers {len(identities)} calls. Expected {EXPECTED_CALL_COUNT}.")
+    return identities
+
+
+def read_receipt(path, expected):
+    rows = read_json(path)["rows"]
+    indexed = {(r["prompt"], r["layer"], r["group"], r["position"]): r for r in rows}
+    if len(indexed) != len(rows):
+        raise SystemExit(f"Duplicate call identities in receipt {path}.")
+    missing = expected - indexed.keys()
+    unexpected = indexed.keys() - expected
+    if missing or unexpected:
+        raise SystemExit(f"Receipt {path} has {len(missing)} missing and "
+                         f"{len(unexpected)} unexpected calls relative to the manifest.")
+    return indexed
 
 
 def input_args():
@@ -54,6 +86,11 @@ def input_args():
             parser.error(f"--{name} file is missing at {path}")
 
     panel = read_json(args.manifest)
+    expected = manifest_identities(panel)
+    receipts = tuple(
+        read_receipt(path, expected)
+        for path in (args.masks, args.retained, args.stops, args.reference, args.refined)
+    )
     for prompt in panel["prompts"]:
         for name in prompt["layer_file_sha256"]:
             path = args.captures / prompt["id"] / name
@@ -67,10 +104,10 @@ def input_args():
         if not (reader_root / name).is_file():
             parser.error(f"--reader-root is missing {reader_root / name}")
     args.reader_root = reader_root
-    return args, panel
+    return args, panel, expected, receipts
 
 
-args, panel = input_args()
+args, panel, expected_calls, receipts = input_args()
 sys.path[:0] = list(map(str, (
     args.reader_root / "scripts", args.reader_root / "artifacts/kv-summary-sprint",
     BRIDGE, PACKET.parent / "kv-lazy-tree",
@@ -88,11 +125,9 @@ finally:
     os.chdir(working_dir)
 
 captures = args.captures
-paired, rmsrows, stoprows, old, refined = (
-    index(read_json(path)) for path in (args.masks, args.retained, args.stops, args.reference, args.refined)
-)
-assert len(paired) == len(rmsrows) == len(stoprows) == len(old) == len(refined) == 256
+paired, rmsrows, stoprows, old, refined = receipts
 counts = Counter()
+completed_calls = set()
 min_cut_margin = math.inf
 min_dense_slack = math.inf
 min_analytic_slack = math.inf
@@ -135,9 +170,9 @@ def exact_ratio_upper(u_hi,d_lo):
 
 for pi,p in enumerate(panel["prompts"]):
     for name,digest in p["layer_file_sha256"].items():
-        layer=int(Path(name).stem.rsplit("_",1)[1])
+        layer=layer_index(name)
         qq,kk,vv=read_operands(captures,p,name,digest)
-        for group in range(2):
+        for group in GROUPS:
             cache, last_m = None, 0
             dense_k, dense_v = wire.decode(kk[:,group]), wire.decode(vv[:,group])
             norm2=np.einsum("ij,ij->i",dense_v,dense_v)
@@ -338,8 +373,12 @@ for pi,p in enumerate(panel["prompts"]):
                 assert np.all(pressure>=analytic) and np.all(pressure<=c.down(.05))
                 assert np.all(pressure>=err) and np.allclose(err,final["true_error"],atol=1e-12,rtol=1e-12)
                 max_analytic_margin=max(max_analytic_margin,float((pressure-analytic).max()))
+                completed_calls.add(ident)
                 counts["calls"]+=1
     print(p["id"],flush=True)
+if completed_calls != expected_calls or counts["calls"] != EXPECTED_CALL_COUNT:
+    raise SystemExit(f"Completed {counts['calls']} audits for {len(completed_calls)} distinct calls. "
+                     f"Expected exactly the {EXPECTED_CALL_COUNT} calls in the manifest.")
 print(json.dumps(dict(counts=counts,min_cut_margin=min_cut_margin,min_dense_cap_slack=min_dense_slack,
                       min_reported_minus_analytic_pressure=min_analytic_slack,
                       max_reported_vs_nominal_error_difference=max_reported_error_difference,

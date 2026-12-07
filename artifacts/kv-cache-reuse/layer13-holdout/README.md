@@ -38,7 +38,16 @@ A secondary control uses the same 2% V code, static summaries, histogram and com
 | PG-19 | 53.97 | −2.61 | 130/132 | +1.19 | 36/132 |
 | RULER | 55.66 | −0.82 | 127/132 | +1.15 | 61/132 |
 
-Layer-13 selective coded V reads account for a tail win even with only the static value summaries. The historical feature helps individual calls, while adding it raises p95 in both held-out workloads. Testing a decision to publish or read a snapshot would require a criterion based on information the current reader has already paid for and another independent set of histories. [Complete comparison](static-control.json)
+The static reader uses fewer bytes at pooled group p95 in both workloads. In an exploratory comparison, we also paired the two KV groups at each history and query offset. We summed each arm's byte bills and both groups' dense BF16 denominators before taking nearest-rank p95. Percentages below are shares of dense BF16 K+V for the stated unit. [Per-call bills](calls.json.gz) · [Static control](static-control.json)
+
+| Workload | Read unit | Observations | Shared p95 | Static p95 | Full-coded p95 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PG-19 | KV group | 132 | 55.17% | 53.97% | 56.80% |
+| PG-19 | Layer invocation | 66 | 50.03% | 49.92% | 56.53% |
+| RULER | KV group | 132 | 56.19% | 55.66% | 56.67% |
+| RULER | Layer invocation | 66 | 51.18% | 51.66% | 56.55% |
+
+On RULER the historical feature yields the lower marginal p95 when the billing unit is a layer invocation. The pooled group comparison is the prespecified unit. The regrouping uses the same captured queries and query-side charges. A deployment comparison would freeze its billing unit before capture and measure construction and execution costs. [Regrouping script](compare_aggregation.py) · [Frozen protocol](plan.json)
 
 ## Reproduction
 
@@ -48,6 +57,7 @@ From the project root, the summary takes only Python's standard library and the 
 packet=artifacts/kv-cache-reuse/layer13-holdout
 python3 "$packet/summarize.py" "$packet/manifest.json" "$packet/calls.json.gz" /tmp/layer13-summary.json
 cmp "$packet/summary.json" /tmp/layer13-summary.json
+rtk proxy python3 -B "$packet/compare_aggregation.py" "$packet/calls.json.gz" "$packet/static-control.json"
 ```
 
 A CPU replay needs the BF16 captures and Python 3.12 with NumPy 2.5.5. The replay rebuilds the exact hybrid engine with `patch`, checks its hash against the development receipt and uses the same four-bit through raw value codec and lossless key format. The independent checks serialize and decode both value representations and each exact key tile, read the control from its physical cache, reconstruct the scratch records and sparse-line bill, and audit every emitted primary output against the original BF16 operands. The temporary hybrid, packed streams and scratch files stay outside the checkout. Four workers evaluate distinct source histories.

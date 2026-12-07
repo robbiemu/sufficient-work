@@ -35,6 +35,7 @@ replay() {
     "$scratch" "$python_bin" -B "$@"
 }
 
+replay "$packet/test_continuation_coverage.py"
 replay "$packet/replay_stream_mass.py" "$captures" "$pin" "$scratch/stream.json.gz"
 replay "$packet/replay_paired_mass.py" "$captures" "$pin" "$scratch/stops.json" \
   "$old/progressive_first_entry.json.gz" "$scratch/paired.json.gz"

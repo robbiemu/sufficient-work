@@ -28,7 +28,7 @@ The table prices the first query at position 4,096. The final query on each pros
 
 ## Example and numerical boundary
 
-In book 26239, token 198 at positions 2 and 13 shares one joint prototype. At KV head 0 coordinate 0 its pre-RoPE key and value are `0x3f76` and `0xbc66`. Rotation gives key words `0x3ec7` at position 2 and `0x3f9e` at position 13. Reconstructing with a single final rounding changes a key word in 4,111 of 4,112 rows in each history. For token 16980 at position 1 of book 26239, that control emits `0xbe4a` where the native forward emits `0xbe48`. This decoder's separate BF16 product roundings are part of the exact format contract. A fused RoPE implementation needs its own native operand check. [Examples and controls](receipt.json)
+In book 26239, token 198 at positions 2 and 13 shares one joint prototype. At KV head 0 coordinate 0 its pre-RoPE key and value are `0x3f76` and `0xbc66`. Rotation gives key words `0x3ec7` at position 2 and `0x3f9e` at position 13. With BF16 sine and cosine factors held fixed, rounding once after the FP32 products and sum changes a key word in 4,111 of 4,112 rows in each history. For token 16980 at position 1 of book 26239, that control emits `0xbe4a` where the native forward emits `0xbe48`. This decoder's separate BF16 product roundings are part of the exact format contract. A fused RoPE implementation needs its own native operand check. [Examples and controls](receipt.json)
 
 ## Reproduce
 

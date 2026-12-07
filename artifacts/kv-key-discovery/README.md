@@ -48,14 +48,20 @@ Run the independent DEFLATE accounting check with the Python standard library an
 rtk proxy python3 -B artifacts/kv-key-discovery/verify_combined.py
 ~~~
 
-With the pinned seventh BF16 capture, independently check the ordinary masks and RMS continuation against dense operands. Use Python 3.12 with NumPy 2.5.5. By default the verifier uses the committed manifest, receipts and packed-reader dependencies. Use `--help` for the explicit input paths. [Continuation verifier](verify_continuation.py) · [Capture recipe](https://github.com/robbiemu/sufficient-work/blob/b8cfa9896a969b7dba3adb365ce7827de0de1aee/artifacts/rekv-engineering/README.md#reproduce)
+With the pinned seventh BF16 capture, independently check the ordinary masks and RMS continuation against dense operands. Use Python 3.12 with NumPy 2.5.5. The verifier requires the same 256 distinct call identities in the manifest and each of the five receipts, then checks that all 256 operand audits complete before reporting success. By default it uses the committed manifest, receipts and packed-reader dependencies. Use `--help` for the explicit input paths. [Continuation verifier](verify_continuation.py) · [Capture recipe](https://github.com/robbiemu/sufficient-work/blob/b8cfa9896a969b7dba3adb365ce7827de0de1aee/artifacts/rekv-engineering/README.md#reproduce)
 
 ~~~sh
 rtk proxy env VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
   "$replay_python" -B artifacts/kv-key-discovery/verify_continuation.py --captures "$seventh_bf16"
 ~~~
 
-To regenerate the full packet, run the companion script from the checkout root with the absolute paths to the pinned seventh and middle captures and Python interpreter. It runs both independent checks on the regenerated receipts and prints the scratch directory. Compare per-call rows and summaries when invocation paths differ.
+The coverage regression uses only the Python standard library and committed inputs. It tests empty and partial manifests, duplicate manifest and receipt identities, and a same-size receipt with a substituted call. [Coverage regression](test_continuation_coverage.py)
+
+~~~sh
+rtk proxy python3 -B artifacts/kv-key-discovery/test_continuation_coverage.py
+~~~
+
+To regenerate the full packet, run the companion script from the checkout root with the absolute paths to the pinned seventh and middle captures and Python interpreter. It runs the coverage regression and both independent checks on the regenerated receipts, then prints the scratch directory. Compare per-call rows and summaries when invocation paths differ.
 
 ~~~sh
 rtk proxy bash artifacts/kv-key-discovery/reproduce.sh "$seventh_bf16" "$middle_bf16" "$replay_python"

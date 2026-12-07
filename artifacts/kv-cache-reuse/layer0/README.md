@@ -46,3 +46,5 @@ three regenerated per-history receipts and the regenerated summary
 against the committed archives. It checks attention hashes, byte ledgers
 and source provenance. JSON formatting has no effect on the comparison.
 The archive commands pin the original capture and packed codec dependencies. [Joint reader](joint_v2.py) · [Context ladder and per-history ledger](joint-summary.json)
+
+The all-miss fixture's archived rotated-key and attention hashes use arm64 macOS 27.2.1, Python 3.12.10 and NumPy 2.5.5 with the driver's single-thread settings. The driver compares those reference hashes. The fixture also compares operands and outputs bit for bit within the current runtime and records the byte bills. On Linux x86-64 with NumPy 2.3.5, the follow-up review reproduced those internal equality checks and byte bills. The digest values varied with the math build and CPU dispatch. [Fixture](review_fixture.py) · [Reference receipt](review-fixture.json) · [Portability review](https://github.com/robbiemu/sufficient-work/pull/15#issuecomment-7483281357)
