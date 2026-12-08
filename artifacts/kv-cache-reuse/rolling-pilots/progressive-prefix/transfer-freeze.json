@@ -1,0 +1,27 @@
+{
+  "revision": "2e303809e9fbe9b1aa55c6bdba654558aacabc8d",
+  "selection_note": "Frozen after development on SmolLM3 PG-19 65536 layer 17 group 0 and before scoring these transfer cases with the progressive reader. Other PR #16 experiments used these archives. This is a transfer test on existing trajectories.",
+  "math_and_wire": "128-row immutable seals; exact BF16 column extrema; full 3-bit bins; addressed 1-bit bisection; page-aligned BF16 rank suffix based on 3-bit bounds; exact suffix; addressed tape 0; unchanged first-entry Bennett rule and sampled BF16 values.",
+  "source_sha256": {
+    "row_reader.py": "ae63856ad08cf724425941b81629b548bb69f1b11665423282cb2979851e3b4b",
+    "progressive_rows.py": "d322db68eb111869dfc0369eb09d0c612ee8a5a41615834f31664e32484f991e",
+    "progressive_cadence.py": "2de745ea2723396ffeb5004b96ace1254fd0a6b3fee20dc9d04e08fb05c5c907",
+    "cadence.py": "91fc832c0cdd352236e36cc1066094f7a367bc4afba70f1c850fba32565e486a"
+  },
+  "offsets": {
+    "endpoints": [0, 383],
+    "repeated_seals": [0, 1, 16, 48, 80, 112, 126, 127, 128, 144, 176, 208, 240, 254, 255, 256, 272, 304, 336, 368, 382, 383]
+  },
+  "cases": [
+    {"model": "smollm3", "history": "ruler-65536", "layers": "all", "groups": [0], "offsets": "endpoints"},
+    {"model": "smollm3", "history": "pg19-16384", "layers": [0, 17, 35], "groups": [0], "offsets": "repeated_seals"},
+    {"model": "smollm3", "history": "pg19-32768", "layers": [0, 17, 35], "groups": [0], "offsets": "repeated_seals"},
+    {"model": "smollm3", "history": "ruler-16384", "layers": [17], "groups": [0], "offsets": "repeated_seals"},
+    {"model": "smollm3", "history": "ruler-32768", "layers": [17], "groups": [0], "offsets": "repeated_seals"},
+    {"model": "qwen2", "history": "pg19-32768", "layers": [13], "groups": [0], "offsets": "repeated_seals"},
+    {"model": "qwen2", "history": "ruler-32768", "layers": [13], "groups": [0], "offsets": "repeated_seals"},
+    {"model": "qwen3", "history": "pg19-32768", "layers": [13], "groups": [0], "offsets": "repeated_seals"},
+    {"model": "qwen3", "history": "ruler-32768", "layers": [13], "groups": [0], "offsets": "repeated_seals"}
+  ],
+  "comparison": "Paired terminal address reconstruction against both the signed selective codec and PR #16 spectral-rolling receipt. Report persistent logical K and joint query bytes, cold/three-seal backing publication, fallback, staged-versus-fused input and scratch limitations. No parameter changes from the outcome of this panel."
+}

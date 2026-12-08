@@ -1,0 +1,22 @@
+# Corrected growing keys and an append-only rank source
+
+The growing proof in [the weighted-audit protocol](protocol.md) applies to the explicit key sequence below, with scalable addresses, counts and directed reductions as stated there. Its earlier periodic finite fixture has a packing boundary. At frontier width 2²¹, enabled at a pool of 2⁴⁰ rows, the first periodic region has first-coordinate sum 9/8. Its FP16 center 9 × 2⁻²⁴ is outside the writer's 2⁻²³ center lattice. Likewise the interval [−1, 1] alone allows native inputs off the prescribed key lattice. The original 8K/16K/64K periodic receipts remain finite replays.
+
+Set the first eight coordinates of row 0 to +2, rows 1 and 2 to −1, and all other key coordinates everywhere to zero. Then every aligned complete 128-row block sums to zero exactly, and every larger complete dyadic center is zero in the original wire format. The only keys are already on the prescribed lattice. The four prospective queries, templates, value sign exceptions, range lower bound, bound on the audit envelope, separated sink pivot, confidence-product argument and fallback calculation are as in the protocol. The corrected executable checks every complete 128-row block for an exact zero sum. Its 8K/16K/64K queries touched 128 fine codes for the pivot and needed zero audit-driven fine refinements. Their joint K+V backing bills were 2,617,856 / 2,887,424 / 5,609,216 bytes plus the common norm line. The balanced-sign and zero-energy inputs paid for their dense completions. [Corrected fixture](exception_zero_mean.py) · [Corrected replay](zero-mean-final.json)
+
+Read the native table's count of untouched frontiers as the number of **frontiers with no fine-code reads**. All frontier coarse records are purchased. A separate physical route replaces the native table's full rank-snapshot rebuild at every seal. It stores, per phase and head, immutable 16-byte (logit, row ID) records in score order for dyadic runs. Each new 128-row batch scores its arriving keys, builds eight sorted columns and merges completed sibling runs. A 128-byte header per run holds eight log normalizers. The query combines live normalizers and merges the four selected heads' normalized-score streams over the live runs, stopping when it sees K distinct row IDs. Each ID occurs once per selected head, so the number of popped entries is at most 4K. The first occurrence of each row attains its maximum head score, with earlier row IDs breaking ties. Stream accesses read actual 128-byte lines. The rank wire, six retained sets, sparse retrieval, audit address hashes, issued FP32 words and guards reproduced on the tested native calls. The ordering argument is exact-arithmetic. In binary64, exponentiation or normalized log subtraction can round a small lead to a tie. An independent example yields different retained IDs, each a valid fixed pre-audit subset. [Rounding boundary](../review/scaled-native/rank-tie.json) · [Independent rank and publication audit](../review/rank-runs/review.md)
+
+| Length | Rank-input bytes cold / seal | Joint bytes including staged rank write and read, cold / seal |
+| --- | ---: | ---: |
+| 16K | 146,048 / 145,536 | 3,667,456 / 3,525,248 |
+| 32K | 129,664 / 129,408 | 4,099,968 / 4,158,336 |
+| 64K | 118,144 / 118,144 | 6,424,704 / 4,920,448 |
+
+The 64K cold rank build bought 16,646,144 bytes of incoming K, read 58,848,512 child-index bytes and wrote 67,172,480 immutable record bytes. Its live runs occupied 8,323,968 bytes at this boundary. Each of the next three 128-row seals bought 32,768 incoming K bytes. The middle one bought another 33,024 child-index bytes. Their record writes were 16,512 / 49,408 / 16,512 bytes, plus one 128-byte directory write at each seal. Each row participates in one leaf build and at most one linear merge per dyadic width. Total rank-publication transfers through m rows are O(m log m); all immutable arenas retained forever also occupy that order, while the live decomposition uses O(m) records. The native bills still exceed the matched split reader. [Append-only reader and publisher](rank_runs.py) · [Matched six-call replay](rank-runs.json)
+
+From the worktree and environment specified in [the original protocol](protocol.md), run
+
+~~~sh
+rtk proxy "$PY" -B "$PACKET/exception_zero_mean.py" "$REPO" "$CFG" "$HULL" "$GROWTH" "$OUT/zero-mean-final.json"
+rtk proxy "$PY" -B "$PACKET/rank_runs.py" "$REPO" "$RAW" "$CFG" "$HULL" "$GROWTH" "$OUT/rank-runs.json" "$PACKET/fractional-final.json"
+~~~

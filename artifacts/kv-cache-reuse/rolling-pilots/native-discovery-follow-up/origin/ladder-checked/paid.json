@@ -1,0 +1,968 @@
+{
+  "base_reader_pins": {
+    "artifacts/kv-cache-reuse/rolling-pilots/directed-sampled-output/gate.py": "a55ebdd8dc567d1a340be9722375a44e032b9dfa649977683e255bd4e11c4e4b",
+    "artifacts/kv-cache-reuse/rolling-pilots/directed-sampled-output/replay.py": "e19eb22e98d36443f24e72e77e08751867768f64eaa13a9fec0e88a8bd4416c7",
+    "artifacts/kv-cache-reuse/rolling-pilots/progressive-prefix/progressive_rows.py": "d322db68eb111869dfc0369eb09d0c612ee8a5a41615834f31664e32484f991e",
+    "artifacts/kv-cache-reuse/rolling-pilots/projected-bounds/exact/checked/physical_rows.py": "a4949fbfdef4aa83d572d2c2fe0747154161e7b365d5d5eb181642281c103f18",
+    "artifacts/kv-cache-reuse/rolling-pilots/projected-bounds/exact/checked/row_cells.py": "0a90efb9d64003e56eb06386e031dc417d1c834d0d3e670ed06b3b97f67c1e32",
+    "artifacts/kv-cache-reuse/rolling-pilots/projected-bounds/screen/range_completion.py": "ddb2c368f5c53a83770c1c5a54a6e9f610f3851bcc6e9cffe7a93e8e023f993c",
+    "artifacts/kv-cache-reuse/rolling-pilots/regional-hull/conditional/ordinary_conditional.py": "6f311b8cf8c3e4f5c90f3bd1c2b148fc2fa604726a7d07b219c707fd1e769158",
+    "bound-slack/ladder/hierarchical_grant.py": "ef419c95c6b4c78fbfd61423a06023e3c080ca2309dff2ce5f5feb6a1e1e09a5",
+    "regional-hull/packed-backing/packed_backing.py": "fb87ed74095c5846ec2f94abef9fd2540a2c468a8f27f6b3b65a5ce41eb12e5b",
+    "regional-hull/packed-backing/paid_hull.py": "411ff76caf1c9afd900a50fe2eba75d05333792eb8378d6e374fd147216bb9ea",
+    "regional-hull/packed-backing/replay_backing.py": "c181b36ccf127798f2f2c4e7b5bf0ea6437377795caf6d66cda81b49c828be25",
+    "regional-hull/review/packed/audit_conditional.py": "76bebfe42cac1b3fccf9a4995cd55ac954cf453e4279c62477cc4ef17fe6a08d",
+    "scripts/kv_cert_intervals.py": "982a33387972c98d1aff4d1bd6744f6d94d6d38594d53945f053b5e2997e3f5c"
+  },
+  "calibration": [
+    "ruler-16384",
+    "ruler-32768",
+    "ruler-65536"
+  ],
+  "cases": [
+    {
+      "archive_sha256": "0b41e380cda8b2e3be5e4ef73d595f06a18d4f203a88055fb06d13a5e6896718",
+      "publication": [
+        {
+          "coarse_transfers_B": 391296,
+          "fine_transfers_B": 605056,
+          "input_raw_K_if_reread_B": 4063232,
+          "offset": 0,
+          "old_original_K_B": 0,
+          "old_packed_K_B": 0,
+          "old_packed_K_ledger": {
+            "bank": 0,
+            "directory": 0,
+            "exponents": 0,
+            "raw_suffix": 0,
+            "signed_mantissas": 0
+          },
+          "packed": {
+            "cumulative_retained_K_B": 2722304,
+            "exponent_bank_write_B": 384,
+            "exponent_directory_reread_B": 0,
+            "exponent_directory_write_B": 1024,
+            "exponent_pages_write_B": 689280,
+            "new_rows": 15872,
+            "signed_mantissa_write_B": 2031616
+          },
+          "pool": 15872
+        },
+        {
+          "coarse_transfers_B": 1152,
+          "fine_transfers_B": 5376,
+          "input_raw_K_if_reread_B": 32768,
+          "offset": 127,
+          "old_original_K_B": 0,
+          "old_packed_K_B": 0,
+          "old_packed_K_ledger": {
+            "bank": 0,
+            "directory": 0,
+            "exponents": 0,
+            "raw_suffix": 0,
+            "signed_mantissas": 0
+          },
+          "packed": {
+            "cumulative_retained_K_B": 2744192,
+            "exponent_bank_write_B": 0,
+            "exponent_directory_reread_B": 128,
+            "exponent_directory_write_B": 128,
+            "exponent_pages_write_B": 5504,
+            "new_rows": 128,
+            "signed_mantissa_write_B": 16384
+          },
+          "pool": 16000
+        },
+        {
+          "coarse_transfers_B": 1152,
+          "fine_transfers_B": 5376,
+          "input_raw_K_if_reread_B": 32768,
+          "offset": 255,
+          "old_original_K_B": 0,
+          "old_packed_K_B": 0,
+          "old_packed_K_ledger": {
+            "bank": 0,
+            "directory": 0,
+            "exponents": 0,
+            "raw_suffix": 0,
+            "signed_mantissas": 0
+          },
+          "packed": {
+            "cumulative_retained_K_B": 2766080,
+            "exponent_bank_write_B": 0,
+            "exponent_directory_reread_B": 128,
+            "exponent_directory_write_B": 128,
+            "exponent_pages_write_B": 5504,
+            "new_rows": 128,
+            "signed_mantissa_write_B": 16384
+          },
+          "pool": 16128
+        },
+        {
+          "coarse_transfers_B": 1152,
+          "fine_transfers_B": 5376,
+          "input_raw_K_if_reread_B": 32768,
+          "offset": 383,
+          "old_original_K_B": 0,
+          "old_packed_K_B": 0,
+          "old_packed_K_ledger": {
+            "bank": 0,
+            "directory": 0,
+            "exponents": 0,
+            "raw_suffix": 0,
+            "signed_mantissas": 0
+          },
+          "packed": {
+            "cumulative_retained_K_B": 2787968,
+            "exponent_bank_write_B": 0,
+            "exponent_directory_reread_B": 128,
+            "exponent_directory_write_B": 128,
+            "exponent_pages_write_B": 5504,
+            "new_rows": 128,
+            "signed_mantissa_write_B": 16384
+          },
+          "pool": 16256
+        }
+      ],
+      "rows": [
+        {
+          "V_B": 201984,
+          "built_query_local_ancestor_maxima": 119,
+          "cap_and_mark_tests": 19323,
+          "cap_line_B": 800768,
+          "cap_records_accessed": 19323,
+          "complete_frontier_regions_skipped": 0,
+          "conditional_block_caps_used": 992,
+          "directory_B": 128,
+          "emitted_FP32_le_hex": "d3816ebd3aad9bbd4d3958bc2433edbd5aaaee3cee7c13bca36287bd2e877a3c4fad733cf65ca03abd7591bcbf5e2fbd86fa173dc14108bdad0151bda42a813d388ad5bcc8a4673cad9b823b3a12d1bd45f0803bc5ad22beabb063bd7bce643dd3c1043e3543aa3da0b90ebd65b418beb11133bc842f8d3dee413a3d5fa385bbc33ba43c6adad1bd2c9b86bd564e0b3e50c9b0bc4056fbbac96b453d86bec93c7490f1bd7143a63dba0da43d408d3abdd08450bd64c48a3a1091a63df402fdbc4ee3d6bb515a953d89caf639f5e9143d53cd1fbd54cff2bdb1668abd7f768f3d9d51f43defc928bdaaa769bdd2e7743dca512c3df67e0bbe19baae3c71d3353d6036eabb4cde4b3d8a09803db0da2abece9bfb3db0921dbd5901f2bd2517f1bdc53c69bc6869a1bd1f44b1bd2c8aabbcc91a6ebd7233efbd3f9c963d030172bd6fc78bbe89cac9bd9d75f53ceaa8cfbcf435febe46bb8cbc39985c3c0406a63d0021e7bd316e8d3d3a41a03d0e941fbd1e6f843d2d34bd3d8c30733d325798bdcd3607bcce09d83d9923103ecfa617bc9d6a743d74ee8fbde9cc14be1a92babc85d8923c32c4793b656a7b3dd6730f3c31fb36bd00ca55bd6ed81abeea24f43da0f31bbe45340ebebac119bed54c693da53abebcc7a10e3d5f130d3d1b3ce33bd2ce3ebd4635623e0aa7f2bb8608363ec5c3be3de8559c3dc0bc3f3d318ac8bd6391483d6f1ff3bcc797373d53e985bb9a1cc63d7372f2bc1252dbbc9b0ab3bd24ab4bbd094bb93d24578b3c3bbafb3aa62194bcf6cd45bdc6ce29bc1e69e83c77a385b961a57c3d5947b13c4f263ebc6cac10bbf14d7f3d52e2bc3d62ddad3cde8ed33d50c5533d4bb606bb352f11be1d18213c7dfa8b3bd8e1c83cedb94c3da3e40e3c77a2273d5fcdc8bc3af3d03c39953ebd740738bd2b64d23c7066f43c5f3448bdce0e0539a052013dcccb8f3d47e801bdbcc152bd46d4f7bc56c534bd071395bc327f80bbde40adbc01f3c33c962da53bb75e623b43bde1bcde1fa03ced90983d1d3399bc745747bd7738f83c7fb50a3dc93f9a3d58fe0fbdb580a53d5cee06bd5f670ebc5fa51abe09a0d1bc0a2ee83cf19b97bd3c4b84bd9bbda33c0d7e82bd73fa513c186420bca0a824bc376bb6bcffc705bd2d23fa3c05533ebdb3307abc54d7813c21732d3d576ccf3b7b226b3e614e8a3cc48817bc45d1943b9c3f01bd1983223e1737afbcde4055bd1aaa113d30c9343bf7b79cbc09893d3c539fb4bc3b8dccbc430c533d37f9a13ceae7c1bcf2dea1bdef2fb3ba406fd0bc631083bc7c7faabddd15743ccc4dc63c4be231bc821b6bbdd58abbbdcfc02f3c6641143d382780bcef478cbdeb12823c9bb0d2bccc00eb3b3ae7d0bc20d796bc6f14423c3f1b1f3e4c1ee9bccdf264bcc00e363d23fd3d3cf431a03d8e168c3db807d1bcf1da2bbeadb69e3dd8f382bd91f9583e43aa99bddc0353bc404bbabc377aa5bd9966463e6042ae3dea92823de8c378bc8e71ffbc81de07be420ba43db1a72fbe00b5603d9b118b3c7e357bbc1a2b24bdcb20b5bd9c19343d3c59bc3d207a103e5cf7b83d960e49bd777493be94217bbd003db63db529273e1dd2643e55c62f3d0f09df3c288526be3e91543e2e6b10bef96231bedde4bd3d16c07e3d675f5ebd251c813e793faa3c0341ae3d279b7cbddd7bafbdb3c6e63cc33c7ebdce9f1bbe4a3f1c3c824e363d916e77bbf8a8cfbcb35f1b3ca5034cbeddb007bd9062263e723394bd3d7014bd8f9d3a3da717453eb21c40bc8da2153c1d1c303d67ace0bd75a1ee3de3ff94bd683185bd86ee863dac7dd6bd499ddfbe9d8c46bddef31fbee7bd40bdd06ea0bc1d65fd3d243d4cbecdba01be9fdd143dcdf185bde8291abee9fc88bcbef9193cc4ebe3bde86c01bf2fe1293d3246413b25a3dd3dd6ebf1bde70c7a3eb138963d56880fbefa7fa83dcdec033e7db6c7bdd4071b3d5566353d7c420b3ee7e032bd1276babd69663b3dae7634bee80c4bbe42a016be030cd8b8a23a8f3c98e728bc006ffe3d3a5689be4e070dbdd6699abd91d9153ecec7ecbd69041cbd20f470bd6d4d25bdd529c3bd565b71bd057287bd207e5c3d42f8283d4bf9ce3ef597e0bd17a9f63d51f45f3d8ed19cbd6764973da77805be32afad3d12e7f6bc0986953daefdffbb2347813ea5da6c3db8718bbd202b30be866083bd3839343e1412063d003aecbc74b44bbd403221bda22c073a16d2b13d1f8e5ebc032abc3d8475a63a3249a5bd361355bd7452823d92a2823dea82643dd35c893ea0c3f43d636083bd120af8bd68dbcbbcb924913d9ace0a3e798e14bd4df8b0bc6f9f9f3c84e1b9bc8172403d39bc33be2c5f52bd0b975c3b331d013e6612c9bd20af063e9355c5bddc2490bc920ca3bd105d16bebb9a8ebd414d82bdb23d7e3c2f1875bccb2da7bc7ec9ffbbbff40f3c97315dbdec595dbdd342d7bd259e473e8a6a87bdf2361fbeb030c33d792f0f3d9096c03dde02c1bd6857533e7abca3bd3b2bb0bcc10a8fbea656a7bdace4313e105825be94d9d5bde39b093d838604be674d4c3d817fbfbd2f3a593d2d38afbd9714d1bd68f10e3d81a5f4bd0fd1bc3b9028453ddfe5853dd248a83d416338be23667e3ca0888f3d7fcd5ebc880885bd84082b3e2fa8b8bdb668b3bda27c523d6738743d2298f1bd813c1f3c8d6ae73bab0f1cbcdc7c063e83162d3cb95193bd343a18be995b0bbeae58bf3cd230a8bd2b1505be6f1b673deebd273ef6bbb6bd515101be2f132ebe8b6b3a3d1ae2453d901ac23c348c83bee2a852bbd5b585bc8386893dc21fa8bddc7947bdcc09e33be5c0803ed842e0bdb8fd12bd593bd23dfc2ec5bd6e242e3e25000cbd",
+          "exact_B_if_unpacked": 1142272,
+          "fallback": false,
+          "fallback_K_B": 0,
+          "fallback_V_B": 0,
+          "fine_pages": 124,
+          "finer_parent_regions_open": 0,
+          "frontier_peak": 5276,
+          "frontier_regions": 124,
+          "frozen_parent_width": 128,
+          "full_BF16_K_B": 4079872,
+          "ledger": {
+            "coarse_bank": 132096,
+            "conditional_lines": 15872,
+            "directory": 128,
+            "fine_bank": 33408,
+            "fine_codes": 507904,
+            "frontier": 47616,
+            "lower_regions": 0,
+            "old_rail_lines": 63744
+          },
+          "mode": "conditional",
+          "native_rows_with_fine_codes": 15872,
+          "nominal": 16384,
+          "norm_B": 128,
+          "offset": 0,
+          "origin_pool_rows": 1,
+          "origin_reads": {
+            "K_B": 197376,
+            "exact": {
+              "bank": 384,
+              "directory": 128,
+              "exponents": 256,
+              "raw_suffix": 16640,
+              "signed_mantissas": 128
+            },
+            "exact_rows": 66,
+            "fine_rows": 0,
+            "index": {
+              "coarse_bank": 132096,
+              "conditional_lines": 0,
+              "directory": 128,
+              "fine_bank": 0,
+              "fine_codes": 0,
+              "frontier": 47616,
+              "lower_regions": 0,
+              "old_rail_lines": 0
+            }
+          },
+          "output_sha256": "97d474c27188ac056f85c3bc39825a2e7e07ff72892f99a0ba4fe39fa8ddefa1",
+          "packed_exact_K_ledger": {
+            "bank": 384,
+            "directory": 1024,
+            "exponents": 375808,
+            "raw_suffix": 16640,
+            "signed_mantissas": 562816
+          },
+          "paid_K_B": 1757440,
+          "pool": 15872,
+          "raw_reveal_and_suffix_B": 956672,
+          "resident_K": {
+            "coarse_banks_B": 264192,
+            "conditional_B": 31744,
+            "directory_B": 128,
+            "exact_packed_B": 2722304,
+            "exact_suffix_B": 16640,
+            "fine_B": 605056,
+            "joint_B": 95232
+          },
+          "resident_K_B": 3735296,
+          "score_origin_kind": "first sealed row plus exact suffix",
+          "score_origin_rows": [
+            0,
+            0,
+            15889,
+            0
+          ],
+          "states": 19323,
+          "stops": [
+            25,
+            42,
+            32,
+            35
+          ],
+          "unique_pool_rows": 4397,
+          "upper_RMS": [
+            0.04282548331102822,
+            0.04535255746880932,
+            0.043203807524021566,
+            0.0485156537050782
+          ],
+          "visible": 15937
+        },
+        {
+          "V_B": 102656,
+          "built_query_local_ancestor_maxima": 120,
+          "cap_and_mark_tests": 12907,
+          "cap_line_B": 812032,
+          "cap_records_accessed": 12907,
+          "complete_frontier_regions_skipped": 0,
+          "conditional_block_caps_used": 1016,
+          "directory_B": 128,
+          "emitted_FP32_le_hex": "5e2029bc61dd1ebd44980e3e6ffa6ebc0878343db94062be808a8d3c4ccd31be1e5bfa3d3b0e45bd6e23823d1657043c5ebedf3df2105dbccad594bd6a2060bc7e612abeaa4f5e3b54730abdcff082bbc422453c370ef1bd25a654bebb73b7bc68065f3dbb16c83d8c6113bd7db18bbe9e3b21be1045bd3d3946d33cd72b733e1f7f0d3dd23f593d2c659fbdc5a7d03dbcbca23d4dbedebd7ac7b63df8512d3ce752f13d3829ab3e3137923cf0ada63d20752abeabae083eedfa17bd982f1a3d1cd063be71d5d73d928de3bbc7075f3c6cba24be1fe601bc4c8d683d131f98be3cca1dbe1020163cd07a06be34a6083dda53ca3db81207be5375933d20431cbd4636e8bd4be93cbdbd3e823d39fbc7bcda2e623d7b1c1b3d4dae8ebe872ab83d2de2a5bba05f9dbd0a45593d6d512ebc5ed0d5bc03485abdbb515a3c2d51aa3de5c6e0bd37b18a3b12dee33d0819b6bd7f49a0be55d6533d8bb5783ddf49593e6b9f673dd8062c3e5d508fbc7f34163e57fe133d16af763d36b096bd7a168fbd90e19fbd37a26a3d6b5cbdbd7f7a8abd95655d3d652b53bd19f4cabd55dababd54739fbd1ee5d83d660c83bc2834063c91ba1ebe9b9122bd23e7283dd2fd923ccfa957bc570a0cbe47dcd33d8acabcbcdd1737be1d1967bd55310d3d9675bb3c26e3f4bdb7ae743e3f7b06bea123223e55ee15bd983172bdfeba0e3dbc39963ddd1324bd20efbbbcecdc143c595ae33a08e3a6bd0d2aa5bdc4da913ddf6d14be14ad163b3941503d452128bc43eac63c78699bbc3ff0343d53b82d3d75e8d7bc67fdbebdb3249d3dc81847bd66c9cebda1b223bc8268ce3c68b2f0bd40326ebd501a7e3dbc81633d008bf9bb3c8fc6bc3ce01bbeeb45893dcbfc2ebd1759b83d2c100dbd979a0d3dd21ccf3cd3d9bd3d30bcba3c218c88bc290bdbbc69b0973d179a1cbce4f0833e1f47b3bae9c30b3d189a57bda293b73cbd4eec3c59b39bbde6a6f43c6c602b3d250504beb886783dad122dbdd443353c619e3fbdb11880beb3c4c0bde99d3cbd123bd1bd01a327bd23ddf33d873bfebbaaa069bddd13093dfc2a3dbd4ee9fa3cd5b6ffbc03c2833d9ac1423c1795f8bc2d1109be90995b3d14e715bdd054273e5547ff3ca46363bdab1dec3d8f6e95bb6a532b3a7710e13da4920fbeeea276bc62c1c0ba15e686bd79f5873ea50b83bccf4d0fbdf2cf3d3dfaaff33cc6e8743ee9d665bd58e1b03d1bcb3dbd6fe7c33d9379b9bc63cb48bcca41d9bcd2bee5bcf9eacf3d714684bd500db13c46a7023d1bf5c8bd535dadbd3bc351bc6a1bd23dd25566bc6642e7bc192aacbde12cbebd67e7d1bdb668be3b5967363de7f27ebd7136323e57eba5bde202b3bdc45fea3c078b9f3df5f2c6bb87aa7fbd17af593efa78c2bd6d2fa63dbaabcb3c91ced43ba0800f3dfbf5b6bdd3ec91bd224fadbd61abf93d4333703c80d3543a266640bec3e48f3d83fd24be0e62e03dc8793d3c5e44173d8bf14e3cfe7c823a1e1743bcbc8670bc5b44a4bdc11f38beade2f53d3345ebbba74c95bd977f3bbc842d1dbdc88e6fbe1565d1bc0683a43dac38b43d02fee3ba2ff9b1bda34030be157a583dc659a13c42b40a3e7442843dd09ad33d7408b2bc3fd5063d4b89a33d5839f5bd4833993d6a1d1e3d5590c73d0a92d63e311be83bee553c3b4aa909bef802ce3df59bf0bc963742bc26bd16be728a553db47ad6bdfce3253c0588bcbd78ba7b3dcb6c253d85c4b0be4fe768be7cc0f8bca2abdebd86ef39bd33ebbd3da1dfbabc91f533bc9ed0283d1966b3bd2cbf7fbd1ed6a6bc3fb1973da93fa53dbab8863b51089cbe45392d3dc5170c3dff2c4e3dd2c08e3d0bfd733d7452e63bd9e5ebbc3d27f13b7befe73db98926bec697ce3b22aca23d0c9779bdc4249fbde121e13c03d37cbcf4bef33d3a84853d35393d3e6b054ebd9031b13d8c6a40bd2da6a53d1c7ad7bd423491bd2b8cd2bda50a0ebc0121133d65dc8abdc1f1a43dcf61ecbb6257f4bd1a2f04bed707a4bd2cb1453ed75d61bcb6b6873d9f40e5bd5c419dbdacd7523d2d527abc3484d3bcb0c8f1bd344b233eeee88dbd1c391fbe2a4c91bcdec6283dcb9a68ba37f00cbe9c97833ebd4599bd66c2893d91e01cbda31a7ebd72d35f3dba1bc43c81c518bd723395bd7afe733d895d053d987e16bb1a6512be350c863d54b24fbe13b0593d93de593da1238d3ce21c30bdc1641ebd50fff73b52d2863dc8509dbd2b9313be5d40323ea8d49c3c1917d6bdabe078bc7d55993da8d93abef4d373bc4bfdf53d246f063e8787a0bc863b9dbd3b704fbe2904533d88bb9f3c12d9663db858113d6408db3c86be8b3cbe49153d86f8683cb6f195bd7a1ecdbcfa6eb23db6ecc23c2578003f4e6511bd582364bd0a3fb6bd6d63163dbddc1abcfa0d72bd483352bd4f3113bcd8d349be9b35233c129e09bd4ba0eb3bbe9b383cabc9bcbedab152bed652a6bdb489b2bd776111bce8f7843da77f0f3dacc3ddbcede5693d40c5e1bd21f99abc6a9915bd20d68f3d4d09ff3d1694aebd417853bea0e587bbbeb11ebd9791413e5022823d9cf1b13d85f4263dd5ca1b3c65bed9bc594b0c3e279630be147aca3c0faeb03caee75ebd216e8d3c84b91a3c97776fbdacce6c3d07b44b3c9fa1743ee50ec5bdbd6ae13c016491bd4160cb3d4e98ddbd8d2805bdad3dabbd6e021abd6b3c833d22c368bdfe1a393db0ac8b3c617e22be777501bebc9dc1bd8ce50e3ec121edbcf42f003e2b01abbd1611c6bd2f98e6bc0e0754bbdd0f8dbcb11aaabd6230233e664eb6bda439e0bda75c2abb25820e3dc00bc3bc4b30c2bd1f64863e5317efbd21e85e3d36ea20bb500c13bdc8d2293d892ccfbd",
+          "exact_B_if_unpacked": 574208,
+          "fallback": false,
+          "fallback_K_B": 0,
+          "fallback_V_B": 0,
+          "fine_pages": 127,
+          "finer_parent_regions_open": 0,
+          "frontier_peak": 4283,
+          "frontier_regions": 127,
+          "frozen_parent_width": 128,
+          "full_BF16_K_B": 4177920,
+          "ledger": {
+            "coarse_bank": 132096,
+            "conditional_lines": 16256,
+            "directory": 128,
+            "fine_bank": 33408,
+            "fine_codes": 516096,
+            "frontier": 48768,
+            "lower_regions": 0,
+            "old_rail_lines": 65280
+          },
+          "mode": "conditional",
+          "native_rows_with_fine_codes": 16128,
+          "nominal": 16384,
+          "norm_B": 128,
+          "offset": 383,
+          "origin_pool_rows": 1,
+          "origin_reads": {
+            "K_B": 198272,
+            "exact": {
+              "bank": 384,
+              "directory": 128,
+              "exponents": 256,
+              "raw_suffix": 16384,
+              "signed_mantissas": 128
+            },
+            "exact_rows": 65,
+            "fine_rows": 0,
+            "index": {
+              "coarse_bank": 132096,
+              "conditional_lines": 0,
+              "directory": 128,
+              "fine_bank": 0,
+              "fine_codes": 0,
+              "frontier": 48768,
+              "lower_regions": 0,
+              "old_rail_lines": 0
+            }
+          },
+          "output_sha256": "01f7240cd44771c53303ee36da93bafbeb90759a21f345670642e445e3a8a289",
+          "packed_exact_K_ledger": {
+            "bank": 384,
+            "directory": 1024,
+            "exponents": 206592,
+            "raw_suffix": 16384,
+            "signed_mantissas": 278912
+          },
+          "paid_K_B": 1315328,
+          "pool": 16256,
+          "raw_reveal_and_suffix_B": 503296,
+          "resident_K": {
+            "coarse_banks_B": 264192,
+            "conditional_B": 32512,
+            "directory_B": 128,
+            "exact_packed_B": 2787968,
+            "exact_suffix_B": 16384,
+            "fine_B": 618880,
+            "joint_B": 97536
+          },
+          "resident_K_B": 3817600,
+          "score_origin_kind": "first sealed row plus exact suffix",
+          "score_origin_rows": [
+            16277,
+            0,
+            0,
+            0
+          ],
+          "states": 12907,
+          "stops": [
+            31,
+            40,
+            32,
+            32
+          ],
+          "unique_pool_rows": 2179,
+          "upper_RMS": [
+            0.047389911422888495,
+            0.04619965880463498,
+            0.04496116147805064,
+            0.046036087420949376
+          ],
+          "visible": 16320
+        }
+      ],
+      "site": "16384"
+    },
+    {
+      "archive_sha256": "aa807338df6f228e75a8b42f13d62bb872dad3c8db55763de18ed97c54b22563",
+      "publication": [
+        {
+          "coarse_transfers_B": 619136,
+          "fine_transfers_B": 1195136,
+          "input_raw_K_if_reread_B": 8257536,
+          "offset": 0,
+          "old_original_K_B": 0,
+          "old_packed_K_B": 0,
+          "old_packed_K_ledger": {
+            "bank": 0,
+            "directory": 0,
+            "exponents": 0,
+            "raw_suffix": 0,
+            "signed_mantissas": 0
+          },
+          "packed": {
+            "cumulative_retained_K_B": 5529344,
+            "exponent_bank_write_B": 384,
+            "exponent_directory_reread_B": 0,
+            "exponent_directory_write_B": 2048,
+            "exponent_pages_write_B": 1398144,
+            "new_rows": 32256,
+            "signed_mantissa_write_B": 4128768
+          },
+          "pool": 32256
+        },
+        {
+          "coarse_transfers_B": 896,
+          "fine_transfers_B": 5376,
+          "input_raw_K_if_reread_B": 32768,
+          "offset": 127,
+          "old_original_K_B": 0,
+          "old_packed_K_B": 0,
+          "old_packed_K_ledger": {
+            "bank": 0,
+            "directory": 0,
+            "exponents": 0,
+            "raw_suffix": 0,
+            "signed_mantissas": 0
+          },
+          "packed": {
+            "cumulative_retained_K_B": 5551232,
+            "exponent_bank_write_B": 0,
+            "exponent_directory_reread_B": 128,
+            "exponent_directory_write_B": 128,
+            "exponent_pages_write_B": 5504,
+            "new_rows": 128,
+            "signed_mantissa_write_B": 16384
+          },
+          "pool": 32384
+        },
+        {
+          "coarse_transfers_B": 2176,
+          "fine_transfers_B": 4864,
+          "input_raw_K_if_reread_B": 32768,
+          "offset": 255,
+          "old_original_K_B": 32768,
+          "old_packed_K_B": 22400,
+          "old_packed_K_ledger": {
+            "bank": 384,
+            "directory": 128,
+            "exponents": 5504,
+            "raw_suffix": 0,
+            "signed_mantissas": 16384
+          },
+          "packed": {
+            "cumulative_retained_K_B": 5573120,
+            "exponent_bank_write_B": 0,
+            "exponent_directory_reread_B": 128,
+            "exponent_directory_write_B": 128,
+            "exponent_pages_write_B": 5504,
+            "new_rows": 128,
+            "signed_mantissa_write_B": 16384
+          },
+          "pool": 32512
+        },
+        {
+          "coarse_transfers_B": 896,
+          "fine_transfers_B": 4864,
+          "input_raw_K_if_reread_B": 32768,
+          "offset": 383,
+          "old_original_K_B": 0,
+          "old_packed_K_B": 0,
+          "old_packed_K_ledger": {
+            "bank": 0,
+            "directory": 0,
+            "exponents": 0,
+            "raw_suffix": 0,
+            "signed_mantissas": 0
+          },
+          "packed": {
+            "cumulative_retained_K_B": 5595008,
+            "exponent_bank_write_B": 0,
+            "exponent_directory_reread_B": 128,
+            "exponent_directory_write_B": 128,
+            "exponent_pages_write_B": 5504,
+            "new_rows": 128,
+            "signed_mantissa_write_B": 16384
+          },
+          "pool": 32640
+        }
+      ],
+      "rows": [
+        {
+          "V_B": 86016,
+          "built_query_local_ancestor_maxima": 120,
+          "cap_and_mark_tests": 17084,
+          "cap_line_B": 1387520,
+          "cap_records_accessed": 17084,
+          "complete_frontier_regions_skipped": 0,
+          "conditional_block_caps_used": 2016,
+          "directory_B": 128,
+          "emitted_FP32_le_hex": "c13746bd04bfaa3d8f339abb015d7d3c68a3183d6a3a8bbdf3bb8a3ca6599abd0194a1bc92b2a33c7c51ba3c3899e03cf64ede3b6055933cf8fddf3bdbf00a3b3e54ac3c5eaa8dbd9192823c49a59fbc3570f53b80546b3c056890bb8bde05bc59b926bdf651313cae52183df64eb73be2f8343db238b2baf02353bce9b68ebdb0fe983be183dabd21ca52bc2028c73c01c8db3c5b07eebbd751193da776e3b89c65f3bc361bc13d215f383eee39aa3d0fed97bd6fc7b23c55c5923c574d8c3cf2ee43bd45f1b83b1206b8bcf2659e3c57bf0a3ddd4acebc818da0bc4b9eeebc9a6a13b9d2ec533c77391e3be117143db01a893d5de5d0bc1f1b3cbd126af93adfbd093b33b3943c8b1027bdfcf394bc9465913c2c2fbf3c7217063d960b503c0a1bcebb43f418bd2a749bbc79d86dbdf691823c1751653cdb58163d8854b43c18409f3cfe40f63caf49093b4cd3b13c20e27c3eacf5e4bb2667fbbc6738c7bc8aa30e3c7fcdb33d728adbbba57b75bc6ff28c3c4da15d3ceb498fbb1851323c305c983c6cfe863def0512bde637b1bc499503bd4014303d3e56603cc2316ebc7d19433d4073033c04d6063b27791c3bc6ffffbd845433bd43ec65bca0dbbe3ba50099bc9d6981bb5b3c423cc73c423de85c833c110cc53b6e9c65bdf7229bbc4f3f013df6d4853c33cc04bc3061233d050608bd4c019f3dd264c53cbd917a3d44c1d2bd8fcece3ddfce97bdd7f791bc0155473c7f77ca3bbcb62ebd7ddf173d27388dbd4f993e3d5e85a43dbf36273e33dc433d9640b2bc8eca4e3d43bd273c37f08b3b84f11ebe9d12833ca47b16bd8737fd3cddbec33c094b9cbb1d6ee83c7d0c08be4fc3ac3c426d2c3bce64213d9c21dc3b5e0c363d47a0b0bbb18d16be3dbab33d93619bbdf9dedd3a856d113eb382143d475494bc9aefd63ca57e0e3dde3223bc8cf8883e54e30a3e5dcc243e5ee2a23ad4951e3ea4dcd93c3f178cbc77e0ef3c733ff63cc7820ebdc2574cbd2a5402bbfd30033dd96f4c3de60e83be34703f3d6761aebd2f71a3bdb91a8b3d73b51b3c2f07fcb98c8a843d59fcba3d37a441bd84bc813c9c3b53beeadc8dbd559149bd0691943d7a168c3d3f3bc73b752208bdd6a1b13ce5eb05bc1550e83c4a4e59bd1b32873ce5010b3e1ae92d3ce9c7383dcb4f8b3d90b5323da14303bc292dc83ec4e1783ddf5f943ade3e56bd799e11bd54ef0fbe904adcbc1df612bb54f4a33d702b5dbda918c53d8ab8dfbb5d31c53c0a469b3d30ac51bdf7be2ebb349802bd1eb25c3c412d6abddad28c3c3e00733c1e28ed3bff8a05bdcf3e023de82763be548320bd77b8853d7406363a9e968a3d8e0709bdc5ca473d4071e13d7b1731bd6c127fbd93cbf33b05cd30bdcad78f3d91c2273d8ccd90bd3dc08c3ab9d7f5bca1ca943adacdd1bdd21fb23c5387fdbdcd92273ed2fb1abc23135ebd2405983b259e66bdc41ca4bc26c8e2bc7808c5bd507ab63d98f9e43d6cbb303e3959bb3d6733e8bb94be313d8c15a43ca37e873cb765c0bd42bdab3cb10eb3bc7f252c3da55809bdaf902bbdf257a0bb9022eabd1650453cbaa5c03ccb7f8e3d258aa43d473ac93cc27791bc0ffaefbd3ed73e3d212251be57a255bd60cff13dd17c99bbc11e193c9d06603deb21423cee0c4d3d2cdbc73e6575853e8369663e3a7526bdb61f1d3ed2434d3d97ad193d82badd3ba4fb713cd1076dbc410797bc6d9a70bc97b9c3bc84ae223d329bb1be0227923d860b1fbd81108fbd1b2f023eb9f4fc3dd0b8d3bda225293d239ef23d6fd688bdcbb85fbd621984be64798ebd9b5947bc5b41003e42a1113ed6a62fbc3f76a7bd99114fbdbed337bc0e67a4bd918c84bd8d5f803d7fd6523e2e71183d8b40333e8040cb3ddd6592bc81b0153c152b093e92dfdb3c0d70003d99f9dabd39a648bd0f4b20be08f630bd559cf6bced35b23db2d281bcd441723de7f2a13c56b0003e92188a3d22fe10be23677dbc87d851bd64b6e83c6b3309be9bc8c0bc9844be3d6a75b73c3aabcdbbe2fc0a3d445ed5be6887e4bda05c513d2809fa3c5dae87bb0b88043d22e9303cf9ad043eb726c93dff8380bd5e2d34bd9fccd4bd7244453ddcd02f3d50d3b0bd63a94ebcca37d6bda129e63c5ba10abc6fcaef3c84cc6ebde5ac8a3d110eeabc525a053c0e4bd23c5c7590bcae9b1cbced74f6bb931bcfbcd154703ce99d163de95e9d3d764aef3bcf159fbc68445abb157fd03a8895c43b0ef7b9bd36eb343bbb7fd2bcfd3e6bbb5d9b0e3d811c0e3d470f333c3a438bbd57f1aa3c2a8b4c3c727d73bc8aad9e3c5dff553ce606063cf190b1bda86c083de91e51bd36f2e63ba9e9a33d979a1d3d0d4fd5bb88b9a13ba3edba3cabbda8bccbd2ae3d486c083e606cb53db6bccdbcd0d3943d16022c3c2532963a690e1c3ccb17253c19597cbca4bdc5bcdee0613c1d08323c7e39823cd9f89bbd4127873b8684e5bc5b931dbd700ee83cab198f3ceb58833c9583073c3a9a183d4e70febbdb495e3b08eaeabde7e239bd3a4255bb725a953c813c143dd462393c72afbbbb73da3e395ee5cabbef92c43b60ca59bc5d9d4e3c38a46b3dc32753bb49df063c1313a63c073f103d95ba7f3bfaefe73e947ddf3cc8ca98bb40c4c4bc06d327bcfe77163d402a24bc584943bc62c62d3d6b899bbc0db0053dfcfa13bca1769abbf43a5f3dd7c044bc051b1dbca5c515bcd2102e3c5cfa813bcdbe843cdde38e3cabd3cf3a47dac5bcdb98093c1da33fbd428742bd84fd833c2d79083ca2c22b3d8c06eebc16c9323d8782853d4556dcbc0f9687bc7e6badbca8b949bca028003dd4a62e3d23db77bc4d950d3d3fd69dbc9064663d47eab6bc0eb4263d",
+          "exact_B_if_unpacked": 425472,
+          "fallback": false,
+          "fallback_K_B": 0,
+          "fallback_V_B": 0,
+          "fine_pages": 252,
+          "finer_parent_regions_open": 0,
+          "frontier_peak": 6948,
+          "frontier_regions": 126,
+          "frozen_parent_width": 256,
+          "full_BF16_K_B": 8274176,
+          "ledger": {
+            "coarse_bank": 132096,
+            "conditional_lines": 32256,
+            "directory": 128,
+            "fine_bank": 33408,
+            "fine_codes": 1011712,
+            "frontier": 48384,
+            "lower_regions": 0,
+            "old_rail_lines": 129536
+          },
+          "mode": "conditional",
+          "native_rows_with_fine_codes": 31616,
+          "nominal": 32768,
+          "norm_B": 128,
+          "offset": 0,
+          "origin_pool_rows": 1,
+          "origin_reads": {
+            "K_B": 198144,
+            "exact": {
+              "bank": 384,
+              "directory": 128,
+              "exponents": 256,
+              "raw_suffix": 16640,
+              "signed_mantissas": 128
+            },
+            "exact_rows": 66,
+            "fine_rows": 0,
+            "index": {
+              "coarse_bank": 132096,
+              "conditional_lines": 0,
+              "directory": 128,
+              "fine_bank": 0,
+              "fine_codes": 0,
+              "frontier": 48384,
+              "lower_regions": 0,
+              "old_rail_lines": 0
+            }
+          },
+          "output_sha256": "72a6e6cc6790118a4c89e077830cbc043bb94791d7869d9e2c9213eaea5ed1a2",
+          "packed_exact_K_ledger": {
+            "bank": 384,
+            "directory": 2048,
+            "exponents": 195584,
+            "raw_suffix": 16640,
+            "signed_mantissas": 204416
+          },
+          "paid_K_B": 1806592,
+          "pool": 32256,
+          "raw_reveal_and_suffix_B": 419072,
+          "resident_K": {
+            "coarse_banks_B": 264192,
+            "conditional_B": 64512,
+            "directory_B": 128,
+            "exact_packed_B": 5529344,
+            "exact_suffix_B": 16640,
+            "fine_B": 1195136,
+            "joint_B": 290304
+          },
+          "resident_K_B": 7360256,
+          "score_origin_kind": "first sealed row plus exact suffix",
+          "score_origin_rows": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "states": 17084,
+          "stops": [
+            40,
+            37,
+            32,
+            42
+          ],
+          "unique_pool_rows": 1597,
+          "upper_RMS": [
+            0.0492313651608939,
+            0.04994670039832754,
+            0.04453116037029398,
+            0.04467746915633152
+          ],
+          "visible": 32321
+        },
+        {
+          "V_B": 97280,
+          "built_query_local_ancestor_maxima": 120,
+          "cap_and_mark_tests": 19774,
+          "cap_line_B": 1397248,
+          "cap_records_accessed": 19774,
+          "complete_frontier_regions_skipped": 0,
+          "conditional_block_caps_used": 2032,
+          "directory_B": 128,
+          "emitted_FP32_le_hex": "44e648bd639b443d61cce9bc1f0c763a5804a53ca756eabd2e34823d87a8c7bd7e3e44bc7adbd6bdcf0f003ba16cdebcdead9a3c496ba13db1f697bc0765a5bd754061bd0d7150bdacfcde3c516b653de2eda93c5215b13b69561bbda4668a3c153045bc11d801bebf18d9b95ff1ac3d2ffd17bd3dbb40bdba58cf3cc20fe63c47f3d2bc107b27befc4b94bd3efe193d058aabbde408d8bd50c5b63d440e1f3c9efa2fbe0ea763bdff97783dcadd4e3d172498bd656bc83cfc88e73d33eb5bbdc3300fbed262043df0fa0fbef3fd1e3ccbe6aebc4120f8bdc449623b7133553ec4c1ed3d15c1a83deb5420bdb9ee8e3df730d43ca9a0cdbcbf4103be996292bc0e8344bd62d0023e38ea3bbb1a91963c5bb5a03a84be63bd4bd3f13d0f1e21bceda97bbd95bce93cc29575bd593f3cbdacc70d3e4124f8bb0fd4113d179e17bd77fc51bef7d2e43cfe7990bc82cbdfba118b00bf5826143d6bdb19bd7c68073dd6a97ebcb98d323eaed596bc45b3f4bcfe0e02bda35692bcf1a503bdfdd85cbd136b813d5d281b3dc02095bda6a980bd2d0f543db666f83d6d2543bdb428afbd424dfa3cda3f3e3dcea622bdbb2afbbc89319dbee500083d12d81abd7c37f3bc3625f63c5086b43d750db9bd8c28023ef6499cbd51f40dbd8baf77bc512edbbd0c6a813c734a21bbad34b73d600893bdd9c3943cda0f173d3988033dbc6a883c3c2566bd50e503bce9cde1bc0b3572bd321b4bbd437ce2bde037fa3bc2bf1fbed1da43bdbfbad1bdd0019dbd431536bd8e6a4dbd5cf61c3e04ba513d1d927dbdc1463cbd5fb4b83cc17e39bb77d8c0bd3de16cbd69c41e3e2e748b3cdfb66f3d6909403dc3df32bd34368dbda83975bd49fb1fbdce98ca3c1b7edbbca25c81bdfbcdfcbdd960fa3d56fba3bbf375fe3d33be55bd4f2f733bad80c23bdc4c61bd7aadd8bdde1b123e36f32fbea7832c3d8b6148bd1d3d00bc7b5fed3cf06fa0bd0d88aa3a78a2e33d8b3b60bb19b0003d285344bde87c12bebd5516bdee86a13d9b85553e1143a23d02c282bc7958853de413863dca950abd6f39dabd2c5fec3d979de7bd5f59423c4db60dbe4e59923bbef1e2ba66c8cebc6b6c623eefc5e53d7fe124bd11eacf3dcac1fabda10322be8678ef3df868973d2d13cb3dbad1733d791e5fbee221b23ccd4a70bd2bf18cba8ccfb7bd479a40bd5dc6e2bce73938bde6a26d3d93b45a3e5704483cb9a908bd28ac5f3ca0a46b3c1e2ccfbce43284bc5e078b3d8b5b6fbd956ea23cfb9d1fbe496292bc6da0253e6171c03de81eddbd3f9f83bcfbd5833d2a7f143dfdbe5dbde9b4b5becd1712bd717831bc6fb5ddbdf6f98e3d3a13673d849401be2892503c648e0cbdf8ec413efb094bbc770672bdddc5923de43c91bd641492bc040f40bbfb9d823d4fa4f03c8b8b083c70f2973bc44598bc911c0cbd6359a83dd3d6edbdb72092bd2ee50fbe9ebeee3c49cc2fbe3534b4bd00c120bec7f986bdb8c9e03c8e76a0bd7607eb3d32edf8bce9d0b0bd7cb7e1bca53dce3ca19a3dbc5d5240bc5e52b9bcb769e53d550612bc9df06e3d0d2e9e3d4067a7bd3d7cc1bdbdedc9bc8257b8bc8bdd263c410f573b50f4153d42b513bea4d4803df5ce02bdabe1233e71b5a8bdb8be273cc2eb813d55872abd6c9414be71acae3db49211be6157933cf2368cbdc2eff4bcdfe22d3d222e9cbd63175c3c3ac9f53dd0eb81bde94506bcf9dba0bdf2562bbe13b9c5bc1c7ba03d9296873eedb9a53dfd4e98bdd805103d89d2953dfe0c8cbae2f26ebd4c7c8c3d62fe8dbd8101213d2a830dbedcdcac3bbd9adebc2aed59bd520d403ecd82b63d0181a2bd89dc4b3d8b892abea575b3bd36b0263e2ce244bc90f30e3efe04073c175a67bef762223dc42268bd9f5fc23d805cbbbe6d6d863c0830e9bd7a274abc4602913d3459943e85d5c63b252a5fbd1c43b63c2598d1bcb8a0b5bd5c9d79bdbb9f873d3e4af0bdb2be48bd64efa3bd8a29313d842a103eabed023e4b40dcbd70cdb7bb7f35883d81a4b93cbfd997bcb812ccbedbb5b4bbcc2027bcebfafabdbf25083e30e91c3ec2c72fbefc9c683d7f6367bd4699243ed0e0613dd5c7f3bd7638453d26e39cbdea3e353d013e0bbe8287aa3dbe3c523d2e99853d9e9518bdae5bacbc656a9abbc9dce8bbb3679abd6bd733bde3d6a6bd71fc863c1ca107be5502d5bd7cc5febd8216a0bda2be893b07da86bda1af293e4a8c0cbd3f2254bd7c4380bc670a743d689725bdd0c2b0bdbc5728bd0b24a43d56d7c0bd79ff523d2d0cab3d01c61dbd8ec4e5bdf2d08c3c34cbec3cc157653df463d8bded2d2dbe22d955be7dcc113ef1205cbd72e94f3ee02bafbd2849bc3ca7988d3d9abbc1bd374255bea43a5d3e6b4e92be7498a5bca017ffbd01adbcbd72cdae3d78b86ebe2f78ab3d3b10cd3dc8a2823c7e2879bcbf04b9bd81f834bef2f96fbd4f92163db4f9843eedf5a93d95c2b0bd1e9241bcab51ee3d6e5835bda89034bdbcd3e03df6bf53bd7be0f33d8fa82ebe8d911fbdfe136f3cef7d41bdd287a03e802cab3d86ef7139c8f3153ebcf030be0639f8bdf1eb123eff40cf3c0870ed3dfd4c673d024f70be1b77803d0305a5bd1de4c83d5a1596be973a003dac87a1bd169f2dbdc7c35e3d40b9863e6af1a53d2c04bfbd05f1093d92ea6ebccd2446bda78dabbdae49093ebe7189bd4a21813bcb21d5bd852e753c2db2453ed8c4e13d71750bbefc54c0bd081e4e3d353e2a3c2925773df0f500bf0aeab53c4c6398bc5e2d2bbec58bb43c71f8083e3d8c78be71f492bc629c6b3c8553533e1d5af73dcfdd11bedb9de33dd2b007beb183593db667d1bd00a1d83daff29c3d903d943d60d698bd",
+          "exact_B_if_unpacked": 625152,
+          "fallback": false,
+          "fallback_K_B": 0,
+          "fallback_V_B": 0,
+          "fine_pages": 255,
+          "finer_parent_regions_open": 0,
+          "frontier_peak": 7534,
+          "frontier_regions": 128,
+          "frozen_parent_width": 256,
+          "full_BF16_K_B": 8372224,
+          "ledger": {
+            "coarse_bank": 132096,
+            "conditional_lines": 32512,
+            "directory": 128,
+            "fine_bank": 33408,
+            "fine_codes": 1018880,
+            "frontier": 49152,
+            "lower_regions": 0,
+            "old_rail_lines": 131072
+          },
+          "mode": "conditional",
+          "native_rows_with_fine_codes": 31840,
+          "nominal": 32768,
+          "norm_B": 128,
+          "offset": 383,
+          "origin_pool_rows": 1,
+          "origin_reads": {
+            "K_B": 198656,
+            "exact": {
+              "bank": 384,
+              "directory": 128,
+              "exponents": 256,
+              "raw_suffix": 16384,
+              "signed_mantissas": 128
+            },
+            "exact_rows": 65,
+            "fine_rows": 0,
+            "index": {
+              "coarse_bank": 132096,
+              "conditional_lines": 0,
+              "directory": 128,
+              "fine_bank": 0,
+              "fine_codes": 0,
+              "frontier": 49152,
+              "lower_regions": 0,
+              "old_rail_lines": 0
+            }
+          },
+          "output_sha256": "a782ecf92cd8126dac9eda9a4ce164cb8d16d46ee949423dd1a5532873d21f58",
+          "packed_exact_K_ledger": {
+            "bank": 384,
+            "directory": 2048,
+            "exponents": 262272,
+            "raw_suffix": 16384,
+            "signed_mantissas": 304384
+          },
+          "paid_K_B": 1982720,
+          "pool": 32640,
+          "raw_reveal_and_suffix_B": 585472,
+          "resident_K": {
+            "coarse_banks_B": 264192,
+            "conditional_B": 65024,
+            "directory_B": 128,
+            "exact_packed_B": 5595008,
+            "exact_suffix_B": 16384,
+            "fine_B": 1208960,
+            "joint_B": 293376
+          },
+          "resident_K_B": 7443072,
+          "score_origin_kind": "first sealed row plus exact suffix",
+          "score_origin_rows": [
+            32667,
+            0,
+            0,
+            32683
+          ],
+          "states": 19774,
+          "stops": [
+            23,
+            38,
+            32,
+            27
+          ],
+          "unique_pool_rows": 2378,
+          "upper_RMS": [
+            0.04591834013655209,
+            0.04648356312840442,
+            0.042588303760449295,
+            0.048755152261863895
+          ],
+          "visible": 32704
+        }
+      ],
+      "site": "32768"
+    },
+    {
+      "archive_sha256": "539513c095e67b09f93d491e54ae78cad258966fd43eecc6d3a289ef64753495",
+      "publication": [
+        {
+          "coarse_transfers_B": 979584,
+          "fine_transfers_B": 2375296,
+          "input_raw_K_if_reread_B": 16646144,
+          "offset": 0,
+          "old_original_K_B": 0,
+          "old_packed_K_B": 0,
+          "old_packed_K_ledger": {
+            "bank": 0,
+            "directory": 0,
+            "exponents": 0,
+            "raw_suffix": 0,
+            "signed_mantissas": 0
+          },
+          "packed": {
+            "cumulative_retained_K_B": 11127552,
+            "exponent_bank_write_B": 384,
+            "exponent_directory_reread_B": 0,
+            "exponent_directory_write_B": 4096,
+            "exponent_pages_write_B": 2800000,
+            "new_rows": 65024,
+            "signed_mantissa_write_B": 8323072
+          },
+          "pool": 65024
+        },
+        {
+          "coarse_transfers_B": 896,
+          "fine_transfers_B": 4864,
+          "input_raw_K_if_reread_B": 32768,
+          "offset": 127,
+          "old_original_K_B": 0,
+          "old_packed_K_B": 0,
+          "old_packed_K_ledger": {
+            "bank": 0,
+            "directory": 0,
+            "exponents": 0,
+            "raw_suffix": 0,
+            "signed_mantissas": 0
+          },
+          "packed": {
+            "cumulative_retained_K_B": 11149440,
+            "exponent_bank_write_B": 0,
+            "exponent_directory_reread_B": 128,
+            "exponent_directory_write_B": 128,
+            "exponent_pages_write_B": 5504,
+            "new_rows": 128,
+            "signed_mantissa_write_B": 16384
+          },
+          "pool": 65152
+        },
+        {
+          "coarse_transfers_B": 2176,
+          "fine_transfers_B": 5376,
+          "input_raw_K_if_reread_B": 32768,
+          "offset": 255,
+          "old_original_K_B": 32768,
+          "old_packed_K_B": 22400,
+          "old_packed_K_ledger": {
+            "bank": 384,
+            "directory": 128,
+            "exponents": 5504,
+            "raw_suffix": 0,
+            "signed_mantissas": 16384
+          },
+          "packed": {
+            "cumulative_retained_K_B": 11171328,
+            "exponent_bank_write_B": 0,
+            "exponent_directory_reread_B": 128,
+            "exponent_directory_write_B": 128,
+            "exponent_pages_write_B": 5504,
+            "new_rows": 128,
+            "signed_mantissa_write_B": 16384
+          },
+          "pool": 65280
+        },
+        {
+          "coarse_transfers_B": 896,
+          "fine_transfers_B": 5376,
+          "input_raw_K_if_reread_B": 32768,
+          "offset": 383,
+          "old_original_K_B": 0,
+          "old_packed_K_B": 0,
+          "old_packed_K_ledger": {
+            "bank": 0,
+            "directory": 0,
+            "exponents": 0,
+            "raw_suffix": 0,
+            "signed_mantissas": 0
+          },
+          "packed": {
+            "cumulative_retained_K_B": 11193216,
+            "exponent_bank_write_B": 0,
+            "exponent_directory_reread_B": 128,
+            "exponent_directory_write_B": 128,
+            "exponent_pages_write_B": 5504,
+            "new_rows": 128,
+            "signed_mantissa_write_B": 16384
+          },
+          "pool": 65408
+        }
+      ],
+      "rows": [
+        {
+          "V_B": 148224,
+          "built_query_local_ancestor_maxima": 247,
+          "cap_and_mark_tests": 34975,
+          "cap_line_B": 2194304,
+          "cap_records_accessed": 34975,
+          "complete_frontier_regions_skipped": 5,
+          "conditional_block_caps_used": 3992,
+          "directory_B": 128,
+          "emitted_FP32_le_hex": "86d097bd21c1eebba63d19bda1444fbce8ca133c4eab97bd5087c33d42d6093b21e0593cadc9493d09085bbcdcc2e8bc6feab6bce2bd76bcebad443d4fc1043da3374a3cbf0bd83da5951a3d921c9aba70e9213de9b7b93df7dd2d3d7a4298bc1b3b6a3bc803283cdbb0b03c30a190bd5d8f213dcdf923bd66c1123da32b0cbc1ba0373d95412e3d61b5afbdd29905bc01947c3d2977b33b736244bc2b54433d27f0bdbbabdf8cbdf654fc3d22adea3c34848fbb997ed3bcedbc1b3d6fcac83c3dc0d6bc241dcbbd4411a6bbfb6967bc00f29f3cf724f7bc9a39d53c6922acbd4c699bbdaae622bd1a129b3c53da533d3eecfdbc3a1f423d07b135bdcb23903c35cf98bd7e0b083b99dd613df7ed8e3cd94bc23a72558fbcb553d43d9cc366bdc74404bde18fadbc3917713cc4d131bdd443233c3c940b3d7e70a93c42fe8abcf3e281bddcab113d9cc0ca3cb06f8dbc14de1bbd8a91093d217d6bbc6660913caafd91bce9333c3ec5cb6b3dfd6990bc87339abddd0e3d3c7c00183d5cbb98bd3dca273cacd9fc3df0ed16bc4669c0bcab4790bcbf2df03c137115bd3046b23d261557ba6e476abd3fc5b7bda4cf3a3db15a4c3e8f5ce13c238e3abb3cc5b7ba9ec5f1bcae641d3dbc2717bedad0113a68726b3d365ba9ba7bf597bd81db753ca8b68bbc280b6bbda9d6a83d1a860a3dee9005bd7eaa973dba03023d6764823dd92a26bcb7bc5c3c1e7245bd36febb3b0eb250bdcafbeabd8a2f923df8f62cbd2bddb93b2a52343d454084bc46f9e3bd47be853a5c94ccbcbb266e3da50e3dbd0409723dbf655b3d2070783d6ac207beacb81cbac65bea3d7c98f23d8c06c13c2be2ba3cee3ebbbc519a803d7cd632bdacee243d10c671bc21b8c43a8879e1bcda0292bd40b0c23c5cae18be43f25a3c03eaad3d084cd43cf0b6c2bdf0a2793d2c70873db8f5e23d9110d53d38a2103de0edae3c0bcd36bd9baf94bd05bd8b3dc21e2abc9c0014bea6f288bd7fcd53bce9e3d0bc9bbd8abd799fc33c0998c5bd4697b6bce36bd73b6e9a5dbd5e59ba3b6afc92bd261e2ebd88cb21bc490928bda9caa4bd0b7f8b3d0ad6eabdd9619fbd3a3e8c3de03387bc13c6bc3d44e3e7bda8cc47bc58ef70bd69bca9bd72b99abdfb552bbda4ee653c14418e3d45f9d7bd7ed603be14c60c3e856002bdbf34bdbbf15d07bcbd89173e13a827bde50222bd198dd23cded6903e4182c53dbd2aed3cef8a49bc17defc3d865dcabc791ffabd085c40bd394a133e27e531bc8176b4bd58824fbcf2cb633de32e67be7b796a3dc627b5bca78a083eab066ebbe4bf9e3da04c3e3e7864c4baedcf4dbd812c76bcae924c3cc1c6d93dcc6365bd025d2e3d90e7a73d1f4d9bbd3ffb70bd616cdc3b8ba01e3d7d1e7ebd0a52a63dda81f8bd11fc503ce293173e7bc925bd8cab393e420eca3aba1133bc26205bbdc0fe55bddaaf1abcf95f22bea987343e760147bdd995a3b9d7bd8c3dcb7c30bde87618bdb4a0843da8abb3bc80b3063e9385f33caf7a16bb40ff5c3e8aaf9b3d5c24bbbdaa76273d78ab883e7e5fae3d6bbb5e3c31d6013ddb79b93c57c9adbc55dab0bd990b433cb603893ba0719e3d1dc1e93d9e3ff03c8a83943cb90037be4c17a8bcdd9d9f3d856ce9bbde517ebd0fb28d3d1cc5c93c9439343e2dae3b3c140aa93d7084cc3c2410c8bd8b10a9bc184a1e3ed920c7bd57f944be177c56bda9fcbebd6c7e2bbd216c76bd4fb0c23d15e146befda2ccbd55541b3c28e7d7bc1bf8493da3d983bde56f013cc6d6dcbc4071a33a92831dbec7692f3ec7a668ba149dbfbd4d424e3c9ddc3bbd69b4433e098956bea08d833db3cb69bd335668bd9165b5bd2daf8fbde208eb3c0ca83f3d79e47ebd657ea1bdd5774a3ec24d55bd1a3a85bd074bb3be2388853d34e47bbb6c72be3cd8158ebcadb8ab3ee722143e49eedd3b37eab2bd7018be3d4147113c9005debdc23e9639a5ff6e3e6558f7bd2c00a9bdada286bd6980c7bc59e092bec9ff053ec59985bdd61a243d08f503bee080da3d1ae9823ee2882d3d00c07b3da77c16bd8d1308bdc2c6be3de6e5f5bdda53b83c67bad03d5e734bbdc0ea02bdc4d8c23c64e3cabcecf7a2bd2868fa3d63a000bb229badbdf9da2d3e402f93bd0c4a023e9a3d12bdfe4dc4bb41047bbc730f893c3b8075bc8213afbd6b4a073e678404bc4a478a3c2529a33cce9899ba9cfd4bbdf6fcdebbcf16aebaa678d63dc4fcefbcf62a803c89a8c73d5ff7513da08733bdb1eae53c94691b3e9ae8483dd8b5c7bb2a4d073d07abbd3cc2aca93c513886bdab58ca3bd8b586bcf6fa9e3d86840ebd88a3633d4b55c8b961fecfbd929427bcf7157a3df071223cde9996bd313e763df8328d3c20298e3ddd888e3d37844d3d6627833cbe3faebd8b76b6bcc54af63da9d10cbd7ff71fbeee98f9bc5f2726bd0105113d79078ebd8afe433d6516d7bd5bfad0bd608248bc87d131bd171f413d406963bd4a13ba3c7becf0bc773ec5bcbe49bebd2e2d043ef25494bd1dc150bdb4fe203d4bbf0bbdf2df193ea4850cbe36e27cbbbe7d7abd18ee0fbd2f5734bc538a19bd1a31033dc67e063d668c2dbd061781bd3d9dc13dacd4973c891898bdb09262bd56f1ba3d38fb573c1637783df638b5bc3f0e673e3f08a73df7200cbc13aa8fbdd5259b3c2da4f63c04cabfbd8afbf8bb58d51d3eca448fbd51b748bdba0f59bd69e1ad3cf81513be29d9a03de745d83b60de65bb4578d5bdbfae303dd419143e61bacc3c89f3383a4b460ebd3c81bcbc6493993d57001ebecfda283db5faa33de3b465bdb6ac5abd5df9e1bb7c1bc8bcd2d2c1bd512eb83c7e4d443d700576bd25ea033ecb4122bd26c02c3e",
+          "exact_B_if_unpacked": 980480,
+          "fallback": false,
+          "fallback_K_B": 0,
+          "fallback_V_B": 0,
+          "fine_pages": 480,
+          "finer_parent_regions_open": 0,
+          "frontier_peak": 13739,
+          "frontier_regions": 254,
+          "frozen_parent_width": 256,
+          "full_BF16_K_B": 16662784,
+          "ledger": {
+            "coarse_bank": 132096,
+            "conditional_lines": 64768,
+            "directory": 128,
+            "fine_bank": 33408,
+            "fine_codes": 1617408,
+            "frontier": 97536,
+            "lower_regions": 0,
+            "old_rail_lines": 248960
+          },
+          "mode": "conditional",
+          "native_rows_with_fine_codes": 50544,
+          "nominal": 65536,
+          "norm_B": 128,
+          "offset": 0,
+          "origin_pool_rows": 1,
+          "origin_reads": {
+            "K_B": 247296,
+            "exact": {
+              "bank": 384,
+              "directory": 128,
+              "exponents": 256,
+              "raw_suffix": 16640,
+              "signed_mantissas": 128
+            },
+            "exact_rows": 66,
+            "fine_rows": 0,
+            "index": {
+              "coarse_bank": 132096,
+              "conditional_lines": 0,
+              "directory": 128,
+              "fine_bank": 0,
+              "fine_codes": 0,
+              "frontier": 97536,
+              "lower_regions": 0,
+              "old_rail_lines": 0
+            }
+          },
+          "output_sha256": "f3c87a124df54e28af6bb0177cb2204cc20c34cdfb8e939ff46055b96192c979",
+          "packed_exact_K_ledger": {
+            "bank": 384,
+            "directory": 3840,
+            "exponents": 458752,
+            "raw_suffix": 16640,
+            "signed_mantissas": 481920
+          },
+          "paid_K_B": 3155840,
+          "pool": 65024,
+          "raw_reveal_and_suffix_B": 961536,
+          "resident_K": {
+            "coarse_banks_B": 264192,
+            "conditional_B": 130048,
+            "directory_B": 128,
+            "exact_packed_B": 11127552,
+            "exact_suffix_B": 16640,
+            "fine_B": 2375296,
+            "joint_B": 585216
+          },
+          "resident_K_B": 14499072,
+          "score_origin_kind": "first sealed row plus exact suffix",
+          "score_origin_rows": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "states": 34975,
+          "stops": [
+            39,
+            39,
+            31,
+            38
+          ],
+          "unique_pool_rows": 3765,
+          "upper_RMS": [
+            0.04691681602556413,
+            0.04877093688631847,
+            0.04622254221166859,
+            0.04847414744354507
+          ],
+          "visible": 65089
+        },
+        {
+          "V_B": 97536,
+          "built_query_local_ancestor_maxima": 247,
+          "cap_and_mark_tests": 22011,
+          "cap_line_B": 1912704,
+          "cap_records_accessed": 22011,
+          "complete_frontier_regions_skipped": 25,
+          "conditional_block_caps_used": 3654,
+          "directory_B": 128,
+          "emitted_FP32_le_hex": "7f7164be24b6033c6626c6bcd7e969bc542ccbbdbe0d61bee1524b3df3a0d4bcc9af683d4a9e9e3ebc3d3ebdc9234dbd00f50b3e11fe803d4572943da8a172bda533cc3d97579bbd0db6abbba409fe3ccbf6ccbd69fd00beb329703df9031ebb5ac0483c227fb33d14f9d5bd678b6ebc9d6ed23d645591bdb2a80a3daa10153edb9fb33d0bd72f3d76871fbef47c083e519d36bda316ab3da7c9433e63520d3ec4f923bdc0f5433d544698be6f67a83dc659e0bbf84011bd2405103ca3a2423e2705c63d2d32e5bdeaa878beb49a36beb9baee3d3645a83b2422d73d088985be2eb7fcbd58a4053e8fe3a73df1a79b3d94fa4c3d99ce9dbdd56ae0bd9fb930bc1b30d73ccad64cbe1d4b053e5735983ea5a916beba38cd3df4a1543e1892c3bbe302d63d418096bd589c953de1f78abda26c803e44a2fd3d4bfe88bd9ff5083d0b828abd94b857bde8bf913d50d1b63daedb233e84b7b53dda1cb1bcd3f6023e1f5123beec7adabd0e1db43c15713abec73e49bd420f783e9d809bbdd15016befb190a3e1d6b00bcd7d5b5bda2792e3cc3a4e73d615c51bda4ec5a3de859e9bd67121bbe6e5f2b3e7c138cbe1d0ef8bc4458c13dbf3b9f3dd4e7183e4c0c12bebdc0a03dcc8b0b3d7349da3d5439b53d83321abe33831a3d0525ab3da2a5373cc9ac473d63dc3a3cadca193e8c3f0abe2a0d1a3e7017173e3cbf4abdeba0dc3d60cc62be88c0f9bc4f48f5bc2e2c6d3daca836bd0da951be7016ae3d679b72bc3b26863d72d1903e2559d1bc24eb88bddf53ca3c8cc3373d9d8d2dbd90076fbd59be003bd020b9bd310e9cbcf7441f3d93ad97bc7348a23ce9f34f3decd4b539e672153da90fa43dbfc2a33d8c45ba3d01918a3d963291bd7dd61e3d7d442c3e656b3f3da4034e3d908da1bd5dbd003eba7116bdd55d5f3d7041253eb361a93d8d0a983dbb280f3e9bd43ebedbc0d13ce2cccbbca13b4b3d479a5d3dadaade3d1c25023ee2ae2cbd3d7e36bef7111dbdb2765b3e877a863d89f1903c854b88be81661abe88102b3e9e5eee3defa1a1bceca5f93c395847bdbdde5dbde3b4f1bbe879e8bc54f3e8bdc0a1a53de3232d3e56561fbe4677c53d50fd7c3d2448b9bc2323453db4066dbdc7f90d3ecfc375bcb12c3a3ed352503dc9e92dbd9b72863cfdf5e7bd8b5b6abcac67b83d4df69fbd5dd7973ebd11043ed1e0b03c26786d3df5a612bd8ac673bca781c2bbe0d5c8bd424e78bd6121553e2ee82fbd589ebcbd1ca6053e6d31d0bd85b726bd58388bbcaaa8683defaa513d13b9db3d8a7db1bd6c4512be9dad3d3e70eb74be8ce8f5bda3cd5abd5ad580bdd498353ef6fb42bed76f953ca5d95d3d86260d3e6beaa43da85303be0f14b3bd0730e93d6335043d496a503d4d48ed3dea369a3b92840dbe86ea713dd9c6a53d010e9cbd6960c13dc14d93be810318bd69e3e1ba123aacbc7979adbd124993be1a89f93d5d3b45bdc04eb03d1713e33e3f4cb8bd7781b6bd9e8c223e829c973d688a353de47fecbd86abb13d13b1c9bdf5b92abd9934813d81d5e9bdbfdde0bdc68f6f3dff4c5b3d6ab4983c17b1e23d1a5e42bd8fcc5e3dd6159e3d0df207be14fa7b3d3ad9613ea1d7073ed5cce63d0b2a3fbe1af37e3e277168bd7cae083ea4d0773e97bd4c3e1e47e2bc2e9e1c3e9817e2be9baf9d3dd9dbd5bdf45ad83b8acc753d4821853eb57a293e1f4daebdd8d0b4be58a75bbedb146b3eb8441ebc2f4f253e03c3c8be4bdb43be32c25b3ec7cbca3dd2120d3da0a19e3dd98a13be4649eebdb8f507bd7ae4013c1dfb52bed42c2a3e79f3a13eb5881bbe3895103e8232523e877ed0bcd826033e9c7aa8bd5326093ed4f0a6bc948d833e59e8343e68e09bbd25419c3d3f4eb8bd568e77bd779cdf3dd0f83f3de2b54a3e8fa0243ec049143d4d5cf53d9544f8bd58a232bedb1b57bdbdcc39beacdd22bd2085a13e51a1e7bda78116be0f2e463e1fd399bd065efebd5c07a13ca7dcf23d8a336abc1e83f43d40b325be303513bec703673e69f6bcbe4457fbbd134fc83b69f2133de660783eb0ac69bed2499a3d0bbe713d78e1593e99c0d33d9e3c4fbe4649fdbb71016d3e68ff3abcfdd4163e1848fa3d2d84003e0f776cbe285eff3d6d383a3e160284bd1d28ad3d5034a4bd96438bbce2a5c1bb69ce243c5c46a3bc4dfdb0bd7036c83cb39f89bc1246b23ca523f53d0d1b3fbbbf3a8cbcf8c48e3c5d5e983c66fb12bc9d278cbcfc9ca13cff494dbd9d53a63b5214713cfdcb91bca71ea23c0293993d34010dbc4612afbce90a283d377f283dac5d64bca9a2213d41be9abc67dad63c9dcfef3c07e6df3cf4e7c13ca61b05bde70f523d9d75c4bbe4eab83c0600783d5780443d7506cc3ced3d73bbbe85a3bc2edb1b3d5d8c0cbd2de7963ca0f39abaf58c493d775a443ddd12e3bc1f5682bde3e402bda4d3b53d0389633cb53f533c9d349ebd225390bd8983483d7a65813d441dcebb95fccf3c84c15b3b11e5cfbc270dfbbb5b13f53af6ad94bd8ed146bcd6a49c3dd1b09abd8d3caa3c4d17083d7404e23be31ec73ca079dbbc5949403dc26b9bbc4af5b33d9f571c3d76f573bc085779bc74127cbdfd49cabcadc6623dbf09c0bc35cbd53ea6ee523db6761f3cedcb043df6fdc4bc9d93883d8aab1f3b66ec4abddef413bd9934a13d27b768bb287280bde70bf53cca807ebc98d95dbc0c9b3f3cfb19143d81106a3a6635593dd0ffdabc37e93dbd3345813d6a6ee4bdb2d425bd0af57a3daefe08bd0c8e483dd2e48ebdd721163d35bb09bb30af943d3cab543dacb792bd8d8398bc37026e3c22edb03ca2c6943c23c99b3dfa16163cc2a028bcf33f243da713cb3d8f7bd5bcbcc2b33d",
+          "exact_B_if_unpacked": 444928,
+          "fallback": false,
+          "fallback_K_B": 0,
+          "fallback_V_B": 0,
+          "fine_pages": 438,
+          "finer_parent_regions_open": 0,
+          "frontier_peak": 9339,
+          "frontier_regions": 256,
+          "frozen_parent_width": 256,
+          "full_BF16_K_B": 16760832,
+          "ledger": {
+            "coarse_bank": 132096,
+            "conditional_lines": 61312,
+            "directory": 128,
+            "fine_bank": 33408,
+            "fine_codes": 1359360,
+            "frontier": 98304,
+            "lower_regions": 0,
+            "old_rail_lines": 228096
+          },
+          "mode": "conditional",
+          "native_rows_with_fine_codes": 42480,
+          "nominal": 65536,
+          "norm_B": 128,
+          "offset": 383,
+          "origin_pool_rows": 1,
+          "origin_reads": {
+            "K_B": 247808,
+            "exact": {
+              "bank": 384,
+              "directory": 128,
+              "exponents": 256,
+              "raw_suffix": 16384,
+              "signed_mantissas": 128
+            },
+            "exact_rows": 65,
+            "fine_rows": 0,
+            "index": {
+              "coarse_bank": 132096,
+              "conditional_lines": 0,
+              "directory": 128,
+              "fine_bank": 0,
+              "fine_codes": 0,
+              "frontier": 98304,
+              "lower_regions": 0,
+              "old_rail_lines": 0
+            }
+          },
+          "output_sha256": "75d5cc4210793272aed7f478fa89ff0c33735304f07cc0c43ee63f2b71329e02",
+          "packed_exact_K_ledger": {
+            "bank": 384,
+            "directory": 3072,
+            "exponents": 192640,
+            "raw_suffix": 16384,
+            "signed_mantissas": 214272
+          },
+          "paid_K_B": 2339456,
+          "pool": 65408,
+          "raw_reveal_and_suffix_B": 426752,
+          "resident_K": {
+            "coarse_banks_B": 264192,
+            "conditional_B": 130560,
+            "directory_B": 128,
+            "exact_packed_B": 11193216,
+            "exact_suffix_B": 16384,
+            "fine_B": 2389120,
+            "joint_B": 588288
+          },
+          "resident_K_B": 14581888,
+          "score_origin_kind": "first sealed row plus exact suffix",
+          "score_origin_rows": [
+            0,
+            0,
+            65457,
+            0
+          ],
+          "states": 22011,
+          "stops": [
+            32,
+            36,
+            32,
+            43
+          ],
+          "unique_pool_rows": 1674,
+          "upper_RMS": [
+            0.04576398374289726,
+            0.043839009602264375,
+            0.0487559457293739,
+            0.046011350842195375
+          ],
+          "visible": 65472
+        }
+      ],
+      "site": "65536"
+    }
+  ],
+  "code_pins": {
+    "origin.py": "9a05a1e76a3d2bcdd93836150d2f30f0effc326244491ea3fe1c433e260577ca",
+    "plan.md": "44292a896ff9b2db244399e57c883afb7a53db47c01d0c77009fb51c4b113351",
+    "replay.py": "b6301832c0a78b7707aeb01741b69431782af4b9733399af814588669c1dd83c",
+    "run_origin.py": "8bfeb537108bf5852bc3dc9663a6d486ac904e2af2fc8df49079f7e0a49f9bf6",
+    "weights_signed.dylib": "d92e0ad7a931e0ebbde189e3aa3edbf3e6be0cf6fe9b1078724f45d24c80c118"
+  },
+  "scope": "paid fixed score origin and original numeric threshold grid"
+}
