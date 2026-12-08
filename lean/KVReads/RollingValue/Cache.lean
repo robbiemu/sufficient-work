@@ -108,11 +108,7 @@ theorem valid_appendRows {tileSize keep : ℕ} (hsize : 0 < tileSize) (cache : C
 private theorem flatten_length (tiles : List (List α)) (tileSize : ℕ)
     (hlen : ∀ tile ∈ tiles, tile.length = tileSize) :
     tiles.flatten.length = tileSize * tiles.length := by
-  induction tiles with
-  | nil => simp
-  | cons head rest ih =>
-    simp only [List.flatten_cons, List.length_append, List.length_cons, Nat.mul_add, Nat.mul_one]
-    rw [hlen head (by simp), ih (fun tile ht ↦ hlen tile (by simp [ht])), Nat.add_comm]
+  rw [List.length_flatten, List.map_eq_replicate_iff.mpr hlen, List.sum_replicate_nat, Nat.mul_comm]
 
 /-- The tile count also identifies the sealed prefix length in chronological order. -/
 theorem sealed_count {tileSize keep : ℕ} (hsize : 0 < tileSize) (cache : Cache α)

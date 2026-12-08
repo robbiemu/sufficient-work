@@ -67,6 +67,10 @@ jobs:
         run: |
           lake --wfail build KVReads.RollingValue.Fixtures KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyRollingValue.lean
+      - name: Verify published-cache rows, issued vectors, and the scan-based byte bill
+        run: |
+          lake --wfail build KVReads.RollingValue.SnapshotFixture KVReads.RollingValue.SnapshotOrderFixture KVReads.AxiomAudit
+          lake env lean -DwarningAsError=true KVReads/VerifyRollingSnapshot.lean
       - name: Build and verify the four-cache RefineKV feedback proof
         run: |
           lake --wfail build KVReads.RefineKV.Feedback KVReads.Replay.Feedback
