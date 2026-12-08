@@ -1,6 +1,6 @@
 # Directed bounds from publication to issuance
 
-The rolling reader visits the sealed tiles of a published cache from newest to oldest, after the exact suffix. The suffix contributes its directed starting totals. At each seal, the reader takes a directed upper coarse cap and complete cap, lower mass and energy, and upper mass. Each of these can be rounded before it enters the running arithmetic. The receipt and the pass's weight endpoints bound the corresponding exact expressions. [Cited proof draft](../../../drafts/certified-value-refinement-for-growing-kv-caches.tex)
+The rolling reader visits the sealed tiles of a published cache from newest to oldest, after the exact suffix. The suffix contributes its directed starting totals. At each seal, the reader takes a directed upper coarse cap and complete cap, lower mass and energy, and upper mass. Each of these can be rounded before it enters the running arithmetic. The receipt and the pass's weight endpoints bound the corresponding exact expressions. [Cited proof draft](../../../drafts/certified-value-refinement-for-growing-kv-caches-directed.tex)
 
 | Manuscript claim | Lean correspondence |
 | --- | --- |
