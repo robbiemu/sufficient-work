@@ -11,6 +11,7 @@ The proofs use one pinned Lake project. Each manuscript has its own build target
 | Sharp error and attainable products in fixed-grid contraction quantization | `FixedGridQuantization` | [Fixed-grid quantization](FixedGridQuantization/README.md) |
 | Certifying gradient top-k and update alignment from partial observations | `GradientSelection` | [Gradient selection](GradientSelection/README.md) |
 | GaugeFloors for rotated and correlated matrix quantization | `GaugeFloors` | [GaugeFloors](GaugeFloors/README.md) |
+| Exact Shared-Mark Retrieval on a Length-Scaled BF16 Grid | `KVReads.SharedMarks` | [Shared-mark retrieval](KVReads/SharedMarks/README.md) |
 
 ## Research proofs
 

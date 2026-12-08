@@ -116,6 +116,8 @@ For an append-only grouped-query KV cache, give an index whose disjoint unopened
 - [External review supports the scoped K and Li retrieval results](../records/b17ee730-6d69-4447-87f1-176574029d60.md) · review · supports · robbiemu (submitted the external review on PR 17), OpenAI Codex (recorded the review and integrated the corrected native grant launcher) · ChatGPT 6 Pro · GPT-6.2 Sol
 - [Independent check of the weighted hash-bucket rejection](../records/05c74da9-b52e-4d71-ba0a-c9446111b356.md) · review · reproduced · OpenAI Codex (independent review) · GPT-6.2 Astra
 - [Paid box bounds reject the weighted hash-bucket reader at native seal 127](../records/b66bb1bb-8773-4a18-bce5-a1bedd209127.md) · result · computation · robbiemu (selected the bounded seal-127-before-255 experiment), OpenAI Codex (derived and replayed the paid weighted hash bound) · GPT-6.2 Astra
+- [Independent review of the fixed-BF16 manuscript and shared-mark proofs](../records/a99546e2-cdde-4c20-8b40-3a8261282a62.md) · review · supports · OpenAI Codex (independent manuscript review, independent reproduction of the Lean proofs) · GPT-6.2 Astra
+- [Exact shared-mark retrieval on a length-scaled BF16 grid](../records/bf1606af-05ee-4aba-836b-a4a22e4e75c1.md) · result · partial · robbiemu (selected the theorem and the shared-mark formalization target), OpenAI Codex (wrote the manuscript, formalized the retrieval law and integrated the checked evidence) · GPT-6 · GPT-6.2 Astra
 
 Question ID · `4a3f1fea-5093-48ff-9bec-50b9d2affce3`
 
