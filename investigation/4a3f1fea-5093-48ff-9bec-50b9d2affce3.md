@@ -113,6 +113,9 @@ For an append-only grouped-query KV cache, give an index whose disjoint unopened
 - [Independent finite angular range, original-word and compact-wire audit](../records/1b513f64-62fe-40b1-9cb9-472ccc0320c9.md) · review · reproduced · OpenAI Codex (audited the finite hash and fixed-range proof and independently reconstructed the addressed reader) · GPT-6.2 Astra
 - [Strictly pre-seal native tilt lowers the global range and still misses the draw budget](../records/3ed98803-da89-4d24-be76-b5c1a5507ad6.md) · result · partial · OpenAI Codex (screened causal anchor and support choices and computed directed exact-weight endpoints) · GPT-6.2 Sol
 - [A compact positive complement issues at both native interior seals with an expensive range index](../records/a36fb5dc-c558-4f8a-8da3-5ffae31ec7eb.md) · result · partial · robbiemu (asked for approximate sample loss through the earned stop and an actual-word guard on native seals), OpenAI Codex (derived and implemented the fixed-range positive estimator and native addressed guard) · GPT-6.2 Astra
+- [External review supports the scoped K and Li retrieval results](../records/b17ee730-6d69-4447-87f1-176574029d60.md) · review · supports · robbiemu (submitted the external review on PR 17), OpenAI Codex (recorded the review and integrated the corrected native grant launcher) · ChatGPT 6 Pro · GPT-6.2 Sol
+- [Independent check of the weighted hash-bucket rejection](../records/05c74da9-b52e-4d71-ba0a-c9446111b356.md) · review · reproduced · OpenAI Codex (independent review) · GPT-6.2 Astra
+- [Paid box bounds reject the weighted hash-bucket reader at native seal 127](../records/b66bb1bb-8773-4a18-bce5-a1bedd209127.md) · result · computation · robbiemu (selected the bounded seal-127-before-255 experiment), OpenAI Codex (derived and replayed the paid weighted hash bound) · GPT-6.2 Astra
 
 Question ID · `4a3f1fea-5093-48ff-9bec-50b9d2affce3`
 
