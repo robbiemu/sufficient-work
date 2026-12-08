@@ -1,0 +1,1330 @@
+{
+  "by_partition_workload": {
+    "sparse-fresh/pg19": {
+      "calls": 4,
+      "equal_V_delta_byte_range": [
+        -24704,
+        53120
+      ],
+      "equal_V_losses": 2,
+      "equal_V_p95_delta_bytes": 53120,
+      "equal_V_p95_pp": 0.3166778584945974,
+      "equal_V_ties": 0,
+      "equal_V_wins": 2,
+      "fraction_of_published_value_premium_needed_for_p95_win": 1.543193717277487,
+      "published_wins": 0
+    },
+    "sparse-fresh/ruler": {
+      "calls": 4,
+      "equal_V_delta_byte_range": [
+        -13696,
+        6016
+      ],
+      "equal_V_losses": 1,
+      "equal_V_p95_delta_bytes": 6016,
+      "equal_V_p95_pp": 0.02463518953371352,
+      "equal_V_ties": 0,
+      "equal_V_wins": 3,
+      "fraction_of_published_value_premium_needed_for_p95_win": 1.058457711442786,
+      "published_wins": 0
+    },
+    "sparse-transfer/pg19": {
+      "calls": 24,
+      "equal_V_delta_byte_range": [
+        -51712,
+        152064
+      ],
+      "equal_V_losses": 18,
+      "equal_V_p95_delta_bytes": 98816,
+      "equal_V_p95_pp": 0.294575536493788,
+      "equal_V_ties": 0,
+      "equal_V_wins": 6,
+      "fraction_of_published_value_premium_needed_for_p95_win": 1.5869565217391304,
+      "published_wins": 0
+    },
+    "sparse-transfer/ruler": {
+      "calls": 24,
+      "equal_V_delta_byte_range": [
+        -121984,
+        33536
+      ],
+      "equal_V_losses": 13,
+      "equal_V_p95_delta_bytes": 33536,
+      "equal_V_p95_pp": 0.10240775484677923,
+      "equal_V_ties": 0,
+      "equal_V_wins": 11,
+      "fraction_of_published_value_premium_needed_for_p95_win": 1.2740585774058577,
+      "published_wins": 1
+    },
+    "sparse-values/pg19": {
+      "calls": 33,
+      "equal_V_delta_byte_range": [
+        -134272,
+        88192
+      ],
+      "equal_V_losses": 23,
+      "equal_V_p95_delta_bytes": 72576,
+      "equal_V_p95_pp": 0.39287464771474084,
+      "equal_V_ties": 0,
+      "equal_V_wins": 10,
+      "fraction_of_published_value_premium_needed_for_p95_win": 1.684,
+      "published_wins": 0
+    },
+    "sparse-values/ruler": {
+      "calls": 33,
+      "equal_V_delta_byte_range": [
+        -62080,
+        38016
+      ],
+      "equal_V_losses": 21,
+      "equal_V_p95_delta_bytes": 35968,
+      "equal_V_p95_pp": 0.18060252075007685,
+      "equal_V_ties": 0,
+      "equal_V_wins": 12,
+      "fraction_of_published_value_premium_needed_for_p95_win": 1.3802588996763754,
+      "published_wins": 0
+    }
+  },
+  "pooled": {
+    "calls": 122,
+    "equal_V_delta_byte_range": [
+      -134272,
+      152064
+    ],
+    "equal_V_losses": 78,
+    "equal_V_p95_delta_bytes": 72576,
+    "equal_V_p95_pp": 0.2780720338983051,
+    "equal_V_ties": 0,
+    "equal_V_wins": 44,
+    "fraction_of_published_value_premium_needed_for_p95_win": 1.5456053067993367,
+    "published_wins": 1
+  },
+  "rows": [
+    {
+      "extra_value_bytes": 130560,
+      "id": "pg19-test-28988-32768",
+      "n": 32705,
+      "non_value_difference_bytes": 31616,
+      "offset": 0,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 162176,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 125952,
+      "id": "pg19-test-28988-32768",
+      "n": 32706,
+      "non_value_difference_bytes": 72576,
+      "offset": 1,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 198528,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 176128,
+      "id": "pg19-test-28988-32768",
+      "n": 32708,
+      "non_value_difference_bytes": -134272,
+      "offset": 3,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 41856,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 120064,
+      "id": "pg19-test-28988-32768",
+      "n": 32712,
+      "non_value_difference_bytes": 33664,
+      "offset": 7,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 153728,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 129536,
+      "id": "pg19-test-28988-32768",
+      "n": 32720,
+      "non_value_difference_bytes": 25472,
+      "offset": 15,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 155008,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 109568,
+      "id": "pg19-test-28988-32768",
+      "n": 32728,
+      "non_value_difference_bytes": -15488,
+      "offset": 23,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 94080,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 119040,
+      "id": "pg19-test-28988-32768",
+      "n": 32736,
+      "non_value_difference_bytes": 21376,
+      "offset": 31,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 140416,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 178688,
+      "id": "pg19-test-28988-32768",
+      "n": 32744,
+      "non_value_difference_bytes": -132224,
+      "offset": 39,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 46464,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 103936,
+      "id": "pg19-test-28988-32768",
+      "n": 32752,
+      "non_value_difference_bytes": -11392,
+      "offset": 47,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 92544,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 143872,
+      "id": "pg19-test-28988-32768",
+      "n": 32760,
+      "non_value_difference_bytes": 72576,
+      "offset": 55,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 216448,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 102656,
+      "id": "pg19-test-28988-32768",
+      "n": 32768,
+      "non_value_difference_bytes": 45952,
+      "offset": 63,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 148608,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 118784,
+      "id": "ruler-niah_multikey_1-seed-36-32768",
+      "n": 32637,
+      "non_value_difference_bytes": 7296,
+      "offset": 0,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 126080,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 136448,
+      "id": "ruler-niah_multikey_1-seed-36-32768",
+      "n": 32638,
+      "non_value_difference_bytes": 29824,
+      "offset": 1,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 166272,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 136448,
+      "id": "ruler-niah_multikey_1-seed-36-32768",
+      "n": 32640,
+      "non_value_difference_bytes": 23680,
+      "offset": 3,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 160128,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 132608,
+      "id": "ruler-niah_multikey_1-seed-36-32768",
+      "n": 32644,
+      "non_value_difference_bytes": 35968,
+      "offset": 7,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 168576,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 120064,
+      "id": "ruler-niah_multikey_1-seed-36-32768",
+      "n": 32652,
+      "non_value_difference_bytes": 27776,
+      "offset": 15,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 147840,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 118016,
+      "id": "ruler-niah_multikey_1-seed-36-32768",
+      "n": 32660,
+      "non_value_difference_bytes": 7296,
+      "offset": 23,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 125312,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 128256,
+      "id": "ruler-niah_multikey_1-seed-36-32768",
+      "n": 32668,
+      "non_value_difference_bytes": -37760,
+      "offset": 31,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 90496,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 122624,
+      "id": "ruler-niah_multikey_1-seed-36-32768",
+      "n": 32676,
+      "non_value_difference_bytes": 38016,
+      "offset": 39,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 160640,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 113920,
+      "id": "ruler-niah_multikey_1-seed-36-32768",
+      "n": 32684,
+      "non_value_difference_bytes": -25472,
+      "offset": 47,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 88448,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 98304,
+      "id": "ruler-niah_multikey_1-seed-36-32768",
+      "n": 32692,
+      "non_value_difference_bytes": -17280,
+      "offset": 55,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 81024,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 92928,
+      "id": "ruler-niah_multikey_1-seed-36-32768",
+      "n": 32700,
+      "non_value_difference_bytes": -29568,
+      "offset": 63,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 63360,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 119552,
+      "id": "pg19-test-26239-16384",
+      "n": 16321,
+      "non_value_difference_bytes": 88192,
+      "offset": 0,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 207744,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 96000,
+      "id": "pg19-test-26239-16384",
+      "n": 16322,
+      "non_value_difference_bytes": 65664,
+      "offset": 1,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 161664,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 99840,
+      "id": "pg19-test-26239-16384",
+      "n": 16324,
+      "non_value_difference_bytes": 6272,
+      "offset": 3,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 106112,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 98816,
+      "id": "pg19-test-26239-16384",
+      "n": 16328,
+      "non_value_difference_bytes": 43136,
+      "offset": 7,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 141952,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 83712,
+      "id": "pg19-test-26239-16384",
+      "n": 16336,
+      "non_value_difference_bytes": -42880,
+      "offset": 15,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 40832,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 111616,
+      "id": "pg19-test-26239-16384",
+      "n": 16344,
+      "non_value_difference_bytes": 20608,
+      "offset": 23,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 132224,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 124928,
+      "id": "pg19-test-26239-16384",
+      "n": 16352,
+      "non_value_difference_bytes": 34944,
+      "offset": 31,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 159872,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 120320,
+      "id": "pg19-test-26239-16384",
+      "n": 16360,
+      "non_value_difference_bytes": 12416,
+      "offset": 39,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 132736,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 113408,
+      "id": "pg19-test-26239-16384",
+      "n": 16368,
+      "non_value_difference_bytes": 16512,
+      "offset": 47,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 129920,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 106752,
+      "id": "pg19-test-26239-16384",
+      "n": 16376,
+      "non_value_difference_bytes": 39040,
+      "offset": 55,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 145792,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 104960,
+      "id": "pg19-test-26239-16384",
+      "n": 16384,
+      "non_value_difference_bytes": 43136,
+      "offset": 63,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 148096,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 75008,
+      "id": "ruler-niah_multikey_1-seed-40-16384",
+      "n": 16250,
+      "non_value_difference_bytes": 13696,
+      "offset": 0,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 88704,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 90368,
+      "id": "ruler-niah_multikey_1-seed-40-16384",
+      "n": 16251,
+      "non_value_difference_bytes": 13696,
+      "offset": 1,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 104064,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 88576,
+      "id": "ruler-niah_multikey_1-seed-40-16384",
+      "n": 16253,
+      "non_value_difference_bytes": 5504,
+      "offset": 3,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 94080,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 76288,
+      "id": "ruler-niah_multikey_1-seed-40-16384",
+      "n": 16257,
+      "non_value_difference_bytes": 1408,
+      "offset": 7,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 77696,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 79104,
+      "id": "ruler-niah_multikey_1-seed-40-16384",
+      "n": 16265,
+      "non_value_difference_bytes": 30080,
+      "offset": 15,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 109184,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 59136,
+      "id": "ruler-niah_multikey_1-seed-40-16384",
+      "n": 16273,
+      "non_value_difference_bytes": -29312,
+      "offset": 23,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 29824,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 73728,
+      "id": "ruler-niah_multikey_1-seed-40-16384",
+      "n": 16281,
+      "non_value_difference_bytes": -62080,
+      "offset": 31,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 11648,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 69120,
+      "id": "ruler-niah_multikey_1-seed-40-16384",
+      "n": 16289,
+      "non_value_difference_bytes": -37504,
+      "offset": 39,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 31616,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 86016,
+      "id": "ruler-niah_multikey_1-seed-40-16384",
+      "n": 16297,
+      "non_value_difference_bytes": 32128,
+      "offset": 47,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 118144,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 78592,
+      "id": "ruler-niah_multikey_1-seed-40-16384",
+      "n": 16305,
+      "non_value_difference_bytes": -14976,
+      "offset": 55,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 63616,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 78336,
+      "id": "ruler-niah_multikey_1-seed-40-16384",
+      "n": 16313,
+      "non_value_difference_bytes": -2688,
+      "offset": 63,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 75648,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 105472,
+      "id": "pg19-test-26239-24576",
+      "n": 24513,
+      "non_value_difference_bytes": -34560,
+      "offset": 0,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 70912,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 112384,
+      "id": "pg19-test-26239-24576",
+      "n": 24514,
+      "non_value_difference_bytes": 24832,
+      "offset": 1,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 137216,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 121600,
+      "id": "pg19-test-26239-24576",
+      "n": 24516,
+      "non_value_difference_bytes": 55552,
+      "offset": 3,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 177152,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 120832,
+      "id": "pg19-test-26239-24576",
+      "n": 24520,
+      "non_value_difference_bytes": 14592,
+      "offset": 7,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 135424,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 106752,
+      "id": "pg19-test-26239-24576",
+      "n": 24528,
+      "non_value_difference_bytes": 39168,
+      "offset": 15,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 145920,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 107520,
+      "id": "pg19-test-26239-24576",
+      "n": 24536,
+      "non_value_difference_bytes": -5888,
+      "offset": 23,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 101632,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 136192,
+      "id": "pg19-test-26239-24576",
+      "n": 24544,
+      "non_value_difference_bytes": 69888,
+      "offset": 31,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 206080,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 140800,
+      "id": "pg19-test-26239-24576",
+      "n": 24552,
+      "non_value_difference_bytes": -20224,
+      "offset": 39,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 120576,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 123904,
+      "id": "pg19-test-26239-24576",
+      "n": 24560,
+      "non_value_difference_bytes": -34560,
+      "offset": 47,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 89344,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 136192,
+      "id": "pg19-test-26239-24576",
+      "n": 24568,
+      "non_value_difference_bytes": -5888,
+      "offset": 55,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 130304,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 124672,
+      "id": "pg19-test-26239-24576",
+      "n": 24576,
+      "non_value_difference_bytes": 22784,
+      "offset": 63,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 147456,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 95488,
+      "id": "ruler-niah_multikey_1-seed-40-24576",
+      "n": 23858,
+      "non_value_difference_bytes": 25728,
+      "offset": 0,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 121216,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 114432,
+      "id": "ruler-niah_multikey_1-seed-40-24576",
+      "n": 23859,
+      "non_value_difference_bytes": 29824,
+      "offset": 1,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 144256,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 89344,
+      "id": "ruler-niah_multikey_1-seed-40-24576",
+      "n": 23861,
+      "non_value_difference_bytes": 35968,
+      "offset": 3,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 125312,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 83712,
+      "id": "ruler-niah_multikey_1-seed-40-24576",
+      "n": 23865,
+      "non_value_difference_bytes": 25728,
+      "offset": 7,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 109440,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 89088,
+      "id": "ruler-niah_multikey_1-seed-40-24576",
+      "n": 23873,
+      "non_value_difference_bytes": -15232,
+      "offset": 15,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 73856,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 87040,
+      "id": "ruler-niah_multikey_1-seed-40-24576",
+      "n": 23881,
+      "non_value_difference_bytes": 3200,
+      "offset": 23,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 90240,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 95232,
+      "id": "ruler-niah_multikey_1-seed-40-24576",
+      "n": 23889,
+      "non_value_difference_bytes": -15232,
+      "offset": 31,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 80000,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 113920,
+      "id": "ruler-niah_multikey_1-seed-40-24576",
+      "n": 23897,
+      "non_value_difference_bytes": 11392,
+      "offset": 39,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 125312,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 81664,
+      "id": "ruler-niah_multikey_1-seed-40-24576",
+      "n": 23905,
+      "non_value_difference_bytes": -31616,
+      "offset": 47,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 50048,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 128512,
+      "id": "ruler-niah_multikey_1-seed-40-24576",
+      "n": 23913,
+      "non_value_difference_bytes": 11392,
+      "offset": 55,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 139904,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 111360,
+      "id": "ruler-niah_multikey_1-seed-40-24576",
+      "n": 23921,
+      "non_value_difference_bytes": 5248,
+      "offset": 63,
+      "partition": "sparse-values",
+      "regional_minus_full_bytes": 116608,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 115968,
+      "id": "pg19-test-29973-32768",
+      "n": 32705,
+      "non_value_difference_bytes": 6400,
+      "offset": 0,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 122368,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 138240,
+      "id": "pg19-test-29973-32768",
+      "n": 32714,
+      "non_value_difference_bytes": 2304,
+      "offset": 9,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 140544,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 147200,
+      "id": "pg19-test-29973-32768",
+      "n": 32723,
+      "non_value_difference_bytes": 65792,
+      "offset": 18,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 212992,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 120576,
+      "id": "pg19-test-29973-32768",
+      "n": 32732,
+      "non_value_difference_bytes": 61696,
+      "offset": 27,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 182272,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 140288,
+      "id": "pg19-test-29973-32768",
+      "n": 32741,
+      "non_value_difference_bytes": -9984,
+      "offset": 36,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 130304,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 154368,
+      "id": "pg19-test-29973-32768",
+      "n": 32750,
+      "non_value_difference_bytes": 84224,
+      "offset": 45,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 238592,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 169216,
+      "id": "pg19-test-29973-32768",
+      "n": 32759,
+      "non_value_difference_bytes": -16128,
+      "offset": 54,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 153088,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 128256,
+      "id": "pg19-test-29973-32768",
+      "n": 32768,
+      "non_value_difference_bytes": 14592,
+      "offset": 63,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 142848,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 171520,
+      "id": "pg19-test-30312-32768",
+      "n": 32705,
+      "non_value_difference_bytes": -40448,
+      "offset": 0,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 131072,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 158720,
+      "id": "pg19-test-30312-32768",
+      "n": 32714,
+      "non_value_difference_bytes": 152064,
+      "offset": 9,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 310784,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 146432,
+      "id": "pg19-test-30312-32768",
+      "n": 32723,
+      "non_value_difference_bytes": 43520,
+      "offset": 18,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 189952,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 150528,
+      "id": "pg19-test-30312-32768",
+      "n": 32732,
+      "non_value_difference_bytes": 68096,
+      "offset": 27,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 218624,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 154624,
+      "id": "pg19-test-30312-32768",
+      "n": 32741,
+      "non_value_difference_bytes": -44544,
+      "offset": 36,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 110080,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 126208,
+      "id": "pg19-test-30312-32768",
+      "n": 32750,
+      "non_value_difference_bytes": 23040,
+      "offset": 45,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 149248,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 171776,
+      "id": "pg19-test-30312-32768",
+      "n": 32759,
+      "non_value_difference_bytes": 98816,
+      "offset": 54,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 270592,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 164864,
+      "id": "pg19-test-30312-32768",
+      "n": 32768,
+      "non_value_difference_bytes": 96768,
+      "offset": 63,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 261632,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 153088,
+      "id": "pg19-test-30752-32768",
+      "n": 32705,
+      "non_value_difference_bytes": -51712,
+      "offset": 0,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 101376,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 150528,
+      "id": "pg19-test-30752-32768",
+      "n": 32714,
+      "non_value_difference_bytes": 81408,
+      "offset": 9,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 231936,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 120064,
+      "id": "pg19-test-30752-32768",
+      "n": 32723,
+      "non_value_difference_bytes": 1536,
+      "offset": 18,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 121600,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 154880,
+      "id": "pg19-test-30752-32768",
+      "n": 32732,
+      "non_value_difference_bytes": 42496,
+      "offset": 27,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 197376,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 165632,
+      "id": "pg19-test-30752-32768",
+      "n": 32741,
+      "non_value_difference_bytes": 28160,
+      "offset": 36,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 193792,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 140032,
+      "id": "pg19-test-30752-32768",
+      "n": 32750,
+      "non_value_difference_bytes": -27136,
+      "offset": 45,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 112896,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 135168,
+      "id": "pg19-test-30752-32768",
+      "n": 32759,
+      "non_value_difference_bytes": 32256,
+      "offset": 54,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 167424,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 158976,
+      "id": "pg19-test-30752-32768",
+      "n": 32768,
+      "non_value_difference_bytes": 69120,
+      "offset": 63,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 228096,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 134400,
+      "id": "ruler-niah_multikey_1-seed-37-32768",
+      "n": 32572,
+      "non_value_difference_bytes": 18176,
+      "offset": 0,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 152576,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 100608,
+      "id": "ruler-niah_multikey_1-seed-37-32768",
+      "n": 32581,
+      "non_value_difference_bytes": -43264,
+      "offset": 9,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 57344,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 91648,
+      "id": "ruler-niah_multikey_1-seed-37-32768",
+      "n": 32590,
+      "non_value_difference_bytes": -256,
+      "offset": 18,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 91392,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 121856,
+      "id": "ruler-niah_multikey_1-seed-37-32768",
+      "n": 32599,
+      "non_value_difference_bytes": 7936,
+      "offset": 27,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 129792,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 119296,
+      "id": "ruler-niah_multikey_1-seed-37-32768",
+      "n": 32608,
+      "non_value_difference_bytes": -10496,
+      "offset": 36,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 108800,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 91904,
+      "id": "ruler-niah_multikey_1-seed-37-32768",
+      "n": 32617,
+      "non_value_difference_bytes": 14080,
+      "offset": 45,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 105984,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 97792,
+      "id": "ruler-niah_multikey_1-seed-37-32768",
+      "n": 32626,
+      "non_value_difference_bytes": -2304,
+      "offset": 54,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 95488,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 114432,
+      "id": "ruler-niah_multikey_1-seed-37-32768",
+      "n": 32635,
+      "non_value_difference_bytes": -37120,
+      "offset": 63,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 77312,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 115200,
+      "id": "ruler-niah_multikey_1-seed-38-32768",
+      "n": 31966,
+      "non_value_difference_bytes": 896,
+      "offset": 0,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 116096,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 120064,
+      "id": "ruler-niah_multikey_1-seed-38-32768",
+      "n": 31975,
+      "non_value_difference_bytes": -13440,
+      "offset": 9,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 106624,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 106496,
+      "id": "ruler-niah_multikey_1-seed-38-32768",
+      "n": 31984,
+      "non_value_difference_bytes": -121984,
+      "offset": 18,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": -15488,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 122112,
+      "id": "ruler-niah_multikey_1-seed-38-32768",
+      "n": 31993,
+      "non_value_difference_bytes": 2944,
+      "offset": 27,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 125056,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 121600,
+      "id": "ruler-niah_multikey_1-seed-38-32768",
+      "n": 32002,
+      "non_value_difference_bytes": -1152,
+      "offset": 36,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 120448,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 97280,
+      "id": "ruler-niah_multikey_1-seed-38-32768",
+      "n": 32011,
+      "non_value_difference_bytes": 13184,
+      "offset": 45,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 110464,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 94976,
+      "id": "ruler-niah_multikey_1-seed-38-32768",
+      "n": 32020,
+      "non_value_difference_bytes": 4992,
+      "offset": 54,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 99968,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 104192,
+      "id": "ruler-niah_multikey_1-seed-38-32768",
+      "n": 32029,
+      "non_value_difference_bytes": -33920,
+      "offset": 63,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 70272,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 119040,
+      "id": "ruler-niah_multikey_1-seed-39-32768",
+      "n": 31962,
+      "non_value_difference_bytes": -7424,
+      "offset": 0,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 111616,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 117504,
+      "id": "ruler-niah_multikey_1-seed-39-32768",
+      "n": 31971,
+      "non_value_difference_bytes": 33536,
+      "offset": 9,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 151040,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 122368,
+      "id": "ruler-niah_multikey_1-seed-39-32768",
+      "n": 31980,
+      "non_value_difference_bytes": 33536,
+      "offset": 18,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 155904,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 105728,
+      "id": "ruler-niah_multikey_1-seed-39-32768",
+      "n": 31989,
+      "non_value_difference_bytes": 13056,
+      "offset": 27,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 118784,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 118272,
+      "id": "ruler-niah_multikey_1-seed-39-32768",
+      "n": 31998,
+      "non_value_difference_bytes": 2816,
+      "offset": 36,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 121088,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 98048,
+      "id": "ruler-niah_multikey_1-seed-39-32768",
+      "n": 32007,
+      "non_value_difference_bytes": 15104,
+      "offset": 45,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 113152,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 92160,
+      "id": "ruler-niah_multikey_1-seed-39-32768",
+      "n": 32016,
+      "non_value_difference_bytes": 4864,
+      "offset": 54,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 97024,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 104704,
+      "id": "ruler-niah_multikey_1-seed-39-32768",
+      "n": 32025,
+      "non_value_difference_bytes": -34048,
+      "offset": 63,
+      "partition": "sparse-transfer",
+      "regional_minus_full_bytes": 70656,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 97792,
+      "id": "pg19-test-26493-16384",
+      "n": 16381,
+      "non_value_difference_bytes": 53120,
+      "offset": 0,
+      "partition": "sparse-fresh",
+      "regional_minus_full_bytes": 150912,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 100608,
+      "id": "pg19-test-26493-16384",
+      "n": 16384,
+      "non_value_difference_bytes": -14464,
+      "offset": 3,
+      "partition": "sparse-fresh",
+      "regional_minus_full_bytes": 86144,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 84480,
+      "id": "ruler-niah_multikey_1-seed-41-16384",
+      "n": 16250,
+      "non_value_difference_bytes": -13696,
+      "offset": 0,
+      "partition": "sparse-fresh",
+      "regional_minus_full_bytes": 70784,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 69632,
+      "id": "ruler-niah_multikey_1-seed-41-16384",
+      "n": 16253,
+      "non_value_difference_bytes": -11648,
+      "offset": 3,
+      "partition": "sparse-fresh",
+      "regional_minus_full_bytes": 57984,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 113664,
+      "id": "pg19-test-26493-24576",
+      "n": 24573,
+      "non_value_difference_bytes": 1920,
+      "offset": 0,
+      "partition": "sparse-fresh",
+      "regional_minus_full_bytes": 115584,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 123392,
+      "id": "pg19-test-26493-24576",
+      "n": 24576,
+      "non_value_difference_bytes": -24704,
+      "offset": 3,
+      "partition": "sparse-fresh",
+      "regional_minus_full_bytes": 98688,
+      "workload": "pg19"
+    },
+    {
+      "extra_value_bytes": 102912,
+      "id": "ruler-niah_multikey_1-seed-41-24576",
+      "n": 23848,
+      "non_value_difference_bytes": 6016,
+      "offset": 0,
+      "partition": "sparse-fresh",
+      "regional_minus_full_bytes": 108928,
+      "workload": "ruler"
+    },
+    {
+      "extra_value_bytes": 87296,
+      "id": "ruler-niah_multikey_1-seed-41-24576",
+      "n": 23851,
+      "non_value_difference_bytes": -6272,
+      "offset": 3,
+      "partition": "sparse-fresh",
+      "regional_minus_full_bytes": 81024,
+      "workload": "ruler"
+    }
+  ],
+  "scope": "Both non-value bills are fixed to their published per-call decisions. The counterfactual assigns each regional invocation the published full arm's total value bytes.",
+  "source_sha256": {
+    "sparse-fresh.json.gz": "531daaeee4f45f9f02451090c84fef12033cb2dd22e0801187f919ec034c9fbb",
+    "sparse-transfer.json.gz": "9152d2622bc798672ee940996a981dfe8c46d7f9ac172696320c411b68006336",
+    "sparse-values.json.gz": "d7611e182ef37235851c504c73518d782362acdb733fc3c59a1743030b5be27d"
+  }
+}
