@@ -5,7 +5,7 @@
       "key": "K",
       "name": "Certified KV-cache reads",
       "question": "investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md",
-      "evidence_revision": "11404b214d8d492f38969c963d487aa5cd4aa802",
+      "evidence_revision": "c7ffd99ba5e3d7927819df05ec5322f830c00e5d",
       "poles": [
         {
           "id": "output",
@@ -351,6 +351,38 @@
             {
               "label": "Paid projection-cap limit",
               "path": "records/1f98a614-4fea-4fa9-97cf-0250bc9b04f0.md"
+            }
+          ]
+        },
+        {
+          "label": "Fixed-BF16 shared marks",
+          "color": "#178ca7",
+          "reach": {
+            "output": 90,
+            "reads": 58,
+            "index": 70
+          },
+          "note": "A bounded-score BF16 family admits exact shared-mark recovery, constant expected original row reads including dense fallback, and polylogarithmic expected paid discovery. The emitted FP32 words have a probabilistic 5% original weighted value RMS guarantee per fixed call. A separate Fourier reader saves 2.34 MB across two native 64K endpoints under modeled fused publication and completes dense at both interior seals.",
+          "sources": [
+            {
+              "label": "Fixed-BF16 paper (PDF)",
+              "path": "drafts/shared-mark-retrieval-fixed-bf16.pdf"
+            },
+            {
+              "label": "Lean shared-mark proof",
+              "path": "lean/KVReads/SharedMarks/README.md"
+            },
+            {
+              "label": "Result record",
+              "path": "records/bf1606af-05ee-4aba-836b-a4a22e4e75c1.md"
+            },
+            {
+              "label": "Independent review",
+              "path": "records/a99546e2-cdde-4c20-8b40-3a8261282a62.md"
+            },
+            {
+              "label": "Native replay and lifecycle ledger",
+              "path": "artifacts/kv-cache-reuse/rolling-pilots/native-discovery-follow-up/rank-backing/README.md"
             }
           ]
         }
