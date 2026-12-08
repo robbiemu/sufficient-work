@@ -3,7 +3,7 @@ module
 public import KVReads.AttentionRefinement.SpectralEnclosure
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 
-/-! The writer's spectral radius for the true centered residual matrix, enclosed
+/-! The writer's spectral-norm bound for the true centered residual matrix, enclosed
 through the Gram row sums of its computed approximation and the entrywise errors. -/
 
 @[expose] public section
