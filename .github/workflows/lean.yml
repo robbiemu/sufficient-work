@@ -71,6 +71,10 @@ jobs:
         run: |
           lake --wfail build KVReads.RollingValue.SnapshotFixture KVReads.RollingValue.SnapshotOrderFixture KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyRollingSnapshot.lean
+      - name: Verify directed tile observations and mixed emission from the same scan
+        run: |
+          lake --wfail build KVReads.RollingValue.DirectedSnapshotFixture KVReads.AxiomAudit
+          lake env lean -DwarningAsError=true KVReads/VerifyRollingDirected.lean
       - name: Build and verify the four-cache RefineKV feedback proof
         run: |
           lake --wfail build KVReads.RefineKV.Feedback KVReads.Replay.Feedback
