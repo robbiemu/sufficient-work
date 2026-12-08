@@ -41,7 +41,7 @@ Selected answers to questions in the research tree.
 
 [![Four research coverings showing which poles each partial result addresses](artifacts/research-coverings/research-coverings.svg)](artifacts/research-coverings/research-coverings.svg)
 
-Each square estimates how much of each stated target the evidence addresses. K now includes the checked rolling value certificate and its charged read advantage. The paid projection cap visited every sealed key in both 64K test queries. The matched CPU/Metal reader saved packed bytes and showed no consistent latency gain. A native sublinear index and serving under approximate feedback remain open. [Covering guide](docs/research-coverings.md) · [Index and device pilots](artifacts/kv-cache-reuse/rolling-pilots/README.md) · [Growing-cache research synthesis](artifacts/kv-cache-reuse/growing-sprint.md)
+Each square estimates how much of each stated target the evidence addresses. For K’s rolling value result, Lean connects the selected rows, final output certificate, and ordinary-query byte bill to one directed scan. The paid projection cap visited every sealed key in both 64K test queries. The matched CPU/Metal reader saved packed bytes and showed no consistent latency gain. A native sublinear index and serving under approximate feedback remain open. [Covering data and evidence](artifacts/research-coverings/coverings.json) · [Covering guide](docs/research-coverings.md) · [Index and device pilots](artifacts/kv-cache-reuse/rolling-pilots/README.md) · [Growing-cache research synthesis](artifacts/kv-cache-reuse/growing-sprint.md)
 
 Expand a branch for a short description of each open question. Each node links to its evidence and what would settle it.
 
