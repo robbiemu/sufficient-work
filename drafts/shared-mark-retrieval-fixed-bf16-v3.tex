@@ -1,0 +1,667 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,tabularx,microtype,xurl}
+\usepackage{xcolor}
+\usepackage[colorlinks,allcolors=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Exact Shared-Mark Retrieval on a Length-Scaled BF16 Grid}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\RN}{\operatorname{RN}_{32}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\archive}{https://github.com/robbiemu/sufficient-work/blob/598b67a35bd9e9d115fd87bfde52a4c3f74aa9eb/artifacts/kv-cache-reuse/rolling-pilots}
+\setlength{\emergencystretch}{2em}
+
+\title{Exact Shared-Mark Retrieval on a Length-Scaled BF16 Grid}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+For fixed-dimensional BF16 caches with uniformly bounded ratios of paid upper and lower attention weights, a length-scaled threshold grid recovers the exact shared-mark sample with constant expected original-row reads, including dense completion, and polylogarithmic expected addressed bit work. The actual FP32 output has a per-call guarantee at 5\% of original weighted value RMS. The construction combines a maintained score envelope, exact sparse sampling, and a subnormal-aware rounding bound. We compare progressive discovery with rejection sampling and with generating the last envelope in advance. At the displayed confidence and grid size, the guaranteed schedule dispatches directly to dense at every replayed length. Separate native traces test the finite-length usefulness of paid bounds.
+
+\end{abstract}
+
+\section{A raised grid with paid discovery}
+\label{sec:intro}
+
+Li uses shared perturbations for grouped query heads, nesting the samples over a threshold grid and using Horvitz--Thompson totals and simultaneous confidence bounds for the reached levels. At the oracle threshold $\tau=D/m$, Li's theory bounds the expected number of sampled pool values by $m$. The default start at the largest weight adds a term proportional to $D$ to the adaptive value-read bound, and the candidate scan reads a four-bit summary for every pool key. Li also implements a raised start $\tau_0=\max(1,D_4/s)$, using a pool mass upper bound $D_4$ from that scan and a target first-level sample size $s$. This grid is set independently of the current perturbations \cite[\S\S~4--5 and Appendix~F.3]{li}. Li identifies the full candidate scan as an indexing limitation \cite[\S~7]{li}. An append-maintained envelope supplies our length-scaled grid and supports addressed discovery on the bounded-envelope family. We charge discovery, the original-row reads, the check of the emitted word, and dense completion.
+
+There are two different missing sets. Li's approximate-retrieval interface charges rows that should have entered a threshold sample, including their sampled denominator contributions \cite[Appendix A.9]{li}. In the sparse path below this set is empty at every observed level. Ordinary unopened mass measures the original attention weight on rows whose keys remain unread. Equal unit weights illustrate the difference. A threshold $n/k$, with $1\le k\le n$, admits each of $n$ rows with probability $k/n$. Exact gap sampling can recover every hit, with $k$ hits in expectation, while almost all ordinary mass remains unopened when $k$ is fixed and $n$ grows.
+
+\section{Cache, threshold and access model}
+\label{sec:model}
+
+Take $n$ visible rows, $H$ query heads sharing the same keys and values, and fixed key and value dimensions. The stored queries, keys, and values are finite BF16 words, including subnormals. Write
+\[
+ s_{hi}=\frac{q_h^\top k_i}{\sqrt{d}},
+ \qquad w_{hi}=\exp(s_{hi}-s_{h0}),
+ \qquad D_h=\sum_i w_{hi},\quad N_h=\sum_i w_{hi}v_i,\quad
+ Q_h=\sum_i w_{hi}\norm{v_i}^2 .
+\]
+The reference is row zero, which the reader buys and scores. It has weight one. The original output and weighted value RMS are $o_h=N_h/D_h$ and $M_h=\sqrt{Q_h/D_h}$. A different common score shift changes neither quantity.
+
+The writer publishes the current prefix length and coordinate extrema of the original keys. The archived gate also keeps an outward value norm bound $V$ and $S=\sum_i\norm{v_i}^2$. Every BF16 coordinate is an integer multiple of $2^{-133}$, so the exact sum $S$ is an integer on the $2^{-266}$ lattice. Its counter needs $O(\log n)$ bits beyond a format-dependent constant. Each append updates these quantities from the arriving rows. A versioned header writes $O(\log n)$ bits at fixed dimensions, in addition to original K/V storage. Only the current header is needed by the reader. Retaining all historical headers costs $O(n\log n)$ bits. Construction can share arriving operands with the base writer, or charge a separate read of each arriving row.
+
+A read of the header and row zero gives dyadic bounds
+$0<a_h\le w_{hi}\le B_h$ from the signed coordinate-extrema dot
+product and outward exponentials. For the growth claim suppose that the
+paid ratio $R=\max_h B_h/a_h$ is uniformly bounded as $n$ varies.
+The reference gives $1/R\le a_h\le1\le B_h\le R$. We use a fixed
+endpoint routine on the finite-format extrema, query and reference, so
+its operand and output widths are bounded independently of $n$. The
+formal raw-header routine requests both directed exponential intervals
+at precision $r=2C+1$, giving absolute width at most $2^{-r}$.
+Here $C=2d(255\cdot 2^{120})^2+1$, so even at $d=1$ the endpoint
+precision is about $4.6\cdot 10^{77}$ fractional bits.
+The format-wide construction witnesses the fixed-format asymptotic
+bound. Practical native use requires a cheaper paid envelope.
+The fixed BF16 format and value dimension already bound the value norms.
+The theorem includes $S=0$ and sequences with $S/n\to0$. The addressed
+bit model charges original payloads, the current header, the bits of
+each address, fair random bits and integer arithmetic. Reading a
+stored interval or addressing a skipped range carries no information
+about its original keys or values.
+
+Before the marks, choose $0<t_0<\cdots<t_{J-1}\le1$ dyadic and put $\tau_{hj}=B_h/t_j$. A complete tape of independent $U_i\sim\operatorname{Unif}(0,1]$, for $i\ne0$, gives
+\begin{equation}
+ I_{hij}=\mathbf{1}\{U_i\le w_{hi}/\tau_{hj}\}.
+ \label{eq:inclusion}
+\end{equation}
+A single $U_i$ serves every head and level. A row eligible for any head at level $j$ satisfies $U_i\le t_j$. In Li's normalization, multiply $\tau_{hj}$ by $\exp(s_{h0}-\max_i s_{hi})$ to obtain the same mask. The reference-row construction performs no maximum search. The finite grid uses a different numerical schedule from Li's default.
+
+\section{A length-scaled reader with earned stops}
+\label{sec:marks}
+
+Fix positive $H,J$ and a rational budget $0<\delta_0\le\delta<1$.
+For any real target $\delta$, such a dyadic or rational budget can be
+fixed before the call. Put
+\[
+ \alpha=\frac{1}{50},\qquad \beta=\frac{\delta_0}{HJ},\qquad
+ K=\left\lceil\frac{8(1+\alpha^{-2})R}{\beta}\right\rceil,\qquad
+ L_n=\lceil\log_2(n+1)\rceil,\qquad A=4K+3L_n .
+\]
+The reader buys the header and reference before drawing its marks.
+For $n<K$ it completes dense. Otherwise let $m$ be the largest
+nonnegative integer with $K2^m\le n$, and set
+\[
+ t_*=2^{-m},\qquad t_j=2^{j+1-J}t_* \quad (0\le j<J),
+ \qquad \tau_{hj}=B_h/t_j.
+\]
+Thus $K\le nt_*<2K$. These cutoffs are powers of two, so dividing
+the dyadic $B_h$ by $t_j$ gives a dyadic. General positive rational
+cutoffs give rational coefficients and also permit exact ratio rounding.
+
+\begin{enumerate}
+\item At level $j$, draw the eligible addresses in the band $(s,t_j]$,
+where $s=0$ initially and otherwise is the preceding cutoff. Keep all
+earlier addresses and their marks. If a new proposal would be the
+$(A+1)$st distinct pool address, complete dense before reading that
+row and before issuing from the unfinished level.
+\item Fetch each new proposed key once. For each active head, compare each
+retained mark with $t_jw_{hi}/B_h$ and use equality as a hit. Fetch
+a value on its first hit by a head and reuse it. At a completed level
+form, for the active heads,
+\[
+ \widehat D=1+\tau_{hj}\sum_{i\ne0} I_{hij},\quad
+ \widehat N=v_0+\tau_{hj}\sum_{i\ne0} I_{hij}v_i,\quad
+ z=\widehat N/\widehat D .
+\]
+\item Before the last level a head issues precisely when
+\begin{equation}
+              \alpha^2\beta\,\widehat D^2\ \ge\ \tau_{hj}B_h n .
+              \label{eq:earned}
+\end{equation}
+At the last level every remaining head issues. Each issuing head returns
+the componentwise nearest FP32 word $\RN(z)$ with ties to even and
+freezes. The reader stops when all heads have issued. Dense completion
+returns checked words for the active heads.
+\end{enumerate}
+The earned decision in \eqref{eq:earned} uses a rational comparison
+on the observed count. Its equality case is decidable by integer
+arithmetic. The terminal risk and schedule are fixed before exposure.
+
+\paragraph{Joint law on the visited levels.}
+An equivalent full experiment gives each pool row independent band
+coins and independent local uniforms. In a band $(s,t]$, a surviving
+row enters with probability
+\begin{equation}
+                   p=(t-s)/(1-s).
+                   \label{eq:hazard}
+\end{equation}
+On first entry install the single mark $s+(t-s)W$ with
+$W\sim\operatorname{Unif}(0,1]$. A row surviving the final band has
+a uniform mark on $(t_*,1]$ whenever this residual interval has
+positive length. Induction gives survival probability $1-s$ and
+first-entry probability $t-s$ in each band. Conditional uniformity
+therefore gives Lebesgue length on every subinterval of $(0,1]$.
+Independence between the row experiments gives independent uniform
+complete marks. Induction also shows that, given the prior paid history,
+each remaining row's next band coin is independent of that history.
+For a row already installed, all later comparisons reuse its same $W$.
+
+The addressed reader draws the ordered pattern on the remaining $u$
+rows with truncated geometric gaps. For $q=1-p$, a hit after $g<u$
+failures has probability $q^g p$ and a terminal miss has probability
+$q^u$. Multiplying successive factors gives $p^{\#\mathrm{hits}}
+q^{\#\mathrm{misses}}$ for each whole pattern. Empty complements,
+$p=0$ and $p=1$ have deterministic updates. Lift successive
+complement ranks past the sorted prior addresses and install the
+independent local uniforms on the hits. This realizes the transition
+of the full experiment from every possible paid history. By finite
+induction the two runs couple through all completed levels, including
+their earned stops and the proposal that triggers dense completion.
+The decision at a completed level depends only on the revealed
+addresses, the comparisons and the paid data. Any pool row outside the
+view has $U_i>t_j\ge t_jw_{hi}/B_h$, so each active head gets precisely the
+complete-tape mask in \eqref{eq:inclusion} there. The reader generates
+its own fresh coupled marks on each exogenous call.
+
+\section{A certificate for the word actually emitted}
+\label{sec:word}
+
+Fix a head and a potential level on the complete tape, independently
+of whether the reader reaches it. Write $D,N,Q,M,o,\tau$ for that
+head and level. We use Li's Horvitz--Thompson second moments and
+center the numerator at the true output
+\cite[Theorem~1 and Appendix~A.4]{li}. Set $\xi_i=\tau I_i-w_i$
+for $i\ne0$. Independence
+between rows and the inclusion probability $w_i/\tau$ give
+\[
+ \E\xi_i=0,\quad \E\xi_i^2=\tau w_i-w_i^2\le\tau w_i,\quad
+ Y=\widehat N-o\widehat D=\sum_{i\ne0}\xi_i(v_i-o),\quad
+ \widehat D-D=\sum_{i\ne0}\xi_i .
+\]
+The fixed reference cancels in both errors and gives
+$\widehat D\ge1$. Expand the square and use
+$\E(\xi_i\xi_k)=0$ for distinct rows. Since
+$\sum_i w_i\norm{v_i-o}^2=Q-D\norm{o}^2\le DM^2$, we obtain
+\begin{equation}
+ \E\norm{Y}^2\le\tau DM^2,\qquad
+ \E(\widehat D-D)^2\le\tau D .
+ \label{eq:centered-moments}
+\end{equation}
+If $M=0$, all values vanish and every output is zero. Suppose $M>0$.
+When the early test accepts and $\norm{z-o}>\alpha M$,
+$\norm{Y}^2=\widehat D^2\norm{z-o}^2>\tau B_hn M^2/\beta$.
+By Markov's inequality, \eqref{eq:centered-moments} and $D\le B_hn$,
+this joint event has probability at most $\beta$. This argument
+charges the earned decision on the original unconditional tape.
+
+For the terminal level, split on $\widehat D<D/2$. On its complement
+an error larger than $\alpha M$ entails
+$\norm{Y}>\alpha MD/2$. Applying Markov's inequality to the two
+squares in \eqref{eq:centered-moments} gives
+\begin{equation}
+ \Prob\{\norm{z-o}>\alpha M\}
+ \le \frac{4\tau}{D}(1+\alpha^{-2})
+ \le \frac{4R}{nt_*}(1+\alpha^{-2})\le\frac{\beta}{2}.
+ \label{eq:terminal}
+\end{equation}
+The last check accepts on every outcome. A union over the $HJ$
+preplanned head-level pairs bounds the chance of any sparse issue
+with $\norm{z-o}>\alpha M$ by $\delta_0$. It permits dependence
+between the heads and between levels.
+
+\begin{lemma}[FP32 rounding]
+\label{lem:rounding}
+Let $F$ be the largest finite BF16 number and put
+$\kappa=2^{-17/2}$. Then $\norm{\RN(o)-o}\le\kappa M$.
+For any proposal $y'$ within $\eta M$ of $o$, clip its coordinates
+to $[-F,F]$ to obtain $y$. Its actual ties-to-even FP32 word
+satisfies $\norm{\RN(y)-o}\le(\kappa+2\eta)M$.
+\end{lemma}
+\begin{proof}
+For $|o_\ell|$ in the FP32 normal range, half its binade spacing is at
+most $2^{-24}|o_\ell|$. Jensen's inequality bounds $o_\ell^2$ by
+$\sum_i(w_i/D)v_{i\ell}^2$. Below the normal range both zero and
+the nearest subnormal are available, and the absolute rounding error
+is at most $\min(|o_\ell|,2^{-150})$. Since a nonzero BF16 coordinate
+has magnitude at least $2^{-133}$, its squared rounding error is at most
+\[
+ 2^{-150}|o_\ell|\le 2^{-17}\sum_i(w_i/D)v_{i\ell}^2.
+\]
+Sum the squared bounds over coordinates. The convex mean $o$ lies in
+the finite BF16 box, so clipping only decreases distance to it.
+Componentwise rounding chooses a nearest point in the FP32 product
+grid. Comparing with $\RN(o)$ gives
+$\norm{\RN(y)-o}\le\norm{\RN(o)-o}+2\norm{y-o}$.
+\end{proof}
+The sparse $z$ is a rational convex combination of BF16 values.
+Compute each rounded component by comparing its exact rational
+distance to its adjacent finite FP32 words, selecting the even
+significand at equality. Thus a sound sparse issue has actual error
+at most $(\kappa+2/50)M<(43/1000)M<M/20$. With $2^{17}$ equal
+weights and one coordinate $2^{-133}$ on a single row, the dense
+mean $2^{-150}$ rounds to zero and the bound for $\RN(o)$ is attained.
+
+\paragraph{Dense completion.}
+For each head and row compute a positive dyadic $\widetilde w_i$
+within $a_h/1024$ of $w_i$ by directed approximation, using $1$
+at the reference. One common fractional width per head suffices.
+Write $\rho=1/1024$. The errors are bounded by $\rho w_i$.
+Sum the dyadic weights and their BF16 value products exactly to
+form the rational mean $\widetilde o$. Since
+$\widetilde D\ge(1-\rho)D$, weighted Cauchy--Schwarz gives
+\[
+ \widetilde D\norm{\widetilde o-o}
+ \le \rho\sum_i w_i\norm{v_i-o}
+ \le \rho D M,\qquad
+ \norm{\widetilde o-o}\le M/1023 .
+\]
+Clip $\widetilde o$ to the finite BF16 box and round the rational
+coordinates with the same rule. The dense error is deterministically
+at most $(\kappa+2/1023)M<M/20$, including $M=0$. A dyadic
+enclosure of width at most $a_h/1024$ has positive upper endpoint
+and either endpoint within this tolerance. As $a_h\ge1/R$, the
+required weight precision is bounded for bounded $R$. The exact
+integer accumulators use $O(\log(n+1))$ bits at fixed formats and
+dimensions. Section~\ref{sec:charged-bits} gives the directed primitive.
+
+\section{Growth including dense completion}
+\label{sec:growth}
+
+\begin{theorem}[Charged bounded-envelope retrieval]
+\label{thm:growth}
+For fixed finite BF16 dimensions, fixed $H,J,\delta$, and uniformly
+bounded paid envelope ratio $R$, the reader above recovers the joint
+Li-compatible masks of its own fresh continuous tape at each completed
+sparse check, including at the heads' earned stopping levels. For a
+fixed exogenous call, the probability that any emitted FP32 vector
+has error greater than $M_h/20$ is at most $\delta$. The expected
+original key and value reads are each $O(1)$ and the expected
+addressed bit work is polylogarithmic in $n$, including dense completion.
+\end{theorem}
+\begin{proof}
+The joint coupling, \eqref{eq:earned}, \eqref{eq:terminal} and
+Lemma~\ref{lem:rounding} establish the mask and output claims.
+When $n\ge K$, the full-horizon proposal count $X$ is binomial with
+parameters $n-1,t_*$, and $\E X<2K$. Its exponential moment satisfies
+\[
+ \E 2^X=(1+t_*)^{n-1}\le e^{(n-1)t_*}\le e^{2K}\le 2^{4K}.
+\]
+Markov's inequality and the integer address cap give
+$\Prob(X>A)\le2^{-3L_n}\le(n+1)^{-3}$. A sparse overrun implies
+$X>A$. Each of the key and value read counts is at most
+$1+X+n\,\mathbf1_{\{X>A\}}$, including query-local reuse and a full
+dense reread. Thus its expectation is at most $1+2K+n/(n+1)^3$.
+For $n<K$, a direct dense pass and the reference cost at most $K+1$
+reads of each type. The cap and $K$ are computable using integer
+bit lengths and rational arithmetic. Section~\ref{sec:charged-bits}
+proves finite expected bit work for the sparse comparisons and
+$n\,\operatorname{polylog}(n+1)$ work for a dense pass. Together
+these give the asserted expected work, with constants depending on
+the displayed parameters and the fixed operand dimensions and formats.
+\end{proof}
+
+For $H=J=4$ and $\delta_0=1/20$, the per-pair budget is $1/320$.
+The table shows sufficient terminal targets for two paid ratios. The
+archived plain Bernstein proof used the sufficient radius $1/50$
+and the value-energy ratio $\chi=V/\sqrt{S/n}$. Its figures are
+shown for $\chi=1$. The second-moment rule also applies when $S/n$ tends to zero and has $1/\delta_0$ confidence dependence.
+At these parameters even $R=1$ requires $K=6{,}402{,}560$. Every
+native and archived reference length below satisfies $n<K$, including
+the largest reference prefix at $n=262{,}145$. The guaranteed
+schedule dispatches directly to dense in every case.
+\href{\archive/length-scaled-regions/reference/proof.md}{Bernstein bound and reference schedule}.
+
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Paid ratio $R$ & Second-moment $K$ & Archived Bernstein $K$ at $\chi=1$ \\
+\midrule
+$1$ & 6,402,560 & 144,045 \\
+$9/7$ & 8,231,863 & 237,766 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Sampling precedents and baselines}
+\label{sec:comparators}
+
+Cohen and Kaplan's coordinated probability-proportional-to-size sampling uses one uniform seed per item for several weight assignments. An item enters assignment $j$ with probability $\min(1,w_j/\tau_j)$ by testing that same seed against $w_j/\tau_j$. Applying the rule across head-level pairs gives the pool masks in \eqref{eq:inclusion} \cite[\S~2]{cohen-kaplan}. Hübschle-Schneider and Sanders generate geometric gaps at a bucket's upper probability $u$ and retain a proposal of probability $p_i$ with chance $p_i/u$ \cite[\S~8]{wrs}. A uniform mark on $(0,u]$ implements that thinning and can be reused across the cuts of all heads. Bringmann and Friedrich give exact generation of the bounded gap $\min\{m,\mathrm{Geo}(p)\}$ in optimal expected $O(1+\log(\min\{m,1/p\})/w)$ operations on their word RAM of width $w=\Omega(\log\log(1/p))$ with unit-cost random words \cite[Theorem~5]{bringmann-friedrich}. Our cost accounts for random bits and directed mark comparisons as well as gap generation.
+
+Chen et al.\ draw tokens uniformly with replacement before seeing the query and evaluate attention on that multiset. With unit-bounded value norms and scaled scores in an interval of width $\Delta$, their uniform-sampling analysis retains $O(\min\{n,e^\Delta/\varepsilon^2\})$ rows and gives additive Euclidean error $\varepsilon$ with probability at least $2/3$ for each fixed admissible query. Their split into an empirical denominator bound and a squared centered-numerator bound also applies to the Bernoulli Horvitz--Thompson totals used here \cite[\S~2.1 and Appendix~B]{chen}.
+
+\paragraph{Uniform proposals with rejection.}
+For each head, draw an address uniformly with replacement, read its key, and accept with probability $w_i/B$ using the same paid envelope. The accepted law is $w_i/D$. Each accepted draw costs $nB/D\le B/a$ proposals in expectation, and only accepted draws need their values. The mean $\bar v$ of $m$ independent accepted values satisfies
+\[
+ \E\norm{\bar v-o}^2 = \frac{M^2-\norm{o}^2}{m}\le\frac{M^2}{m}.
+\]
+With $m=\lceil H/(\delta\alpha^2)\rceil$ and $\alpha=1/50$, Markov's inequality, a union over heads, and Lemma~\ref{lem:rounding} give the $1/20$ FP32 error target for the rounded mean with group probability at least $1-\delta$. The case $M=0$ is exact. Beyond the common setup, the expected K and V row counts are at most $m\sum_h B_h/a_h$ and $mH$, respectively, with reuse lowering either count. This gives constant expected reads at fixed parameters. It uses with-replacement samples and yields a fixed-sample guarantee for the mean.
+
+\paragraph{One-shot discovery at the final cutoff.}
+Fix a mark-independent final cutoff $T$ dominating the controller's allowed cutoffs, or one such cutoff per region. Generate all addresses with $U_i\le T$ by geometric gaps and give each an independent conditional mark on $(0,T]$. Keep the list private from a controller with the same grid, gates, and paid view. On a requested raise, serve only the new band in the same order as the progressive reader. The two readers can be run on the same tape. Their shared view gives the same masks, row loads, checks, and stop or dense completion. Apply the cap as each address would be exposed, with dense completion on the first request that would exceed it. An early stop can occur even when the private list is larger than the cap.
+
+Beyond common setup and row loads, the one-shot bill includes final-list generation, conditional mark handles, and filtering, including work on entries that stay private. In one region with $n-1$ pool rows and $r$ exposures at a completed stop at $s<T$, the expected number of unused entries conditional on the paid view is $(n-1-r)(T-s)/(1-s)$. For example, the archived reference gate at $n=131{,}073$ stopped at $s=1/8$ after $16{,}387$ pool exposures, with $T=1/2$. The formula gives about $49{,}151$ unused entries for a matched eager list on that view. The receipt records archived exposures. The unused count is a conditional prediction of list size. Progressive discovery can avoid preparing unused entries and pays gap and complement bookkeeping at each visited band. Both have constant expected original-row reads and polylogarithmic expected discovery work for the fixed length-scaled horizon. \href{\archive/length-scaled-regions/reference/receipt.json}{Archived reference receipt}.
+
+\section{Replays and the native boundary}
+\label{sec:replays}
+The archived packed exact reader uses centered regional bounds and a Bernstein gate \cite[Theorem~3.4]{pinelis}. On four structured 8K--64K prefixes it buys 565,120--605,184 K bytes and 260,608--287,232 V bytes, with every head issuing at level two and a largest paid relative RMS bound of 4.2200\%. Its worst-head ordinary unopened upper rises from 75.97\% to 97.15\%. In the same bounded-envelope model, $r$ opened keys carry at most $B_hr/(a_hn)$ of ordinary mass. The empirical gate and the theorem's terminal rule have different information and risk bounds. \href{\archive/length-scaled-regions/exact/README.md}{Structured and native exact replay}.
+
+Both paid box policies of the archived exact reader complete dense at all twelve native seal states. A separate Fourier reader saves 2,344,832 bytes against split-prefix over two SmolLM3 64K development endpoints under modeled fused publication. Its two interior calls complete dense, bringing the four-call excess to 47,583,744 bytes on that schedule. The full ledger includes the cold-input and publication alternatives. \href{\archive/native-discovery-follow-up/rank-backing/README.md}{Native ledger}.
+
+The released reference fixture uses a seeded tape and an independent dense observer. The replay checks the decisions, masks, words, guards and charges. The observer's post-decision floating-point diagnostics can differ by one ULP across environments. The companion's \path{reference/check_replay.py} permits this difference only in the observer fields. \href{\archive/length-scaled-regions/reference/proof.md}{Frozen reference experiment}.
+
+\section{Lean formalization}
+\label{sec:lean}
+
+Lean proves Theorem~\ref{thm:growth} in
+\path{ChargedPacketReader.charged_bounded_envelope_retrieval}.
+The reader couples its gap and local bit streams to the complete tape.
+For almost every choice of streams the unbounded run terminates.
+Each successful finite precision observation yields the same receipt,
+including the issued FP32 arrays, key and value purchases, and work of
+reached operations. Each completed sparse check recovers the mask
+for that head and level on the complete tape.
+The error event uses the original weighted value RMS,
+and its cost uses the schoolbook addressed-bit model in
+Section~\ref{sec:charged-bits}.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Manuscript argument & Lean declarations in \path{KVReads.SharedMarks} \\
+\midrule
+Shifted BF16 score, paid header, and grid &
+\path{ChargedScores.shiftedDot_score}\newline
+\path{ChargedPacketReader.prepare_spec} \\
+Fair streams and complete joint tape &
+\path{ChargedSeedCall.seed_fair_prefix_mass}\newline
+\path{ChargedGapLaw.rawMarks_tapeLaw} \\
+Paid gap visits, cached comparisons, and reached masks &
+\path{ChargedPacketReader.ae_cachedMeteredVisits}\newline
+\path{ChargedSeedCall.live_mask_law} \\
+Centered moments, earned risk, and terminal issue &
+\path{ChargedAccuracy.centeredMoments}\newline
+\path{ChargedAccuracy.lengthScaledRisk} \\
+Emitted FP32 arrays and directed dense completion &
+\path{ChargedPacketReader.readCall_bits}\newline
+\path{ChargedWords.Word.bits_injective},
+\path{ChargedPayloadWork.densePass_spec} \\
+Physical key and value purchases including dense completion &
+\path{ChargedPacketReader.readCall_rowReads_le_live}\newline
+\path{ChargedPacketReader.expected_rowReads_of_live} \\
+Reached gap, prefix, and cache-scan work &
+\path{ChargedSeedCall.meteredGapBill_le},
+\path{ChargedPacketReader.receipt_markWork_eq}\newline
+\path{ChargedPayloadCache.metered_cacheScans_le_bookWork} \\
+Address work, payload work, and cap tail &
+\path{ChargedPacketReader.bookWork_le}\newline
+\path{ChargedPacketReader.makeReceipt_sparseBill_le}\newline
+\path{ChargedPacketReader.makeReceipt_denseBill_le}\newline
+\path{ChargedReader.expected_denseCharge} \\
+Stable receipt across successful precision limits &
+\path{ChargedPacketReader.readCall_unique}\newline
+\path{ChargedPacketReader.completedReceipt_eq} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The theorem proves the raw-header correspondence for every positive
+key dimension. The small executable calls with a raw header use zero
+key coordinates. The positive-dimensional fixtures start from a
+prepared header and exercise sparse and dense issuance.
+\href{https://github.com/robbiemu/sufficient-work/blob/c6027071327d5b065f5893c68ef71811696c9c71/lean/KVReads/SharedMarks/ChargedFixedBF16.md}{Pinned Lean correspondence guide}.
+
+These commands build the proof and enforce the axiom allowlist from \path{lean/}.
+\begin{verbatim}
+lake --wfail build KVReads.VerifyChargedBF16 KVReads.AxiomAudit
+lake env lean -DwarningAsError=true KVReads/VerifyChargedBF16Axioms.lean
+\end{verbatim}
+
+\appendix
+\section{Charged arithmetic for the reader}
+\label{sec:charged-bits}
+
+Write $\ell=\lceil\log_2(n+1)\rceil$. An addressed row read pays
+for the $\ell$-bit index and the fixed-width row payload. Local
+integer addition, multiplication, division and comparison are charged
+their bit operations. Schoolbook arithmetic on $b$-bit operands takes
+$O((b+1)^2)$ operations for each of these primitives. Independent
+fair bits supply distinct uniform streams for gap requests and for
+the conditional mark of each new row. Once a stream is assigned to
+a mark, its cached prefix is used at every subsequent comparison.
+With the usual binary expansion these streams have the independent
+uniform laws used in Section~\ref{sec:marks}. Binary endpoints
+have zero continuous probability.
+
+\paragraph{Fixed-width scores and directed exponentials.}
+Decode a finite BF16 word with sign $\sigma$, exponent field $e$ and
+fraction field $f$ as $(-1)^\sigma f2^{-133}$ for $e=0$ and as
+$(-1)^\sigma(128+f)2^{e-134}$ for $1\le e\le254$. Hence a shifted
+score is $c/\sqrt d$ for an exactly computed dyadic $c$ whose numerator
+width is fixed by the operand format and $d$. The same expression
+applies to the endpoint dots obtained by choosing, in each coordinate,
+the lower or upper key extremum according to its query sign. For a
+fixed format choose an integer $C\ge 1$ bounding all these score
+magnitudes plus one. Interval bisection of $d u^2=1$ on $[0,1]$
+gives $u=1/\sqrt d$ to any stated width. Multiplication by $c$ and
+the bound $e^C\le 2^{2C}$ give a directed enclosure for the score
+with enough precision to approximate its exponential.
+
+For clarity, take a dyadic midpoint $x$ within $2^{-r-2C-3}$ of
+the score. By the mean value theorem its exponential differs from the
+desired one by at most $2^{-r-3}$. Evaluate the exponential Taylor
+polynomial at $x$ with exact rational arithmetic. Starting at degree
+$m_0=\lceil2C\rceil$, successive absolute terms have ratio at most
+$1/2$. At degree $m_0+r+2C+4$ the remaining tail is at most
+$2e^C\,2^{-r-2C-4}\le 2^{-r-3}$. Add both error bounds and round
+the endpoints outward to a dyadic grid with $r+3$ fractional bits.
+This yields width at most $2^{-r}$. For precision $p=O(r+C)$ and
+degree $m'=O(r+C)$, the exact polynomial admits common denominator
+$2^{p m'}m'!$ and uses operands of $O(m'(p+\log(m'+1)))$ bits.
+Thus the primitive has polynomial cost in $r+1$ with format-dependent
+constants. For the initial header bounds refine until the lower
+exponential enclosure is positive. The endpoint inputs are finite
+in number and independent of $n$. The permitted paid ratio accounts
+for slack in the computed bounds.
+
+\paragraph{Gap inversion.}
+For $0<p<1$ put $q=1-p$. With $u$ remaining rows, return terminal
+when $W\le q^u$ and otherwise return the unique $g<u$ for which
+$q^{g+1}<W\le q^g$. The interval lengths are exactly the gap
+probabilities in Section~\ref{sec:marks}. Binary search uses
+$O(\ell+1)$ survival comparisons. Compute each $q^r$ by directed
+repeated squaring, clipping intermediate enclosures to $[0,1]$.
+For a working precision of $b$ fractional bits, $q$ starts in an
+interval of width at most $2^{-b}$. A product of two such
+$[0,1]$-valued intervals has width at most the sum of the input
+widths, plus $2\cdot2^{-b}$ for the outward rounding. Induction on
+the exponent addition tree bounds the width for $q^r$ by
+$(3r-2)2^{-b}$ for $r\ge1$. The rational $q=(1-t)/(1-s)$ has
+$O(\ell+1)$-bit operands on the prescribed grid.
+
+Start at $b_0=2\ell+5$, retain the same uniform prefix, and increase
+$b$ by one when a comparison is ambiguous. Ambiguity requires $W$
+to be within $(3n+1)2^{-b}$ of one of at most $n+1$ complete
+cutpoints. Uniformly in all history before this gap, the probability
+is at most $8(n+1)^2 2^{-b}$. At $b=b_0+r$ this is at most
+$2^{-r}/4$. Each stage costs a polynomial in $b+\ell+1$ and this
+tail gives $O(\ell+1)$ expected uniform bits and polylogarithmic
+expected arithmetic per requested gap. On a funded run there are at
+most $A+J+1$ requests. Alternatively their expected number is at
+most $1+J+\E X$. Conditional expectation at the time of each
+request justifies summing the uniform per-request work bound.
+
+The gaps are in the complement of the prior bands' proposed keys.
+Keep that sorted prior list fixed while processing a band. For a
+one-based complement rank $r$, start at $r$ and add one whenever
+the next sorted old index is at most the current index. Using the
+cumulative hit rank within the band maps every new proposal to its
+actual one-based pool address. This scan uses at most $A$ local
+$O(\ell)$-bit indices per lift. Insertion and merging of lists
+of at most $A$ entries also cost a polynomial in $A+\ell$.
+
+\paragraph{Shared mark comparisons.}
+For a row entering $(s,t]$ with local $W$, its test at any permitted
+pair $(h,j)$ compares $W$ with
+\[
+              c_{hj}=\frac{t_j}{t-s}\frac{w_{hi}}{B_h}
+                             -\frac{s}{t-s}.
+\]
+Only later or current levels are needed. The powers-of-two grid gives
+$t_j/(t-s)\le2^{J-1}$ and $s/(t-s)\in\{0,1\}$. Since $B_h\ge1$,
+the exponential primitive and rational operations enclose the cut to
+width at most $2^{-r}$ using $r+O(J+1)$ fractional bits on the
+weight and $O(\ell+r+1)$ working bits for the grid arithmetic.
+The ideal mark has an interval of width $2^{-r}$ from its first $r$
+bits. Ambiguity lies within $2^{1-r}$ of a fixed cut, with probability
+at most $4\cdot 2^{-r}$ conditional on the row's entry band.
+The cuts are deterministic for the fixed call and band. Charge
+each prospective final-envelope row for all its $HJ$ possible
+comparisons on its shared prefix. The union tail is at most
+$4HJ\,2^{-r}$ and every stage has polynomial work in $\ell+r+1$.
+Summing first over bands and then over rows multiplies this expected
+work by at most $(n-1)t_*<2K$. This bound permits comparisons to be
+reused and permits premature stops depending on the marks already seen.
+All ideal-bit comparisons terminate almost surely.
+
+\paragraph{Payloads, gate arithmetic and dense work.}
+The optional archived energy counter $S$ is a nonnegative integer multiple of $2^{-266}$.
+Writing an immutable current header on an append costs $O(\ell+1)$
+bits and a fixed-format calculation plus the growing counter update.
+The writer can use each arriving row or charge one separate read
+per row. One live header costs $O(\ell+1)$ bits and retaining every
+prefix header costs $O(n(\ell+1))$ bits besides the raw cache.
+The reader pays one header. Its sparse coefficient $\tau_{hj}$ has a
+fixed dyadic denominator and $O(\ell+1)$ numerator bits. Exact
+sampled sums use $O(\ell+\log(A+1)+1)$ bits beyond format constants.
+For FP32, the finite nonnegative words decode as $f2^{-149}$ for
+$e=0$ and $(2^{23}+f)2^{e-150}$ for $1\le e\le254$.
+Binary search on the ordered positive magnitudes brackets each
+absolute rational coordinate in at most 32 comparisons, followed
+by an exact midpoint comparison and the even-significand tie rule.
+Attach the sign and use a fixed zero encoding. This returns a nearest
+word up to the largest BF16 magnitude, which is inside the finite
+FP32 range. These operations also implement the dense word conversion.
+Translating row IDs, early tests by cross multiplication, accumulation
+and output all cost a polynomial in $\ell+1$ for fixed parameters.
+
+The dense branch computes every weight on a fixed dyadic grid chosen
+so that the directed width is at most $a_h/1024$. A common dyadic
+denominator allows exact integer reductions over all $n$ rows, so a
+dense pass costs $O(n\operatorname{polylog}(n+1))$ bit operations.
+For the original directed dense target one may instead set
+$M^-=\sqrt{a_hS/(B_h n)}$. Nonzero BF16 data give
+$S\ge2^{-266}$ and $M^-\ge2^{-133}/\sqrt{Rn}$. Also
+$M\le R M^-$. With the same positive-weight construction at error
+$a_h/(2048R)$, the dense proof gives
+$\norm{\widetilde o-o}\le M/(2048R-1)\le M^-/1000$.
+This also explains how small absolute dense tolerances can coexist
+with logarithmic accumulator width. On $n\ge K$, multiplying the
+maximum dense bit work by the overrun probability bounds its
+expected contribution by $O(n^{-2}\operatorname{polylog}(n+1))$.
+Together with the gap, comparison and sparse integer bounds this
+establishes the claimed expected addressed bit work.
+
+\section{Archived gate and reference cases}
+
+\paragraph{The certificate used in the archived replays.}
+The measured programs use an earlier sample-sensitive Bernstein
+certificate. For their one-row reference form put
+$D^-=an$, $D^+=Bn$, $Q^-=aS$ and $L\ge\log(4HJ/\delta_0)$.
+The pool coefficient errors in \eqref{eq:centered-moments} also
+satisfy $|\xi_i|\le\tau$. Their total variance is at most $\tau nB$.
+The uncentered numerator increments have norms at most $V\tau$ and
+total second moment at most $V^2\tau nB$. Scalar and Hilbert
+Bernstein inequalities \cite[Theorem 3.4]{pinelis} therefore give
+simultaneous denominator and numerator bounds of $r$ and $Vr$,
+where $r=\sqrt{2\tau nBL}+(2/3)\tau L$. The failure probability
+over the planned pairs is at most $\delta_0$. Since
+$D(z-o)=(\widehat N-N)-z(\widehat D-D)$, the resulting radius for
+$\norm{z-o}/M$ is
+$\gamma=(V+\norm z)r/\sqrt{D^-Q^-}$ for $S>0$.
+For $x=\RN(z)$ and a checked $e_x\ge\norm{x-z}$, the actual-word
+gate uses an upper bound on
+$\min(\gamma+e_x/\sqrt{Q^-/D^+},\ \kappa+2\gamma)$.
+The historical constant-read argument for this gate assumes a uniform
+positive lower bound on $S/n$. For unit weights and one value $1$
+among zeros, $S=1$ and $\gamma\ge\sqrt{2\tau L}$ even when all rows
+are selected. On the same family \eqref{eq:terminal} applies at the
+stated $K$ without a uniform energy floor. The measured grid, gates
+and certificates belong to the archived reader. A reader combining
+several stopping tests can preallocate risk to the participating tests
+and union their fixed-level failure events.
+
+\paragraph{A two-row check.}
+Take scalar values $(0,1)$, unit weights and $\tau=2$. The reference
+has value zero. The pool hit $I$ is a fair bit, $\widehat D=1+2I$,
+$o=1/2$ and $Y=I-1/2$. Direct enumeration gives
+$\E Y^2=1/4$ and $\E(\widehat D-D)^2=1$, including the
+no-hit outcome $\widehat D=D/2$. The full centered moments are
+available at a planned level even though the reader's observed
+ratio is either zero or $2/3$.
+
+\paragraph{Optional finite mark words.}
+With right-endpoint words $u/P$, $1\le u\le P$, and integer envelope
+cutoffs $a\le b\le P$, the band probability on a nonempty residual
+set is $(b-a)/(P-a)$. Uniform cell choices within each band give
+exact discrete masks for these marks. Under upward quantization of
+the ideal mark, a fixed head-level decision can disagree in at most
+one cell. If the envelope endpoints are representable, all eligibility
+decisions agree and the probability of any head-mask mismatch by the
+planned horizon is at most $HJ(n-1)/P$. This discrete law and its
+extra confidence charge are distinct from the main ideal-bit theorem.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\setlength{\parsep}{0pt}
+\bibitem{li}
+Runguo Li.
+\newblock \emph{Certified Sparse Attention via Perturbed Retrieval}.
+\newblock \href{https://arxiv.org/abs/2610.24991v1}{arXiv:2610.24991v1}, 2026.
+\newblock \href{https://arxiv.org/html/2610.24991v1#S5}{Section 5},
+\href{https://arxiv.org/html/2610.24991v1#A1.SS4}{Appendix A.4},
+\href{https://arxiv.org/html/2610.24991v1#A1.SS9}{Appendix A.9}, and
+\href{https://arxiv.org/html/2610.24991v1#A6.SS3}{Appendix F.3}.
+
+\bibitem{cohen-kaplan}
+Edith Cohen and Haim Kaplan.
+\newblock What You Can Do with Coordinated Samples.
+\newblock In \emph{APPROX/RANDOM}, LNCS 8096, pp.\ 452--467, 2013.
+\newblock \href{https://doi.org/10.1007/978-3-642-40328-6_32}{Publication} and
+\href{https://arxiv.org/pdf/1206.5637#page=5}{full version, Section 2}.
+
+\bibitem{wrs}
+Lorenz H\"ubschle-Schneider and Peter Sanders.
+\newblock Parallel Weighted Random Sampling.
+\newblock \emph{ACM Transactions on Mathematical Software}, 48(3), Article 29, 2022.
+\newblock \href{https://doi.org/10.1145/3549934}{Publication} and
+\href{https://arxiv.org/pdf/1903.00227v3#page=24}{full version, Section 8}.
+
+\bibitem{bringmann-friedrich}
+Karl Bringmann and Tobias Friedrich.
+\newblock Exact and Efficient Generation of Geometric Random Variates and Random Graphs.
+\newblock In \emph{ICALP}, LNCS 7965, pp.\ 267--278, 2013.
+\newblock \href{https://doi.org/10.1007/978-3-642-39206-1_23}{Publication} and
+\href{https://people.mpi-inf.mpg.de/~kbringma/paper/2013ICALP-1.pdf#page=4}{full version, Theorem 5}.
+
+\bibitem{chen}
+Justin Y.\ Chen, Ying Feng, Piotr Indyk, Michael Kapralov, Ekaterina Kochetkova, and Boris Prokhorov.
+\newblock \emph{Attention under Bounded Key--Query Similarity: Space Complexity and Transformer Anisotropy}.
+\newblock \href{https://arxiv.org/abs/2610.35020v1}{arXiv:2610.35020v1}, 2026.
+\newblock \href{https://arxiv.org/html/2610.35020v1#A2}{Appendix B}.
+
+\bibitem{pinelis}
+Iosif Pinelis.
+\newblock Optimum bounds for the distributions of martingales in Banach spaces.
+\newblock \emph{Annals of Probability}, 22(4), 1679--1706, 1994.
+\newblock \href{https://arxiv.org/abs/1208.2200}{arXiv:1208.2200}.
+
+\bibitem{evidence}
+Sufficient Work.
+\newblock \emph{Bounded-score threshold retrieval with an arbitrary exact reference}.
+\newblock \href{\archive/length-scaled-regions/reference/proof.md}{Proof and append fixture} and
+\href{\archive/retrieval-round.md}{native evidence synthesis}, evidence revision \texttt{598b67a}.
+\end{thebibliography}
+\endgroup
+\end{document}

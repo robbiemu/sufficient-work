@@ -1,0 +1,1256 @@
+{
+  "matched_summary_sha256": "acbb0ca18f7db4593b6ff7abf392184246f11c683f294f2829dbbd25969d9031",
+  "results": {
+    "2": {
+      "checked_head_levels": 3033,
+      "costs": {
+        "candidate": {
+          "KV_fused_lifecycle_B": 151699456,
+          "K_B": {
+            "maximum": 8117632,
+            "median": 5643520.0,
+            "min": 2061312,
+            "p95": 7134208,
+            "sum": 117303680
+          },
+          "K_fused_lifecycle_B": 132136448,
+          "candidate_query_key_wins": 0,
+          "combined_query_KV_B": {
+            "maximum": 8221184,
+            "median": 5739264.0,
+            "min": 2180736,
+            "p95": 7241856,
+            "sum": 120105344
+          },
+          "fused_K_publication_B": 14832768,
+          "fused_V_including_norm_B": 16761344
+        },
+        "full": {
+          "KV_fused_lifecycle_B": 768842752,
+          "K_B": {
+            "maximum": 16760832,
+            "median": 16711936.0,
+            "min": 16662784,
+            "p95": 16760576,
+            "sum": 367660544
+          },
+          "K_fused_lifecycle_B": 384421376,
+          "candidate_query_key_wins": 22,
+          "combined_query_KV_B": {
+            "maximum": 33521664,
+            "median": 33423872.0,
+            "min": 33325568,
+            "p95": 33521152,
+            "sum": 735321088
+          },
+          "fused_K_publication_B": 16760832,
+          "fused_V_including_norm_B": 16760832
+        },
+        "signed": {
+          "KV_fused_lifecycle_B": 130888704,
+          "K_B": {
+            "maximum": 4714112,
+            "median": 4561152.0,
+            "min": 4439040,
+            "p95": 4692864,
+            "sum": 100381440
+          },
+          "K_fused_lifecycle_B": 111325696,
+          "candidate_query_key_wins": 4,
+          "combined_query_KV_B": {
+            "maximum": 4890112,
+            "median": 4676736.0,
+            "min": 4517504,
+            "p95": 4866944,
+            "sum": 103183104
+          },
+          "fused_K_publication_B": 10944256,
+          "fused_V_including_norm_B": 16761344
+        },
+        "split": {
+          "KV_fused_lifecycle_B": 110145408,
+          "K_B": {
+            "maximum": 3845120,
+            "median": 3529472.0,
+            "min": 3280768,
+            "p95": 3772928,
+            "sum": 77173120
+          },
+          "K_fused_lifecycle_B": 90582400,
+          "candidate_query_key_wins": 3,
+          "combined_query_KV_B": {
+            "maximum": 4021120,
+            "median": 3648000.0,
+            "min": 3359232,
+            "p95": 3942528,
+            "sum": 79974784
+          },
+          "fused_K_publication_B": 13409280,
+          "fused_V_including_norm_B": 16761344
+        }
+      },
+      "fine_rows": {
+        "maximum": 65280,
+        "median": 65152.0,
+        "min": 29736,
+        "p95": 65280,
+        "sum": 1335428
+      },
+      "full_fine_calls": 17,
+      "largest_directed_guard": 0.04981832153185239,
+      "largest_directed_realized_RMS_billionths": 8464334,
+      "nearly_full_fine_pivots": 13,
+      "ordinary_2p5_caps": 0,
+      "ordinary_2p5_realized": 22,
+      "ordinary_upper": {
+        "maximum": 0.6693959081160678,
+        "median": 0.6032254656261371,
+        "min": 0.37728043172718595,
+        "p95": 0.6664487284037489,
+        "sum": 12.571166916973274
+      },
+      "paired_fp32_vectors": 88,
+      "peak_resident_key_B": 14713984,
+      "peak_witness_bank_B": 261120,
+      "pivots_K_B": {
+        "maximum": 2944128,
+        "median": 2782080.0,
+        "min": 351104,
+        "p95": 2877952,
+        "sum": 52552064
+      },
+      "publication": {
+        "additional_unfused_K_reread_B": 16744448,
+        "parts_B": {
+          "coarse_B": 1114112,
+          "fine_B": 2391424,
+          "old_packed_K_reads_B": 22400,
+          "packed_writes_and_overlap_reads_B": 11190144
+        }
+      },
+      "rows": [
+        {
+          "V_B": 242688,
+          "fine_rows": 52832,
+          "norm_B": 128,
+          "offset": 0,
+          "ordinary_upper": 0.48690544851339723,
+          "original_K_B": 3989248,
+          "paid_RMS_upper": 0.049782904431796615,
+          "phase_gap": 0,
+          "pivot_K_B": 1112960,
+          "pivot_fine_rows": 15024,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 3765632,
+            "full": 16662784,
+            "signed": 4624128,
+            "split": 3637376
+          },
+          "realized_RMS_billionths": 7636770,
+          "realized_ordinary_upper": 0.007932238643920092,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 134912,
+          "fine_rows": 38244,
+          "norm_B": 128,
+          "offset": 1,
+          "ordinary_upper": 0.4299281488902944,
+          "original_K_B": 2832512,
+          "paid_RMS_upper": 0.04945112964884454,
+          "phase_gap": 1,
+          "pivot_K_B": 456576,
+          "pivot_fine_rows": 2408,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 2558848,
+            "full": 16663040,
+            "signed": 4476672,
+            "split": 3316352
+          },
+          "realized_RMS_billionths": 7757572,
+          "realized_ordinary_upper": 0.010554658094362748,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 205568,
+          "fine_rows": 65024,
+          "norm_B": 128,
+          "offset": 16,
+          "ordinary_upper": 0.6441392425904829,
+          "original_K_B": 5218688,
+          "paid_RMS_upper": 0.0497803693152143,
+          "phase_gap": 16,
+          "pivot_K_B": 2777216,
+          "pivot_fine_rows": 64932,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 5283712,
+            "full": 16666880,
+            "signed": 4552448,
+            "split": 3536256
+          },
+          "realized_RMS_billionths": 8403542,
+          "realized_ordinary_upper": 0.005795064979939351,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 78336,
+          "fine_rows": 65024,
+          "norm_B": 128,
+          "offset": 48,
+          "ordinary_upper": 0.5313925680112597,
+          "original_K_B": 4814848,
+          "paid_RMS_upper": 0.04499229543983167,
+          "phase_gap": 48,
+          "pivot_K_B": 2765056,
+          "pivot_fine_rows": 64920,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 4879872,
+            "full": 16675072,
+            "signed": 4439040,
+            "split": 3280768
+          },
+          "realized_RMS_billionths": 6299257,
+          "realized_ordinary_upper": 0.005775460080927555,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 100096,
+          "fine_rows": 65024,
+          "norm_B": 128,
+          "offset": 80,
+          "ordinary_upper": 0.5248786012398025,
+          "original_K_B": 4428160,
+          "paid_RMS_upper": 0.04756193859629331,
+          "phase_gap": 80,
+          "pivot_K_B": 2775808,
+          "pivot_fine_rows": 64992,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 4493184,
+            "full": 16683264,
+            "signed": 4480384,
+            "split": 3335424
+          },
+          "realized_RMS_billionths": 6229255,
+          "realized_ordinary_upper": 0.00461742840762595,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 169984,
+          "fine_rows": 65024,
+          "norm_B": 128,
+          "offset": 112,
+          "ordinary_upper": 0.5290720347971319,
+          "original_K_B": 5134720,
+          "paid_RMS_upper": 0.04912958378906201,
+          "phase_gap": 112,
+          "pivot_K_B": 2786304,
+          "pivot_fine_rows": 65024,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 5199744,
+            "full": 16691456,
+            "signed": 4676864,
+            "split": 3713664
+          },
+          "realized_RMS_billionths": 6827020,
+          "realized_ordinary_upper": 0.010643719418937733,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 125184,
+          "fine_rows": 65024,
+          "norm_B": 128,
+          "offset": 126,
+          "ordinary_upper": 0.6123340380444506,
+          "original_K_B": 5799424,
+          "paid_RMS_upper": 0.04977958523009526,
+          "phase_gap": 126,
+          "pivot_K_B": 2811136,
+          "pivot_fine_rows": 65024,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 5864448,
+            "full": 16695040,
+            "signed": 4593536,
+            "split": 3532032
+          },
+          "realized_RMS_billionths": 6555627,
+          "realized_ordinary_upper": 0.0035116383684430084,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 113152,
+          "fine_rows": 65152,
+          "norm_B": 128,
+          "offset": 127,
+          "ordinary_upper": 0.6260512959094775,
+          "original_K_B": 6161408,
+          "paid_RMS_upper": 0.04899886301779032,
+          "phase_gap": 127,
+          "pivot_K_B": 2789120,
+          "pivot_fine_rows": 65152,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 6226432,
+            "full": 16695296,
+            "signed": 4624384,
+            "split": 3708032
+          },
+          "realized_RMS_billionths": 7934158,
+          "realized_ordinary_upper": 0.003589012973525433,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 93952,
+          "fine_rows": 65152,
+          "norm_B": 128,
+          "offset": 128,
+          "ordinary_upper": 0.6334013528416241,
+          "original_K_B": 5526656,
+          "paid_RMS_upper": 0.049636094624271376,
+          "phase_gap": 128,
+          "pivot_K_B": 2777856,
+          "pivot_fine_rows": 65152,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 5591680,
+            "full": 16695552,
+            "signed": 4569600,
+            "split": 3578880
+          },
+          "realized_RMS_billionths": 7235274,
+          "realized_ordinary_upper": 0.00368447908055876,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 75264,
+          "fine_rows": 65152,
+          "norm_B": 128,
+          "offset": 144,
+          "ordinary_upper": 0.6693959081160678,
+          "original_K_B": 7069184,
+          "paid_RMS_upper": 0.04785801076642385,
+          "phase_gap": 144,
+          "pivot_K_B": 2844032,
+          "pivot_fine_rows": 65152,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 7134208,
+            "full": 16699648,
+            "signed": 4462976,
+            "split": 3307264
+          },
+          "realized_RMS_billionths": 6595952,
+          "realized_ordinary_upper": 0.0009153437703290647,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 80384,
+          "fine_rows": 65152,
+          "norm_B": 128,
+          "offset": 176,
+          "ordinary_upper": 0.6271960721439801,
+          "original_K_B": 5037952,
+          "paid_RMS_upper": 0.04810261308106544,
+          "phase_gap": 176,
+          "pivot_K_B": 2804480,
+          "pivot_fine_rows": 65152,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 5102976,
+            "full": 16707840,
+            "signed": 4473728,
+            "split": 3321344
+          },
+          "realized_RMS_billionths": 7345637,
+          "realized_ordinary_upper": 0.0039171791219569955,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 103424,
+          "fine_rows": 65152,
+          "norm_B": 128,
+          "offset": 208,
+          "ordinary_upper": 0.6082390290615826,
+          "original_K_B": 8052608,
+          "paid_RMS_upper": 0.04777054148133872,
+          "phase_gap": 175,
+          "pivot_K_B": 2877952,
+          "pivot_fine_rows": 65152,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 8117632,
+            "full": 16716032,
+            "signed": 4579456,
+            "split": 3555968
+          },
+          "realized_RMS_billionths": 7782516,
+          "realized_ordinary_upper": 0.0008102636251056122,
+          "selected_phase": 65471
+        },
+        {
+          "V_B": 175872,
+          "fine_rows": 65152,
+          "norm_B": 128,
+          "offset": 240,
+          "ordinary_upper": 0.5851908000260828,
+          "original_K_B": 6252416,
+          "paid_RMS_upper": 0.04800257819680813,
+          "phase_gap": 143,
+          "pivot_K_B": 2803968,
+          "pivot_fine_rows": 65152,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 6317440,
+            "full": 16724224,
+            "signed": 4714112,
+            "split": 3845120
+          },
+          "realized_RMS_billionths": 7436950,
+          "realized_ordinary_upper": 0.0070555019766892525,
+          "selected_phase": 65471
+        },
+        {
+          "V_B": 97280,
+          "fine_rows": 65152,
+          "norm_B": 128,
+          "offset": 254,
+          "ordinary_upper": 0.6664487284037489,
+          "original_K_B": 5630336,
+          "paid_RMS_upper": 0.046575780907559594,
+          "phase_gap": 129,
+          "pivot_K_B": 2837632,
+          "pivot_fine_rows": 65152,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 5695360,
+            "full": 16727808,
+            "signed": 4483584,
+            "split": 3313920
+          },
+          "realized_RMS_billionths": 5379929,
+          "realized_ordinary_upper": 0.002564994713735682,
+          "selected_phase": 65471
+        },
+        {
+          "V_B": 109056,
+          "fine_rows": 65280,
+          "norm_B": 128,
+          "offset": 255,
+          "ordinary_upper": 0.6054325105128331,
+          "original_K_B": 7067392,
+          "paid_RMS_upper": 0.046707630422533286,
+          "phase_gap": 128,
+          "pivot_K_B": 2944128,
+          "pivot_fine_rows": 65280,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 7132672,
+            "full": 16728064,
+            "signed": 4519040,
+            "split": 3434880
+          },
+          "realized_RMS_billionths": 7287861,
+          "realized_ordinary_upper": 0.0010688925795502356,
+          "selected_phase": 65471
+        },
+        {
+          "V_B": 133120,
+          "fine_rows": 65280,
+          "norm_B": 128,
+          "offset": 256,
+          "ordinary_upper": 0.6504852803885116,
+          "original_K_B": 6435712,
+          "paid_RMS_upper": 0.04938548122193397,
+          "phase_gap": 127,
+          "pivot_K_B": 2877184,
+          "pivot_fine_rows": 65280,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 6500992,
+            "full": 16728320,
+            "signed": 4603264,
+            "split": 3611392
+          },
+          "realized_RMS_billionths": 8146384,
+          "realized_ordinary_upper": 0.001918457308392354,
+          "selected_phase": 65471
+        },
+        {
+          "V_B": 111616,
+          "fine_rows": 65280,
+          "norm_B": 128,
+          "offset": 272,
+          "ordinary_upper": 0.6010184207394411,
+          "original_K_B": 5767040,
+          "paid_RMS_upper": 0.04926609876900936,
+          "phase_gap": 111,
+          "pivot_K_B": 2694016,
+          "pivot_fine_rows": 62492,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 5832320,
+            "full": 16732416,
+            "signed": 4567040,
+            "split": 3526912
+          },
+          "realized_RMS_billionths": 7281951,
+          "realized_ordinary_upper": 0.0025329127096157013,
+          "selected_phase": 65471
+        },
+        {
+          "V_B": 105728,
+          "fine_rows": 65280,
+          "norm_B": 128,
+          "offset": 304,
+          "ordinary_upper": 0.6169907496841931,
+          "original_K_B": 5701760,
+          "paid_RMS_upper": 0.04886451406356165,
+          "phase_gap": 79,
+          "pivot_K_B": 2810624,
+          "pivot_fine_rows": 65280,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 5767040,
+            "full": 16740608,
+            "signed": 4545152,
+            "split": 3434112
+          },
+          "realized_RMS_billionths": 7669878,
+          "realized_ordinary_upper": 0.0017962172648958508,
+          "selected_phase": 65471
+        },
+        {
+          "V_B": 142848,
+          "fine_rows": 65280,
+          "norm_B": 128,
+          "offset": 336,
+          "ordinary_upper": 0.5777613844368474,
+          "original_K_B": 6132608,
+          "paid_RMS_upper": 0.04943656092899795,
+          "phase_gap": 47,
+          "pivot_K_B": 2694272,
+          "pivot_fine_rows": 61664,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 6197888,
+            "full": 16748800,
+            "signed": 4615040,
+            "split": 3576064
+          },
+          "realized_RMS_billionths": 6311548,
+          "realized_ordinary_upper": 0.0025150632609897377,
+          "selected_phase": 65471
+        },
+        {
+          "V_B": 111616,
+          "fine_rows": 65104,
+          "norm_B": 128,
+          "offset": 368,
+          "ordinary_upper": 0.5697800627444173,
+          "original_K_B": 4508800,
+          "paid_RMS_upper": 0.049647937782717144,
+          "phase_gap": 15,
+          "pivot_K_B": 2487040,
+          "pivot_fine_rows": 55616,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 4568448,
+            "full": 16756992,
+            "signed": 4532864,
+            "split": 3368192
+          },
+          "realized_RMS_billionths": 6858914,
+          "realized_ordinary_upper": 0.004865976214247279,
+          "selected_phase": 65471
+        },
+        {
+          "V_B": 169472,
+          "fine_rows": 41928,
+          "norm_B": 128,
+          "offset": 382,
+          "ordinary_upper": 0.3978448081504612,
+          "original_K_B": 3239424,
+          "paid_RMS_upper": 0.046402705636457195,
+          "phase_gap": 1,
+          "pivot_K_B": 473600,
+          "pivot_fine_rows": 1880,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 3011840,
+            "full": 16760576,
+            "signed": 4692864,
+            "split": 3772928
+          },
+          "realized_RMS_billionths": 8464334,
+          "realized_ordinary_upper": 0.01650342571852557,
+          "selected_phase": 65471
+        },
+        {
+          "V_B": 119296,
+          "fine_rows": 29736,
+          "norm_B": 128,
+          "offset": 383,
+          "ordinary_upper": 0.37728043172718595,
+          "original_K_B": 2462208,
+          "paid_RMS_upper": 0.04981832153185239,
+          "phase_gap": 0,
+          "pivot_K_B": 351104,
+          "pivot_fine_rows": 912,
+          "pool": 65408,
+          "query_K_B": {
+            "candidate": 2061312,
+            "full": 16760832,
+            "signed": 4555264,
+            "split": 3466240
+          },
+          "realized_RMS_billionths": 7769705,
+          "realized_ordinary_upper": 0.014077880331138019,
+          "selected_phase": 65471
+        }
+      ],
+      "slots": [
+        65088,
+        65471
+      ],
+      "source_sha256": {
+        "paid": "ba992dc604ec15b4f48445b10a9d76049c10323f80a3b0ef0371cf6eec4c1cc3",
+        "verification": "32ec3ad8ef1fd2bf1505796acba2c656598c7b041b8833dd93c8a4e66a3c6a6c"
+      }
+    },
+    "9": {
+      "checked_head_levels": 3033,
+      "costs": {
+        "candidate": {
+          "KV_fused_lifecycle_B": 147235456,
+          "K_B": {
+            "maximum": 8117632,
+            "median": 5241728.0,
+            "min": 2061312,
+            "p95": 7132672,
+            "sum": 108942080
+          },
+          "K_fused_lifecycle_B": 127672448,
+          "candidate_query_key_wins": 0,
+          "combined_query_KV_B": {
+            "maximum": 8221184,
+            "median": 5429632.0,
+            "min": 2180736,
+            "p95": 7241856,
+            "sum": 111743744
+          },
+          "fused_K_publication_B": 18730368,
+          "fused_V_including_norm_B": 16761344
+        },
+        "full": {
+          "KV_fused_lifecycle_B": 768842752,
+          "K_B": {
+            "maximum": 16760832,
+            "median": 16711936.0,
+            "min": 16662784,
+            "p95": 16760576,
+            "sum": 367660544
+          },
+          "K_fused_lifecycle_B": 384421376,
+          "candidate_query_key_wins": 22,
+          "combined_query_KV_B": {
+            "maximum": 33521664,
+            "median": 33423872.0,
+            "min": 33325568,
+            "p95": 33521152,
+            "sum": 735321088
+          },
+          "fused_K_publication_B": 16760832,
+          "fused_V_including_norm_B": 16760832
+        },
+        "signed": {
+          "KV_fused_lifecycle_B": 130888704,
+          "K_B": {
+            "maximum": 4714112,
+            "median": 4561152.0,
+            "min": 4439040,
+            "p95": 4692864,
+            "sum": 100381440
+          },
+          "K_fused_lifecycle_B": 111325696,
+          "candidate_query_key_wins": 7,
+          "combined_query_KV_B": {
+            "maximum": 4890112,
+            "median": 4676736.0,
+            "min": 4517504,
+            "p95": 4866944,
+            "sum": 103183104
+          },
+          "fused_K_publication_B": 10944256,
+          "fused_V_including_norm_B": 16761344
+        },
+        "split": {
+          "KV_fused_lifecycle_B": 110145408,
+          "K_B": {
+            "maximum": 3845120,
+            "median": 3529472.0,
+            "min": 3280768,
+            "p95": 3772928,
+            "sum": 77173120
+          },
+          "K_fused_lifecycle_B": 90582400,
+          "candidate_query_key_wins": 3,
+          "combined_query_KV_B": {
+            "maximum": 4021120,
+            "median": 3648000.0,
+            "min": 3359232,
+            "p95": 3942528,
+            "sum": 79974784
+          },
+          "fused_K_publication_B": 13409280,
+          "fused_V_including_norm_B": 16761344
+        }
+      },
+      "fine_rows": {
+        "maximum": 65280,
+        "median": 65024.0,
+        "min": 26796,
+        "p95": 65280,
+        "sum": 1211388
+      },
+      "full_fine_calls": 8,
+      "largest_directed_guard": 0.04981832153185239,
+      "largest_directed_realized_RMS_billionths": 8464334,
+      "nearly_full_fine_pivots": 0,
+      "ordinary_2p5_caps": 0,
+      "ordinary_2p5_realized": 22,
+      "ordinary_upper": {
+        "maximum": 0.6669445322991034,
+        "median": 0.6043192883916719,
+        "min": 0.37728043172718595,
+        "p95": 0.6504852803885116,
+        "sum": 12.511200400220565
+      },
+      "paired_fp32_vectors": 88,
+      "peak_resident_key_B": 18608896,
+      "peak_witness_bank_B": 1175040,
+      "pivots_K_B": {
+        "maximum": 2879872,
+        "median": 2462528.0,
+        "min": 351104,
+        "p95": 2865664,
+        "sum": 41373440
+      },
+      "publication": {
+        "additional_unfused_K_reread_B": 16744448,
+        "parts_B": {
+          "coarse_B": 5011712,
+          "fine_B": 2391424,
+          "old_packed_K_reads_B": 22400,
+          "packed_writes_and_overlap_reads_B": 11190144
+        }
+      },
+      "rows": [
+        {
+          "V_B": 242688,
+          "fine_rows": 52832,
+          "norm_B": 128,
+          "offset": 0,
+          "ordinary_upper": 0.48690544851339723,
+          "original_K_B": 3989248,
+          "paid_RMS_upper": 0.049782904431796615,
+          "phase_gap": 0,
+          "pivot_K_B": 1112960,
+          "pivot_fine_rows": 15024,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 3765632,
+            "full": 16662784,
+            "signed": 4624128,
+            "split": 3637376
+          },
+          "realized_RMS_billionths": 7636770,
+          "realized_ordinary_upper": 0.007932238643920092,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 134912,
+          "fine_rows": 38244,
+          "norm_B": 128,
+          "offset": 1,
+          "ordinary_upper": 0.4299281488902944,
+          "original_K_B": 2832512,
+          "paid_RMS_upper": 0.04945112964884454,
+          "phase_gap": 1,
+          "pivot_K_B": 456576,
+          "pivot_fine_rows": 2408,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 2558848,
+            "full": 16663040,
+            "signed": 4476672,
+            "split": 3316352
+          },
+          "realized_RMS_billionths": 7757572,
+          "realized_ordinary_upper": 0.010554658094362748,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 205568,
+          "fine_rows": 65024,
+          "norm_B": 128,
+          "offset": 16,
+          "ordinary_upper": 0.6441392425904829,
+          "original_K_B": 5218688,
+          "paid_RMS_upper": 0.0497803693152143,
+          "phase_gap": 16,
+          "pivot_K_B": 2777216,
+          "pivot_fine_rows": 64932,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 5283712,
+            "full": 16666880,
+            "signed": 4552448,
+            "split": 3536256
+          },
+          "realized_RMS_billionths": 8403542,
+          "realized_ordinary_upper": 0.005795064979939351,
+          "selected_phase": 65088
+        },
+        {
+          "V_B": 78336,
+          "fine_rows": 36112,
+          "norm_B": 128,
+          "offset": 48,
+          "ordinary_upper": 0.5135953321524813,
+          "original_K_B": 4814848,
+          "paid_RMS_upper": 0.04499229543983167,
+          "phase_gap": 0,
+          "pivot_K_B": 512896,
+          "pivot_fine_rows": 2644,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 3520640,
+            "full": 16675072,
+            "signed": 4439040,
+            "split": 3280768
+          },
+          "realized_RMS_billionths": 6299257,
+          "realized_ordinary_upper": 0.006528386665473556,
+          "selected_phase": 65136
+        },
+        {
+          "V_B": 100096,
+          "fine_rows": 64912,
+          "norm_B": 128,
+          "offset": 80,
+          "ordinary_upper": 0.5272980734087676,
+          "original_K_B": 4428160,
+          "paid_RMS_upper": 0.04756193859629331,
+          "phase_gap": 16,
+          "pivot_K_B": 2414976,
+          "pivot_fine_rows": 54212,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 4489600,
+            "full": 16683264,
+            "signed": 4480384,
+            "split": 3335424
+          },
+          "realized_RMS_billionths": 6229255,
+          "realized_ordinary_upper": 0.00461742840762595,
+          "selected_phase": 65184
+        },
+        {
+          "V_B": 169984,
+          "fine_rows": 65024,
+          "norm_B": 128,
+          "offset": 112,
+          "ordinary_upper": 0.5290720347971319,
+          "original_K_B": 5134720,
+          "paid_RMS_upper": 0.04912958378906201,
+          "phase_gap": 16,
+          "pivot_K_B": 2688384,
+          "pivot_fine_rows": 61976,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 5199744,
+            "full": 16691456,
+            "signed": 4676864,
+            "split": 3713664
+          },
+          "realized_RMS_billionths": 6827020,
+          "realized_ordinary_upper": 0.010643719418937733,
+          "selected_phase": 65184
+        },
+        {
+          "V_B": 125184,
+          "fine_rows": 65024,
+          "norm_B": 128,
+          "offset": 126,
+          "ordinary_upper": 0.6123340380444506,
+          "original_K_B": 5799424,
+          "paid_RMS_upper": 0.04977958523009526,
+          "phase_gap": 18,
+          "pivot_K_B": 2699648,
+          "pivot_fine_rows": 61540,
+          "pool": 65024,
+          "query_K_B": {
+            "candidate": 5864448,
+            "full": 16695040,
+            "signed": 4593536,
+            "split": 3532032
+          },
+          "realized_RMS_billionths": 6555627,
+          "realized_ordinary_upper": 0.0035116383684430084,
+          "selected_phase": 65232
+        },
+        {
+          "V_B": 113152,
+          "fine_rows": 65152,
+          "norm_B": 128,
+          "offset": 127,
+          "ordinary_upper": 0.6260512959094775,
+          "original_K_B": 6161408,
+          "paid_RMS_upper": 0.04899886301779032,
+          "phase_gap": 17,
+          "pivot_K_B": 2622208,
+          "pivot_fine_rows": 59936,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 6226432,
+            "full": 16695296,
+            "signed": 4624384,
+            "split": 3708032
+          },
+          "realized_RMS_billionths": 7934158,
+          "realized_ordinary_upper": 0.003589012973525433,
+          "selected_phase": 65232
+        },
+        {
+          "V_B": 93952,
+          "fine_rows": 65128,
+          "norm_B": 128,
+          "offset": 128,
+          "ordinary_upper": 0.6339686635586372,
+          "original_K_B": 5526656,
+          "paid_RMS_upper": 0.049636094624271376,
+          "phase_gap": 16,
+          "pivot_K_B": 2438016,
+          "pivot_fine_rows": 54844,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 5590912,
+            "full": 16695552,
+            "signed": 4569600,
+            "split": 3578880
+          },
+          "realized_RMS_billionths": 7235274,
+          "realized_ordinary_upper": 0.00368447908055876,
+          "selected_phase": 65232
+        },
+        {
+          "V_B": 75264,
+          "fine_rows": 26796,
+          "norm_B": 128,
+          "offset": 144,
+          "ordinary_upper": 0.6284108822374106,
+          "original_K_B": 7069184,
+          "paid_RMS_upper": 0.04785801076642385,
+          "phase_gap": 0,
+          "pivot_K_B": 395904,
+          "pivot_fine_rows": 1176,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 3509888,
+            "full": 16699648,
+            "signed": 4462976,
+            "split": 3307264
+          },
+          "realized_RMS_billionths": 6595952,
+          "realized_ordinary_upper": 0.003504490955882028,
+          "selected_phase": 65232
+        },
+        {
+          "V_B": 80384,
+          "fine_rows": 65124,
+          "norm_B": 128,
+          "offset": 176,
+          "ordinary_upper": 0.6278266799924394,
+          "original_K_B": 5037952,
+          "paid_RMS_upper": 0.04810261308106544,
+          "phase_gap": 16,
+          "pivot_K_B": 2562048,
+          "pivot_fine_rows": 57648,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 5102080,
+            "full": 16707840,
+            "signed": 4473728,
+            "split": 3321344
+          },
+          "realized_RMS_billionths": 7345637,
+          "realized_ordinary_upper": 0.0039171791219569955,
+          "selected_phase": 65280
+        },
+        {
+          "V_B": 103424,
+          "fine_rows": 65152,
+          "norm_B": 128,
+          "offset": 208,
+          "ordinary_upper": 0.6082390290615826,
+          "original_K_B": 8052608,
+          "paid_RMS_upper": 0.04777054148133872,
+          "phase_gap": 16,
+          "pivot_K_B": 2855552,
+          "pivot_fine_rows": 64452,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 8117632,
+            "full": 16716032,
+            "signed": 4579456,
+            "split": 3555968
+          },
+          "realized_RMS_billionths": 7782516,
+          "realized_ordinary_upper": 0.0008102636251056122,
+          "selected_phase": 65280
+        },
+        {
+          "V_B": 175872,
+          "fine_rows": 44240,
+          "norm_B": 128,
+          "offset": 240,
+          "ordinary_upper": 0.6015435197362093,
+          "original_K_B": 6252416,
+          "paid_RMS_upper": 0.04800257819680813,
+          "phase_gap": 0,
+          "pivot_K_B": 601216,
+          "pivot_fine_rows": 3744,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 5387008,
+            "full": 16724224,
+            "signed": 4714112,
+            "split": 3845120
+          },
+          "realized_RMS_billionths": 7436950,
+          "realized_ordinary_upper": 0.007710361768466789,
+          "selected_phase": 65328
+        },
+        {
+          "V_B": 97280,
+          "fine_rows": 65132,
+          "norm_B": 128,
+          "offset": 254,
+          "ordinary_upper": 0.6669445322991034,
+          "original_K_B": 5630336,
+          "paid_RMS_upper": 0.046575780907559594,
+          "phase_gap": 14,
+          "pivot_K_B": 2658432,
+          "pivot_fine_rows": 59564,
+          "pool": 65152,
+          "query_K_B": {
+            "candidate": 5694720,
+            "full": 16727808,
+            "signed": 4483584,
+            "split": 3313920
+          },
+          "realized_RMS_billionths": 5379929,
+          "realized_ordinary_upper": 0.002564994713735682,
+          "selected_phase": 65328
+        },
+        {
+          "V_B": 109056,
+          "fine_rows": 65280,
+          "norm_B": 128,
+          "offset": 255,
+          "ordinary_upper": 0.6054325105128331,
+          "original_K_B": 7067392,
+          "paid_RMS_upper": 0.046707630422533286,
+          "phase_gap": 15,
+          "pivot_K_B": 2879872,
+          "pivot_fine_rows": 63272,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 7132672,
+            "full": 16728064,
+            "signed": 4519040,
+            "split": 3434880
+          },
+          "realized_RMS_billionths": 7287861,
+          "realized_ordinary_upper": 0.0010688925795502356,
+          "selected_phase": 65328
+        },
+        {
+          "V_B": 133120,
+          "fine_rows": 65280,
+          "norm_B": 128,
+          "offset": 256,
+          "ordinary_upper": 0.6504852803885116,
+          "original_K_B": 6435712,
+          "paid_RMS_upper": 0.04938548122193397,
+          "phase_gap": 16,
+          "pivot_K_B": 2865664,
+          "pivot_fine_rows": 64920,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 6500992,
+            "full": 16728320,
+            "signed": 4603264,
+            "split": 3611392
+          },
+          "realized_RMS_billionths": 8146384,
+          "realized_ordinary_upper": 0.001918457308392354,
+          "selected_phase": 65328
+        },
+        {
+          "V_B": 111616,
+          "fine_rows": 65148,
+          "norm_B": 128,
+          "offset": 272,
+          "ordinary_upper": 0.6032060662705107,
+          "original_K_B": 5767040,
+          "paid_RMS_upper": 0.04926609876900936,
+          "phase_gap": 16,
+          "pivot_K_B": 2392832,
+          "pivot_fine_rows": 53572,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 5828096,
+            "full": 16732416,
+            "signed": 4567040,
+            "split": 3526912
+          },
+          "realized_RMS_billionths": 7281951,
+          "realized_ordinary_upper": 0.0025329127096157013,
+          "selected_phase": 65376
+        },
+        {
+          "V_B": 105728,
+          "fine_rows": 65280,
+          "norm_B": 128,
+          "offset": 304,
+          "ordinary_upper": 0.6169907496841931,
+          "original_K_B": 5701760,
+          "paid_RMS_upper": 0.04886451406356165,
+          "phase_gap": 16,
+          "pivot_K_B": 2743552,
+          "pivot_fine_rows": 63184,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 5767040,
+            "full": 16740608,
+            "signed": 4545152,
+            "split": 3434112
+          },
+          "realized_RMS_billionths": 7669878,
+          "realized_ordinary_upper": 0.0017962172648958508,
+          "selected_phase": 65376
+        },
+        {
+          "V_B": 142848,
+          "fine_rows": 29736,
+          "norm_B": 128,
+          "offset": 336,
+          "ordinary_upper": 0.5539235695505857,
+          "original_K_B": 6132608,
+          "paid_RMS_upper": 0.04943656092899795,
+          "phase_gap": 0,
+          "pivot_K_B": 383744,
+          "pivot_fine_rows": 1016,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 3760384,
+            "full": 16748800,
+            "signed": 4615040,
+            "split": 3576064
+          },
+          "realized_RMS_billionths": 6311548,
+          "realized_ordinary_upper": 0.00475056743854341,
+          "selected_phase": 65424
+        },
+        {
+          "V_B": 111616,
+          "fine_rows": 65104,
+          "norm_B": 128,
+          "offset": 368,
+          "ordinary_upper": 0.5697800627444173,
+          "original_K_B": 4508800,
+          "paid_RMS_upper": 0.049647937782717144,
+          "phase_gap": 15,
+          "pivot_K_B": 2487040,
+          "pivot_fine_rows": 55616,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 4568448,
+            "full": 16756992,
+            "signed": 4532864,
+            "split": 3368192
+          },
+          "realized_RMS_billionths": 6858914,
+          "realized_ordinary_upper": 0.004865976214247279,
+          "selected_phase": 65471
+        },
+        {
+          "V_B": 169472,
+          "fine_rows": 41928,
+          "norm_B": 128,
+          "offset": 382,
+          "ordinary_upper": 0.3978448081504612,
+          "original_K_B": 3239424,
+          "paid_RMS_upper": 0.046402705636457195,
+          "phase_gap": 1,
+          "pivot_K_B": 473600,
+          "pivot_fine_rows": 1880,
+          "pool": 65280,
+          "query_K_B": {
+            "candidate": 3011840,
+            "full": 16760576,
+            "signed": 4692864,
+            "split": 3772928
+          },
+          "realized_RMS_billionths": 8464334,
+          "realized_ordinary_upper": 0.01650342571852557,
+          "selected_phase": 65471
+        },
+        {
+          "V_B": 119296,
+          "fine_rows": 29736,
+          "norm_B": 128,
+          "offset": 383,
+          "ordinary_upper": 0.37728043172718595,
+          "original_K_B": 2462208,
+          "paid_RMS_upper": 0.04981832153185239,
+          "phase_gap": 0,
+          "pivot_K_B": 351104,
+          "pivot_fine_rows": 912,
+          "pool": 65408,
+          "query_K_B": {
+            "candidate": 2061312,
+            "full": 16760832,
+            "signed": 4555264,
+            "split": 3466240
+          },
+          "realized_RMS_billionths": 7769705,
+          "realized_ordinary_upper": 0.014077880331138019,
+          "selected_phase": 65471
+        }
+      ],
+      "slots": [
+        65088,
+        65136,
+        65184,
+        65232,
+        65280,
+        65328,
+        65376,
+        65424,
+        65471
+      ],
+      "source_sha256": {
+        "paid": "67d679de9a639c4772acf14466c18d828497e0b086940c60250180fcc148a120",
+        "verification": "b0518fdae6341c33e43ffc8ce320a47866d71809d22c7ce9204ebcfd8fdfdbcf"
+      }
+    }
+  }
+}

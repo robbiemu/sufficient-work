@@ -346,6 +346,14 @@
       {
         "citation": "Frozen three-model panel and ablation",
         "source": "artifacts/kv-cache-reuse/rolling-generalization/README.md"
+      },
+      {
+        "citation": "Exact shared-mark retrieval on a length-scaled BF16 grid (PDF)",
+        "source": "drafts/shared-mark-retrieval-fixed-bf16-v3.pdf"
+      },
+      {
+        "citation": "Charged fixed-BF16 receipt (Lean)",
+        "source": "lean/KVReads/SharedMarks/ChargedFixedBF16.md"
       }
     ],
     "ee3fa03a-c7b4-4872-a1bf-7e8d23bb5917": [
@@ -434,9 +442,10 @@
       "branch_context": {
         "framing": "How much of a growing KV cache must a decoder read to produce an attention output within a stated tolerance of dense attention on the same inputs?",
         "label": "Related published open problem",
-        "summary": "Li asks whether a sublinear index can certify how much attention mass its retrieval misses. This branch studies what observations suffice for an output-error certificate in a growing KV cache, charging index reads and checking against dense attention.",
+        "summary": "Li asks whether sublinear candidate generation can certify the Horvitz–Thompson weight of missed sample hits. This branch studies what observations suffice for an output-error certificate in a growing KV cache, charging index reads and checking against dense attention.",
         "sources": [
-          {"citation": "Li, §7", "source": "https://arxiv.org/html/2610.24991v1#S7"}
+          {"citation": "Li, §7", "source": "https://arxiv.org/html/2610.24991v1#S7"},
+          {"citation": "Li, Appendix A.9", "source": "https://arxiv.org/html/2610.24991v1#A1.SS9"}
         ]
       }
     },

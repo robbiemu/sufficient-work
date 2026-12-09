@@ -1,0 +1,527 @@
+[
+  {
+    "candidate_persistent_streams_B": 13263232,
+    "dense_guard_host_block_rows": 256,
+    "n": 65471,
+    "offset": 382,
+    "one_BF16_value_append_us": 7.833,
+    "raw_K_tail_visible_B": 48896,
+    "raw_V_visible_B": 16760576,
+    "seal_publication": null,
+    "seal_publication_us": 0.0,
+    "timed": [
+      {
+        "complete": {
+          "bounds": [
+            0.0006027204620448731,
+            0.0010230943732939383,
+            0.000663171032362043,
+            0.0005937206498661271
+          ],
+          "native_us": 1240.375,
+          "total_source_KV_each_of_GPU_and_CPU_B": 33521152,
+          "wall_us": 389536.375,
+          "word_sha256": "1c64cb71ac38dfce19b223fb6937d9d3ca0c303daa86d8c3cbcae2941091e0c4"
+        },
+        "order": [
+          "sampled",
+          "complete"
+        ],
+        "sampled": {
+          "bounds": [
+            0.04564694941966192,
+            0.04437229327949026,
+            0.044459024742567424,
+            0.0448670573224186
+          ],
+          "matches_cpu_words": 512,
+          "metrics": {
+            "dense_source_V_seen_by_host_guard_B": 290560,
+            "device_us": 18797.20820579678,
+            "distinct_K_B": 4415872,
+            "distinct_V_B": 290560,
+            "explicit_staging_B": 625764,
+            "host_gate_cache_current_size": 478,
+            "measured_miss_K_B": 4422528,
+            "no_retention_K_request_B": 37697408,
+            "norm_read_B": 128,
+            "occupied_line_payload_B": 4194304,
+            "partials_write_read_B": 3106320,
+            "peak_rows_in_dispatch": 816,
+            "physical_line_cache_payload_capacity_B": 4194304,
+            "sampled_V_rows": 944,
+            "score_cert_and_event_arrays_B": 9159584,
+            "source_seen_diagnostic_B": 12949,
+            "submissions": 165,
+            "summed_logical_V_B": 11434752
+          },
+          "stops": [
+            39,
+            44,
+            42,
+            36
+          ],
+          "transcript": {
+            "first_entry_sha256": "57914ee9ac8e84b51d85cc1b9a748697b4022d18eaee96878d804c2b1268a4d4",
+            "heavy_sha256": "b22009979fba6f7dee4dd8187176d7b5ceac1c3144df32d9076faee149e81d9d",
+            "union_sha256": "e6163dc23247d7d798f4a6782f8254047eb3d0f4db672e208678865899943877"
+          },
+          "wall_us": 4034929.5,
+          "word_sha256": "7f87320897e10d0d536db125e1d4e6220c5abb95b2a756a545f1dd3b71be73e1"
+        },
+        "trial": 0
+      },
+      {
+        "complete": {
+          "bounds": [
+            0.0006027204620448731,
+            0.0010230943732939383,
+            0.000663171032362043,
+            0.0005937206498661271
+          ],
+          "native_us": 1068.917,
+          "total_source_KV_each_of_GPU_and_CPU_B": 33521152,
+          "wall_us": 387547.20900000003,
+          "word_sha256": "1c64cb71ac38dfce19b223fb6937d9d3ca0c303daa86d8c3cbcae2941091e0c4"
+        },
+        "order": [
+          "complete",
+          "sampled"
+        ],
+        "sampled": {
+          "bounds": [
+            0.04564694941966192,
+            0.04437229327949026,
+            0.044459024742567424,
+            0.0448670573224186
+          ],
+          "matches_cpu_words": 512,
+          "metrics": {
+            "dense_source_V_seen_by_host_guard_B": 290560,
+            "device_us": 20566.333434544504,
+            "distinct_K_B": 4415872,
+            "distinct_V_B": 290560,
+            "explicit_staging_B": 625764,
+            "host_gate_cache_current_size": 478,
+            "measured_miss_K_B": 4422528,
+            "no_retention_K_request_B": 37697408,
+            "norm_read_B": 128,
+            "occupied_line_payload_B": 4194304,
+            "partials_write_read_B": 3106320,
+            "peak_rows_in_dispatch": 816,
+            "physical_line_cache_payload_capacity_B": 4194304,
+            "sampled_V_rows": 944,
+            "score_cert_and_event_arrays_B": 9159584,
+            "source_seen_diagnostic_B": 12949,
+            "submissions": 165,
+            "summed_logical_V_B": 11434752
+          },
+          "stops": [
+            39,
+            44,
+            42,
+            36
+          ],
+          "transcript": {
+            "first_entry_sha256": "57914ee9ac8e84b51d85cc1b9a748697b4022d18eaee96878d804c2b1268a4d4",
+            "heavy_sha256": "b22009979fba6f7dee4dd8187176d7b5ceac1c3144df32d9076faee149e81d9d",
+            "union_sha256": "e6163dc23247d7d798f4a6782f8254047eb3d0f4db672e208678865899943877"
+          },
+          "wall_us": 3955650.666,
+          "word_sha256": "7f87320897e10d0d536db125e1d4e6220c5abb95b2a756a545f1dd3b71be73e1"
+        },
+        "trial": 1
+      },
+      {
+        "complete": {
+          "bounds": [
+            0.0006027204620448731,
+            0.0010230943732939383,
+            0.000663171032362043,
+            0.0005937206498661271
+          ],
+          "native_us": 2760.5,
+          "total_source_KV_each_of_GPU_and_CPU_B": 33521152,
+          "wall_us": 385945.291,
+          "word_sha256": "1c64cb71ac38dfce19b223fb6937d9d3ca0c303daa86d8c3cbcae2941091e0c4"
+        },
+        "order": [
+          "sampled",
+          "complete"
+        ],
+        "sampled": {
+          "bounds": [
+            0.04564694941966192,
+            0.04437229327949026,
+            0.044459024742567424,
+            0.0448670573224186
+          ],
+          "matches_cpu_words": 512,
+          "metrics": {
+            "dense_source_V_seen_by_host_guard_B": 290560,
+            "device_us": 20667.708362452686,
+            "distinct_K_B": 4415872,
+            "distinct_V_B": 290560,
+            "explicit_staging_B": 625764,
+            "host_gate_cache_current_size": 478,
+            "measured_miss_K_B": 4422528,
+            "no_retention_K_request_B": 37697408,
+            "norm_read_B": 128,
+            "occupied_line_payload_B": 4194304,
+            "partials_write_read_B": 3106320,
+            "peak_rows_in_dispatch": 816,
+            "physical_line_cache_payload_capacity_B": 4194304,
+            "sampled_V_rows": 944,
+            "score_cert_and_event_arrays_B": 9159584,
+            "source_seen_diagnostic_B": 12949,
+            "submissions": 165,
+            "summed_logical_V_B": 11434752
+          },
+          "stops": [
+            39,
+            44,
+            42,
+            36
+          ],
+          "transcript": {
+            "first_entry_sha256": "57914ee9ac8e84b51d85cc1b9a748697b4022d18eaee96878d804c2b1268a4d4",
+            "heavy_sha256": "b22009979fba6f7dee4dd8187176d7b5ceac1c3144df32d9076faee149e81d9d",
+            "union_sha256": "e6163dc23247d7d798f4a6782f8254047eb3d0f4db672e208678865899943877"
+          },
+          "wall_us": 3907878.708,
+          "word_sha256": "7f87320897e10d0d536db125e1d4e6220c5abb95b2a756a545f1dd3b71be73e1"
+        },
+        "trial": 2
+      },
+      {
+        "complete": {
+          "bounds": [
+            0.0006027204620448731,
+            0.0010230943732939383,
+            0.000663171032362043,
+            0.0005937206498661271
+          ],
+          "native_us": 1120.833,
+          "total_source_KV_each_of_GPU_and_CPU_B": 33521152,
+          "wall_us": 384936.75,
+          "word_sha256": "1c64cb71ac38dfce19b223fb6937d9d3ca0c303daa86d8c3cbcae2941091e0c4"
+        },
+        "order": [
+          "complete",
+          "sampled"
+        ],
+        "sampled": {
+          "bounds": [
+            0.04564694941966192,
+            0.04437229327949026,
+            0.044459024742567424,
+            0.0448670573224186
+          ],
+          "matches_cpu_words": 512,
+          "metrics": {
+            "dense_source_V_seen_by_host_guard_B": 290560,
+            "device_us": 21716.291666962206,
+            "distinct_K_B": 4415872,
+            "distinct_V_B": 290560,
+            "explicit_staging_B": 625764,
+            "host_gate_cache_current_size": 478,
+            "measured_miss_K_B": 4422528,
+            "no_retention_K_request_B": 37697408,
+            "norm_read_B": 128,
+            "occupied_line_payload_B": 4194304,
+            "partials_write_read_B": 3106320,
+            "peak_rows_in_dispatch": 816,
+            "physical_line_cache_payload_capacity_B": 4194304,
+            "sampled_V_rows": 944,
+            "score_cert_and_event_arrays_B": 9159584,
+            "source_seen_diagnostic_B": 12949,
+            "submissions": 165,
+            "summed_logical_V_B": 11434752
+          },
+          "stops": [
+            39,
+            44,
+            42,
+            36
+          ],
+          "transcript": {
+            "first_entry_sha256": "57914ee9ac8e84b51d85cc1b9a748697b4022d18eaee96878d804c2b1268a4d4",
+            "heavy_sha256": "b22009979fba6f7dee4dd8187176d7b5ceac1c3144df32d9076faee149e81d9d",
+            "union_sha256": "e6163dc23247d7d798f4a6782f8254047eb3d0f4db672e208678865899943877"
+          },
+          "wall_us": 3941160.333,
+          "word_sha256": "7f87320897e10d0d536db125e1d4e6220c5abb95b2a756a545f1dd3b71be73e1"
+        },
+        "trial": 3
+      }
+    ]
+  },
+  {
+    "candidate_persistent_streams_B": 13288704,
+    "dense_guard_host_block_rows": 256,
+    "n": 65472,
+    "offset": 383,
+    "one_BF16_value_append_us": 19.459,
+    "raw_K_tail_visible_B": 16384,
+    "raw_V_visible_B": 16760832,
+    "seal_publication": {
+      "base_sha256": "1c295285b068d956807b7dac36a9ed75313d8b285e1cf27597c5506743dd8332",
+      "base_write_B": 6656,
+      "fine_sha256": "9d444349c2fb148e930b4fed9548d1a35a4eb1bd428ca4ba4e3c0f41ca6911d6",
+      "fine_write_B": 2048,
+      "index_and_backing_B": 13288704,
+      "new_rows": 128,
+      "pool": 65408,
+      "rank_sha256": "dba34cf1490e5629dce81b4daae857205d87b99600023cb534bfba975e85d745",
+      "rank_write_B": 16768,
+      "writer_extra_read_if_unfused_B": 32768
+    },
+    "seal_publication_us": 12136.375,
+    "timed": [
+      {
+        "complete": {
+          "bounds": [
+            0.0009611315857144424,
+            0.0008906144106465837,
+            0.0013597641174478733,
+            0.0007426501793812684
+          ],
+          "native_us": 1942.209,
+          "total_source_KV_each_of_GPU_and_CPU_B": 33521664,
+          "wall_us": 391700.58400000003,
+          "word_sha256": "c9eaf5d8ae8167c8cfffd5eade30f063c2b3f42f40483d1b818b49fb6dedb5ed"
+        },
+        "order": [
+          "sampled",
+          "complete"
+        ],
+        "sampled": {
+          "bounds": [
+            0.04576398374289726,
+            0.043839009602264375,
+            0.0487559457293739,
+            0.046011350842195375
+          ],
+          "matches_cpu_words": 512,
+          "metrics": {
+            "dense_source_V_seen_by_host_guard_B": 97536,
+            "device_us": 16175.250289961696,
+            "distinct_K_B": 3837440,
+            "distinct_V_B": 97536,
+            "explicit_staging_B": 242136,
+            "host_gate_cache_current_size": 335,
+            "measured_miss_K_B": 3837440,
+            "no_retention_K_request_B": 19178496,
+            "norm_read_B": 128,
+            "occupied_line_payload_B": 3816960,
+            "partials_write_read_B": 1089792,
+            "peak_rows_in_dispatch": 296,
+            "physical_line_cache_payload_capacity_B": 4194304,
+            "sampled_V_rows": 317,
+            "score_cert_and_event_arrays_B": 9165312,
+            "source_seen_diagnostic_B": 12974,
+            "submissions": 147,
+            "summed_logical_V_B": 3459584
+          },
+          "stops": [
+            32,
+            36,
+            32,
+            43
+          ],
+          "transcript": {
+            "first_entry_sha256": "241c56300a9f2a6315915efa3d027d4d0a27224125406488684304f2c0e2c7e8",
+            "heavy_sha256": "3b2f82b31536ffe294f61b02c9da1cd70d8a290c8d86c8551036bc86f63342ca",
+            "union_sha256": "1fe0776dc375c5051390c92625098c02403746df2d445047aefa6b55cdfc86d3"
+          },
+          "wall_us": 2108154.25,
+          "word_sha256": "75d5cc4210793272aed7f478fa89ff0c33735304f07cc0c43ee63f2b71329e02"
+        },
+        "trial": 0
+      },
+      {
+        "complete": {
+          "bounds": [
+            0.0009611315857144424,
+            0.0008906144106465837,
+            0.0013597641174478733,
+            0.0007426501793812684
+          ],
+          "native_us": 726.417,
+          "total_source_KV_each_of_GPU_and_CPU_B": 33521664,
+          "wall_us": 390448.792,
+          "word_sha256": "c9eaf5d8ae8167c8cfffd5eade30f063c2b3f42f40483d1b818b49fb6dedb5ed"
+        },
+        "order": [
+          "complete",
+          "sampled"
+        ],
+        "sampled": {
+          "bounds": [
+            0.04576398374289726,
+            0.043839009602264375,
+            0.0487559457293739,
+            0.046011350842195375
+          ],
+          "matches_cpu_words": 512,
+          "metrics": {
+            "dense_source_V_seen_by_host_guard_B": 97536,
+            "device_us": 12239.999952726066,
+            "distinct_K_B": 3837440,
+            "distinct_V_B": 97536,
+            "explicit_staging_B": 242136,
+            "host_gate_cache_current_size": 335,
+            "measured_miss_K_B": 3837440,
+            "no_retention_K_request_B": 19178496,
+            "norm_read_B": 128,
+            "occupied_line_payload_B": 3816960,
+            "partials_write_read_B": 1089792,
+            "peak_rows_in_dispatch": 296,
+            "physical_line_cache_payload_capacity_B": 4194304,
+            "sampled_V_rows": 317,
+            "score_cert_and_event_arrays_B": 9165312,
+            "source_seen_diagnostic_B": 12974,
+            "submissions": 147,
+            "summed_logical_V_B": 3459584
+          },
+          "stops": [
+            32,
+            36,
+            32,
+            43
+          ],
+          "transcript": {
+            "first_entry_sha256": "241c56300a9f2a6315915efa3d027d4d0a27224125406488684304f2c0e2c7e8",
+            "heavy_sha256": "3b2f82b31536ffe294f61b02c9da1cd70d8a290c8d86c8551036bc86f63342ca",
+            "union_sha256": "1fe0776dc375c5051390c92625098c02403746df2d445047aefa6b55cdfc86d3"
+          },
+          "wall_us": 2127232.208,
+          "word_sha256": "75d5cc4210793272aed7f478fa89ff0c33735304f07cc0c43ee63f2b71329e02"
+        },
+        "trial": 1
+      },
+      {
+        "complete": {
+          "bounds": [
+            0.0009611315857144424,
+            0.0008906144106465837,
+            0.0013597641174478733,
+            0.0007426501793812684
+          ],
+          "native_us": 1239.0,
+          "total_source_KV_each_of_GPU_and_CPU_B": 33521664,
+          "wall_us": 388751.95900000003,
+          "word_sha256": "c9eaf5d8ae8167c8cfffd5eade30f063c2b3f42f40483d1b818b49fb6dedb5ed"
+        },
+        "order": [
+          "sampled",
+          "complete"
+        ],
+        "sampled": {
+          "bounds": [
+            0.04576398374289726,
+            0.043839009602264375,
+            0.0487559457293739,
+            0.046011350842195375
+          ],
+          "matches_cpu_words": 512,
+          "metrics": {
+            "dense_source_V_seen_by_host_guard_B": 97536,
+            "device_us": 12612.207559868693,
+            "distinct_K_B": 3837440,
+            "distinct_V_B": 97536,
+            "explicit_staging_B": 242136,
+            "host_gate_cache_current_size": 335,
+            "measured_miss_K_B": 3837440,
+            "no_retention_K_request_B": 19178496,
+            "norm_read_B": 128,
+            "occupied_line_payload_B": 3816960,
+            "partials_write_read_B": 1089792,
+            "peak_rows_in_dispatch": 296,
+            "physical_line_cache_payload_capacity_B": 4194304,
+            "sampled_V_rows": 317,
+            "score_cert_and_event_arrays_B": 9165312,
+            "source_seen_diagnostic_B": 12974,
+            "submissions": 147,
+            "summed_logical_V_B": 3459584
+          },
+          "stops": [
+            32,
+            36,
+            32,
+            43
+          ],
+          "transcript": {
+            "first_entry_sha256": "241c56300a9f2a6315915efa3d027d4d0a27224125406488684304f2c0e2c7e8",
+            "heavy_sha256": "3b2f82b31536ffe294f61b02c9da1cd70d8a290c8d86c8551036bc86f63342ca",
+            "union_sha256": "1fe0776dc375c5051390c92625098c02403746df2d445047aefa6b55cdfc86d3"
+          },
+          "wall_us": 2145714.625,
+          "word_sha256": "75d5cc4210793272aed7f478fa89ff0c33735304f07cc0c43ee63f2b71329e02"
+        },
+        "trial": 2
+      },
+      {
+        "complete": {
+          "bounds": [
+            0.0009611315857144424,
+            0.0008906144106465837,
+            0.0013597641174478733,
+            0.0007426501793812684
+          ],
+          "native_us": 1098.375,
+          "total_source_KV_each_of_GPU_and_CPU_B": 33521664,
+          "wall_us": 387177.417,
+          "word_sha256": "c9eaf5d8ae8167c8cfffd5eade30f063c2b3f42f40483d1b818b49fb6dedb5ed"
+        },
+        "order": [
+          "complete",
+          "sampled"
+        ],
+        "sampled": {
+          "bounds": [
+            0.04576398374289726,
+            0.043839009602264375,
+            0.0487559457293739,
+            0.046011350842195375
+          ],
+          "matches_cpu_words": 512,
+          "metrics": {
+            "dense_source_V_seen_by_host_guard_B": 97536,
+            "device_us": 12812.042143195868,
+            "distinct_K_B": 3837440,
+            "distinct_V_B": 97536,
+            "explicit_staging_B": 242136,
+            "host_gate_cache_current_size": 335,
+            "measured_miss_K_B": 3837440,
+            "no_retention_K_request_B": 19178496,
+            "norm_read_B": 128,
+            "occupied_line_payload_B": 3816960,
+            "partials_write_read_B": 1089792,
+            "peak_rows_in_dispatch": 296,
+            "physical_line_cache_payload_capacity_B": 4194304,
+            "sampled_V_rows": 317,
+            "score_cert_and_event_arrays_B": 9165312,
+            "source_seen_diagnostic_B": 12974,
+            "submissions": 147,
+            "summed_logical_V_B": 3459584
+          },
+          "stops": [
+            32,
+            36,
+            32,
+            43
+          ],
+          "transcript": {
+            "first_entry_sha256": "241c56300a9f2a6315915efa3d027d4d0a27224125406488684304f2c0e2c7e8",
+            "heavy_sha256": "3b2f82b31536ffe294f61b02c9da1cd70d8a290c8d86c8551036bc86f63342ca",
+            "union_sha256": "1fe0776dc375c5051390c92625098c02403746df2d445047aefa6b55cdfc86d3"
+          },
+          "wall_us": 2102829.583,
+          "word_sha256": "75d5cc4210793272aed7f478fa89ff0c33735304f07cc0c43ee63f2b71329e02"
+        },
+        "trial": 3
+      }
+    ]
+  }
+]

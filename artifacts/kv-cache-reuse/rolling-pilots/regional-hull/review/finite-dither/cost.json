@@ -1,0 +1,77 @@
+{
+  "writers": [
+    {
+      "start": 0,
+      "meta_write_B": 2687104,
+      "prior_meta_read_B": 0,
+      "cumulative_meta_transfers_B": 2687104,
+      "generated_digits": 8323072,
+      "field_multiplications": 91553792
+    },
+    {
+      "start": 65024,
+      "meta_write_B": 6272,
+      "prior_meta_read_B": 640,
+      "cumulative_meta_transfers_B": 2694016,
+      "generated_digits": 16384,
+      "field_multiplications": 180224
+    },
+    {
+      "start": 65152,
+      "meta_write_B": 6272,
+      "prior_meta_read_B": 640,
+      "cumulative_meta_transfers_B": 2700928,
+      "generated_digits": 16384,
+      "field_multiplications": 180224
+    },
+    {
+      "start": 65280,
+      "meta_write_B": 6272,
+      "prior_meta_read_B": 640,
+      "cumulative_meta_transfers_B": 2707840,
+      "generated_digits": 16384,
+      "field_multiplications": 180224
+    }
+  ],
+  "endpoints": [
+    {
+      "offset": 0,
+      "query_joint_saving_B": 105216,
+      "query_K_B": 3038848,
+      "query_V_B": 614144,
+      "query_norm_B_common": 128,
+      "split_K_B": 3609984,
+      "split_V_B": 148224,
+      "query_field_multiplications": 91193344,
+      "cumulative_raw_backing_including_native_tail_B": 16662784,
+      "cumulative_metadata_transfers_B": 2687104,
+      "cumulative_candidate_publication_optimistic_B": 19349888,
+      "cumulative_split_publication_B": 13244416,
+      "cumulative_measured_query_gain_B": 105216,
+      "cumulative_extra_after_measured_queries_optimistic_B": 6000256,
+      "cumulative_extra_if_one_cold_input_pass_reread_B": 22646400,
+      "fallback_K_B": 18148992,
+      "fallback_V_B": 16662784
+    },
+    {
+      "offset": 383,
+      "query_joint_saving_B": 260736,
+      "query_K_B": 3137280,
+      "query_V_B": 117760,
+      "query_norm_B_common": 128,
+      "split_K_B": 3418240,
+      "split_V_B": 97536,
+      "query_field_multiplications": 91553792,
+      "cumulative_raw_backing_including_native_tail_B": 16760832,
+      "cumulative_metadata_transfers_B": 2707840,
+      "cumulative_candidate_publication_optimistic_B": 19468672,
+      "cumulative_split_publication_B": 13421056,
+      "cumulative_measured_query_gain_B": 365952,
+      "cumulative_extra_after_measured_queries_optimistic_B": 5681664,
+      "cumulative_extra_if_one_cold_input_pass_reread_B": 22327808,
+      "fallback_K_B": 18256640,
+      "fallback_V_B": 16760832
+    }
+  ],
+  "comparison": "Fused shared input with fresh raw backing, active tail row slots reused at seal, writer statics resident, common norm cancels. The second bill charges the second standalone cold raw K pass. Only the two measured endpoint queries enter."
+}

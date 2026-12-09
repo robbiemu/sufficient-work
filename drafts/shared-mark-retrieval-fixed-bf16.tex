@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,tabularx,microtype,xurl}
+\usepackage{xcolor}
+\usepackage[colorlinks,allcolors=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Exact Shared-Mark Retrieval on a Length-Scaled BF16 Grid}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\RN}{\operatorname{RN}_{32}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\archive}{https://github.com/robbiemu/sufficient-work/blob/598b67a35bd9e9d115fd87bfde52a4c3f74aa9eb/artifacts/kv-cache-reuse/rolling-pilots}
+\setlength{\emergencystretch}{2em}
+
+\title{Exact Shared-Mark Retrieval on a Length-Scaled BF16 Grid}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Li proposed starting threshold retrieval above the largest weight when attention is diffuse. We show what a length-scaled grid buys when candidate generation and the final numerical check have their own read costs. A bounded-score BF16 family admits exact shared-mark retrieval with constant expected original row reads, including dense fallback, and expected polylogarithmic addressed discovery work. The reader certifies the actual emitted FP32 vectors against original weighted value RMS. A packed regional implementation spends logarithmically many summary records in its stated growth regime. Native SmolLM3 replays locate the practical boundary. A separate Fourier index wins at two development endpoints under modeled fused publication and completes dense at both interior seals.
+\end{abstract}
+
+\section{A raised grid with paid discovery}
+\label{sec:intro}
+
+Threshold retrieval couples the samples at different levels with a shared random mark on each row. Li gives the Horvitz--Thompson estimator and a per-call certificate for this construction \cite[\S4]{li}. Its four-bit candidate scan still reads a summary of each key. Appendix F.3 raises the initial threshold using a query-dependent bound computed during that scan. The grid can be fixed before drawing the current perturbations. We use this freedom with a maintained envelope, generate only the addresses that can matter, and charge the reference row, index, random decisions, dense replacement, and check of the emitted word.
+
+There are two different missing sets. Li's approximate-retrieval interface charges rows that should have entered a threshold sample, including their sampled denominator contributions \cite[Appendix A.9]{li}. In the sparse path below this set is empty at every observed level. Ordinary unopened mass measures the original attention weight on rows whose keys remain unread. Equal unit weights illustrate the difference. A threshold $n/k$, with $1\le k\le n$, admits each of $n$ rows with probability $k/n$. Exact gap sampling can recover every hit, with $k$ hits in expectation, while almost all ordinary mass remains unopened when $k$ is fixed and $n$ grows.
+
+\section{Cache, threshold and access model}
+\label{sec:model}
+
+Take $n$ visible rows, $H$ query heads sharing the same keys and values, and fixed key and value dimensions. The stored queries, keys, and values are finite BF16 words, including subnormals. Write
+\[
+ s_{hi}=\frac{q_h^\top k_i}{\sqrt{d}},
+ \qquad w_{hi}=\exp(s_{hi}-s_{h0}),
+ \qquad D_h=\sum_i w_{hi},\quad N_h=\sum_i w_{hi}v_i,\quad
+ Q_h=\sum_i w_{hi}\norm{v_i}^2 .
+\]
+The reference is row zero, which the reader buys and scores. It has weight one. The original output and weighted value RMS are $o_h=N_h/D_h$ and $M_h=\sqrt{Q_h/D_h}$. A different common score shift changes neither quantity.
+
+The writer publishes coordinate extrema of the original keys, an outward value norm bound $V$, and $S=\sum_i\norm{v_i}^2$. Every BF16 coordinate is an integer multiple of $2^{-133}$, so the exact sum $S$ is an integer on the $2^{-266}$ lattice. Its counter needs $O(\log n)$ bits beyond a format-dependent constant. Each append updates these quantities from the arriving rows. A versioned header writes $O(\log n)$ bits at fixed dimensions, in addition to original K/V storage. Only the current header is needed by the reader. Retaining all historical headers costs $O(n\log n)$ bits. Construction can share arriving operands with the base writer, or charge a separate read of each arriving row.
+
+A read of the header and row zero gives dyadic bounds $0<a_h\le w_{hi}\le B_h$ by a signed interval dot and outward exponentials. Throughout the growing regime assume a uniform bound on $B_h/a_h$, on $V$, and a positive lower bound on $S/n$. The constants stand for bounds the query can buy. Their magnitude matters at finite $n$. The addressed access model charges fetched metadata and original rows, with query-local reuse. Addresses and working arithmetic can grow with $n$ while the BF16 operand fields stay fixed.
+
+Fix the number $J$ of checks and a failure allocation $\delta\in(0,1)$. Before the marks, choose $0<t_0<\cdots<t_{J-1}\le1$ dyadic and put $\tau_{hj}=B_h/t_j$. A complete tape of independent $U_i\sim\operatorname{Unif}(0,1]$, for $i\ne0$, gives
+\begin{equation}
+ I_{hij}=\mathbf{1}\{U_i\le w_{hi}/\tau_{hj}\}.
+ \label{eq:inclusion}
+\end{equation}
+A single $U_i$ serves every head and level. A row eligible for any head at level $j$ satisfies $U_i\le t_j$. In Li's normalization, multiply $\tau_{hj}$ by $\exp(s_{h0}-\max_i s_{hi})$ to obtain the same mask. The reference-row construction performs no maximum search. The finite grid uses a different numerical schedule from Li's default.
+
+\section{Shared marks from sparse gaps}
+\label{sec:marks}
+
+At an exposure cutoff $s$, the ideal paid view lists the addresses and marks for which $U_i\le s$. The bit implementation keeps a handle for each of those marks and refines its bits as comparisons require. Raising the cutoff from $s$ to $t$ retains previous marks and exposes exactly $s<U_i\le t$. This rule also applies with nondecreasing cutoffs by region. When a head's cut in \eqref{eq:inclusion} is at most its region cutoff, every unread key has a mark above the head's cut. Tests on the shared marks already bought give that head's exact sample, with equality included.
+
+For a fixed transcript of a controller that sees only the paid view and past decisions, a complete tape agrees with that transcript precisely when it has the same final view. For the continuous probability law the controller is measurable and any independent controller coins are held fixed. The final view determines the projection at each smaller visited cutoff. Starting at the initial view and replaying the controller therefore gives the same raises and the same stop. Under the conditional product kernel, the exposed coordinates are fixed and the remaining coordinates are independent uniforms on $(s,1]$, with the local $s$ in each region. For continuous marks this is a conditional distribution, obtained by splitting the residual intervals and retaining the revealed coordinates. Thus, for $s<t$ and $s<1$, an unexposed address enters the new band with probability
+\begin{equation}
+ p=\frac{t-s}{1-s}.
+ \label{eq:hazard}
+\end{equation}
+Its new mark is uniform on $(s,t]$. A rejected address keeps a conditional uniform on $(t,1]$. Both zero-width bands and an exhausted complement give an empty update. These facts apply to the whole product of remaining coordinates. Conditioning on the next visible view and iterating gives the joint law through adaptive raises and stops.
+
+Within a region with a common band probability $p$, visit the ordered complement of previously bought addresses by gaps. For $m$ remaining addresses, the first hit after $g<m$ failures has mass $(1-p)^g p$ and the terminal no-hit event has mass $(1-p)^m$. Iterating these factors gives the product mass of the entire ordered Bernoulli field. Map the sparse success ranks past the sorted bought addresses, and give each new hit its conditional mark. Reuse that mark for all heads and later checks. Complement rank selection uses the bought addresses and the visible row count. It does not read key prefixes in the skipped part.
+
+A right-endpoint mark word $u\in\{1,\ldots,M\}$ represents $u/M$. At integer cutoffs $a\le b\le M$, the residual cells split into $b-a$ new band cells and $M-b$ remaining cells. This gives the exact discrete rate $(b-a)/(M-a)$ on a nonempty complement. Coupling each word to its ideal uniform by upward quantization makes a fixed threshold comparison differ in at most one cell per row. For the preplanned $H$ heads and $J$ checks the probability of any disagreement is at most $HJ(n-1)/M$. A finite-word implementation can buy enough bits and allocate part of its failure budget to this term. The ideal-bit analysis below uses the continuous law directly.
+
+\section{A certificate for the word actually emitted}
+\label{sec:word}
+
+Fix a head and a planned level, and suppress their indices. The reference contributes its exact terms. The sampled mass and numerator are $\widehat D=1+\tau\sum_{i\ne0} I_i$ and $\widehat N=v_0+\tau\sum_{i\ne0} I_i v_i$. As $w_i\le\tau$, each pool coefficient error $\tau I_i-w_i$ is mean zero, has absolute value at most $\tau$, and has variance at most $\tau w_i$. The corresponding vector errors have norm at most $V\tau$ and total second moment at most $V^2\tau nB$. Set
+\[
+ L\ge\log(4HJ/\delta),\qquad
+ r=\sqrt{2\tau nBL}+\tfrac23\tau L,\qquad
+ D^-=an,\quad D^+=Bn,\quad Q^-=aS .
+\]
+The two-sided scalar and Hilbert Bernstein bounds each fail with probability at most $2e^{-L}$ for radii $r$ and $Vr$. They follow from the Hilbert Bennett bound in \cite[Theorem 3.4]{pinelis}. A union over planned head-level pairs controls the earned stop without independence between heads or levels. With $z=\widehat N/\widehat D$, the identity
+\[
+ D(z-o)=(\widehat N-N)-z(\widehat D-D)
+\]
+gives the paid normalized bound $\gamma=(V+\norm{z})r/\sqrt{D^-Q^-}$ on $\norm{z-o}/M$. The exact retained row ensures $\widehat D>0$ and $\norm{z}\le V$. With dyadic $\tau$ this retained-row version computes the rational $z$ from exact BF16 values and rational coefficients.
+
+\begin{lemma}[FP32 rounding]
+\label{lem:rounding}
+Let $F$ be the largest finite BF16 number. For a normalized attention mean $o$ of finite BF16 values, $\norm{\RN(o)-o}\le\kappa M$ with $\kappa=2^{-17/2}$. If a proposal lies within $\eta M$ of $z$, clip each coordinate to $[-F,F]$ to obtain $y$, and emit $x=\RN(y)$. Then on the simultaneous event
+\[
+ \norm{x-o}\le [\kappa+2(\gamma+\eta)]M.
+\]
+\end{lemma}
+\begin{proof}
+For a coordinate $o_\ell$ in the normal FP32 range, the squared error is at most $2^{-48}o_\ell^2$. By convexity this is at most $2^{-48}\sum_i(w_i/D)v_{i\ell}^2$. In the subnormal range the absolute error is at most both $2^{-150}$ and $|o_\ell|$, since zero is available. Each nonzero BF16 coordinate has magnitude at least $2^{-133}$, so
+\[
+ |\RN(o_\ell)-o_\ell|^2\le 2^{-150}|o_\ell|
+ \le 2^{-17}\sum_i (w_i/D)v_{i\ell}^2 .
+\]
+Summing squares proves the bound. The sampled ratio $z$ and dense mean $o$ are convex combinations of finite BF16 values. Clipping cannot increase distance to either point and ensures finite rounding. Coordinatewise rounding is nearest in the product grid. Thus $\norm{x-o}\le\norm{x-y}+\norm{y-o}\le\norm{\RN(o)-o}+2\norm{y-o}$.
+\end{proof}
+
+The actual word can also use the direct bound $\gamma+e_x/\sqrt{Q^-/D^+}$ for any checked $e_x\ge\norm{x-z}$. The gate accepts when a checked bound is at most $1/20$. The rational one-row version rounds ties to even exactly. A multirow exact window can instead enclose its sampled ratio and charge the approximation $\eta$. Dense recovery uses directed arithmetic to find a proposal within $0.001\sqrt{Q^-/D^+}$ of $o$, clips it to the finite BF16 box, then rounds it to FP32. This gives a deterministic bound of $(\kappa+0.002)M$. If $S=0$, the original values and output are zero. The rounding allowance is sharp at a subnormal tie. With $2^{17}$ equal-weight rows and a single nonzero coordinate $2^{-133}$, the dense mean is $2^{-150}$ and nearest FP32 emits zero.
+
+\section{Growth including dense completion}
+\label{sec:growth}
+
+\begin{theorem}[Charged bounded-score retrieval]
+\label{thm:growth}
+In the family in Section~\ref{sec:model}, with fixed $H,J,\delta$, a length-scaled grid and accounted dense completion have expected $O(1)$ original row reads and polylogarithmic expected addressed discovery work. The sparse reader recovers every required shared-mark sample at each reached check. The probability of any issued FP32 vector exceeding $1/20$ of its head's original weighted value RMS is at most $\delta$ for a fixed exogenous $H$-head call.
+\end{theorem}
+\begin{proof}
+Let $k_j=nt_j$. Since $\norm{z}\le V$ and $\tau=B_h/t_j$, the paid bound above obeys
+\begin{equation}
+ \gamma_{hj}\le
+ \frac{2VB_h}{a_h\sqrt{S/n}}
+ \left(\sqrt{\frac{2L}{k_j}}+\frac{2L}{3k_j}\right).
+ \label{eq:radius}
+\end{equation}
+The prefactor is uniformly bounded. Choose a fixed $K$ that makes \eqref{eq:radius} strictly below $1/50$ when $k_j\ge K$. For sufficiently large $n$, take $t_{J-1}=2^{-\lfloor\log_2(n/K)\rfloor}$ and use earlier dyadic halves. Then $K\le nt_{J-1}<2K$. The rounded-word gate has strict slack at the final level for every sample. Checked arithmetic can use this margin. This all-outcome statement concerns acceptance. Soundness of sparse issuance uses the $\delta$ event.
+
+Let $X$ count the rows with $U_i\le t_{J-1}$ on the complete tape. It has binomial mean $\mu\le 2K$ and dominates the paid proposals even if the reader stops early. Fund at most
+\[
+ A=\left\lceil\max(4\mu,\ 8\log(n+1))\right\rceil
+\]
+new addresses, with a deterministic upper on $\mu$ also valid. A Chernoff bound gives $\Prob(X>A)\le(e\mu/A)^A\le(n+1)^{-3}$. If an additional proposed address would exceed the cap, charge the sparse work already spent and complete dense. The additional dense row traffic is $O(n)$ and contributes $O(n^{-2})$ in expectation. The dense arithmetic uses outward blocked reductions at the required precision, with at most polylogarithmic bit work per fixed-width operand row on this class. The expected prepared original K rows are bounded by $1+\E X$, before dense completion. The new V rows are a subset of these proposals.
+
+For exact gap generation, invert the truncated survival probabilities $(1-p)^g$ with a lazy uniform and directed repeated squaring. At $b$ bits, survival intervals for $g\le n$ have width $O(n2^{-b})$. A union over cutpoints and refinement of the same bits gives $O(\log n)$ expected random bits per gap and polylogarithmic arithmetic. For the fixed dyadic halves, a nonempty band has width $\Theta(1/n)$. After $b$ bits of a conditional mark, its interval has width $O(2^{-b}/n)$. That precision for each cut uses $O(\log n+b)$ working bits with exact BF16 dot numerators and directed exponentials. Conditional on the band, the probability of an unresolved comparison after $b$ bits is $O(2^{-b})$. A union over the fixed head checks covers all comparisons that can be made on that row. Charging the comparisons for all potential final proposals gives finite expected refinement work without conditioning on stopping. Finite words use the inclusive convention. For a rational mark and dyadic threshold, equality with the exponential of an algebraic shifted score can occur only at zero shifted score and a rational product of one, by Hermite--Lindemann. The finite comparison can handle this case directly. Address and header widths grow logarithmically. The dense branch adds $O(n^{-2}\operatorname{polylog} n)$ expected bit work, so the total expected work is polylogarithmic. Lemma~\ref{lem:rounding} and the union bound give the output guarantee.
+\end{proof}
+
+\paragraph{Regional backing.}
+A packed variant groups consecutive pages in an append-only dyadic forest. Each page publishes a leaf and the parents completed by binary carries. A query pays its dyadic frontier of at most $O(\log n)$ records and a bounded number of child refinements. Weight caps $b_{hR}\le B_h$ fund a cutoff rounded up from $\max_h b_{hR}/\tau_{hj}$, clipped at one. Dyadic rounding up by at most a factor of two gives a deterministic global exposure bound $2t_{J-1}$, so the same proposal tail argument applies with a changed constant. The writer reads each arriving row and can merge earlier summary records. This extends the paid record accounting to the sparse packed route.
+
+\section{Replays and the native boundary}
+\label{sec:replays}
+
+On four growing structured BF16 prefixes, the packed exact reader buys 565,120 to 605,184 K bytes and 260,608 to 287,232 V bytes. Every head issues at level two. The largest paid relative RMS bound is 4.2200\%. The worst-head ordinary unopened upper grows from 75.97\% to 97.15\%. For $r$ original key rows bought, their ordinary share is at most $B_hr/(a_hn)$, so a small ordinary omission cap requires linear acquisitions in the diffuse regime. The same executable with its two tested box policies completes dense at all twelve native 16K, 32K and 64K seal states. \href{\archive/length-scaled-regions/exact/README.md}{Structured and native exact replay}.
+
+Table~\ref{tab:native} prices the separate packed Fourier reader on four SmolLM3 PG-19 64K layer-17 group-zero calls. This reader estimates the complement total and certifies omitted sampled HT weight and count on its own calibrated grid. Its two issuing calls leave 57,256 complement keys without an original-word read. The native Fourier probability bound applies per fixed exogenous head and call. The interior calls exercise dense completion. Thus the native endpoint wins show the potential of whole-region skipping at useful inputs. The two losses show how sensitive that win is to buying a tight live bound.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{r l r r r}
+\toprule
+Offset & Packed outcome & Fourier bytes & Split bytes & Bytes saved \\
+\midrule
+0   & Issued & 2,948,480 & 3,758,336 & 809,856 \\
+127 & Dense completion & 28,699,904 & 3,808,512 & $-24{,}891{,}392$ \\
+255 & Dense completion & 28,754,688 & 3,717,504 & $-25{,}037{,}184$ \\
+383 & Issued & 2,384,000 & 3,515,904 & 1,131,904 \\
+\bottomrule
+\end{tabular}
+\caption{Paired modeled 128-byte backing traffic, including K, V and the norm line. Publication is charged separately.}
+\label{tab:native}
+\end{table}
+
+The endpoints save 1,941,760 query bytes against split. Under modeled fused publication, the two-call lifecycle saves 2,344,832 bytes against split and 1,995,520 against signed selective. A separate cold K pass adds 16,646,144 bytes. Including the two interior completions produces 47,583,744 extra bytes against split even with fusion. The standalone programs stage the writer operations separately. These are backing-traffic comparisons \cite{evidence}. \href{\archive/native-discovery-follow-up/rank-backing/README.md}{Native ledger and independent checks}.
+
+A separate phase-aligned mixed-calibration control at offset 127 gives head zero a true shifted complement total of about $0.2067$ and a word-check allowance of $0.4165$. Its Fourier upper is $1.1592$. Live maxima grants on the length-scaled exact grid identify a candidate address budget, but their producer purchases every sealed original key. The practical task is to maintain useful live bounds under query and seal changes at a lower total cost. \href{\archive/native-discovery-follow-up/interior-seals/README.md}{Interior allowance} and \href{\archive/length-scaled-regions/native-grants/REPRODUCE.md}{native maximum grants}.
+
+\section{Machine-checked scope}
+\label{sec:lean}
+
+The Lean modules under \path{lean/KVReads/SharedMarks} use one stored word per row, a separate ordered level map, and a controller that selects a monotone raise or stops from the paid view and prior replies. The checked laws distinguish the deterministic trace from the random construction of its tape.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Claim & Lean declarations in \path{KVReads.SharedMarks} \\
+\midrule
+Full adaptive trace and simultaneous head masks &
+\path{adaptive_trace_eq}, \path{adaptive_head_masks} \\
+History identifies exactly the final observation fiber &
+\path{trace_fiber_iff}, \path{finiteTrace_fits_iff} \\
+Conditional word and band probabilities after that history &
+\path{conditionalTrace_bandProbability}\newline \path{conditionalTrace_bandRectangle} \\
+Ideal interval split and completion after exact revealed coordinates &
+\path{idealRaiseCompletesTape}, \path{idealRevealDisintegration} \\
+Ordered geometric gaps and joint mass &
+\path{Gaps.select_unseen}, \path{Gaps.mass_encode}, \path{Gaps.firstHit_mass} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The finite-code law computes probabilities by counting tapes in the realized adaptive fiber. The real-mark law splits and reconstructs the residual product measure and supplies a disintegration after revealing exact marks. Section~\ref{sec:marks} applies this one-step law successively to a measurable controller in an analytic induction. In the exact replay, five addresses remain unseen at cutoff $1/4$. Raising to $1/2$ produces two hits after one gap each and one terminal miss, with joint mass $8/243$. Equality at the old cutoff excludes an already bought row from the new band. Equality at the new cutoff includes its row.
+
+
+The repository's earlier directed snapshot proof connects a reader's bought tile observations to the decisions, emitted vectors, and traffic of the rolling value certificate. The present proof target is the shared-mark retrieval step. The analytic concentration, word rounding, expected bit cost, and measured backing ledgers are established separately here and in the cited replays. \href{https://github.com/robbiemu/sufficient-work/blob/598b67a35bd9e9d115fd87bfde52a4c3f74aa9eb/lean/KVReads/RollingValue/DirectedSnapshotOverview.md}{Existing directed snapshot correspondence}.
+
+\begin{thebibliography}{9}
+\bibitem{li}
+Runguo Li.
+\newblock \emph{Certified Sparse Attention via Perturbed Retrieval}.
+\newblock \href{https://arxiv.org/abs/2610.24991}{arXiv:2610.24991}, 2026.
+\newblock \href{https://arxiv.org/html/2610.24991v1#A1.SS9}{Appendix A.9} and
+\href{https://arxiv.org/html/2610.24991v1#A6.SS3}{Appendix F.3}.
+
+\bibitem{pinelis}
+Iosif Pinelis.
+\newblock Optimum bounds for the distributions of martingales in Banach spaces.
+\newblock \emph{Annals of Probability}, 22(4), 1679--1706, 1994.
+\newblock \href{https://arxiv.org/abs/1208.2200}{arXiv:1208.2200}.
+
+\bibitem{evidence}
+Sufficient Work.
+\newblock \emph{Bounded-score threshold retrieval with an arbitrary exact reference}.
+\newblock \href{\archive/length-scaled-regions/reference/proof.md}{Proof and append fixture} and
+\href{\archive/retrieval-round.md}{native evidence synthesis}, evidence revision \texttt{598b67a}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,465 @@
+{
+  "ambiguous_boundaries": {
+    "entry": "sample first-entry interval straddles a grid threshold",
+    "heavy": "heavy-weight interval straddles a grid threshold"
+  },
+  "association": {
+    "joint_at_unit_slope": 7,
+    "points": [
+      [
+        0,
+        7
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        2,
+        5
+      ]
+    ],
+    "separate": 11
+  },
+  "compression": {
+    "original": 9,
+    "retained": [
+      [
+        0,
+        64
+      ],
+      [
+        1,
+        63
+      ],
+      [
+        2,
+        60
+      ],
+      [
+        4,
+        55
+      ],
+      [
+        5,
+        39
+      ],
+      [
+        6,
+        28
+      ],
+      [
+        8,
+        15
+      ]
+    ]
+  },
+  "fallbacks": [
+    {
+      "name": "query_overflow",
+      "published": [
+        {
+          "chains": {
+            "128": [
+              {
+                "compressed": 0,
+                "max_chain": 1,
+                "region_heads": 4
+              },
+              {
+                "compressed": 0,
+                "max_chain": 1,
+                "region_heads": 4
+              }
+            ]
+          },
+          "directory_write_B": 128,
+          "fine": {
+            "basis_width_write_B": 32896,
+            "code_payload_write_B": 4096,
+            "global_raw_rails_write_B": 512,
+            "input_raw_K_B": 32768,
+            "new_rows": 128,
+            "page_line_write_B": 640,
+            "page_payload_write_B": 514,
+            "page_reread_B": 0,
+            "pool": 128
+          },
+          "joint_write_B": 768,
+          "norm_input_if_unfused_V_B": 32768,
+          "norm_write_B": 128,
+          "old_joint_raw_reads_if_fused_B": 0,
+          "pool": 128,
+          "shared_phase_bank_write_B": 264192,
+          "stand_alone_joint_raw_reads_B": 32768
+        }
+      ],
+      "result": {
+        "V_B": 33024,
+        "fallback": true,
+        "fallback_K_B": 33024,
+        "fallback_V_B": 33024,
+        "full_BF16_K_B": 33024,
+        "ledger": {
+          "coarse_bank": 132096,
+          "directory": 128
+        },
+        "matched_signed_K_B": 33024,
+        "matched_split_K_B": 33024,
+        "mode": "frontier",
+        "nominal": 65536,
+        "norm_B": 128,
+        "normalized_error_ceiling": [
+          4.104078188408708e-13,
+          4.104078188408708e-13,
+          4.104078188408708e-13,
+          4.104078188408708e-13
+        ],
+        "offset": 0,
+        "output_sha256": "cd469811c9be292152971407ac1d93aadbe4257677decce16832e10ca2d9ad60",
+        "paid_K_B": 165248,
+        "pool": 128,
+        "reason": "coarse query remainder exceeds exact integer domain",
+        "sunk_K_before_dense_B": 0,
+        "sunk_V_before_dense_B": 0,
+        "visible": 129
+      }
+    },
+    {
+      "name": "publication_off_lattice",
+      "published": [
+        {
+          "directory_write_B": 128,
+          "disabled": "native key is off its fixed dyadic lattice",
+          "norm_input_if_unfused_V_B": 32768,
+          "norm_write_B": 128,
+          "pool": 128,
+          "retained_joint_bytes_after_abandoned_append": 0
+        }
+      ],
+      "result": {
+        "V_B": 33024,
+        "fallback": true,
+        "fallback_K_B": 33024,
+        "fallback_V_B": 33024,
+        "full_BF16_K_B": 33024,
+        "ledger": {
+          "directory": 128
+        },
+        "matched_signed_K_B": 33024,
+        "matched_split_K_B": 33024,
+        "mode": "frontier",
+        "nominal": 65536,
+        "norm_B": 128,
+        "normalized_error_ceiling": [
+          4.104078188408708e-13,
+          4.104078188408708e-13,
+          4.104078188408708e-13,
+          4.104078188408708e-13
+        ],
+        "offset": 0,
+        "output_sha256": "cd469811c9be292152971407ac1d93aadbe4257677decce16832e10ca2d9ad60",
+        "paid_K_B": 33152,
+        "pool": 128,
+        "reason": "joint publication disabled: native key is off its fixed dyadic lattice",
+        "sunk_K_before_dense_B": 0,
+        "sunk_V_before_dense_B": 0,
+        "visible": 129
+      }
+    },
+    {
+      "name": "zero_values",
+      "published": [
+        {
+          "chains": {
+            "128": [
+              {
+                "compressed": 0,
+                "max_chain": 1,
+                "region_heads": 4
+              },
+              {
+                "compressed": 0,
+                "max_chain": 1,
+                "region_heads": 4
+              }
+            ]
+          },
+          "directory_write_B": 128,
+          "fine": {
+            "basis_width_write_B": 32896,
+            "code_payload_write_B": 4096,
+            "global_raw_rails_write_B": 512,
+            "input_raw_K_B": 32768,
+            "new_rows": 128,
+            "page_line_write_B": 640,
+            "page_payload_write_B": 514,
+            "page_reread_B": 0,
+            "pool": 128
+          },
+          "joint_write_B": 768,
+          "norm_input_if_unfused_V_B": 32768,
+          "norm_write_B": 128,
+          "old_joint_raw_reads_if_fused_B": 0,
+          "pool": 128,
+          "shared_phase_bank_write_B": 264192,
+          "stand_alone_joint_raw_reads_B": 32768
+        }
+      ],
+      "result": {
+        "V_B": 33024,
+        "fallback": true,
+        "fallback_K_B": 33024,
+        "fallback_V_B": 33024,
+        "full_BF16_K_B": 33024,
+        "ledger": {},
+        "matched_signed_K_B": 33024,
+        "matched_split_K_B": 33024,
+        "mode": "frontier",
+        "nominal": 65536,
+        "norm_B": 128,
+        "normalized_error_ceiling": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "offset": 0,
+        "output_sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+        "paid_K_B": 33024,
+        "pool": 128,
+        "reason": "zero or nonfinite published pool value norm",
+        "sunk_K_before_dense_B": 0,
+        "sunk_V_before_dense_B": 0,
+        "visible": 129
+      }
+    },
+    {
+      "name": "unobserved_energy",
+      "published": [
+        {
+          "chains": {
+            "128": [
+              {
+                "compressed": 0,
+                "max_chain": 1,
+                "region_heads": 4
+              },
+              {
+                "compressed": 0,
+                "max_chain": 1,
+                "region_heads": 4
+              }
+            ]
+          },
+          "directory_write_B": 128,
+          "fine": {
+            "basis_width_write_B": 32896,
+            "code_payload_write_B": 4096,
+            "global_raw_rails_write_B": 512,
+            "input_raw_K_B": 32768,
+            "new_rows": 128,
+            "page_line_write_B": 640,
+            "page_payload_write_B": 514,
+            "page_reread_B": 0,
+            "pool": 128
+          },
+          "joint_write_B": 768,
+          "norm_input_if_unfused_V_B": 32768,
+          "norm_write_B": 128,
+          "old_joint_raw_reads_if_fused_B": 0,
+          "pool": 128,
+          "shared_phase_bank_write_B": 264192,
+          "stand_alone_joint_raw_reads_B": 32768
+        }
+      ],
+      "result": {
+        "V_B": 33280,
+        "fallback": true,
+        "fallback_K_B": 33024,
+        "fallback_V_B": 33024,
+        "full_BF16_K_B": 33024,
+        "ledger": {
+          "coarse_bank": 132096,
+          "directory": 128,
+          "fine_bank": 0,
+          "fine_codes": 0,
+          "frontier": 384,
+          "lower_regions": 0,
+          "old_rail_lines": 0
+        },
+        "matched_signed_K_B": 33024,
+        "matched_split_K_B": 33024,
+        "mode": "frontier",
+        "nominal": 65536,
+        "norm_B": 128,
+        "normalized_error_ceiling": [
+          2.4227090659071598e-79,
+          2.4227090659071598e-79,
+          2.4227090659071598e-79,
+          2.4227090659071598e-79
+        ],
+        "offset": 0,
+        "output_sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+        "paid_K_B": 165888,
+        "pool": 128,
+        "reason": "positive deterministic energy unavailable for sparse gate",
+        "sunk_K_before_dense_B": 256,
+        "sunk_V_before_dense_B": 256,
+        "visible": 129
+      }
+    },
+    {
+      "name": "indeterminate_anchor",
+      "published": [
+        {
+          "chains": {
+            "128": [
+              {
+                "compressed": 0,
+                "max_chain": 1,
+                "region_heads": 4
+              },
+              {
+                "compressed": 0,
+                "max_chain": 1,
+                "region_heads": 4
+              }
+            ]
+          },
+          "directory_write_B": 128,
+          "fine": {
+            "basis_width_write_B": 32896,
+            "code_payload_write_B": 4096,
+            "global_raw_rails_write_B": 512,
+            "input_raw_K_B": 32768,
+            "new_rows": 128,
+            "page_line_write_B": 640,
+            "page_payload_write_B": 514,
+            "page_reread_B": 0,
+            "pool": 128
+          },
+          "joint_write_B": 768,
+          "norm_input_if_unfused_V_B": 32768,
+          "norm_write_B": 128,
+          "old_joint_raw_reads_if_fused_B": 0,
+          "pool": 128,
+          "shared_phase_bank_write_B": 264192,
+          "stand_alone_joint_raw_reads_B": 32768
+        }
+      ],
+      "result": {
+        "V_B": 43008,
+        "fallback": true,
+        "fallback_K_B": 37888,
+        "fallback_V_B": 37888,
+        "full_BF16_K_B": 37888,
+        "ledger": {
+          "coarse_bank": 132096,
+          "directory": 128,
+          "fine_bank": 0,
+          "fine_codes": 0,
+          "frontier": 384,
+          "lower_regions": 0,
+          "old_rail_lines": 0
+        },
+        "matched_signed_K_B": 37888,
+        "matched_split_K_B": 37888,
+        "mode": "frontier",
+        "nominal": 65536,
+        "norm_B": 128,
+        "normalized_error_ceiling": [
+          4.8e-322,
+          4.8e-322,
+          4.8e-322,
+          4.8e-322
+        ],
+        "offset": 0,
+        "output_sha256": "0ff5c0e714557cd3936324bf7b48a8d4f89e3463952088b484cf3f26ba4b3c99",
+        "paid_K_B": 175616,
+        "pool": 128,
+        "reason": "indeterminate deterministic anchor",
+        "sunk_K_before_dense_B": 5120,
+        "sunk_V_before_dense_B": 5120,
+        "visible": 148
+      }
+    },
+    {
+      "name": "empty_suffix",
+      "published": [
+        {
+          "chains": {
+            "128": [
+              {
+                "compressed": 0,
+                "max_chain": 1,
+                "region_heads": 4
+              },
+              {
+                "compressed": 0,
+                "max_chain": 1,
+                "region_heads": 4
+              }
+            ]
+          },
+          "directory_write_B": 128,
+          "fine": {
+            "basis_width_write_B": 32896,
+            "code_payload_write_B": 4096,
+            "global_raw_rails_write_B": 512,
+            "input_raw_K_B": 32768,
+            "new_rows": 128,
+            "page_line_write_B": 640,
+            "page_payload_write_B": 514,
+            "page_reread_B": 0,
+            "pool": 128
+          },
+          "joint_write_B": 768,
+          "norm_input_if_unfused_V_B": 32768,
+          "norm_write_B": 128,
+          "old_joint_raw_reads_if_fused_B": 0,
+          "pool": 128,
+          "shared_phase_bank_write_B": 264192,
+          "stand_alone_joint_raw_reads_B": 32768
+        }
+      ],
+      "result": {
+        "V_B": 32768,
+        "fallback": true,
+        "fallback_K_B": 32768,
+        "fallback_V_B": 32768,
+        "full_BF16_K_B": 32768,
+        "ledger": {},
+        "matched_signed_K_B": 32768,
+        "matched_split_K_B": 32768,
+        "mode": "frontier",
+        "nominal": 65536,
+        "norm_B": 128,
+        "normalized_error_ceiling": [
+          1.14e-322,
+          1.14e-322,
+          1.14e-322,
+          1.14e-322
+        ],
+        "offset": 0,
+        "output_sha256": "0ff5c0e714557cd3936324bf7b48a8d4f89e3463952088b484cf3f26ba4b3c99",
+        "paid_K_B": 32768,
+        "pool": 128,
+        "reason": "no sealed pool or no exact suffix pivot candidate",
+        "sunk_K_before_dense_B": 0,
+        "sunk_V_before_dense_B": 0,
+        "visible": 128
+      }
+    }
+  ],
+  "source_sha256": "e86da3d99191e82e74ec7acaf558f7dd7b79646cd9ca36a3fba8c39052abb029",
+  "tied_exact_pivot": {
+    "paid_rows": 129,
+    "winners": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}
