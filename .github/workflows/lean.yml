@@ -90,6 +90,10 @@ jobs:
           lake env lean -DwarningAsError=true KVReads/VerifySharedMarks.lean
           lake env lean -DwarningAsError=true --run KVReads/SharedMarks/GapFixture.lean
           python3 -B KVReads/SharedMarks/check_joint_law.py
+      - name: Verify the charged fixed-BF16 proof and audit its axioms
+        run: |
+          lake --wfail build KVReads.VerifyChargedBF16 KVReads.AxiomAudit
+          lake env lean -DwarningAsError=true KVReads/VerifyChargedBF16Axioms.lean
       - name: Verify the score-feature research proof
         run: |
           lake --wfail build KVReads.Research.ScoreFeatures KVReads.AxiomAudit
