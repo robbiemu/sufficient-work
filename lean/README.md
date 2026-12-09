@@ -12,6 +12,7 @@ The proofs use one pinned Lake project. Each manuscript has its own build target
 | Certifying gradient top-k and update alignment from partial observations | `GradientSelection` | [Gradient selection](GradientSelection/README.md) |
 | GaugeFloors for rotated and correlated matrix quantization | `GaugeFloors` | [GaugeFloors](GaugeFloors/README.md) |
 | Exact Shared-Mark Retrieval on a Length-Scaled BF16 Grid | `KVReads.SharedMarks` | [Shared-mark retrieval](KVReads/SharedMarks/README.md) |
+| Charged bounded-envelope retrieval with actual FP32 words | `KVReads.SharedMarks.ChargedFixedBF16` | [Fixed-BF16 theorem](KVReads/SharedMarks/ChargedFixedBF16.md) |
 
 ## Research proofs
 
