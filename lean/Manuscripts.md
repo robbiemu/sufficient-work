@@ -2,9 +2,11 @@
 
 [Proof guides](README.md) · [K proof status](../artifacts/kv-cache-reuse/paid-comparisons/README.md#proof-status) · [Older gaps tracked in #19](https://github.com/robbiemu/sufficient-work/issues/19)
 
-This inventory counts tracked source files, including historical editions. The 21 TeX files and 623 Lean files include both shared developments and successive editions. A link below identifies where a proof is checked. The linked proof guides specify which theorems and assumptions the check covers. Experiments and performance claims require their own evidence.
+This inventory counts tracked source files, including historical editions. The 21 TeX files and 624 Lean files include both shared developments and successive editions. A link below identifies where a proof is checked. The linked proof guides specify which theorems and assumptions the check covers. Experiments and performance claims require their own evidence.
 
-**PR #18 adds one proof manuscript in three versions.** The [current PDF](../drafts/certified-attention-from-integer-halfspace-sums-v2.pdf) has one Lean development for the integer halfspace reader. It checks the strongest current statement, including growing key and query precision. The earlier 3.6% estimate follows for the same reader. The two earlier texts remain part of the record. K5 and the relative-count reader have separate written arguments.
+**PR #18 adds one proof manuscript in three versions.** The [current PDF](../drafts/certified-attention-from-integer-halfspace-sums-v2.pdf) has [one Lean development](KVReads/Halfspace.md) for the integer halfspace reader. It checks the strongest current statement, including growing key and query precision. The earlier 3.6% estimate follows for the same reader. The two earlier texts remain part of the record. K5 and the relative-count reader have separate written arguments.
+
+The proof obligation follows the active claim and the computation it relies on. For a certified reader, it runs from construction through the charged query to the actual returned words. A proof of a range oracle supplied as an assumption would leave the main algorithm open. Earlier editions of the same algorithm can share the proof of its strongest current bound. A new reader with different assumptions needs a separate argument. Measured claims stay with the replay of their inputs and accounting. See [what this proof covers](KVReads/Halfspace.md#scope-of-the-formalization).
 
 ## From manuscripts to checks
 
@@ -24,7 +26,7 @@ This inventory counts tracked source files, including historical editions. The 2
 
 ## From Lean files to written work
 
-The entries in the table reach **594** of the 610 project files by following local imports, including helpers, executable tests and audits. Four of the 594 belong only to the [alternative argument](KVReads/Research/README.md). [KVReads](KVReads.lean) is the package import list. The [switching verifier](KVReads/VerifySwitching.lean) adds the remaining **15** files. Its [written result](../artifacts/rekv-followup/theory/result.md) answers a question raised in the mixed-state paper. The full switching result has no dedicated TeX manuscript.
+The entries in the table reach **595** of the 611 project files by following local imports, including helpers, executable tests and audits. Four of the 595 belong only to the [alternative argument](KVReads/Research/README.md). [KVReads](KVReads.lean) is the package import list. The [switching verifier](KVReads/VerifySwitching.lean) adds the remaining **15** files. Its [written result](../artifacts/rekv-followup/theory/result.md) answers a question raised in the mixed-state paper. The full switching result has no dedicated TeX manuscript.
 
 The **13** files outside the Lake project are research and audit material. The [joint audit](../artifacts/joint-attention-reuse-audit-2026-12-01/README.md) describes their relation to the papers.
 

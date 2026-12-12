@@ -2,10 +2,10 @@ module
 
 public import KVReads.Halfspace.Geometry.Example
 public import KVReads.Halfspace.History
-public import KVReads.Halfspace.Call
+public import KVReads.Halfspace.Transfers
 meta import KVReads.Halfspace.Geometry.Example
 meta import KVReads.Halfspace.History
-meta import KVReads.Halfspace.Call
+meta import KVReads.Halfspace.Transfers
 import all Lean.Shell
 
 /-!
@@ -46,7 +46,13 @@ private def report {n H : ℕ} {K V : Fin n → Fin 128 → ℤ} (tag : String)
 private def native {n H : ℕ} (tag : String) (k v : Fin n → Fin 128 → FiniteBF16)
     (q : Fin H → Fin 128 → FiniteBF16) : IO Unit := do
   let x := construct (rows k) (rows v) le_rfl (Tree.zeroTapes n)
-  report tag x (fun _ => 529) (nativeAttention x.publish q)
+  let out := nativeAttention x.publish q
+  if tag = "mid" then
+    -- One header. Every repeated probe pays for two slots and one leaf.
+    let lines := Transfer.lines x.publish (fun h => toUnits (q h)) out
+    unless lines = 4098 + 531 * 3 * 4097 do
+      throw (IO.userError "wrong aligned charge for repeated lookups")
+  report tag x (fun _ => 529) out
 
 /-- The six-row example after a carry. The other 127 coordinates include
 a nonzero constant, which must be removed with its threshold shift. -/
@@ -101,7 +107,11 @@ private def mixed : IO Unit := do
   let q := Geometry.Example.key 1
   let r := run (Tree.index k v (by decide) (by decide)) q 0
   let h := construct k v (by decide) (Tree.zeroTapes 6)
-  let s := h.publish.forest.read q 0
+  let f := h.publish.forest
+  let s := f.read q 0
+  -- Five visits, three inspected entries, one geometric header and three labels.
+  unless Transfer.traversed f.backingWidth q 0 f = 1024 * (8*4098 + 4) do
+    throw (IO.userError "wrong charge for mixed and aggregate pages")
   unless r.count = 4 ∧ r.sum 0 = 60 ∧ r.visits = 2 ∧ r.inspections = 3 ∧
       s.count = 4 ∧ s.sum 0 = 60 ∧ s.visits = 5 ∧ s.inspections = 3 do
     throw (IO.userError "wrong mixed row, aggregate or traversal")
@@ -138,6 +148,9 @@ private def lateKey : IO Unit := do
   let f := b.blocks.state
   let hit := f.read (fun _ => 1) big
   let miss := f.read (fun _ => 1) (big+1)
+  -- Even a small threshold shares the two roots' address width.
+  unless Transfer.traversed f.backingWidth (fun _ => 1) 1 f = 1024 * (4 * 14096) do
+    throw (IO.userError "wrong transfer width across adjacent roots")
   unless a.bits = 1 ∧ b.bits = 10001 ∧ f.backingWidth = 10000 ∧
       hit.count = 1 ∧ hit.sum 0 = 4 ∧ miss.count = 0 ∧ miss.sum 0 = 0 do
     throw (IO.userError "wrong prefix width or late-key answer")

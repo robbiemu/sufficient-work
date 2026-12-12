@@ -85,6 +85,14 @@ range traversal, integer arithmetic and emitted words. -/
 #print axioms KVReads.Halfspace.space_le
 #print axioms KVReads.Halfspace.Directory.address_lt
 
+-- Aligned backing transfers over the executed call
+#print axioms KVReads.Halfspace.Transfer.tree
+#print axioms KVReads.Halfspace.Transfer.forest
+#print axioms KVReads.Halfspace.Transfer.directory
+#print axioms KVReads.Halfspace.Transfer.all_cuts
+#print axioms KVReads.Halfspace.Transfer.head_le
+#print axioms KVReads.Halfspace.Certified.transfers
+
 -- Search, binning and the ordered bill
 #print axioms KVReads.Halfspace.findPeak_exact
 #print axioms KVReads.Halfspace.findPeak_cost

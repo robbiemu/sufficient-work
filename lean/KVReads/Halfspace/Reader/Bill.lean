@@ -61,6 +61,7 @@ private theorem total_bound {ranges rest visits inspections calls c l f w : ℕ}
 /-- The actual adaptive trace and its counters, together with one bill
 covering bit work and aligned transfers before staging. -/
 structure Billed (f : Forest K V 0 n) (Q : Fin d → ℤ) (b : ℕ) (r : Receipt d) : Prop where
+  keyBits : keyWidth K ≤ b
   trace : Tally.Traced (f.read Q) (queryBits n b) r.tally
   counters : Counters n b r
   index : r.tally.cost (f.charge Q) ≤ r.tally.units * rangeUnit (queryBits n b)
@@ -90,7 +91,7 @@ theorem forest_bill {f : Forest K V 0 n} (ok : f.Published) (Q : Fin d → ℤ)
     rw [rangeUnit, ← Nat.mul_assoc]
     exact Forest.range_bound ok Q t hd hw hk' hv hq' ht
   have hl := local_bound ha hn hr hd hv hp
-  refine ⟨hx, counter_bounds ha hn hr hd hv hp hx ?_, hi, hl, ?_⟩
+  refine ⟨hk, hx, counter_bounds ha hn hr hd hv hp hx ?_, hi, hl, ?_⟩
   · intro t ht
     obtain ⟨_, _, visits, inspections, _⟩ := Forest.range_certificate ok Q t hd hw hk' hv hq' ht
     exact ⟨visits, inspections⟩
