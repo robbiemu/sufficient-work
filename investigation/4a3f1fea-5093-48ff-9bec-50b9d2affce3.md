@@ -118,6 +118,8 @@ For an append-only grouped-query KV cache, give an index whose disjoint unopened
 - [Paid box bounds reject the weighted hash-bucket reader at native seal 127](../records/b66bb1bb-8773-4a18-bce5-a1bedd209127.md) · result · computation · robbiemu (selected the bounded seal-127-before-255 experiment), OpenAI Codex (derived and replayed the paid weighted hash bound) · GPT-6.2 Astra
 - [Independent review of the fixed-BF16 manuscript and shared-mark proofs](../records/a99546e2-cdde-4c20-8b40-3a8261282a62.md) · review · supports · OpenAI Codex (independent manuscript review, independent reproduction of the Lean proofs) · GPT-6.2 Astra
 - [Exact shared-mark retrieval on a length-scaled BF16 grid](../records/bf1606af-05ee-4aba-836b-a4a22e4e75c1.md) · result · partial · robbiemu (selected the theorem and the shared-mark formalization target), OpenAI Codex (wrote the manuscript, formalized the retrieval law and integrated the checked evidence) · GPT-6 · GPT-6.2 Astra
+- [A separate 2.5% mass certificate lowers p95 key bytes on six SmolLM3 histories](../records/fe7e555c-d7dd-440f-a549-1bf19d4f810d.md) · result · computation · robbiemu (requested ordinary missed mass as a separate measurement), OpenAI Codex (developed the post-issuance mass check and verified the measured bills) · GPT-6 · GPT-6.3 Astra · CPython · NumPy · GNU MPFR · MLX with mlx-cuda-13
+- [Independent check of ordinary mass and the full append ledger](../records/14883335-ff8e-41b1-a9f1-3349036694d8.md) · review · supports · OpenAI Codex (independent K3 reviewer in a fresh context) · GPT-6.3 Astra · CPython · NumPy
 
 Question ID · `4a3f1fea-5093-48ff-9bec-50b9d2affce3`
 
