@@ -5,7 +5,15 @@
       "key": "K",
       "name": "Certified KV-cache reads",
       "question": "investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md",
-      "evidence_revision": "5384bf514a652aa0bb4c2a243fe272effe955031",
+      "evidence_revision": "522f04eeea4401e1d01cfa39601e94841beda187",
+      "resolution": {
+        "decision": "04fcad04-44b9-4fc5-b286-ea1ddb577b51",
+        "results": [
+          "904c501e-4f4b-45d0-b388-73bcb722b718",
+          "827a1f78-f193-471f-9bdd-c8ed279f474d"
+        ],
+        "scope": "The integer halfspace reader certifies the emitted FP32 vectors with a sufficient read budget. Minimum cost and a serving-time advantage remain open."
+      },
       "poles": [
         {
           "id": "output",
@@ -398,7 +406,7 @@
           "label": "FP32 from halfspaces",
           "color": "#313f83",
           "reach": {
-            "output": 100
+            "output": 98
           },
           "note": "K’s output criterion is resolved. At dimension 128 with finite BF16 values, Lean checks the actual FP32 output of the integer-lattice reader, its construction and paid line count. The error is at most 1.439% of original weighted value RMS. A separate written argument gives 1.9% for rational inputs via relative counts. Both have zero failure probability and return exact zero at zero RMS. Worst-case query work and 128-byte accesses are sublinear at fixed head count and polylogarithmic precision. Both native integer controls cost more than dense.",
           "sources": [
@@ -421,6 +429,10 @@
             {
               "label": "Independent whole-line and FP32 audit",
               "path": "records/c897d6f7-5758-4b34-837c-68e7ec259327.md"
+            },
+            {
+              "label": "Independent transfer checks",
+              "path": "records/9ee7a1fb-dad7-4329-a601-5ca4a935acc0.md"
             },
             {
               "label": "Integer result",
