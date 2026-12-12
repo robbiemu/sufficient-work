@@ -24,7 +24,7 @@ python3 -B "$A/verify.py" --numerical
 python3 -B "$A/rounding/check.py"
 ```
 
-The [new rounding check](rounding/review.md#reproduction) is separate from the archived numerical verifier. It uses rational enclosures, direct row sums and nearest-word comparisons on 14,171 range replies and 640 FP32 words. It also checks the 2,048-row guard counterexample. The [K5 enumeration review](li-math/enumeration-review.md#verification) lists the 13 portable receipt comparisons.
+The [new rounding check](rounding/review.md#reproduction) is separate from the archived numerical verifier. It uses rational enclosures, direct row sums and nearest-word comparisons on 14,171 range replies and 640 FP32 words. It also checks the 2,048-row guard counterexample. The [Li enumeration review](li-math/enumeration-review.md#verification) lists the 13 portable receipt comparisons.
 
 To check the proof itself, use the [Lean build, axiom audits and three replays](../../../lean/KVReads/Halfspace.md#reproduce-the-checks). They require no model capture. The end-to-end test calls the chronological writer and attention reader, then independently checks cutoffs, sums, costs and FP32 words in Python. The [source manifest](../../../lean/HALFSPACE-SHA256SUMS) covers the original proof and the exact v2 paper. The [transfer review](../../../records/9ee7a1fb-dad7-4329-a601-5ca4a935acc0.md) pins the two additional files that check the line count against visits and storage.
 
@@ -41,7 +41,7 @@ The PDF document ID can change with the output directory. On a clean local rebui
 
 The [second Qwen review](qwen-audit/unit-check.md) independently decodes the selected append frames and checks the original weights with Decimal enclosures. [Its script](qwen-audit/unit-check.py) runs as part of `--numerical`. The [all-call review](qwen-audit/joint-check.md) separately recovers the gate inputs before dense observation and checks the rounding of all 245,760 FP32 words. Its [independent program](qwen-audit/joint-check.py) is included in the same command.
 
-The [K5 review](li-math/window-check.md) identifies the [seven reviewed files](li-math/revision.sha256). The [earlier arithmetic checks](../li-k-search/REPRODUCE.md#short-independent-arithmetic-checks) include the shallow geometry, adaptive stops and finite issuers. These checks do not instantiate the high-dimensional geometric compiler.
+The [earlier Li review](li-math/window-check.md) identifies the [seven reviewed files](li-math/revision.sha256). The [earlier arithmetic checks](../li-k-search/REPRODUCE.md#short-independent-arithmetic-checks) include the shallow geometry, adaptive stops and finite issuers. These checks do not instantiate the high-dimensional geometric compiler.
 
 ## Replay the SmolLM3 histories
 
