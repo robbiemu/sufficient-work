@@ -7,7 +7,7 @@ Solid arrows connect parents to subquestions. Dashed arrows mark related work. [
 ```mermaid
 flowchart TD
   n0["R · Checkable guarantees with less work<br/>Open"]:::open
-  n1["K · Certified KV-cache reads<br/>Primary candidate · Open"]:::open
+  n1["K · Certified KV-cache reads<br/>Primary candidate · Resolved"]:::resolved
   n0 --> n1
   n2["C · Deterministic sketches for quantization calibration<br/>Exploratory · Open"]:::open
   n0 --> n2

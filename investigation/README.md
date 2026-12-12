@@ -5,7 +5,7 @@
 [Mermaid diagram](DIAGRAM.md) · [Contributor guide](../CONTRIBUTING.md)
 
 - [R · When can an ML algorithm do less work while still giving us a checkable guarantee about the result?](R.md) · Open
-  - [K · Certified KV-cache reads](6ff60e91-f7a4-4257-ba96-5232ea94e392.md) · Primary candidate · Open
+  - [K · Certified KV-cache reads](6ff60e91-f7a4-4257-ba96-5232ea94e392.md) · Primary candidate · Resolved
     - [K1 · When can cache summaries certify fewer reads?](1d48e13f-6d1f-4412-97b6-c9caf50d4070.md) · Open
       - [K1a · How many raw page reads can association metadata save?](2f86ab1f-4fe5-4a17-a2ca-7eb7e9899b1a.md) · Open
       - [K1b · When do mixed moments pay for their reads?](f0247384-8ea4-4c67-8838-c8d20451306c.md) · Open
