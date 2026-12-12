@@ -107,7 +107,7 @@ flowchart TD
   n13 --> n49
   n50["K1b1 · Which shared value-page selections fit the remaining 48% read…<br/>Open"]:::open
   n57 --> n50
-  n51["K5 · When can an index recover coordinated sample hits with sublin…<br/>Open"]:::open
+  n51["Li · When can an index recover coordinated sample hits with sublin…<br/>Resolved"]:::resolved
   n1 --> n51
   n52["C3 · What information suffices for activation scale choice?<br/>Open"]:::open
   n2 --> n52
