@@ -121,10 +121,15 @@ def draw_covering(svg, covering, x, y):
 
 
 def render(coverings):
-    legend_rows = max(math.ceil(len(covering["partials"]) / 2) for covering in coverings)
-    panel_height = LEGEND_TOP + (legend_rows - 1) * LEGEND_STEP + 12
-    rows = math.ceil(len(coverings) / 2)
-    height = PANEL_TOP + rows * panel_height + (rows - 1) * ROW_GAP + 10
+    # A long legend only needs to extend the row containing that square.
+    row_tops = []
+    top = PANEL_TOP
+    for start in range(0, len(coverings), 2):
+        row_tops.append(top)
+        pair = coverings[start:start + 2]
+        legend_rows = max(math.ceil(len(c["partials"]) / 2) for c in pair)
+        top += LEGEND_TOP + (legend_rows - 1) * LEGEND_STEP + 12 + ROW_GAP
+    height = top - ROW_GAP + 10
     svg = ET.Element("svg", {
         "xmlns": "http://www.w3.org/2000/svg",
         "width": str(WIDTH), "height": str(height), "viewBox": f"0 0 {WIDTH} {height}",
@@ -145,8 +150,7 @@ def render(coverings):
     for index, covering in enumerate(coverings):
         row, column = divmod(index, 2)
         x = MARGIN + column * (PANEL_WIDTH + COLUMN_GAP)
-        y = PANEL_TOP + row * (panel_height + ROW_GAP)
-        draw_covering(svg, covering, x, y)
+        draw_covering(svg, covering, x, row_tops[row])
 
     ET.indent(svg, space="  ")
     return ET.tostring(svg, encoding="utf-8", xml_declaration=True) + b"\n"

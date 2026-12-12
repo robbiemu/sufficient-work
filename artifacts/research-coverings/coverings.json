@@ -5,7 +5,7 @@
       "key": "K",
       "name": "Certified KV-cache reads",
       "question": "investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md",
-      "evidence_revision": "8378a9281b3650b03d4cb5fba3d211c9e417fa6b",
+      "evidence_revision": "a65593bafeadf45f16201a3c95f904f9c1780d41",
       "poles": [
         {
           "id": "output",
@@ -391,6 +391,131 @@
             {
               "label": "Native replay and lifecycle ledger",
               "path": "artifacts/kv-cache-reuse/rolling-pilots/native-discovery-follow-up/rank-backing/README.md"
+            }
+          ]
+        },
+        {
+          "label": "FP32 from relative counts",
+          "color": "#313f83",
+          "reach": {
+            "output": 98
+          },
+          "note": "For a fixed number of heads, 128-dimensional rational keys and queries, and finite BF16 values, each deterministic FP32 output has error below 1.9% of positive original weighted value RMS and is exact at zero RMS. Worst-case query work and 128-byte accesses are sublinear at polylogarithmic precision. The large geometric construction has no native timing.",
+          "sources": [
+            {
+              "label": "Deterministic FP32 result",
+              "path": "records/10f83de3-ebc0-4548-87c6-de39ffb5a9fb.md"
+            },
+            {
+              "label": "Independent proof and rounding audit",
+              "path": "records/492a4c08-ffe2-4755-bdfa-430f5d782a1c.md"
+            },
+            {
+              "label": "Relative halfspace counts",
+              "path": "artifacts/kv-cache-reuse/li-k-search/shallow-sampling/relative-issuer.md"
+            },
+            {
+              "label": "Dictionary and duplicate-free controls",
+              "path": "artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/dictionary.md"
+            }
+          ]
+        },
+        {
+          "label": "K5 · Exact sample IDs",
+          "color": "#b51b61",
+          "reach": {
+            "index": 85
+          },
+          "note": "With independent row marks shared across heads and levels, the index misses zero sampled weight at every reached threshold. For fixed heads, polylogarithmic widths and grid size, sublinear grid selection and a polynomial saving on window size plus expected distinct hits suffice for sublinear expected retrieval. The proof accounts for index access and appends. Ordinary unopened mass and the caller’s stopping costs remain separate.",
+          "sources": [
+            {
+              "label": "Joint sample recovery",
+              "path": "records/2124e4d0-9098-4bd8-a7ed-ed0ac5c9f9e4.md"
+            },
+            {
+              "label": "Independent review of the corrected scope",
+              "path": "records/9cc3b9ce-eeda-4c68-aaa1-cd4fb72ddef9.md"
+            },
+            {
+              "label": "Work bound and reporting obstruction",
+              "path": "artifacts/kv-cache-reuse/paid-comparisons/retrieval.md"
+            },
+            {
+              "label": "Window cost",
+              "path": "records/4e1d2b67-7a9a-498d-b832-c8247056b915.md"
+            },
+            {
+              "label": "Size of the reporting pool",
+              "path": "records/7a91271c-b8de-42bf-b21d-579072bfa6e6.md"
+            }
+          ]
+        },
+        {
+          "label": "K4f · Packed SmolLM3",
+          "color": "#bd5a0c",
+          "reach": {
+            "output": 90,
+            "reads": 80,
+            "serving": 55,
+            "index": 65
+          },
+          "note": "At layer 17 the four-head reader targets 5% original weighted value RMS with a 5% call-wide failure budget under fresh bits. With both first passes packed and fused writers it saved 2.04% over six separate histories and 4.88% over one carried history. It beat split at p95 in nine windows but lost on PG-19 64K lifetime bytes. Split received the reached grid and marks free. Ordinary unopened mass costs extra.",
+          "sources": [
+            {
+              "label": "Native paid discovery",
+              "path": "records/2a268ccf-fba5-41a0-8eec-9a139b9d6afe.md"
+            },
+            {
+              "label": "Proof and matched tape checks",
+              "path": "records/a31bd680-e72c-49c3-aa81-a3148162da32.md"
+            },
+            {
+              "label": "Separate ordinary mass purchases",
+              "path": "artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/dyadic/ordinary.md"
+            },
+            {
+              "label": "Four-arm prices",
+              "path": "records/8a9afa2c-bc34-46cf-abf5-6cfddf316d0b.md"
+            },
+            {
+              "label": "Independent comparison including seals and recovery",
+              "path": "records/938d7d80-b3e2-45b9-a40f-6fcf9d1ecf01.md"
+            },
+            {
+              "label": "History costs and query tails",
+              "path": "artifacts/kv-cache-reuse/paid-comparisons/packing.md"
+            }
+          ]
+        },
+        {
+          "label": "K4f · Qwen query units",
+          "color": "#6039af",
+          "reach": {
+            "output": 85,
+            "reads": 70,
+            "serving": 40
+          },
+          "note": "On one teacher-forced Qwen history the eight-bit cap beat an appendable full-key scan at every three-layer position but had higher p95 over single-layer calls. Four-bit quadratic met both the 2.5% omitted-mass and 5% RMS targets in the dense audit. The paid mass bound remained inconclusive at 16 of 96 quadratic RMS stops. These retrospective byte counts give no latency or feedback guarantee.",
+          "sources": [
+            {
+              "label": "Query unit and p95",
+              "path": "records/34daf4c0-05e2-4d38-ab29-97966e8a3a0a.md"
+            },
+            {
+              "label": "Independent packet and cost audit",
+              "path": "records/35349bb0-7d1f-4c04-8b08-3eadd3e9303c.md"
+            },
+            {
+              "label": "Both tests on the emitted vectors",
+              "path": "records/d0b51386-3efa-4b87-8217-0880c3ebc674.md"
+            },
+            {
+              "label": "Independent check of the stopping bounds",
+              "path": "records/0ad495bb-ee37-42b0-a1e3-2b9cf64f9afc.md"
+            },
+            {
+              "label": "Compressed scan and fixed readers",
+              "path": "artifacts/kv-cache-reuse/paid-comparisons/qwen.md"
             }
           ]
         }
