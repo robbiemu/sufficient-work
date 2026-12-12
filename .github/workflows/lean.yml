@@ -3,6 +3,8 @@ name: Lean verification
   pull_request:
     paths:
       - 'lean/**'
+      - 'drafts/certified-attention-from-integer-halfspace-sums-v2.tex'
+      - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
       - 'artifacts/qualia-sprint-2026-12/k1b3/**'
       - 'artifacts/qualia-sprint-2026-12/rekv/*.lean'
       - 'scripts/exact_tc_c4_coupled.py'
@@ -13,6 +15,8 @@ name: Lean verification
     branches: [main]
     paths:
       - 'lean/**'
+      - 'drafts/certified-attention-from-integer-halfspace-sums-v2.tex'
+      - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
       - 'artifacts/qualia-sprint-2026-12/k1b3/**'
       - 'artifacts/qualia-sprint-2026-12/rekv/*.lean'
       - 'scripts/exact_tc_c4_coupled.py'
@@ -94,6 +98,15 @@ jobs:
         run: |
           lake --wfail build KVReads.VerifyChargedBF16 KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyChargedBF16Axioms.lean
+      - name: Verify the integer halfspace writer, reader and emitted FP32 words
+        run: |
+          (cd .. && sha256sum --check --quiet lean/HALFSPACE-SHA256SUMS)
+          lake --wfail build KVReads.VerifyHalfspace KVReads.AxiomAudit KVReads.Halfspace.Replay \
+            KVReads.Halfspace.Geometry.Replay KVReads.Halfspace.Sampling.Replay
+          lake env lean -DwarningAsError=true KVReads/VerifyHalfspaceAxioms.lean
+          lake env lean -DwarningAsError=true --run KVReads/Halfspace/Geometry/Replay.lean
+          lake env lean -DwarningAsError=true --run KVReads/Halfspace/Sampling/Replay.lean
+          lake env lean -DwarningAsError=true --run KVReads/Halfspace/Replay.lean | python3 -B KVReads/Halfspace/reference.py
       - name: Verify the score-feature research proof
         run: |
           lake --wfail build KVReads.Research.ScoreFeatures KVReads.AxiomAudit
