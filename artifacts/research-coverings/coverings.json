@@ -5,7 +5,7 @@
       "key": "K",
       "name": "Certified KV-cache reads",
       "question": "investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md",
-      "evidence_revision": "a65593bafeadf45f16201a3c95f904f9c1780d41",
+      "evidence_revision": "939c7c43e7cdb8c1c9760b7fe9c651c09f490163",
       "poles": [
         {
           "id": "output",
@@ -370,7 +370,7 @@
             },
             {
               "label": "Lean theorem and correspondence",
-              "path": "lean/KVReads/SharedMarks/ChargedFixedBF16.md"
+              "path": "lean/KVReads/SharedMarks/ChargedFixedBF16-v3.md"
             },
             {
               "label": "Independent Lean audit",
@@ -395,13 +395,25 @@
           ]
         },
         {
-          "label": "FP32 from relative counts",
+          "label": "FP32 from halfspaces",
           "color": "#313f83",
           "reach": {
             "output": 98
           },
-          "note": "For a fixed number of heads, 128-dimensional rational keys and queries, and finite BF16 values, each deterministic FP32 output has error below 1.9% of positive original weighted value RMS and is exact at zero RMS. Worst-case query work and 128-byte accesses are sublinear at polylogarithmic precision. The large geometric construction has no native timing.",
+          "note": "At fixed head count and dimension 128, exact signed sums on the integer lattice give at most 1.439% of original weighted value RMS. Relative counts on rational inputs give 1.9%. Both use BF16 values, return exact zero at zero RMS and have sublinear worst-case query work and 128-byte accesses at polylogarithmic precision. These are written proofs. Both native integer controls cost more than dense.",
           "sources": [
+            {
+              "label": "Integer sums and direct rounding (v2 PDF)",
+              "path": "drafts/certified-attention-from-integer-halfspace-sums-v2.pdf"
+            },
+            {
+              "label": "Integer result",
+              "path": "records/904c501e-4f4b-45d0-b388-73bcb722b718.md"
+            },
+            {
+              "label": "Independent check of the tighter bound",
+              "path": "records/9a0090ad-f80c-41fc-9f3e-b07b9d3a791c.md"
+            },
             {
               "label": "Deterministic FP32 result",
               "path": "records/10f83de3-ebc0-4548-87c6-de39ffb5a9fb.md"
@@ -426,15 +438,15 @@
           "reach": {
             "index": 85
           },
-          "note": "With independent row marks shared across heads and levels, the index misses zero sampled weight at every reached threshold. For fixed heads, polylogarithmic widths and grid size, sublinear grid selection and a polynomial saving on window size plus expected distinct hits suffice for sublinear expected retrieval. The proof accounts for index access and appends. Ordinary unopened mass and the caller’s stopping costs remain separate.",
+          "note": "Independent fresh row marks shared across heads and levels recover every sampled row ID at reached levels on a supplied grid. With fixed heads and dimension, polylogarithmic precision and grid size, a polynomial saving on window size plus expected distinct hits suffices for sublinear expected retrieval work. The proof charges the index and append maintenance. Grid selection, stopping and ordinary unopened mass remain separate.",
           "sources": [
             {
-              "label": "Joint sample recovery",
-              "path": "records/2124e4d0-9098-4bd8-a7ed-ed0ac5c9f9e4.md"
+              "label": "Exact enumeration on the supplied grid",
+              "path": "records/70de6069-78be-4940-b330-5423a47c2ecb.md"
             },
             {
-              "label": "Independent review of the corrected scope",
-              "path": "records/9cc3b9ce-eeda-4c68-aaa1-cd4fb72ddef9.md"
+              "label": "Independent check of the enumeration criterion",
+              "path": "records/abb7d6ae-c8d5-4b42-bcb0-33ef2c8678ad.md"
             },
             {
               "label": "Work bound and reporting obstruction",
