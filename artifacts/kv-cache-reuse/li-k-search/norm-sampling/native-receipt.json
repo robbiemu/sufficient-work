@@ -1,0 +1,2059 @@
+{
+  "design_sha256": "f053d92af03b05749a2b7a2c01750a87ad7cc38d991f2d805e1f5d7f3247dedc",
+  "group": 0,
+  "layers": [
+    {
+      "calls": [
+        {
+          "heads": [
+            {
+              "code_energy_rms_lower": 1.1604924859509087,
+              "fine_scalar_uniform_log_grid_cut_upper": 4521984,
+              "first_norm_moment": 1.1579094991959964,
+              "head": 0,
+              "max_norm_over_rms": 2.1461896288685827,
+              "maximum_original_score_gap": 24.38870328292146,
+              "mean_norm": 0.9480500258452143,
+              "minimum_observed_distance_to_nonmax_score_cut": 1.9574436134206508e-06,
+              "ordinary_bernstein_draws_with_code_energy": 4293,
+              "ordinary_bernstein_draws_with_energy": 4292,
+              "ordinary_bernstein_draws_with_writer_extrema": 4544,
+              "ordinary_centered_second_moment_over_rms2": 0.34690497488170596,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 567.3577535869252,
+              "quantized_occupied_cells": 1119,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 1.0,
+              "quantized_score_bias_over_original_rms": 0.000500228448283196,
+              "quantized_score_cut_count_excluding_max": 2368,
+              "quantized_tilt_expected_distinct": 330.9112027861903,
+              "rms": 1.173121695452094,
+              "rounded_first_norm_moment": 1.1636466210098961,
+              "scalar_energy_rms_lower": 1.1638245385330341,
+              "tilted_centered_second_moment_over_rms2": 0.3211417022587013,
+              "tilted_expected_distinct": 244.59744687905106,
+              "true_tilt_expected_proposals_per_accept": 1.458248981710941,
+              "true_tilt_positive_norm_exponent_span": 3,
+              "writer_max_upper": 2.53125,
+              "writer_min_lower": 0.43023255813953487,
+              "writer_only_max_upper_over_min_lower": 5.883445945945946
+            },
+            {
+              "code_energy_rms_lower": 0.8947579780418368,
+              "fine_scalar_uniform_log_grid_cut_upper": 4521984,
+              "first_norm_moment": 0.8434668388028634,
+              "head": 1,
+              "max_norm_over_rms": 2.7783840930912183,
+              "maximum_original_score_gap": 25.692930734985175,
+              "mean_norm": 0.4176526921016698,
+              "minimum_observed_distance_to_nonmax_score_cut": 5.545032486509172e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4337,
+              "ordinary_bernstein_draws_with_energy": 4336,
+              "ordinary_bernstein_draws_with_writer_extrema": 4544,
+              "ordinary_centered_second_moment_over_rms2": 0.787581263620338,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 783.6699225768891,
+              "quantized_occupied_cells": 1272,
+              "quantized_omitted_original_mass": 1.5014102681261468e-12,
+              "quantized_retained_original_mass": 0.9999999999984983,
+              "quantized_score_bias_over_original_rms": 0.0015534948515335053,
+              "quantized_score_cut_count_excluding_max": 2368,
+              "quantized_tilt_expected_distinct": 601.1481001309877,
+              "rms": 0.9061891847281573,
+              "rounded_first_norm_moment": 0.8461031564462728,
+              "scalar_energy_rms_lower": 0.8985483882400029,
+              "tilted_centered_second_moment_over_rms2": 0.653946137484011,
+              "tilted_expected_distinct": 475.6827386165963,
+              "true_tilt_expected_proposals_per_accept": 1.3432876184890468,
+              "true_tilt_positive_norm_exponent_span": 3,
+              "writer_max_upper": 2.53125,
+              "writer_min_lower": 0.43023255813953487,
+              "writer_only_max_upper_over_min_lower": 5.883445945945946
+            }
+          ],
+          "rows": 4097,
+          "scalar_layout": {
+            "code_bytes": 8194,
+            "code_sha256": "05885e8e6dee235acddd3123a119a37d8de45b97cbe5df1b988a0656aef33867",
+            "contains_zero": false,
+            "energy_prefix_aligned_B": 4608,
+            "energy_prefix_bytes": 4488,
+            "energy_prefix_sha256": "c4c78202102802dd4df1d5c5559df396a22b81f51286300388ea6453946eb58e",
+            "energy_prefix_word_bytes": 68,
+            "maximum_positive_code": 17186,
+            "minimum_positive_code": 16862,
+            "norm_codes_plus_prefix_aligned_B": 10752,
+            "norm_prefix_bytes": 2376,
+            "norm_prefix_sha256": "e6fdb5dbbf0c67cf90b937faeec3925de02218fce15367b15a66f11b082cfb4f",
+            "norm_prefix_word_bytes": 36,
+            "prefix_entries": 66,
+            "signed_128coord_prefix_aligned_B": 295680,
+            "signed_coordinate_prefix_word_bytes": 35,
+            "writer_initial_native_value_input_B": 1048832
+          },
+          "shared": {
+            "ordinary": {
+              "draws_per_head": [
+                18585,
+                18585
+              ],
+              "expected_distinct_values": 1008.6142975238033,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1307037.2601660937,
+              "expected_native_value_B": 258205.26016609365,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.6230918107790827,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_code_energy": {
+              "draws_per_head": [
+                4293,
+                4337
+              ],
+              "expected_distinct_values": 595.0627997848437,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1209488.07674492,
+              "expected_native_value_B": 152336.07674492,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.576588088819239,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_dyadic_writer_extrema": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 758.4170797538335,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1243114.7724169814,
+              "expected_native_value_B": 194154.77241698137,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5926186331161623,
+              "writer_extrema_read_B": 128
+            },
+            "ordinary_writer_extrema": {
+              "draws_per_head": [
+                4544,
+                4544
+              ],
+              "expected_distinct_values": 606.9158783948876,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1204330.4648690913,
+              "expected_native_value_B": 155370.46486909123,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5741293481077481,
+              "writer_extrema_read_B": 128
+            },
+            "quantized_tilt": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 757.3444836649603,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1251032.18781823,
+              "expected_native_value_B": 193880.18781822984,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5963930294929168,
+              "writer_extrema_read_B": 0
+            },
+            "tilted": {
+              "draws_per_head": [
+                4608,
+                4608
+              ],
+              "expected_distinct_values": 603.1958343862925,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1211570.133602891,
+              "expected_native_value_B": 154418.13360289088,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5775806485704531,
+              "writer_extrema_read_B": 0
+            }
+          },
+          "source_KV_B": 2097664
+        },
+        {
+          "heads": [
+            {
+              "code_energy_rms_lower": 0.846068749002761,
+              "fine_scalar_uniform_log_grid_cut_upper": 4521984,
+              "first_norm_moment": 0.7704002225412537,
+              "head": 0,
+              "max_norm_over_rms": 2.936203270598778,
+              "maximum_original_score_gap": 18.28459978470136,
+              "mean_norm": 0.3227692417735489,
+              "minimum_observed_distance_to_nonmax_score_cut": 1.1940408075616915e-06,
+              "ordinary_bernstein_draws_with_code_energy": 4348,
+              "ordinary_bernstein_draws_with_energy": 4346,
+              "ordinary_bernstein_draws_with_writer_extrema": 4544,
+              "ordinary_centered_second_moment_over_rms2": 0.8583116302969894,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 1569.4380011332687,
+              "quantized_occupied_cells": 928,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 0.9999999999999999,
+              "quantized_score_bias_over_original_rms": 0.0005141698104246162,
+              "quantized_score_cut_count_excluding_max": 2368,
+              "quantized_tilt_expected_distinct": 1222.7416162654558,
+              "rms": 0.8574820556161872,
+              "rounded_first_norm_moment": 0.7720986744534765,
+              "scalar_energy_rms_lower": 0.8506601448194073,
+              "tilted_centered_second_moment_over_rms2": 0.6655173474623414,
+              "tilted_expected_distinct": 915.8562809146911,
+              "true_tilt_expected_proposals_per_accept": 1.4250595109173176,
+              "true_tilt_positive_norm_exponent_span": 3,
+              "writer_max_upper": 2.53125,
+              "writer_min_lower": 0.43023255813953487,
+              "writer_only_max_upper_over_min_lower": 5.883445945945946
+            },
+            {
+              "code_energy_rms_lower": 1.474939576401187,
+              "fine_scalar_uniform_log_grid_cut_upper": 4521984,
+              "first_norm_moment": 1.4785079522497289,
+              "head": 1,
+              "max_norm_over_rms": 1.6822648747369502,
+              "maximum_original_score_gap": 29.75743248798039,
+              "mean_norm": 1.3690244274009369,
+              "minimum_observed_distance_to_nonmax_score_cut": 1.3045092916996737e-06,
+              "ordinary_bernstein_draws_with_code_energy": 4261,
+              "ordinary_bernstein_draws_with_energy": 4260,
+              "ordinary_bernstein_draws_with_writer_extrema": 4544,
+              "ordinary_centered_second_moment_over_rms2": 0.16326327343278707,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 269.5417991551087,
+              "quantized_occupied_cells": 1301,
+              "quantized_omitted_original_mass": 7.049265423882404e-11,
+              "quantized_retained_original_mass": 0.9999999999295075,
+              "quantized_score_bias_over_original_rms": 0.000650640589290234,
+              "quantized_score_cut_count_excluding_max": 2368,
+              "quantized_tilt_expected_distinct": 123.96677408787593,
+              "rms": 1.496638046712889,
+              "rounded_first_norm_moment": 1.480558230281932,
+              "scalar_energy_rms_lower": 1.4844783050281405,
+              "tilted_centered_second_moment_over_rms2": 0.13918333173463115,
+              "tilted_expected_distinct": 85.36002997612306,
+              "true_tilt_expected_proposals_per_accept": 1.1040423867572078,
+              "true_tilt_positive_norm_exponent_span": 3,
+              "writer_max_upper": 2.53125,
+              "writer_min_lower": 0.43023255813953487,
+              "writer_only_max_upper_over_min_lower": 5.883445945945946
+            }
+          ],
+          "rows": 4098,
+          "scalar_layout": {
+            "code_bytes": 8196,
+            "code_sha256": "6f9f4682ab8563e2d857daed95a772b69b0ab8d97407948f9fa4d8a5ca9b503b",
+            "contains_zero": false,
+            "energy_prefix_aligned_B": 4608,
+            "energy_prefix_bytes": 4488,
+            "energy_prefix_sha256": "0d603371dfd94eeaaccddb7f03765d348d6e11c6a111a2a9ed1d39dd92bcd69d",
+            "energy_prefix_word_bytes": 68,
+            "maximum_positive_code": 17186,
+            "minimum_positive_code": 16862,
+            "norm_codes_plus_prefix_aligned_B": 10752,
+            "norm_prefix_bytes": 2376,
+            "norm_prefix_sha256": "e4aa2cc401ce9505fa15c5f768ce6e34eb6802ab16a4dc3d09d8b67d866624b6",
+            "norm_prefix_word_bytes": 36,
+            "prefix_entries": 66,
+            "signed_128coord_prefix_aligned_B": 295680,
+            "signed_coordinate_prefix_word_bytes": 35,
+            "writer_initial_native_value_input_B": 1049088
+          },
+          "shared": {
+            "ordinary": {
+              "draws_per_head": [
+                18585,
+                18585
+              ],
+              "expected_distinct_values": 1582.7688038498438,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1454276.81378556,
+              "expected_native_value_B": 405188.81378556,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.69311478817104,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_code_energy": {
+              "draws_per_head": [
+                4348,
+                4261
+              ],
+              "expected_distinct_values": 820.2941971690011,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1267403.3144752644,
+              "expected_native_value_B": 209995.31447526428,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.6040500484588825,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_dyadic_writer_extrema": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 1121.4676972804848,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1336311.730503804,
+              "expected_native_value_B": 287095.7305038041,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.6368921055735096,
+              "writer_extrema_read_B": 128
+            },
+            "ordinary_writer_extrema": {
+              "draws_per_head": [
+                4544,
+                4544
+              ],
+              "expected_distinct_values": 839.6565057268,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1264168.0654660608,
+              "expected_native_value_B": 214952.0654660608,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.6025081144127379,
+              "writer_extrema_read_B": 128
+            },
+            "quantized_tilt": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 1232.3723906882215,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1372895.3320161847,
+              "expected_native_value_B": 315487.3320161847,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.6543280125290656,
+              "writer_extrema_read_B": 0
+            },
+            "tilted": {
+              "draws_per_head": [
+                4608,
+                4608
+              ],
+              "expected_distinct_values": 926.2642517467131,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1294531.6484471585,
+              "expected_native_value_B": 237123.64844715854,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.6169795329119953,
+              "writer_extrema_read_B": 0
+            }
+          },
+          "source_KV_B": 2098176
+        },
+        {
+          "heads": [
+            {
+              "code_energy_rms_lower": 0.6205631526768136,
+              "fine_scalar_uniform_log_grid_cut_upper": 4784128,
+              "first_norm_moment": 0.579428788201537,
+              "head": 0,
+              "max_norm_over_rms": 4.003599860882989,
+              "maximum_original_score_gap": 35.18408082476202,
+              "mean_norm": 0.3572051470259252,
+              "minimum_observed_distance_to_nonmax_score_cut": 9.389039004048527e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4421,
+              "ordinary_bernstein_draws_with_energy": 4420,
+              "ordinary_bernstein_draws_with_writer_extrema": 4544,
+              "ordinary_centered_second_moment_over_rms2": 0.6773628073094151,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 2591.492060363104,
+              "quantized_occupied_cells": 1916,
+              "quantized_omitted_original_mass": 1.7220815704502433e-12,
+              "quantized_retained_original_mass": 0.9999999999982778,
+              "quantized_score_bias_over_original_rms": 0.0001918086407399535,
+              "quantized_score_cut_count_excluding_max": 2496,
+              "quantized_tilt_expected_distinct": 1878.4507829965821,
+              "rms": 0.6288694434175365,
+              "rounded_first_norm_moment": 0.5806066372988432,
+              "scalar_energy_rms_lower": 0.6239896859029651,
+              "tilted_centered_second_moment_over_rms2": 0.5263103777129231,
+              "tilted_expected_distinct": 1326.3941681464696,
+              "true_tilt_expected_proposals_per_accept": 1.5267288213304864,
+              "true_tilt_positive_norm_exponent_span": 3,
+              "writer_max_upper": 2.53125,
+              "writer_min_lower": 0.43023255813953487,
+              "writer_only_max_upper_over_min_lower": 5.883445945945946
+            },
+            {
+              "code_energy_rms_lower": 0.7826299216518309,
+              "fine_scalar_uniform_log_grid_cut_upper": 4784128,
+              "first_norm_moment": 0.7066587295888902,
+              "head": 1,
+              "max_norm_over_rms": 3.1709969578418504,
+              "maximum_original_score_gap": 52.26012039749471,
+              "mean_norm": 0.38359028406367474,
+              "minimum_observed_distance_to_nonmax_score_cut": 9.298102376931183e-08,
+              "ordinary_bernstein_draws_with_code_energy": 4364,
+              "ordinary_bernstein_draws_with_energy": 4363,
+              "ordinary_bernstein_draws_with_writer_extrema": 4544,
+              "ordinary_centered_second_moment_over_rms2": 0.7665980228591327,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 1000.7812048978682,
+              "quantized_occupied_cells": 2030,
+              "quantized_omitted_original_mass": 6.974236373661388e-11,
+              "quantized_retained_original_mass": 0.9999999999302577,
+              "quantized_score_bias_over_original_rms": 0.0009202448837350901,
+              "quantized_score_cut_count_excluding_max": 2496,
+              "quantized_tilt_expected_distinct": 717.9119284278843,
+              "rms": 0.7939905492352041,
+              "rounded_first_norm_moment": 0.7078324062396025,
+              "scalar_energy_rms_lower": 0.7872743584400849,
+              "tilted_centered_second_moment_over_rms2": 0.5587159439873809,
+              "tilted_expected_distinct": 529.4274278925872,
+              "true_tilt_expected_proposals_per_accept": 1.3251850626213362,
+              "true_tilt_positive_norm_exponent_span": 3,
+              "writer_max_upper": 2.53125,
+              "writer_min_lower": 0.43023255813953487,
+              "writer_only_max_upper_over_min_lower": 5.883445945945946
+            }
+          ],
+          "rows": 16385,
+          "scalar_layout": {
+            "code_bytes": 32770,
+            "code_sha256": "534c36e6dc424ea601dd43789abb89c84ef257defe665633f50a06d51920ff82",
+            "contains_zero": false,
+            "energy_prefix_aligned_B": 17664,
+            "energy_prefix_bytes": 17544,
+            "energy_prefix_sha256": "1c33515a14ed711b38a8c5da36a5c07d8bc654492490b77e0b35fc3b2705813f",
+            "energy_prefix_word_bytes": 68,
+            "maximum_positive_code": 17186,
+            "minimum_positive_code": 16862,
+            "norm_codes_plus_prefix_aligned_B": 42240,
+            "norm_prefix_bytes": 9288,
+            "norm_prefix_sha256": "a2753ebaf8316c5cf3d07c0716d8f36d70ab75075cad45c7a134167ad3644ed9",
+            "norm_prefix_word_bytes": 36,
+            "prefix_entries": 258,
+            "signed_128coord_prefix_aligned_B": 1155840,
+            "signed_coordinate_prefix_word_bytes": 35,
+            "writer_initial_native_value_input_B": 4194560
+          },
+          "shared": {
+            "ordinary": {
+              "draws_per_head": [
+                18585,
+                18585
+              ],
+              "expected_distinct_values": 2933.0989807667597,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4945433.339076291,
+              "expected_native_value_B": 750873.3390762905,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5895056143047531,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_code_energy": {
+              "draws_per_head": [
+                4421,
+                4364
+              ],
+              "expected_distinct_values": 1407.6387137235993,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4587811.510713241,
+              "expected_native_value_B": 360355.5107132414,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5468763721002013,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_dyadic_writer_extrema": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 1971.477948200667,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4699386.354739371,
+              "expected_native_value_B": 504698.35473937076,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5601763182240057,
+              "writer_extrema_read_B": 128
+            },
+            "ordinary_writer_extrema": {
+              "draws_per_head": [
+                4544,
+                4544
+              ],
+              "expected_distinct_values": 1431.8444292387458,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4561240.173885119,
+              "expected_native_value_B": 366552.1738851189,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5437090152346276,
+              "writer_extrema_read_B": 128
+            },
+            "quantized_tilt": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 2196.5229771105255,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4789765.882140295,
+              "expected_native_value_B": 562309.8821402945,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5709497399179287,
+              "writer_extrema_read_B": 0
+            },
+            "tilted": {
+              "draws_per_head": [
+                4608,
+                4608
+              ],
+              "expected_distinct_values": 1590.093392741649,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4634519.908541862,
+              "expected_native_value_B": 407063.90854186215,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5524441071938251,
+              "writer_extrema_read_B": 0
+            }
+          },
+          "source_KV_B": 8389120
+        },
+        {
+          "heads": [
+            {
+              "code_energy_rms_lower": 0.7227455635809183,
+              "fine_scalar_uniform_log_grid_cut_upper": 4784128,
+              "first_norm_moment": 0.6465094077248682,
+              "head": 0,
+              "max_norm_over_rms": 3.4380244159640587,
+              "maximum_original_score_gap": 33.04969667037972,
+              "mean_norm": 0.336848845287583,
+              "minimum_observed_distance_to_nonmax_score_cut": 2.3765783296880727e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4382,
+              "ordinary_bernstein_draws_with_energy": 4381,
+              "ordinary_bernstein_draws_with_writer_extrema": 4544,
+              "ordinary_centered_second_moment_over_rms2": 0.7884243313233121,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 2807.3311951349215,
+              "quantized_occupied_cells": 1725,
+              "quantized_omitted_original_mass": 1.3087338677467243e-12,
+              "quantized_retained_original_mass": 0.9999999999986913,
+              "quantized_score_bias_over_original_rms": 0.0001621306006064385,
+              "quantized_score_cut_count_excluding_max": 2496,
+              "quantized_tilt_expected_distinct": 2121.854581461332,
+              "rms": 0.7323222035565475,
+              "rounded_first_norm_moment": 0.6479168047573184,
+              "scalar_energy_rms_lower": 0.7266064117216551,
+              "tilted_centered_second_moment_over_rms2": 0.5677999577226511,
+              "tilted_expected_distinct": 1509.2175545950422,
+              "true_tilt_expected_proposals_per_accept": 1.4736681376815395,
+              "true_tilt_positive_norm_exponent_span": 3,
+              "writer_max_upper": 2.53125,
+              "writer_min_lower": 0.43023255813953487,
+              "writer_only_max_upper_over_min_lower": 5.883445945945946
+            },
+            {
+              "code_energy_rms_lower": 0.6841683910416574,
+              "fine_scalar_uniform_log_grid_cut_upper": 4784128,
+              "first_norm_moment": 0.6222783249274555,
+              "head": 1,
+              "max_norm_over_rms": 3.631302372441201,
+              "maximum_original_score_gap": 46.33613602931898,
+              "mean_norm": 0.3572478037731661,
+              "minimum_observed_distance_to_nonmax_score_cut": 4.885646358587792e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4396,
+              "ordinary_bernstein_draws_with_energy": 4394,
+              "ordinary_bernstein_draws_with_writer_extrema": 4544,
+              "ordinary_centered_second_moment_over_rms2": 0.734513987270328,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 1500.4730326241502,
+              "quantized_occupied_cells": 2070,
+              "quantized_omitted_original_mass": 2.1256110652913177e-11,
+              "quantized_retained_original_mass": 0.999999999978744,
+              "quantized_score_bias_over_original_rms": 0.0003896243107617203,
+              "quantized_score_cut_count_excluding_max": 2496,
+              "quantized_tilt_expected_distinct": 1167.9872729162264,
+              "rms": 0.6933439735803163,
+              "rounded_first_norm_moment": 0.6234413189978537,
+              "scalar_energy_rms_lower": 0.6880100809759058,
+              "tilted_centered_second_moment_over_rms2": 0.5400282570841228,
+              "tilted_expected_distinct": 854.8732477007634,
+              "true_tilt_expected_proposals_per_accept": 1.446076397350014,
+              "true_tilt_positive_norm_exponent_span": 3,
+              "writer_max_upper": 2.53125,
+              "writer_min_lower": 0.43023255813953487,
+              "writer_only_max_upper_over_min_lower": 5.883445945945946
+            }
+          ],
+          "rows": 16386,
+          "scalar_layout": {
+            "code_bytes": 32772,
+            "code_sha256": "dcfb159efb20c853306d598200c526692d19ed8cdda470d6c3ab8d75f3555bb6",
+            "contains_zero": false,
+            "energy_prefix_aligned_B": 17664,
+            "energy_prefix_bytes": 17544,
+            "energy_prefix_sha256": "f601a594489a2355d5f4e6cf3488675489bffd384466c413065eedfd1108c7ad",
+            "energy_prefix_word_bytes": 68,
+            "maximum_positive_code": 17186,
+            "minimum_positive_code": 16862,
+            "norm_codes_plus_prefix_aligned_B": 42240,
+            "norm_prefix_bytes": 9288,
+            "norm_prefix_sha256": "43e34ee23e1e2556f099dbd1d05bca9b019afda14347d59bc840cfc1a52ae59e",
+            "norm_prefix_word_bytes": 36,
+            "prefix_entries": 258,
+            "signed_128coord_prefix_aligned_B": 1155840,
+            "signed_coordinate_prefix_word_bytes": 35,
+            "writer_initial_native_value_input_B": 4194816
+          },
+          "shared": {
+            "ordinary": {
+              "draws_per_head": [
+                18585,
+                18585
+              ],
+              "expected_distinct_values": 3257.6692139808547,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 5028779.318779099,
+              "expected_native_value_B": 833963.3187790988,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5994040404607852,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_code_energy": {
+              "draws_per_head": [
+                4382,
+                4396
+              ],
+              "expected_distinct_values": 1608.658909811239,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4639528.680911677,
+              "expected_native_value_B": 411816.6809116772,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5530074121143427,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_dyadic_writer_extrema": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 2236.6576464262193,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4767528.357485112,
+              "expected_native_value_B": 572584.3574851122,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5682643002082942,
+              "writer_extrema_read_B": 128
+            },
+            "ordinary_writer_extrema": {
+              "draws_per_head": [
+                4544,
+                4544
+              ],
+              "expected_distinct_values": 1640.7525075603207,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4614976.641935442,
+              "expected_native_value_B": 420032.6419354421,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5500809382265446,
+              "writer_extrema_read_B": 128
+            },
+            "quantized_tilt": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 2595.7877373777524,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4892233.6607687045,
+              "expected_native_value_B": 664521.6607687046,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5831285163364381,
+              "writer_extrema_read_B": 0
+            },
+            "tilted": {
+              "draws_per_head": [
+                4608,
+                4608
+              ],
+              "expected_distinct_values": 1911.0498529382958,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4716940.762352204,
+              "expected_native_value_B": 489228.7623522037,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5622345249889631,
+              "writer_extrema_read_B": 0
+            }
+          },
+          "source_KV_B": 8389632
+        }
+      ],
+      "capture_sha256": "d812cec0019095fcb703eb9497a73cb96b4b92786b5b3ec93e384f029cbed211",
+      "layer": 0
+    },
+    {
+      "calls": [
+        {
+          "heads": [
+            {
+              "code_energy_rms_lower": 9.325817538025257,
+              "fine_scalar_uniform_log_grid_cut_upper": 4718592,
+              "first_norm_moment": 9.112315391961493,
+              "head": 0,
+              "max_norm_over_rms": 8.428379907238398,
+              "maximum_original_score_gap": 27.280282468393853,
+              "mean_norm": 7.289339078166476,
+              "minimum_observed_distance_to_nonmax_score_cut": 2.332465918186699e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4726,
+              "ordinary_bernstein_draws_with_energy": 4723,
+              "ordinary_bernstein_draws_with_writer_extrema": 8054,
+              "ordinary_centered_second_moment_over_rms2": 0.4050664608195007,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 378.1555710748921,
+              "quantized_occupied_cells": 1224,
+              "quantized_omitted_original_mass": 2.1450441145807434e-11,
+              "quantized_retained_original_mass": 0.9999999999785494,
+              "quantized_score_bias_over_original_rms": 0.001073797556471949,
+              "quantized_score_cut_count_excluding_max": 2368,
+              "quantized_tilt_expected_distinct": 258.6098563582077,
+              "rms": 9.450481284118698,
+              "rounded_first_norm_moment": 9.133400960469597,
+              "scalar_energy_rms_lower": 9.376341148867926,
+              "tilted_centered_second_moment_over_rms2": 0.33478388738838716,
+              "tilted_expected_distinct": 192.2734122521939,
+              "true_tilt_expected_proposals_per_accept": 1.1863001371263462,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 80.0,
+              "writer_min_lower": 1.3875968992248062,
+              "writer_only_max_upper_over_min_lower": 57.6536312849162
+            },
+            {
+              "code_energy_rms_lower": 9.945087232402164,
+              "fine_scalar_uniform_log_grid_cut_upper": 4718592,
+              "first_norm_moment": 9.958902601536735,
+              "head": 1,
+              "max_norm_over_rms": 7.8942962193595045,
+              "maximum_original_score_gap": 22.46115486926589,
+              "mean_norm": 8.933444857267665,
+              "minimum_observed_distance_to_nonmax_score_cut": 1.334266208630197e-08,
+              "ordinary_bernstein_draws_with_code_energy": 4690,
+              "ordinary_bernstein_draws_with_energy": 4687,
+              "ordinary_bernstein_draws_with_writer_extrema": 8054,
+              "ordinary_centered_second_moment_over_rms2": 0.21608549555628676,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 390.30749131495395,
+              "quantized_occupied_cells": 1084,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 1.0000000000000002,
+              "quantized_score_bias_over_original_rms": 0.0004894384770842935,
+              "quantized_score_cut_count_excluding_max": 2368,
+              "quantized_tilt_expected_distinct": 249.24030438204775,
+              "rms": 10.089847702125,
+              "rounded_first_norm_moment": 9.971698085127315,
+              "scalar_energy_rms_lower": 10.009739619126607,
+              "tilted_centered_second_moment_over_rms2": 0.1903019942545113,
+              "tilted_expected_distinct": 177.83210594576212,
+              "true_tilt_expected_proposals_per_accept": 1.128549304848376,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 80.0,
+              "writer_min_lower": 1.3875968992248062,
+              "writer_only_max_upper_over_min_lower": 57.6536312849162
+            }
+          ],
+          "rows": 4097,
+          "scalar_layout": {
+            "code_bytes": 8194,
+            "code_sha256": "0ffaeeb4b930bc402d810c9bda38ae339d8fdbeee474fb1014dbf7a26603e153",
+            "contains_zero": false,
+            "energy_prefix_aligned_B": 4608,
+            "energy_prefix_bytes": 4488,
+            "energy_prefix_sha256": "b77f80149d4fbd1853e82e67e84c25bd5a6789b79c0a19f812c70cd72b8e8a09",
+            "energy_prefix_word_bytes": 68,
+            "maximum_positive_code": 17824,
+            "minimum_positive_code": 17075,
+            "norm_codes_plus_prefix_aligned_B": 10752,
+            "norm_prefix_bytes": 2376,
+            "norm_prefix_sha256": "7c94cd165f6878f695b957c2aa71ee59cb3bf7c3525da349102a1c4418fc7546",
+            "norm_prefix_word_bytes": 36,
+            "prefix_entries": 66,
+            "signed_128coord_prefix_aligned_B": 295680,
+            "signed_coordinate_prefix_word_bytes": 35,
+            "writer_initial_native_value_input_B": 1048832
+          },
+          "shared": {
+            "ordinary": {
+              "draws_per_head": [
+                18585,
+                18585
+              ],
+              "expected_distinct_values": 592.2980196074492,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1200460.293019507,
+              "expected_native_value_B": 151628.293019507,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5722843567985659,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_code_energy": {
+              "draws_per_head": [
+                4726,
+                4690
+              ],
+              "expected_distinct_values": 287.8094584335093,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1130831.2213589784,
+              "expected_native_value_B": 73679.22135897838,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5390907320519294,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_dyadic_writer_extrema": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 390.09626693113137,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1148824.6443343696,
+              "expected_native_value_B": 99864.64433436963,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5476685705310143,
+              "writer_extrema_read_B": 128
+            },
+            "ordinary_writer_extrema": {
+              "draws_per_head": [
+                8054,
+                8054
+              ],
+              "expected_distinct_values": 386.5626391836016,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1147920.035631002,
+              "expected_native_value_B": 98960.03563100201,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5472373247722238,
+              "writer_extrema_read_B": 128
+            },
+            "quantized_tilt": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 393.01935509108444,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1157764.9549033176,
+              "expected_native_value_B": 100612.95490331762,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5519306022810696,
+              "writer_extrema_read_B": 0
+            },
+            "tilted": {
+              "draws_per_head": [
+                4608,
+                4608
+              ],
+              "expected_distinct_values": 291.1928916765463,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1131697.380269196,
+              "expected_native_value_B": 74545.38026919586,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5395036479956732,
+              "writer_extrema_read_B": 0
+            }
+          },
+          "source_KV_B": 2097664
+        },
+        {
+          "heads": [
+            {
+              "code_energy_rms_lower": 9.268706880485885,
+              "fine_scalar_uniform_log_grid_cut_upper": 4718592,
+              "first_norm_moment": 9.069434173242636,
+              "head": 0,
+              "max_norm_over_rms": 8.500182783860991,
+              "maximum_original_score_gap": 23.366437773243575,
+              "mean_norm": 6.947216366805985,
+              "minimum_observed_distance_to_nonmax_score_cut": 2.0781974363615063e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4730,
+              "ordinary_bernstein_draws_with_energy": 4728,
+              "ordinary_bernstein_draws_with_writer_extrema": 8054,
+              "ordinary_centered_second_moment_over_rms2": 0.4503552042327513,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 630.4486791824158,
+              "quantized_occupied_cells": 1254,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 1.0,
+              "quantized_score_bias_over_original_rms": 0.000965423657986904,
+              "quantized_score_cut_count_excluding_max": 2368,
+              "quantized_tilt_expected_distinct": 446.6924398990891,
+              "rms": 9.370651031179188,
+              "rounded_first_norm_moment": 9.113149328496712,
+              "scalar_energy_rms_lower": 9.297531611909573,
+              "tilted_centered_second_moment_over_rms2": 0.38710457332553144,
+              "tilted_expected_distinct": 338.7254730052698,
+              "true_tilt_expected_proposals_per_accept": 1.286803831696934,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 80.0,
+              "writer_min_lower": 1.3875968992248062,
+              "writer_only_max_upper_over_min_lower": 57.6536312849162
+            },
+            {
+              "code_energy_rms_lower": 9.716460363159605,
+              "fine_scalar_uniform_log_grid_cut_upper": 4718592,
+              "first_norm_moment": 9.727203659913597,
+              "head": 1,
+              "max_norm_over_rms": 8.085978442604212,
+              "maximum_original_score_gap": 23.755774901113437,
+              "mean_norm": 7.747811912498311,
+              "minimum_observed_distance_to_nonmax_score_cut": 2.401692089648577e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4703,
+              "ordinary_bernstein_draws_with_energy": 4700,
+              "ordinary_bernstein_draws_with_writer_extrema": 8054,
+              "ordinary_centered_second_moment_over_rms2": 0.3813753263638968,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 598.7640102026346,
+              "quantized_occupied_cells": 1230,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 0.9999999999999999,
+              "quantized_score_bias_over_original_rms": 0.0009792947866786661,
+              "quantized_score_cut_count_excluding_max": 2368,
+              "quantized_tilt_expected_distinct": 416.88731306470703,
+              "rms": 9.850662740963894,
+              "rounded_first_norm_moment": 9.748269499500623,
+              "scalar_energy_rms_lower": 9.771420725813966,
+              "tilted_centered_second_moment_over_rms2": 0.3564718201206598,
+              "tilted_expected_distinct": 313.71471225865383,
+              "true_tilt_expected_proposals_per_accept": 1.2418024925802404,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 80.0,
+              "writer_min_lower": 1.3875968992248062,
+              "writer_only_max_upper_over_min_lower": 57.6536312849162
+            }
+          ],
+          "rows": 4098,
+          "scalar_layout": {
+            "code_bytes": 8196,
+            "code_sha256": "4c7e0570b38a03ddcffa966c755c23bc08371824681af7d3aa2b6050dbc31720",
+            "contains_zero": false,
+            "energy_prefix_aligned_B": 4608,
+            "energy_prefix_bytes": 4488,
+            "energy_prefix_sha256": "21b384ea34e0ca96b6dd9ab18ecf9a48815110e11615cf098a79346d1e2d9fa4",
+            "energy_prefix_word_bytes": 68,
+            "maximum_positive_code": 17824,
+            "minimum_positive_code": 17075,
+            "norm_codes_plus_prefix_aligned_B": 10752,
+            "norm_prefix_bytes": 2376,
+            "norm_prefix_sha256": "a16227d8beeeefc150a869775cc7097f543b445d131bf0fbed5e7c398d34d6de",
+            "norm_prefix_word_bytes": 36,
+            "prefix_entries": 66,
+            "signed_128coord_prefix_aligned_B": 295680,
+            "signed_coordinate_prefix_word_bytes": 35,
+            "writer_initial_native_value_input_B": 1049088
+          },
+          "shared": {
+            "ordinary": {
+              "draws_per_head": [
+                18585,
+                18585
+              ],
+              "expected_distinct_values": 884.5552029246569,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1275534.1319487123,
+              "expected_native_value_B": 226446.13194871217,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.6079252321772398,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_code_energy": {
+              "draws_per_head": [
+                4730,
+                4703
+              ],
+              "expected_distinct_values": 496.51159017096415,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1184514.9670837668,
+              "expected_native_value_B": 127106.96708376682,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.5645450939691269,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_dyadic_writer_extrema": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 637.4868296476993,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1212412.6283898111,
+              "expected_native_value_B": 163196.62838981103,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.577841243246425,
+              "writer_extrema_read_B": 128
+            },
+            "ordinary_writer_extrema": {
+              "draws_per_head": [
+                8054,
+                8054
+              ],
+              "expected_distinct_values": 632.8199414722689,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1211217.9050169007,
+              "expected_native_value_B": 162001.90501690083,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.5772718327809014,
+              "writer_extrema_read_B": 128
+            },
+            "quantized_tilt": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 638.9009911860813,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1220966.6537436368,
+              "expected_native_value_B": 163558.65374363682,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.5819181297201172,
+              "writer_extrema_read_B": 0
+            },
+            "tilted": {
+              "draws_per_head": [
+                4608,
+                4608
+              ],
+              "expected_distinct_values": 496.41434808938766,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1184490.0731108831,
+              "expected_native_value_B": 127082.07311088324,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.5645332293910916,
+              "writer_extrema_read_B": 0
+            }
+          },
+          "source_KV_B": 2098176
+        },
+        {
+          "heads": [
+            {
+              "code_energy_rms_lower": 11.93653328809106,
+              "fine_scalar_uniform_log_grid_cut_upper": 4980736,
+              "first_norm_moment": 8.854021394397535,
+              "head": 0,
+              "max_norm_over_rms": 6.586824688321645,
+              "maximum_original_score_gap": 25.055306716149726,
+              "mean_norm": 4.415815801205682,
+              "minimum_observed_distance_to_nonmax_score_cut": 5.543007297603708e-08,
+              "ordinary_bernstein_draws_with_code_energy": 4599,
+              "ordinary_bernstein_draws_with_energy": 4597,
+              "ordinary_bernstein_draws_with_writer_extrema": 8054,
+              "ordinary_centered_second_moment_over_rms2": 0.8666545968588308,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 1471.1801547835855,
+              "quantized_occupied_cells": 1580,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 0.9999999999999999,
+              "quantized_score_bias_over_original_rms": 0.0005014125402300889,
+              "quantized_score_cut_count_excluding_max": 2496,
+              "quantized_tilt_expected_distinct": 997.6512789547178,
+              "rms": 12.092662297513547,
+              "rounded_first_norm_moment": 8.882357485639048,
+              "scalar_energy_rms_lower": 11.998094774033262,
+              "tilted_centered_second_moment_over_rms2": 0.40274668821330656,
+              "tilted_expected_distinct": 740.1347086538225,
+              "true_tilt_expected_proposals_per_accept": 1.480672882653742,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 80.0,
+              "writer_min_lower": 1.3875968992248062,
+              "writer_only_max_upper_over_min_lower": 57.6536312849162
+            },
+            {
+              "code_energy_rms_lower": 9.375742102855257,
+              "fine_scalar_uniform_log_grid_cut_upper": 4980736,
+              "first_norm_moment": 9.11580949587963,
+              "head": 1,
+              "max_norm_over_rms": 8.38958548560936,
+              "maximum_original_score_gap": 22.495114542305398,
+              "mean_norm": 5.980176107685984,
+              "minimum_observed_distance_to_nonmax_score_cut": 1.826162705498291e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4723,
+              "ordinary_bernstein_draws_with_energy": 4721,
+              "ordinary_bernstein_draws_with_writer_extrema": 8054,
+              "ordinary_centered_second_moment_over_rms2": 0.6032536907210485,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 1373.8458143658813,
+              "quantized_occupied_cells": 1578,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 1.0,
+              "quantized_score_bias_over_original_rms": 0.0002427596120316777,
+              "quantized_score_cut_count_excluding_max": 2496,
+              "quantized_tilt_expected_distinct": 966.1128865085245,
+              "rms": 9.494181411635406,
+              "rounded_first_norm_moment": 9.145710386410627,
+              "scalar_energy_rms_lower": 9.419135124728978,
+              "tilted_centered_second_moment_over_rms2": 0.5251401293784409,
+              "tilted_expected_distinct": 730.803440022399,
+              "true_tilt_expected_proposals_per_accept": 1.489782795147653,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 80.0,
+              "writer_min_lower": 1.3875968992248062,
+              "writer_only_max_upper_over_min_lower": 57.6536312849162
+            }
+          ],
+          "rows": 16385,
+          "scalar_layout": {
+            "code_bytes": 32770,
+            "code_sha256": "017d26d9f40d00350f49015e1340a80701d71c9a94a90cf0716a1ce954b352de",
+            "contains_zero": false,
+            "energy_prefix_aligned_B": 17664,
+            "energy_prefix_bytes": 17544,
+            "energy_prefix_sha256": "44a04fef36d4d4db1065fd5fefbb50f7ad1770b7fc011bc1760158755dcdd2ae",
+            "energy_prefix_word_bytes": 68,
+            "maximum_positive_code": 17824,
+            "minimum_positive_code": 17075,
+            "norm_codes_plus_prefix_aligned_B": 42240,
+            "norm_prefix_bytes": 9288,
+            "norm_prefix_sha256": "9afa97b2a0572b19d76b9f6f1010423335d6f9a8a2845915234ef407c2d55920",
+            "norm_prefix_word_bytes": 36,
+            "prefix_entries": 258,
+            "signed_128coord_prefix_aligned_B": 1155840,
+            "signed_coordinate_prefix_word_bytes": 35,
+            "writer_initial_native_value_input_B": 4194560
+          },
+          "shared": {
+            "ordinary": {
+              "draws_per_head": [
+                18585,
+                18585
+              ],
+              "expected_distinct_values": 2139.267754085758,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4742212.545045954,
+              "expected_native_value_B": 547652.5450459541,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5652812863620921,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_code_energy": {
+              "draws_per_head": [
+                4599,
+                4723
+              ],
+              "expected_distinct_values": 1140.0931780631245,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4519319.85358416,
+              "expected_native_value_B": 291863.85358415986,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5387120286256676,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_dyadic_writer_extrema": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 1489.3802338636938,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4575969.339869105,
+              "expected_native_value_B": 381281.3398691056,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5454647614850074,
+              "writer_extrema_read_B": 128
+            },
+            "ordinary_writer_extrema": {
+              "draws_per_head": [
+                8054,
+                8054
+              ],
+              "expected_distinct_values": 1477.7852037827988,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4573001.012168396,
+              "expected_native_value_B": 378313.0121683965,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5451109308447604,
+              "writer_extrema_read_B": 128
+            },
+            "quantized_tilt": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 1509.9389037384674,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4614000.359357048,
+              "expected_native_value_B": 386544.35935704765,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5499981356038592,
+              "writer_extrema_read_B": 0
+            },
+            "tilted": {
+              "draws_per_head": [
+                4608,
+                4608
+              ],
+              "expected_distinct_values": 1152.5595346910334,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4522511.240880905,
+              "expected_native_value_B": 295055.24088090454,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5390924484190124,
+              "writer_extrema_read_B": 0
+            }
+          },
+          "source_KV_B": 8389120
+        },
+        {
+          "heads": [
+            {
+              "code_energy_rms_lower": 10.89299789619613,
+              "fine_scalar_uniform_log_grid_cut_upper": 4980736,
+              "first_norm_moment": 8.564324357838032,
+              "head": 0,
+              "max_norm_over_rms": 7.219454910780487,
+              "maximum_original_score_gap": 23.46733895189087,
+              "mean_norm": 4.5886136062168426,
+              "minimum_observed_distance_to_nonmax_score_cut": 1.1051744586154655e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4643,
+              "ordinary_bernstein_draws_with_energy": 4640,
+              "ordinary_bernstein_draws_with_writer_extrema": 8054,
+              "ordinary_centered_second_moment_over_rms2": 0.8270280287188672,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 1867.884987134481,
+              "quantized_occupied_cells": 1525,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 1.0,
+              "quantized_score_bias_over_original_rms": 0.0005387266328575447,
+              "quantized_score_cut_count_excluding_max": 2496,
+              "quantized_tilt_expected_distinct": 1290.7765726795938,
+              "rms": 11.033000074542672,
+              "rounded_first_norm_moment": 8.591658376395435,
+              "scalar_energy_rms_lower": 10.948054086625397,
+              "tilted_centered_second_moment_over_rms2": 0.4295890432995697,
+              "tilted_expected_distinct": 950.5792853913007,
+              "true_tilt_expected_proposals_per_accept": 1.5384029151702858,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 80.0,
+              "writer_min_lower": 1.3875968992248062,
+              "writer_only_max_upper_over_min_lower": 57.6536312849162
+            },
+            {
+              "code_energy_rms_lower": 9.456862765696249,
+              "fine_scalar_uniform_log_grid_cut_upper": 4980736,
+              "first_norm_moment": 9.222939641392855,
+              "head": 1,
+              "max_norm_over_rms": 8.317569886948418,
+              "maximum_original_score_gap": 21.644953370445084,
+              "mean_norm": 6.153054790367971,
+              "minimum_observed_distance_to_nonmax_score_cut": 2.52310336179562e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4718,
+              "ordinary_bernstein_draws_with_energy": 4716,
+              "ordinary_bernstein_draws_with_writer_extrema": 8054,
+              "ordinary_centered_second_moment_over_rms2": 0.5871631810633791,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 1816.1705763558577,
+              "quantized_occupied_cells": 1477,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 1.0,
+              "quantized_score_bias_over_original_rms": 0.0002447592801387308,
+              "quantized_score_cut_count_excluding_max": 2496,
+              "quantized_tilt_expected_distinct": 1266.6005788677908,
+              "rms": 9.576384406914999,
+              "rounded_first_norm_moment": 9.253876101155972,
+              "scalar_energy_rms_lower": 9.499951603039154,
+              "tilted_centered_second_moment_over_rms2": 0.5147135886573431,
+              "tilted_expected_distinct": 957.6441853141155,
+              "true_tilt_expected_proposals_per_accept": 1.4856830811684865,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 80.0,
+              "writer_min_lower": 1.3875968992248062,
+              "writer_only_max_upper_over_min_lower": 57.6536312849162
+            }
+          ],
+          "rows": 16386,
+          "scalar_layout": {
+            "code_bytes": 32772,
+            "code_sha256": "4b09d628d13b6715be242d1136c33e0101650e4af9d35f9aaced49433b4aa535",
+            "contains_zero": false,
+            "energy_prefix_aligned_B": 17664,
+            "energy_prefix_bytes": 17544,
+            "energy_prefix_sha256": "9f81c51502170e295961f750c3ea473eeae46b78a62bcdfb0b02efcb86ac5b89",
+            "energy_prefix_word_bytes": 68,
+            "maximum_positive_code": 17824,
+            "minimum_positive_code": 17075,
+            "norm_codes_plus_prefix_aligned_B": 42240,
+            "norm_prefix_bytes": 9288,
+            "norm_prefix_sha256": "9a9fc307b359bfa6c5151def0754dede990585baa3ada3fcfac85b7940a2cd37",
+            "norm_prefix_word_bytes": 36,
+            "prefix_entries": 258,
+            "signed_128coord_prefix_aligned_B": 1155840,
+            "signed_coordinate_prefix_word_bytes": 35,
+            "writer_initial_native_value_input_B": 4194816
+          },
+          "shared": {
+            "ordinary": {
+              "draws_per_head": [
+                18585,
+                18585
+              ],
+              "expected_distinct_values": 2715.311019278591,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4889935.620935319,
+              "expected_native_value_B": 695119.6209353193,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5828546020773401,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_code_energy": {
+              "draws_per_head": [
+                4643,
+                4718
+              ],
+              "expected_distinct_values": 1472.9325110320187,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4604782.722824197,
+              "expected_native_value_B": 377070.7228241968,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5488658766944959,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_dyadic_writer_extrema": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 1915.9284770750278,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4685421.690131207,
+              "expected_native_value_B": 490477.6901312071,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.558477617389083,
+              "writer_extrema_read_B": 128
+            },
+            "ordinary_writer_extrema": {
+              "draws_per_head": [
+                8054,
+                8054
+              ],
+              "expected_distinct_values": 1901.2741773153232,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4681670.189392723,
+              "expected_native_value_B": 486726.18939272274,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5580304582361566,
+              "writer_extrema_read_B": 128
+            },
+            "quantized_tilt": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 1948.074645471614,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4726419.109240733,
+              "expected_native_value_B": 498707.1092407332,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5633642940763949,
+              "writer_extrema_read_B": 0
+            },
+            "tilted": {
+              "draws_per_head": [
+                4608,
+                4608
+              ],
+              "expected_distinct_values": 1490.9071933020018,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4609384.241485313,
+              "expected_native_value_B": 381672.24148531246,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5494143535122056,
+              "writer_extrema_read_B": 0
+            }
+          },
+          "source_KV_B": 8389632
+        }
+      ],
+      "capture_sha256": "dfd40ae85ecb94802302700a62c1a245af406d46ffaaa60bc8455bbe142fd66e",
+      "layer": 13
+    },
+    {
+      "calls": [
+        {
+          "heads": [
+            {
+              "code_energy_rms_lower": 81.71470152283487,
+              "fine_scalar_uniform_log_grid_cut_upper": 4718592,
+              "first_norm_moment": 74.56505713494778,
+              "head": 0,
+              "max_norm_over_rms": 2.4151783060032503,
+              "maximum_original_score_gap": 23.08846268038249,
+              "mean_norm": 72.46044386783612,
+              "minimum_observed_distance_to_nonmax_score_cut": 1.813551424589832e-06,
+              "ordinary_bernstein_draws_with_code_energy": 4312,
+              "ordinary_bernstein_draws_with_energy": 4311,
+              "ordinary_bernstein_draws_with_writer_extrema": 7240,
+              "ordinary_centered_second_moment_over_rms2": 0.2364028662394708,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 148.43547885512294,
+              "quantized_occupied_cells": 938,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 0.9999999999999998,
+              "quantized_score_bias_over_original_rms": 0.0018103203354328107,
+              "quantized_score_cut_count_excluding_max": 2368,
+              "quantized_tilt_expected_distinct": 96.85707501654906,
+              "rms": 82.92182375738192,
+              "rounded_first_norm_moment": 74.72109581725395,
+              "scalar_energy_rms_lower": 82.1832829289691,
+              "tilted_centered_second_moment_over_rms2": 0.045001638510666936,
+              "tilted_expected_distinct": 60.74237677190966,
+              "true_tilt_expected_proposals_per_accept": 1.037796671631628,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 201.0,
+              "writer_min_lower": 4.403100775193798,
+              "writer_only_max_upper_over_min_lower": 45.649647887323944
+            },
+            {
+              "code_energy_rms_lower": 38.479841801578,
+              "fine_scalar_uniform_log_grid_cut_upper": 4718592,
+              "first_norm_moment": 19.40765189860878,
+              "head": 1,
+              "max_norm_over_rms": 5.151204733417436,
+              "maximum_original_score_gap": 24.55289297008283,
+              "mean_norm": 14.823613091840944,
+              "minimum_observed_distance_to_nonmax_score_cut": 2.033754272545707e-06,
+              "ordinary_bernstein_draws_with_code_energy": 4499,
+              "ordinary_bernstein_draws_with_energy": 4497,
+              "ordinary_bernstein_draws_with_writer_extrema": 7240,
+              "ordinary_centered_second_moment_over_rms2": 0.854625017405777,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 175.86912246302023,
+              "quantized_occupied_cells": 938,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 1.0000000000000002,
+              "quantized_score_bias_over_original_rms": 0.0026647470858891698,
+              "quantized_score_cut_count_excluding_max": 2368,
+              "quantized_tilt_expected_distinct": 304.0577774974563,
+              "rms": 38.87847604538697,
+              "rounded_first_norm_moment": 19.4568246676775,
+              "scalar_energy_rms_lower": 38.69720616864223,
+              "tilted_centered_second_moment_over_rms2": 0.10381349528447066,
+              "tilted_expected_distinct": 205.69343740805928,
+              "true_tilt_expected_proposals_per_accept": 1.4011895408037809,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 201.0,
+              "writer_min_lower": 4.403100775193798,
+              "writer_only_max_upper_over_min_lower": 45.649647887323944
+            }
+          ],
+          "rows": 4097,
+          "scalar_layout": {
+            "code_bytes": 8194,
+            "code_sha256": "3547bfc94c4f3ce48b573166c9a1ead64961d8a1013fcbadacd73261f6574d29",
+            "contains_zero": false,
+            "energy_prefix_aligned_B": 4608,
+            "energy_prefix_bytes": 4488,
+            "energy_prefix_sha256": "455e712ce8697a3c12cd67bcb466fc30dbc12d3564ea7f13fa7c1efa5aa0b0e5",
+            "energy_prefix_word_bytes": 68,
+            "maximum_positive_code": 17993,
+            "minimum_positive_code": 17294,
+            "norm_codes_plus_prefix_aligned_B": 10752,
+            "norm_prefix_bytes": 2376,
+            "norm_prefix_sha256": "161b0b05e6f46aa75256f2c07d2fb7dbe90510befdb7c3c01ab7dee80567533b",
+            "norm_prefix_word_bytes": 36,
+            "prefix_entries": 66,
+            "signed_128coord_prefix_aligned_B": 295680,
+            "signed_coordinate_prefix_word_bytes": 35,
+            "writer_initial_native_value_input_B": 1048832
+          },
+          "shared": {
+            "ordinary": {
+              "draws_per_head": [
+                18585,
+                18585
+              ],
+              "expected_distinct_values": 277.9903841271489,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1119997.5383365501,
+              "expected_native_value_B": 71165.53833655012,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5339260903255002,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_code_energy": {
+              "draws_per_head": [
+                4312,
+                4499
+              ],
+              "expected_distinct_values": 94.31266784920592,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1081296.0429693968,
+              "expected_native_value_B": 24144.042969396716,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5154762836037596,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_dyadic_writer_extrema": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 152.76661629724538,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1088068.2537720948,
+              "expected_native_value_B": 39108.25377209482,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5187047371610014,
+              "writer_extrema_read_B": 128
+            },
+            "ordinary_writer_extrema": {
+              "draws_per_head": [
+                7240,
+                7240
+              ],
+              "expected_distinct_values": 138.98023819137399,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1084538.9409769918,
+              "expected_native_value_B": 35578.94097699174,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5170222404431748,
+              "writer_extrema_read_B": 128
+            },
+            "quantized_tilt": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 354.9186897984157,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1148011.1845883944,
+              "expected_native_value_B": 90859.18458839442,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5472807773734947,
+              "writer_extrema_read_B": 0
+            },
+            "tilted": {
+              "draws_per_head": [
+                4608,
+                4608
+              ],
+              "expected_distinct_values": 240.31020521804834,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1118671.4125358204,
+              "expected_native_value_B": 61519.412535820375,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1048832,
+              "ratio_to_dense_KV": 0.5332938986109408,
+              "writer_extrema_read_B": 0
+            }
+          },
+          "source_KV_B": 2097664
+        },
+        {
+          "heads": [
+            {
+              "code_energy_rms_lower": 36.70528343158797,
+              "fine_scalar_uniform_log_grid_cut_upper": 4718592,
+              "first_norm_moment": 19.151577272553144,
+              "head": 0,
+              "max_norm_over_rms": 5.4009370356967885,
+              "maximum_original_score_gap": 22.70364530876559,
+              "mean_norm": 12.554112194829258,
+              "minimum_observed_distance_to_nonmax_score_cut": 1.6264656217401807e-06,
+              "ordinary_bernstein_draws_with_code_energy": 4516,
+              "ordinary_bernstein_draws_with_energy": 4514,
+              "ordinary_bernstein_draws_with_writer_extrema": 7240,
+              "ordinary_centered_second_moment_over_rms2": 0.8853763718044767,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 305.7470568602809,
+              "quantized_occupied_cells": 884,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 1.0000000000000002,
+              "quantized_score_bias_over_original_rms": 0.002125044268444114,
+              "quantized_score_cut_count_excluding_max": 2368,
+              "quantized_tilt_expected_distinct": 522.4852652081399,
+              "rms": 37.08078589129789,
+              "rounded_first_norm_moment": 19.20720442028462,
+              "scalar_energy_rms_lower": 36.89707080080152,
+              "tilted_centered_second_moment_over_rms2": 0.15213083291914167,
+              "tilted_expected_distinct": 357.42912233130886,
+              "true_tilt_expected_proposals_per_accept": 1.406545132269368,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 201.0,
+              "writer_min_lower": 4.403100775193798,
+              "writer_only_max_upper_over_min_lower": 45.649647887323944
+            },
+            {
+              "code_energy_rms_lower": 34.90013968028961,
+              "fine_scalar_uniform_log_grid_cut_upper": 4718592,
+              "first_norm_moment": 18.1726715880237,
+              "head": 1,
+              "max_norm_over_rms": 5.684505933357154,
+              "maximum_original_score_gap": 22.72293214852754,
+              "mean_norm": 12.12075388687296,
+              "minimum_observed_distance_to_nonmax_score_cut": 1.5484475603955161e-06,
+              "ordinary_bernstein_draws_with_code_energy": 4535,
+              "ordinary_bernstein_draws_with_energy": 4533,
+              "ordinary_bernstein_draws_with_writer_extrema": 7240,
+              "ordinary_centered_second_moment_over_rms2": 0.8816390000702242,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 312.90237240511294,
+              "quantized_occupied_cells": 936,
+              "quantized_omitted_original_mass": 0.0,
+              "quantized_retained_original_mass": 1.0,
+              "quantized_score_bias_over_original_rms": 0.002702987285688276,
+              "quantized_score_cut_count_excluding_max": 2368,
+              "quantized_tilt_expected_distinct": 541.6431112119086,
+              "rms": 35.23102837448843,
+              "rounded_first_norm_moment": 18.229379410112074,
+              "scalar_energy_rms_lower": 35.07317726181393,
+              "tilted_centered_second_moment_over_rms2": 0.14770373747852233,
+              "tilted_expected_distinct": 375.1452420368582,
+              "true_tilt_expected_proposals_per_accept": 1.509904242391403,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 201.0,
+              "writer_min_lower": 4.403100775193798,
+              "writer_only_max_upper_over_min_lower": 45.649647887323944
+            }
+          ],
+          "rows": 4098,
+          "scalar_layout": {
+            "code_bytes": 8196,
+            "code_sha256": "250d1fbb131a7d1de0a8df92f3d4512d8b1e0204556aedfd6e001a177e63e170",
+            "contains_zero": false,
+            "energy_prefix_aligned_B": 4608,
+            "energy_prefix_bytes": 4488,
+            "energy_prefix_sha256": "f4ff6a91cc3d8b692d695334027a757b64eacfab495f5842f1584da2681f4c9a",
+            "energy_prefix_word_bytes": 68,
+            "maximum_positive_code": 17993,
+            "minimum_positive_code": 17294,
+            "norm_codes_plus_prefix_aligned_B": 10752,
+            "norm_prefix_bytes": 2376,
+            "norm_prefix_sha256": "f48a7464392810dffdd975be72ad5da1413f7a3c1590b4159733813a9259003e",
+            "norm_prefix_word_bytes": 36,
+            "prefix_entries": 66,
+            "signed_128coord_prefix_aligned_B": 295680,
+            "signed_coordinate_prefix_word_bytes": 35,
+            "writer_initial_native_value_input_B": 1049088
+          },
+          "shared": {
+            "ordinary": {
+              "draws_per_head": [
+                18585,
+                18585
+              ],
+              "expected_distinct_values": 509.55228610402844,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1179533.3852426312,
+              "expected_native_value_B": 130445.38524263128,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.5621708499394861,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_code_energy": {
+              "draws_per_head": [
+                4516,
+                4535
+              ],
+              "expected_distinct_values": 189.0282112625466,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1105799.2220832119,
+              "expected_native_value_B": 48391.22208321193,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.5270288203102179,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_dyadic_writer_extrema": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 291.75087174571024,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1123904.2231669019,
+              "expected_native_value_B": 74688.22316690182,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.5356577442344693,
+              "writer_extrema_read_B": 128
+            },
+            "ordinary_writer_extrema": {
+              "draws_per_head": [
+                7240,
+                7240
+              ],
+              "expected_distinct_values": 267.0415164291893,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1117578.6282058724,
+              "expected_native_value_B": 68362.62820587246,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.5326429375828683,
+              "writer_extrema_read_B": 128
+            },
+            "quantized_tilt": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 838.5910510511585,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1272087.3090690966,
+              "expected_native_value_B": 214679.30906909658,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.6062824610848168,
+              "writer_extrema_read_B": 0
+            },
+            "tilted": {
+              "draws_per_head": [
+                4608,
+                4608
+              ],
+              "expected_distinct_values": 595.7986244571923,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 1209932.4478610412,
+              "expected_native_value_B": 152524.44786104123,
+              "full_norm_code_B": 8320,
+              "full_score_key_B": 1049088,
+              "ratio_to_dense_KV": 0.5766591781914583,
+              "writer_extrema_read_B": 0
+            }
+          },
+          "source_KV_B": 2098176
+        },
+        {
+          "heads": [
+            {
+              "code_energy_rms_lower": 32.72419124053959,
+              "fine_scalar_uniform_log_grid_cut_upper": 4980736,
+              "first_norm_moment": 16.528005828654482,
+              "head": 0,
+              "max_norm_over_rms": 6.169483690130121,
+              "maximum_original_score_gap": 28.90973649977746,
+              "mean_norm": 10.561553669802873,
+              "minimum_observed_distance_to_nonmax_score_cut": 2.0422858071356131e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4569,
+              "ordinary_bernstein_draws_with_energy": 4567,
+              "ordinary_bernstein_draws_with_writer_extrema": 7302,
+              "ordinary_centered_second_moment_over_rms2": 0.898277549250755,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 348.215753900196,
+              "quantized_occupied_cells": 1453,
+              "quantized_omitted_original_mass": 6.971861772340214e-12,
+              "quantized_retained_original_mass": 0.9999999999930284,
+              "quantized_score_bias_over_original_rms": 0.0016248054722946476,
+              "quantized_score_cut_count_excluding_max": 2496,
+              "quantized_tilt_expected_distinct": 656.3224557015385,
+              "rms": 33.11459156723378,
+              "rounded_first_norm_moment": 16.562048132928236,
+              "scalar_energy_rms_lower": 32.929414078926776,
+              "tilted_centered_second_moment_over_rms2": 0.1473944529252773,
+              "tilted_expected_distinct": 450.4791727864118,
+              "true_tilt_expected_proposals_per_accept": 1.656564474504484,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 205.0,
+              "writer_min_lower": 4.403100775193798,
+              "writer_only_max_upper_over_min_lower": 46.558098591549296
+            },
+            {
+              "code_energy_rms_lower": 41.42446437436957,
+              "fine_scalar_uniform_log_grid_cut_upper": 4980736,
+              "first_norm_moment": 24.25918612095916,
+              "head": 1,
+              "max_norm_over_rms": 4.865192325559241,
+              "maximum_original_score_gap": 30.70185823767079,
+              "mean_norm": 18.146973651179305,
+              "minimum_observed_distance_to_nonmax_score_cut": 4.927284873446069e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4480,
+              "ordinary_bernstein_draws_with_energy": 4478,
+              "ordinary_bernstein_draws_with_writer_extrema": 7302,
+              "ordinary_centered_second_moment_over_rms2": 0.8132451037837485,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 337.8048102243718,
+              "quantized_occupied_cells": 1533,
+              "quantized_omitted_original_mass": 1.1673720498524614e-11,
+              "quantized_retained_original_mass": 0.9999999999883264,
+              "quantized_score_bias_over_original_rms": 0.000537561929834047,
+              "quantized_score_cut_count_excluding_max": 2496,
+              "quantized_tilt_expected_distinct": 492.50795324332097,
+              "rms": 41.99215959173525,
+              "rounded_first_norm_moment": 24.29844483658386,
+              "scalar_energy_rms_lower": 41.694297783990585,
+              "tilted_centered_second_moment_over_rms2": 0.14699171539455572,
+              "tilted_expected_distinct": 337.3544025119337,
+              "true_tilt_expected_proposals_per_accept": 1.6518176992185016,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 205.0,
+              "writer_min_lower": 4.403100775193798,
+              "writer_only_max_upper_over_min_lower": 46.558098591549296
+            }
+          ],
+          "rows": 16385,
+          "scalar_layout": {
+            "code_bytes": 32770,
+            "code_sha256": "3e7c179d3e771e076173c85b65ea0cd7eac1425e09a596ab618218c852dde188",
+            "contains_zero": false,
+            "energy_prefix_aligned_B": 17664,
+            "energy_prefix_bytes": 17544,
+            "energy_prefix_sha256": "1e3446e4a63503c2f82885a8b6c320c474f62fd2631023ce60935f5061a9b0f7",
+            "energy_prefix_word_bytes": 68,
+            "maximum_positive_code": 17997,
+            "minimum_positive_code": 17294,
+            "norm_codes_plus_prefix_aligned_B": 42240,
+            "norm_prefix_bytes": 9288,
+            "norm_prefix_sha256": "cddaa8f65a73278f4487751f76a90dd5945f5242b94e7fcd746e4564a9de9b2a",
+            "norm_prefix_word_bytes": 36,
+            "prefix_entries": 258,
+            "signed_128coord_prefix_aligned_B": 1155840,
+            "signed_coordinate_prefix_word_bytes": 35,
+            "writer_initial_native_value_input_B": 4194560
+          },
+          "shared": {
+            "ordinary": {
+              "draws_per_head": [
+                18585,
+                18585
+              ],
+              "expected_distinct_values": 560.8775133941047,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4338144.643428891,
+              "expected_native_value_B": 143584.6434288908,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5171155786815412,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_code_energy": {
+              "draws_per_head": [
+                4569,
+                4480
+              ],
+              "expected_distinct_values": 210.3693218331081,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4281310.546389275,
+              "expected_native_value_B": 53854.546389275674,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5103408398484317,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_dyadic_writer_extrema": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 322.6084698735983,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4277275.768287641,
+              "expected_native_value_B": 82587.76828764117,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5098598861725235,
+              "writer_extrema_read_B": 128
+            },
+            "ordinary_writer_extrema": {
+              "draws_per_head": [
+                7302,
+                7302
+              ],
+              "expected_distinct_values": 297.39127207232673,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4270820.165650516,
+              "expected_native_value_B": 76132.16565051564,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5090903653363542,
+              "writer_extrema_read_B": 128
+            },
+            "quantized_tilt": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 906.8942749057378,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4459620.934375869,
+              "expected_native_value_B": 232164.93437586888,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5315957972201935,
+              "writer_extrema_read_B": 0
+            },
+            "tilted": {
+              "draws_per_head": [
+                4608,
+                4608
+              ],
+              "expected_distinct_values": 639.9490915698826,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4391282.96744189,
+              "expected_native_value_B": 163826.96744188995,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194560,
+              "ratio_to_dense_KV": 0.5234497739264536,
+              "writer_extrema_read_B": 0
+            }
+          },
+          "source_KV_B": 8389120
+        },
+        {
+          "heads": [
+            {
+              "code_energy_rms_lower": 37.723093227755655,
+              "fine_scalar_uniform_log_grid_cut_upper": 4980736,
+              "first_norm_moment": 17.611536257078324,
+              "head": 0,
+              "max_norm_over_rms": 5.356113254727482,
+              "maximum_original_score_gap": 28.508162530326477,
+              "mean_norm": 11.172636860954716,
+              "minimum_observed_distance_to_nonmax_score_cut": 9.301392012162069e-08,
+              "ordinary_bernstein_draws_with_code_energy": 4513,
+              "ordinary_bernstein_draws_with_energy": 4511,
+              "ordinary_bernstein_draws_with_writer_extrema": 7302,
+              "ordinary_centered_second_moment_over_rms2": 0.9142025415327705,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 439.150258603821,
+              "quantized_occupied_cells": 1417,
+              "quantized_omitted_original_mass": 4.7874262648627e-12,
+              "quantized_retained_original_mass": 0.9999999999952125,
+              "quantized_score_bias_over_original_rms": 0.0010162066173448636,
+              "quantized_score_cut_count_excluding_max": 2496,
+              "quantized_tilt_expected_distinct": 780.9297090852945,
+              "rms": 38.14331827263872,
+              "rounded_first_norm_moment": 17.666338324089235,
+              "scalar_energy_rms_lower": 37.911016482699715,
+              "tilted_centered_second_moment_over_rms2": 0.12738823579657294,
+              "tilted_expected_distinct": 541.3869760188378,
+              "true_tilt_expected_proposals_per_accept": 1.3799056688435225,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 205.0,
+              "writer_min_lower": 4.403100775193798,
+              "writer_only_max_upper_over_min_lower": 46.558098591549296
+            },
+            {
+              "code_energy_rms_lower": 101.5503379775526,
+              "fine_scalar_uniform_log_grid_cut_upper": 4980736,
+              "first_norm_moment": 98.68204796137114,
+              "head": 1,
+              "max_norm_over_rms": 1.9855948797952963,
+              "maximum_original_score_gap": 31.727385333245707,
+              "mean_norm": 95.90187324678932,
+              "minimum_observed_distance_to_nonmax_score_cut": 3.0562576824877397e-07,
+              "ordinary_bernstein_draws_with_code_energy": 4282,
+              "ordinary_bernstein_draws_with_energy": 4281,
+              "ordinary_bernstein_draws_with_writer_extrema": 7302,
+              "ordinary_centered_second_moment_over_rms2": 0.13124158860819335,
+              "ordinary_dyadic_draws_with_writer_extrema": 8192,
+              "ordinary_expected_distinct": 216.46074188589103,
+              "quantized_occupied_cells": 1510,
+              "quantized_omitted_original_mass": 2.9000953569190435e-11,
+              "quantized_retained_original_mass": 0.9999999999709988,
+              "quantized_score_bias_over_original_rms": 0.0005817558543255422,
+              "quantized_score_cut_count_excluding_max": 2496,
+              "quantized_tilt_expected_distinct": 124.89909766729424,
+              "rms": 102.89104522692534,
+              "rounded_first_norm_moment": 98.97025377690423,
+              "scalar_energy_rms_lower": 102.0455662237384,
+              "tilted_centered_second_moment_over_rms2": 0.05110048967245708,
+              "tilted_expected_distinct": 83.78113582288624,
+              "true_tilt_expected_proposals_per_accept": 1.0314341863442253,
+              "true_tilt_positive_norm_exponent_span": 6,
+              "writer_max_upper": 205.0,
+              "writer_min_lower": 4.403100775193798,
+              "writer_only_max_upper_over_min_lower": 46.558098591549296
+            }
+          ],
+          "rows": 16386,
+          "scalar_layout": {
+            "code_bytes": 32772,
+            "code_sha256": "ccfba52d68b56b7a3f75d2132007db49b5799be8a7097fba5309779b6f11ce62",
+            "contains_zero": false,
+            "energy_prefix_aligned_B": 17664,
+            "energy_prefix_bytes": 17544,
+            "energy_prefix_sha256": "691e34e66c155888feced3a6b888dcff5f18ca4390689d0bfc516076bbd968dc",
+            "energy_prefix_word_bytes": 68,
+            "maximum_positive_code": 17997,
+            "minimum_positive_code": 17294,
+            "norm_codes_plus_prefix_aligned_B": 42240,
+            "norm_prefix_bytes": 9288,
+            "norm_prefix_sha256": "15974b926a05db86ce78b72a9fc18abb84f14a7de26584ade4ed5b15cd07ab76",
+            "norm_prefix_word_bytes": 36,
+            "prefix_entries": 258,
+            "signed_128coord_prefix_aligned_B": 1155840,
+            "signed_coordinate_prefix_word_bytes": 35,
+            "writer_initial_native_value_input_B": 4194816
+          },
+          "shared": {
+            "ordinary": {
+              "draws_per_head": [
+                18585,
+                18585
+              ],
+              "expected_distinct_values": 552.0720255709316,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4336146.438546158,
+              "expected_native_value_B": 141330.4385461585,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5168458447934496,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_code_energy": {
+              "draws_per_head": [
+                4513,
+                4282
+              ],
+              "expected_distinct_values": 206.09870698120113,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4280473.268987187,
+              "expected_native_value_B": 52761.26898718749,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.510209895855645,
+              "writer_extrema_read_B": 0
+            },
+            "ordinary_dyadic_writer_extrema": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 318.27486893040555,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4276422.366446184,
+              "expected_native_value_B": 81478.36644618382,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5097270495828881,
+              "writer_extrema_read_B": 128
+            },
+            "ordinary_writer_extrema": {
+              "draws_per_head": [
+                7302,
+                7302
+              ],
+              "expected_distinct_values": 293.710406708802,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4270133.864117453,
+              "expected_native_value_B": 75189.86411745331,
+              "full_norm_code_B": 0,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5089774931865251,
+              "writer_extrema_read_B": 128
+            },
+            "quantized_tilt": {
+              "draws_per_head": [
+                8192,
+                8192
+              ],
+              "expected_distinct_values": 819.3744035254022,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4437471.847302503,
+              "expected_native_value_B": 209759.84730250295,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5289233004859454,
+              "writer_extrema_read_B": 0
+            },
+            "tilted": {
+              "draws_per_head": [
+                4608,
+                4608
+              ],
+              "expected_distinct_values": 570.2354254520161,
+              "expected_full_keys_plus_scalar_data_plus_staged_values_B": 4373692.268915717,
+              "expected_native_value_B": 145980.26891571612,
+              "full_norm_code_B": 32896,
+              "full_score_key_B": 4194816,
+              "ratio_to_dense_KV": 0.5213211102603448,
+              "writer_extrema_read_B": 0
+            }
+          },
+          "source_KV_B": 8389632
+        }
+      ],
+      "capture_sha256": "4ed3671be7757aea23ae89fce635f65ba6ea694b556ed8655d147988993a46a5",
+      "layer": 27
+    }
+  ],
+  "manifest_sha256": "a38914dea61295c3566d3a8ab1ba8b0f50c1c34d4e88c43fe05cee9730560686",
+  "model": "Qwen/Qwen3-0.6B",
+  "native_group_size": 2,
+  "numpy": "2.3.5",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "script_sha256": "73579f148ef38a42d46b82ba2dfd3325d5c0801fd384c119fad4f3718bbcc836",
+  "weights_script_sha256": "f59cb5805b4bb7d2574bfccdcb555c456fb5bb4f1715f04c5a29b9098041968c"
+}
