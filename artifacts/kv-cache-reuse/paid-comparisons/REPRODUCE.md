@@ -10,6 +10,7 @@ L=artifacts/kv-cache-reuse/li-k-search
 P=artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1
 python3 -B "$A/verify.py"
+python3 -B scripts/check_manuscript_coverage.py
 ruby scripts/build_map.rb --check
 python3 -B scripts/render_research_coverings.py --check
 ```
@@ -20,7 +21,21 @@ For the CPU fixtures and independent checks on original Qwen words, use CPython 
 
 ```sh
 python3 -B "$A/verify.py" --numerical
+python3 -B "$A/rounding/check.py"
 ```
+
+The [new rounding check](rounding/review.md#reproduction) is separate from the archived numerical verifier. It uses rational enclosures, direct row sums and nearest-word comparisons on 14,171 range replies and 640 FP32 words. It also checks the 2,048-row guard counterexample. The [K5 enumeration review](li-math/enumeration-review.md#verification) lists the 13 portable receipt comparisons.
+
+To rebuild the [integer-halfspace PDF](../../../drafts/certified-attention-from-integer-halfspace-sums-v2.pdf) in a fresh scratch directory with TeX Live, including TikZ and `needspace`, run the following from the repository root.
+
+```sh
+OUT_PDF=$(mktemp -d)
+SOURCE_DATE_EPOCH=1797091200 FORCE_SOURCE_DATE=1 TZ=UTC \
+  latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
+  -outdir="$OUT_PDF" drafts/certified-attention-from-integer-halfspace-sums-v2.tex
+```
+
+The PDF document ID can change with the output directory. On a clean local rebuild, all other bytes matched. Typesetting can vary with the TeX installation. The [result record](../../../records/904c501e-4f4b-45d0-b388-73bcb722b718.md) pins the deposited source and PDF.
 
 The [second Qwen review](qwen-audit/unit-check.md) independently decodes the selected append frames and checks the original weights with Decimal enclosures. [Its script](qwen-audit/unit-check.py) runs as part of `--numerical`. The [all-call review](qwen-audit/joint-check.md) separately recovers the gate inputs before dense observation and checks the rounding of all 245,760 FP32 words. Its [independent program](qwen-audit/joint-check.py) is included in the same command.
 

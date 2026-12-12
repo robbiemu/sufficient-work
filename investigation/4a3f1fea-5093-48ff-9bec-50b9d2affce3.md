@@ -4,7 +4,13 @@
 
 **Open**
 
+The layer-13 index certified less than 0.884% ordinary unopened mass on its finite panels. Its joint key-side p95 was 70.70% and 70.95% of a BF16 key scan. A visited key can be absent from a retained set, so the Qwen retained-mass test measures a different quantity. Can the regional guarantee and savings persist across layers and growing lengths?
+
 Parent question · [K · Certified KV-cache reads](6ff60e91-f7a4-4257-ba96-5232ea94e392.md)
+
+## Reading
+
+[Native ordinary-mass certificate and key-side traffic](<../records/960edff5-716b-41d3-89d3-c0157599889d.md>) · [Cross-layer limits](<../records/b30f833c-5253-424d-8b74-756f3eb8ede3.md>) · [Buying an ordinary-mass bound after sampling](<../artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/dyadic/ordinary.md>) · [Qwen retained-set comparison](<../artifacts/kv-cache-reuse/paid-comparisons/qwen-review.md>)
 
 ## What would settle it
 
