@@ -18,6 +18,53 @@ def tracked_sources():
     return {ROOT / name for name in names if name}
 
 
+def reachable(linked, files, modules):
+    """Follow project imports from explicit proof and replay entry points."""
+    project = set(modules.values())
+    seen = set()
+    todo = list(linked)
+    while todo:
+        path = todo.pop()
+        if path in seen:
+            continue
+        if path not in files or not path.is_file():
+            raise SystemExit(f"Missing or untracked source: {path}")
+        seen.add(path)
+        if path in project:
+            todo.extend(modules[m] for m in IMPORT.findall(path.read_text()) if m in modules)
+    return seen
+
+
+def halfspace_manifest(files, modules):
+    """Check the exact proof, its replay roots and the six non-Lean inputs."""
+    roots = {
+        ROOT / "lean/KVReads" / name for name in (
+            "VerifyHalfspaceAxioms.lean",
+            "Halfspace/Geometry/Replay.lean",
+            "Halfspace/Sampling/Replay.lean",
+            "Halfspace/Replay.lean",
+        )
+    }
+    checked = reachable(roots, files, modules)
+    expected = {str(p.relative_to(ROOT)) for p in checked} | {
+        "drafts/certified-attention-from-integer-halfspace-sums-v2.tex",
+        "drafts/certified-attention-from-integer-halfspace-sums-v2.pdf",
+        "lean/KVReads/Halfspace/reference.py",
+        "lean/lake-manifest.json", "lean/lakefile.toml", "lean/lean-toolchain",
+    }
+    rows = (ROOT / "lean/HALFSPACE-SHA256SUMS").read_text().splitlines()
+    entries = [line.split("  ", 1) for line in rows]
+    listed = [name for _, name in entries]
+    if len(listed) != len(set(listed)):
+        raise SystemExit("Duplicate halfspace manifest entry")
+    if set(listed) != expected:
+        raise SystemExit(f"Halfspace manifest paths differ: {sorted(set(listed) ^ expected)}")
+    for digest, name in entries:
+        if sha256((ROOT / name).read_bytes()).hexdigest() != digest:
+            raise SystemExit(f"Halfspace manifest mismatch: {name}")
+    print(f"Verified {len(rows)} halfspace inputs including {len(checked)} local Lean files.")
+
+
 def inventory():
     files = tracked_sources()
     links = re.findall(r"\]\(([^)]+[.](?:tex|lean))\)", INDEX.read_text())
@@ -29,18 +76,12 @@ def inventory():
     }
 
     project = set(modules.values())
-    # Only the verification entry points and the out-of-project files need links.
-    seen = set()
-    todo = list(linked)
-    while todo:
-        path = todo.pop()
-        if path in seen:
-            continue
-        if path not in files or not path.is_file():
-            raise SystemExit(f"Missing or untracked link in {INDEX.name}: {path}")
-        seen.add(path)
-        if path in project:
-            todo.extend(modules[m] for m in IMPORT.findall(path.read_text()) if m in modules)
+    # Linking the package umbrella accounts for its own source. Require each
+    # imported proof to have a route from a written entry independently.
+    umbrella = ROOT / "lean/KVReads.lean"
+    seen = reachable(linked - {umbrella}, files, modules)
+    if umbrella in linked and umbrella in files:
+        seen.add(umbrella)
     if files - seen:
         missing = "\n".join(str(p.relative_to(ROOT)) for p in sorted(files - seen))
         raise SystemExit(f"Unlisted TeX or unreachable Lean sources:\n{missing}")
@@ -51,6 +92,7 @@ def inventory():
     for path in sorted(papers):
         if not path.with_suffix(".pdf").is_file():
             print("No adjacent PDF:", path.relative_to(ROOT))
+    halfspace_manifest(files, modules)
 
 
 def charged_manifest():

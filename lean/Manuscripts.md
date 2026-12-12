@@ -42,6 +42,6 @@ From the repository root, run the [static check](../scripts/check_manuscript_cov
 python3 -B scripts/check_manuscript_coverage.py
 ```
 
-It compares the links here with Git's file list and follows the project's single-line imports. The check will flag a new unlisted TeX source, a missing linked file or an unreachable Lean file. This is a file inventory. It cannot establish theorem correspondence or replace kernel verification.
+It compares the links here with Git's file list and follows single-line imports. Linking the package umbrella accounts for the umbrella itself. The implementations must also be reachable from the written entries. The check reports unlisted TeX, broken file links and unreachable Lean sources. It also compares the [integer manifest](HALFSPACE-SHA256SUMS) with the imports of the verifier and the three executable tests and checks all 159 digests. This inventory cannot establish theorem correspondence or replace kernel verification.
 
 The [charged manifest](CHARGED-BF16-SHA256SUMS) pins the original 110 files, including the old index. Its raw paths apply at [43ba6a4](https://github.com/robbiemu/sufficient-work/tree/43ba6a4221b72b403f44703509f686729da84f02). On this branch the live index has changed. The check uses the [preserved index](README-43ba6a4.md) for that one digest and checks the other 109 files in place, including every proof source. The manifest and historical proof guide retain their original hashes.
