@@ -26,7 +26,7 @@ python3 -B "$A/rounding/check.py"
 
 The [new rounding check](rounding/review.md#reproduction) is separate from the archived numerical verifier. It uses rational enclosures, direct row sums and nearest-word comparisons on 14,171 range replies and 640 FP32 words. It also checks the 2,048-row guard counterexample. The [K5 enumeration review](li-math/enumeration-review.md#verification) lists the 13 portable receipt comparisons.
 
-To check the proof itself, use the [pinned Lean build, axiom audit and three replays](../../../lean/KVReads/Halfspace.md#reproduce-the-checks). They require no model capture. The end-to-end test calls the chronological writer and attention reader, then independently checks cutoffs, sums, costs and FP32 words in Python. The [source manifest](../../../lean/HALFSPACE-SHA256SUMS) covers both the proof and the exact v2 paper.
+To check the proof itself, use the [Lean build, axiom audits and three replays](../../../lean/KVReads/Halfspace.md#reproduce-the-checks). They require no model capture. The end-to-end test calls the chronological writer and attention reader, then independently checks cutoffs, sums, costs and FP32 words in Python. The [source manifest](../../../lean/HALFSPACE-SHA256SUMS) covers the original proof and the exact v2 paper. The [transfer review](../../../records/9ee7a1fb-dad7-4329-a601-5ca4a935acc0.md) pins the two additional files that check the line count against visits and storage.
 
 To rebuild the [integer-halfspace PDF](../../../drafts/certified-attention-from-integer-halfspace-sums-v2.pdf) in a fresh scratch directory with TeX Live, including TikZ and `needspace`, run the following from the repository root.
 
