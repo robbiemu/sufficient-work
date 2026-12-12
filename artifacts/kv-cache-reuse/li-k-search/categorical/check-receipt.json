@@ -1,0 +1,57 @@
+{
+  "constants": {
+    "exact_r": "4194299/83886085",
+    "iid_sample_only_necessary_draws": 918,
+    "issuers": {
+      "arithmetic_mean": {
+        "draws_per_head": 32768,
+        "four_head_risk_ceil_billionths": 48828248,
+        "four_head_risk_exact": "7036875256627225/144114844478676992"
+      },
+      "five_dyadic_means": {
+        "draws_per_head": 20480,
+        "four_head_risk_ceil_billionths": 37253183,
+        "four_head_risk_exact": "1742246341710920802622118515190167500226560078125/46767717884407834835447644939807391411574765780992"
+      },
+      "five_unequal_batches": {
+        "draws_per_head": 18581,
+        "four_head_risk_ceil_billionths": 49993825,
+        "four_head_risk_exact": "21059706097639855229727421863550540660225547628757344974353765625/421246153674375212972202370608278032145259995884621478625556824064"
+      },
+      "five_weighted_means": {
+        "draws_per_head": 18585,
+        "four_head_risk_ceil_billionths": 49962087,
+        "four_head_risk_exact": "336741391520584644308538065546730193700526392642319548858632109375/6739938458790003407555237929732448514324159934153943658008909185024"
+      },
+      "three_dyadic_means": {
+        "draws_per_head": 24576,
+        "four_head_risk_ceil_billionths": 28610373,
+        "four_head_risk_exact": "148552840131997421103847833601875/5192272099778314071517539667542016"
+      },
+      "three_weighted_means": {
+        "draws_per_head": 18633,
+        "four_head_risk_ceil_billionths": 49992840,
+        "four_head_risk_exact": "17837956092441223708647064554422000979766875/356810221767697724594951007399610742814539776"
+      }
+    },
+    "plain_mean_16384_failure_lower": "2031617/33554432"
+  },
+  "fp32": {
+    "FP32_transition_grid_values_both_signs": 65352,
+    "all_finite_BF16_words": 65280,
+    "signed_extreme_cancellation_cases": 4,
+    "signed_halfway_cases": 12,
+    "sparse_signed_averages": 130560,
+    "true_BF16_tape_ties_near_one": 2
+  },
+  "median": {
+    "exhaustive_ordered_2d_vectors": 74674,
+    "five_batch_sixth_moment_units_of_quarters": "13445263/4096",
+    "five_batch_sixth_moment_upper_units_of_quarters": "214375/4",
+    "higher_dimensional_cases": 720
+  },
+  "ticket_laws": {
+    "rational_envelopes": 512,
+    "two_draw_probabilities": 4608
+  }
+}

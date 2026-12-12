@@ -24,6 +24,14 @@ For a verified algorithm, prove that the executable satisfies the stated specifi
 
 Replay small exact fixtures against an independently computed answer when one is available. Include meaningful boundary cases, especially equality at a threshold or a degenerate input. Record which executable ran, which inputs it received, and what the check compared. [Example replay and verification record](https://github.com/robbiemu/bayesian-simple-security-games/blob/fd0e76a3090ffaf4b3f85cd166fb57b69285d3be/papers/kintali-lean/verification.txt)
 
+## Local review
+
+Review the manuscript’s main theorem and its Lean proof. Give a verdict for each pillar.
+
+1. **Accuracy.** The Lean proof follows the manuscript’s actual construction and argument.
+2. **Correctness.** The formal statement captures the intended claim and assumptions, and Lean checks the whole proof without `sorry` or skipped verification.
+3. **Elegance.** The proof is simple and readable, uses natural constructions, reuses Mathlib, and avoids repeating arguments.
+
 ## Make verification reproducible
 
 - Build the relevant Lake targets from clean project sources using the pinned toolchain and dependencies. Treat warnings as errors, for example with `lake --wfail build`.

@@ -44,6 +44,8 @@
     "42d9af46-702d-4957-a1dc-a7d807b44415": "K4d1",
     "729285c2-9c37-4383-9298-8cc3f481be4c": "K4d2",
     "c7a638d4-3632-4f34-9ce2-5c767287fdf5": "K4e",
+    "fad9d0fd-f110-4a9d-80b4-366b05eeb7b3": "K4f",
+    "def232a0-6d5d-41b4-a0d8-bb09ecb33890": "K5",
     "6a4393e6-ff85-476e-85d5-4e6aa305c9b8": "C",
     "08066a75-d0df-4c1e-bcc3-255b45902e0a": "C1",
     "6750bb57-7218-4663-887e-8d6c189ef682": "C2",
@@ -320,6 +322,27 @@
       "relation": "Read costs across re-scoring rounds",
       "reason": "The matched comparison tests whether updating a useful page order avoids enough reads to pay for state transfers and repeated selection.",
       "source": "records/a595f4a2-f8d7-40b1-809e-8f879e21c343.md"
+    },
+    {
+      "origin": "4a3f1fea-5093-48ff-9bec-50b9d2affce3",
+      "target": "def232a0-6d5d-41b4-a0d8-bb09ecb33890",
+      "relation": "Sample hits and unopened regions",
+      "reason": "With eight pool rows, no window and a zero query, a threshold of eight samples each row with probability 1/8. Even perfect retrieval leaves 7/8 of the ordinary mass outside the sample in expectation.",
+      "source": "artifacts/kv-cache-reuse/paid-comparisons/retrieval.md"
+    },
+    {
+      "origin": "4a3f1fea-5093-48ff-9bec-50b9d2affce3",
+      "target": "fad9d0fd-f110-4a9d-80b4-366b05eeb7b3",
+      "relation": "What a mass certificate covers",
+      "reason": "Two Qwen calls separate mass outside the retained set from error in the emitted vector in both directions. A region certificate must also specify which keys were opened.",
+      "source": "artifacts/kv-cache-reuse/paid-comparisons/qwen-review.md"
+    },
+    {
+      "origin": "93448af4-8554-4638-9990-e8fc20e06f10",
+      "target": "fad9d0fd-f110-4a9d-80b4-366b05eeb7b3",
+      "relation": "Giving both readers the same packing opportunity",
+      "reason": "Packing the split reader’s first pass reduces the apparent advantage of its competitor. Publication and fallback costs can reverse the result over a whole history.",
+      "source": "artifacts/kv-cache-reuse/paid-comparisons/packing.md"
     }
   ],
   "decisions": {
@@ -327,6 +350,14 @@
   },
   "reading": {
     "6ff60e91-f7a4-4257-ba96-5232ea94e392": [
+      {
+        "citation": "Which bounds and measurements to use now",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/README.md"
+      },
+      {
+        "citation": "Deterministic FP32 output from relative counts",
+        "source": "artifacts/kv-cache-reuse/li-k-search/shallow-sampling/relative-issuer.md"
+      },
       {
         "citation": "Certified value refinement for growing KV caches (cited TeX)",
         "source": "drafts/certified-value-refinement-for-growing-kv-caches-directed-v2.tex"
@@ -354,6 +385,94 @@
       {
         "citation": "Charged fixed-BF16 receipt (Lean)",
         "source": "lean/KVReads/SharedMarks/ChargedFixedBF16.md"
+      },
+      {
+        "citation": "Certified attention from integer halfspace sums (PDF)",
+        "source": "drafts/certified-attention-from-integer-halfspace-sums.pdf"
+      },
+      {
+        "citation": "Full attention certificate with growing key and query precision",
+        "source": "artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/precision.md"
+      },
+      {
+        "citation": "Exact-key dictionaries and a duplicate-free geometric control",
+        "source": "artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/dictionary.md"
+      },
+      {
+        "citation": "First-pass packing fixture and native replay protocol",
+        "source": "artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/split-packing.md"
+      }
+    ],
+    "fad9d0fd-f110-4a9d-80b4-366b05eeb7b3": [
+      {
+        "citation": "Qwen with a compressed full-key scan and two query units",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/qwen.md"
+      },
+      {
+        "citation": "Both accuracy tests on the same emitted vectors",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/both-tests.md"
+      },
+      {
+        "citation": "Which mass bound was available at the stopping point?",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/qwen-audit/joint-check.md"
+      },
+      {
+        "citation": "SmolLM3 with both first passes packed",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/packing.md"
+      },
+      {
+        "citation": "Independent check of the six SmolLM3 histories",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/split-audit/split-check.md"
+      },
+      {
+        "citation": "Independent check of the carried writer and its intervening seals",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/split-audit/carried-check.md"
+      },
+      {
+        "citation": "Matched-grid verification and independent packet construction",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/split-audit/review.md"
+      },
+      {
+        "citation": "Qwen cost, p95 and two different accuracy requests",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/qwen-review.md"
+      },
+      {
+        "citation": "Qwen publication boundaries and lifecycle checks",
+        "source": "artifacts/kv-cache-reuse/li-k-search/review/seal-boundary/review.md"
+      },
+      {
+        "citation": "Reproduction instructions",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/REPRODUCE.md"
+      }
+    ],
+    "def232a0-6d5d-41b4-a0d8-bb09ecb33890": [
+      {
+        "citation": "Li, Appendix A.9",
+        "source": "https://arxiv.org/html/2610.24991v1#A1.SS9"
+      },
+      {
+        "citation": "Coordinated retrieval and its limits",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/retrieval.md"
+      },
+      {
+        "citation": "Independent check of the corrected conditions",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/li-math/window-check.md"
+      },
+      {
+        "citation": "Independent checks of the retrieval and output guarantees",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/li-math-review.md"
+      },
+      {
+        "citation": "Shallow sampling proof",
+        "source": "artifacts/kv-cache-reuse/li-k-search/shallow-sampling/proof.md"
+      },
+      {
+        "citation": "Finite random marks",
+        "source": "artifacts/kv-cache-reuse/li-k-search/rational-inputs/finite-marks.md"
+      },
+      {
+        "citation": "Why a stopping rule still matters",
+        "source": "artifacts/kv-cache-reuse/li-k-search/scope/stopping-boundary.md"
       }
     ],
     "ee3fa03a-c7b4-4872-a1bf-7e8d23bb5917": [

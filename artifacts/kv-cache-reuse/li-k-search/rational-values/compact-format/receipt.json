@@ -1,0 +1,222 @@
+{
+  "distinct_message_controls": [
+    {
+      "b": 1,
+      "disjoint_required_messages": 1,
+      "fixed_length_total_bits_lower_bound": 0
+    },
+    {
+      "b": 2,
+      "disjoint_required_messages": 3,
+      "fixed_length_total_bits_lower_bound": 2
+    },
+    {
+      "b": 7,
+      "disjoint_required_messages": 13,
+      "fixed_length_total_bits_lower_bound": 4
+    },
+    {
+      "b": 37,
+      "disjoint_required_messages": 73,
+      "fixed_length_total_bits_lower_bound": 7
+    },
+    {
+      "b": 137,
+      "disjoint_required_messages": 273,
+      "fixed_length_total_bits_lower_bound": 9
+    },
+    {
+      "b": 201,
+      "disjoint_required_messages": 401,
+      "fixed_length_total_bits_lower_bound": 9
+    },
+    {
+      "b": 512,
+      "disjoint_required_messages": 1023,
+      "fixed_length_total_bits_lower_bound": 10
+    }
+  ],
+  "exhaustive_nearest_and_signed_decoding": [
+    {
+      "b": 1,
+      "bits": 15,
+      "decode_encode_and_midpoint_checks": 133124,
+      "signed_levels": 26625
+    },
+    {
+      "b": 3,
+      "bits": 16,
+      "decode_encode_and_midpoint_checks": 174084,
+      "signed_levels": 34817
+    }
+  ],
+  "near_sharp_true_grid_subnormal": {
+    "b": 201,
+    "squared_upper_bound": "1/2097152",
+    "true_grid_squared_error_over_RMS2": "2582249878086908589655919172003011874329705792829223512830656142664559104036290110705460670954932787029915606387076890625/5415370496329716522614090203404460358274291162843391748379842930887932241807862544999950011922147613471467208908991351228465152"
+  },
+  "physical_issuer_fixtures": {
+    "exact_cancellation": {
+      "compact_error_upper_ppm": 0,
+      "field_bits": 20,
+      "output_codes_on_active_channels": [
+        0,
+        0,
+        0
+      ],
+      "packet_bytes": 322,
+      "packet_sha256": "c53cf655d4ff02e619b92790f16fea18430b6cbbf657a121c9239ca43440fcc9",
+      "rows": 6,
+      "unrounded_error_upper_ppm": 0,
+      "value_width": 201
+    },
+    "nonflat_signed": {
+      "compact_error_upper_ppm": 1298,
+      "field_bits": 20,
+      "output_codes_on_active_channels": [
+        424690,
+        748301,
+        414567
+      ],
+      "packet_bytes": 322,
+      "packet_sha256": "d138dc2c74cf10dfe1b63a75f7dc01934e2c16e63ed33190f2a53a9c3345080b",
+      "rows": 94,
+      "unrounded_error_upper_ppm": 1295,
+      "value_width": 201
+    },
+    "rare_above_first_midpoint": {
+      "compact_error_upper_ppm": 489,
+      "field_bits": 20,
+      "output_codes_on_active_channels": [
+        1
+      ],
+      "packet_bytes": 322,
+      "packet_sha256": "f18d89b96ffbcbbd7be7395ddf944a427009f0beaf4b49e0158befdec4d9a083",
+      "rows": 4194303,
+      "unrounded_error_upper_ppm": 0,
+      "value_width": 201
+    },
+    "rare_at_first_midpoint": {
+      "compact_error_upper_ppm": 489,
+      "field_bits": 20,
+      "output_codes_on_active_channels": [
+        0
+      ],
+      "packet_bytes": 322,
+      "packet_sha256": "c53cf655d4ff02e619b92790f16fea18430b6cbbf657a121c9239ca43440fcc9",
+      "rows": 4194304,
+      "unrounded_error_upper_ppm": 0,
+      "value_width": 201
+    },
+    "rare_below_first_midpoint": {
+      "compact_error_upper_ppm": 489,
+      "field_bits": 20,
+      "output_codes_on_active_channels": [
+        0
+      ],
+      "packet_bytes": 322,
+      "packet_sha256": "c53cf655d4ff02e619b92790f16fea18430b6cbbf657a121c9239ca43440fcc9",
+      "rows": 4194305,
+      "unrounded_error_upper_ppm": 0,
+      "value_width": 201
+    },
+    "single_tiny": {
+      "compact_error_upper_ppm": 0,
+      "field_bits": 20,
+      "output_codes_on_active_channels": [
+        24575
+      ],
+      "packet_bytes": 322,
+      "packet_sha256": "b17e56d84ecad47cefdfa9da835bd68402220ca9c75fe26411ab008f3e005910",
+      "rows": 1,
+      "unrounded_error_upper_ppm": 0,
+      "value_width": 201
+    },
+    "zero_RMS": {
+      "compact_error_upper_ppm": 0,
+      "field_bits": 15,
+      "output_codes_on_active_channels": [
+        0
+      ],
+      "packet_bytes": 241,
+      "packet_sha256": "c6692577f5c6c1f7eb412e6b67fc97a511913e8f293822b6b5ae66b326110898",
+      "rows": 8,
+      "unrounded_error_upper_ppm": 0,
+      "value_width": 1
+    }
+  },
+  "symmetric_endpoints_from_fixed_sample": {
+    "clamped_coordinates": 128,
+    "head_bytes": 322,
+    "negative_endpoint_code": 583680,
+    "packet_sha256": "ffcafc047c5bed53ca0c3b718e5759c0351c7eef81698d647ee8bf19ba0330fc",
+    "positive_endpoint_code": 583679,
+    "value_width": 137
+  },
+  "wire_and_rejected_frames": [
+    {
+      "b": 1,
+      "field_bits": 15,
+      "fixed_point_head_bytes": 385,
+      "head_bytes": 241,
+      "header_bytes": 1,
+      "packet_sha256": "74b3477b6f755f548887ff7acf9dcce66eb87fe3553015bb44c1f8656d03931a"
+    },
+    {
+      "b": 7,
+      "field_bits": 16,
+      "fixed_point_head_bytes": 577,
+      "head_bytes": 257,
+      "header_bytes": 1,
+      "packet_sha256": "818e05df1e284a5fa5ecc18b630b0917370e39d1968f84920a53db31fda4d4c2"
+    },
+    {
+      "b": 127,
+      "field_bits": 20,
+      "fixed_point_head_bytes": 4417,
+      "head_bytes": 321,
+      "header_bytes": 1,
+      "packet_sha256": "b5ea6c995f7b83e0dab5670733b4a0afc5ea30f85a7483297a8a8fcdce6f8e88"
+    },
+    {
+      "b": 128,
+      "field_bits": 20,
+      "fixed_point_head_bytes": 4450,
+      "head_bytes": 322,
+      "header_bytes": 2,
+      "packet_sha256": "444662bacf10f592f8589837cfefdb65657f268b460d55a3de58aeac70d1f575"
+    },
+    {
+      "b": 137,
+      "field_bits": 20,
+      "fixed_point_head_bytes": 4738,
+      "head_bytes": 322,
+      "header_bytes": 2,
+      "packet_sha256": "2104036d2c50b384efccd2eba1ba17013dba380164dea425ef21b6305e8dc254"
+    },
+    {
+      "b": 201,
+      "field_bits": 20,
+      "fixed_point_head_bytes": 6786,
+      "head_bytes": 322,
+      "header_bytes": 2,
+      "packet_sha256": "50030c5f69d4d9edf0998654106fa6930cf9d57a80152c9058fc2d7b2046462b"
+    },
+    {
+      "b": 16383,
+      "field_bits": 27,
+      "fixed_point_head_bytes": 524610,
+      "head_bytes": 434,
+      "header_bytes": 2,
+      "packet_sha256": "1993b00c1f73ccb68ab4ad140a4f00b8787c34d5ede808d41d806e2570f2abb0"
+    },
+    {
+      "b": 16384,
+      "field_bits": 27,
+      "fixed_point_head_bytes": 524643,
+      "head_bytes": 435,
+      "header_bytes": 3,
+      "packet_sha256": "f9da522d5a8cae89f9e75a392d6d5e8055025a71b42186b8c7ff7ce611d273e5"
+    }
+  ]
+}

@@ -33,6 +33,8 @@
         - [K4d1 · Does four-candidate E8 encoding save certified value-page reads?](42d9af46-702d-4957-a1dc-a7d807b44415.md) · Open
         - [K4d2 · When can a different lattice basis speed the certified value codec?](729285c2-9c37-4383-9298-8cc3f481be4c.md) · Open
       - [K4e · Which selectors meet a group tolerance at fixed budgets?](c7a638d4-3632-4f34-9ce2-5c767287fdf5.md) · Open
+      - [K4f · Can selective reads beat a compressed scan over a growing cache’s lifetime?](fad9d0fd-f110-4a9d-80b4-366b05eeb7b3.md) · Open
+    - [K5 · When can an index recover coordinated sample hits with sublinear work?](def232a0-6d5d-41b4-a0d8-bb09ecb33890.md) · Open
   - [C · Deterministic sketches for quantization calibration](6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) · Exploratory · Open
     - [C1 · When does Frequent Directions pay for calibration?](08066a75-d0df-4c1e-bcc3-255b45902e0a.md) · Open
       - [C1a · Can a fixed pilot basis avoid repeated sketch factorizations?](2dbc4fcf-ff4c-4819-a053-ce87a57a4d1a.md) · Open
