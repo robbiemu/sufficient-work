@@ -1,6 +1,6 @@
 # Certified attention from integer halfspace sums
 
-[Current paper (PDF)](../../drafts/certified-attention-from-integer-halfspace-sums-v2.pdf) · [TeX](../../drafts/certified-attention-from-integer-halfspace-sums-v2.tex) · [Main theorems](Halfspace/Theorem.lean) · [Named checks](VerifyHalfspace.lean) · [Research question K](../../investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md)
+[Current paper (PDF)](../../drafts/certified-attention-from-integer-halfspace-sums-v2.pdf) · [Lean companion to v2](../../drafts/certified-attention-from-integer-halfspace-sums-v2.md) · [TeX](../../drafts/certified-attention-from-integer-halfspace-sums-v2.tex) · [Main theorems](Halfspace/Theorem.lean) · [Named checks](VerifyHalfspace.lean) · [Research question K](../../investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md)
 
 ## What the theorem guarantees
 
@@ -42,6 +42,7 @@ Names are relative to `KVReads.Halfspace`. The [verification entry point](Verify
 | Compute the downward weights and bound the omitted tail | [Integer routine](Halfspace/Coefficient/Run.lean) and [weight bounds](Halfspace/Coefficient.lean) · `Coefficient.run_result`, `Coefficient.run_work`, `tail_edge`, `coefficient_bounds` |
 | Round the computed mean and compare with original weighted RMS | [Rounding](Halfspace/Reader/Encoding.lean), [accuracy](Halfspace/Accuracy.lean) and [output](Halfspace/Reader/Guarantee.lean) · `total_retained`, `perturbed_mean_bound`, `rounded_unitValues_bound`, `emitSums_accuracy`, `issue_rounded`, `issue_output` |
 | Charge full 128-byte lines for the same decision path | [Stored and transferred bits](Halfspace/Transfers.lean) · `Transfer.directory`, `Transfer.all_cuts`, `Transfer.head_le`, `Certified.transfers` |
+| Cross-check transfers against visits and published storage | [Accounting bounds](Halfspace/TransferBounds.lean) · `Transfer.head_ge`, `Certified.transfer_floor`, `Transfer.single_cut_le_storage` |
 | Join all heads, including their measured probes and costs | [Checked head](Halfspace/Reader/Checked.lean), [call](Halfspace/Call.lean) and [theorem](Halfspace/Theorem.lean) · `checked_head`, `call_bound`, `native_attention`, `lattice_attention`, `native_growth`, `uniform_lattice` |
 
 ## How the construction pays for the answer
@@ -64,9 +65,18 @@ For each head, the reader pays exactly 530 native maximum probes or $8+b_K+b_{Q,
 - [Query charges](Halfspace/Reader/Bill.lean) include every repeated cutoff, visited page and inspected child before any benefit from staging. The [local allowance](Halfspace/Reader/Local.lean) covers the query words, header, control, trace copying, scratch, coefficients, conversion and output. `Certified.transfers` shows that 1,024 times `Transfer.lines` equals the full backing bit count and is bounded by `callWork`. The [transfer counter](Halfspace/Transfers.lean) includes a width header per head, even if the header can be shared. It prices the same decisions at stored widths. Arithmetic can cost more when query operands are wider. The proof allows counting every visit again, which upper-bounds distinct lines after staging. Running this separate counter at query time is unnecessary.
 - [Writer charges](Halfspace/Tree/StructuralWork.lean) include the original input, rereads during carries, preparation, directory operations and publication. The formal space bound concerns the published index. The model treats source rows, queries, tape components and stored records as indexed data, with prices depending on operand and address widths. A row ID is a logical address. A flat variable-length file would need its own paid offsets or local staging. The structural bill uses the global prefix width for source rereads, while [local preparation](Halfspace/Tree/LocalWork.lean) uses the current interval and its end position. The development leaves physical serialization, peak working memory, compiler instruction counts and serving latency unverified. Dimension-dependent constants are extremely large.
 
+### Cross-checking the transfer count
+
+The [independent review](../../records/c897d6f7-5758-4b34-837c-68e7ec259327.md) checked the transfer counter against two quantities computed elsewhere. The [regression lemmas](Halfspace/TransferBounds.lean) preserve both checks.
+
+- **Minimum for a call.** `Transfer.head_ge` uses the receipt’s actual trace. Each visit and child inspection costs at least one fixed record at the forest’s backing width. Each head also pays for its width header. `Certified.transfer_floor` sums this lower bound over the certified batch and compares it with 1,024 times the unstaged line count. Separately padded geometry packets can increase that count.
+- **Maximum for one cutoff.** `Transfer.single_cut_le_storage` shows that one traversal plus its header fits within published storage. A traversal can skip a subtree whose records still occupy space. Repeated probes can revisit those records.
+
+For example, the [midpoint replay](Halfspace/Replay.lean#L46-L54) visits two slots and one leaf per probe. Each uses 4,097 lines, and the width header uses 4,098. One probe plus the header fits in 16,389 lines. The full head pays the header once and buys the three records 531 times, for $4{,}098 + 531 \times 3 \times 4{,}097 = 6{,}530{,}619$ lines before staging.
+
 ## Reproduce the checks
 
-The 159-entry [manifest](../HALFSPACE-SHA256SUMS) pins the manuscript, all imported local proof files, fixture sources, Python reference and Lake configuration. Use the pinned Lean 4.36.0 toolchain, its locked Mathlib revision and an assertion-enabled Python 3. From the repository root with Bash or Zsh, run
+The 159-entry [manifest](../HALFSPACE-SHA256SUMS) pins the original proof and replay inputs, including the manuscript, Python reference and Lake configuration. The later transfer checks import that proof and build separately. Use the pinned Lean 4.36.0 toolchain, its locked Mathlib revision and an assertion-enabled Python 3. From the repository root with Bash or Zsh, run
 
 ```sh
 set -o pipefail
@@ -78,9 +88,11 @@ lake env lean -DwarningAsError=true KVReads/VerifyHalfspaceAxioms.lean
 lake env lean -DwarningAsError=true --run KVReads/Halfspace/Geometry/Replay.lean
 lake env lean -DwarningAsError=true --run KVReads/Halfspace/Sampling/Replay.lean
 lake env lean -DwarningAsError=true --run KVReads/Halfspace/Replay.lean | python3 -B KVReads/Halfspace/reference.py
+lake --wfail build KVReads.Halfspace.TransferBounds KVReads.AxiomAudit
+lake env lean -DwarningAsError=true KVReads/VerifyHalfspaceTransfers.lean
 ```
 
-The [strict audit](VerifyHalfspaceAxioms.lean) checks the loaded project declarations in `KVReads.Halfspace`, `KVReads.SharedMarks` and `KVReads.Moments`. Only `propext`, `Classical.choice` and `Quot.sound` are allowed. The three executables run separately. The [workflow](../../.github/workflows/lean.yml) runs the same checks.
+The [strict audit](VerifyHalfspaceAxioms.lean) checks the loaded project declarations in `KVReads.Halfspace`, `KVReads.SharedMarks` and `KVReads.Moments`. The [transfer audit](VerifyHalfspaceTransfers.lean) reports the three new lemmas by name and audits every declaration in the added module. Both audits allow only `propext`, `Classical.choice` and `Quot.sound`. The three executables run separately. The [workflow](../../.github/workflows/lean.yml) runs the same checks.
 
 | Executable | What should pass |
 | --- | --- |
