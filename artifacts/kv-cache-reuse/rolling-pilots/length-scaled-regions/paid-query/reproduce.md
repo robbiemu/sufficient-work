@@ -22,6 +22,8 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
 This also exercises the packed range tree, the direct-scan fixtures, the signed-sum and rounding boundaries, the publication snapshot, the codec, and the independent small examples. All fixtures run on CPU. A user of the deterministic tree can call it directly with native, little-endian unsigned 16-bit arrays holding BF16 words.
 
+The review-response checks add three separate controls. `check_dictionary.py` compares physically serialized distinct-key aggregates with the tree, both with repeated keys and on a duplicate-free fixture. `check_precision.py` exercises the full output reduction on integer Q/K coordinates outside the BF16 alphabet, including a counterexample to reusing the old fixed search bracket. `check_split_packed.py` checks an independently packed split first pass, its decoded decisions, and its publication and dense-recovery accounting. These CPU fixtures do not replace the authenticated native replay described below. [Dictionary results](dictionary.md) · [Precision statement](precision.md) · [Split packing and native command](split-packing.md)
+
 ~~~python
 from range_tree import Writer
 

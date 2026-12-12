@@ -62,6 +62,9 @@ def launch(name, *args, expected=None):
 
 def fixtures():
     launch("check_tree.py")
+    launch("check_dictionary.py")
+    launch("check_precision.py")
+    launch("check_split_packed.py")
     launch("review/geometry/geometry.py")
     launch("review/numerics/edges.py", expected="review/numerics/edges.json")
     launch("review/criterion/check.py", P)

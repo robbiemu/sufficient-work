@@ -32,12 +32,23 @@ The [five synthetic runs](evidence/tree.json) compare every output word and occu
 | Visible rows | Varying key coordinates | Paid bytes | Raw dense bytes | Unstaged reads, B | Largest observed error / RMS |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 128 | 0 | 4,736 | 65,536 | 9,787,520 | 0 |
-| 128 | 128 | 65,920 | 65,536 | 154,808,704 | 0.000359 or less |
+| 128 | 127 | 65,920 | 65,536 | 154,808,704 | 0.000359 or less |
 | 4,096, cold | 1 | 354,944 | 2,097,152 | 202,448,640 | 0.000060 or less |
 | 4,096, carried | 1 | 354,944 | 2,097,152 | 202,448,640 | 0.000060 or less |
 | 1,037, carried | 1 | 365,312 | 530,944 | 225,740,672 | 0.000171 or less |
 
 At 4,096, both histories include 128 distinct keys. Both pay 2,141 halfspace calls, 59 simplex searches and 39 descents through mixed children. They request **no raw K or V**. The final index occupies 1,023,744 B in addition to raw backing. The cold build reads 2,097,152 B of native rows and writes 1,023,616 B of tree packets. Appending at 2,032, 2,047, 2,048, 4,095 and 4,096 forces 47 block builds, 8,386,560 B of builder rereads and 18,166,016 B of packet writes. The [ledger](evidence/tree.json) also charges native writes and the directory. A query saving need not repay the writer on a short history.
+
+The 128-row generator has 127 varying coordinates, a constant zero-based coordinate 63, and 127 distinct numerical keys. Earlier descriptions used its requested fixture parameter as the measured dimension. The corrected metadata preserves the same operands, output words, and byte bills. [Generator and measured metadata](check_tree.py)
+
+The repeated-key example alone does not isolate a benefit from geometry. The [dictionary comparison](dictionary.md) uses exact counts and value sums on the same original keys and includes a separate duplicate-free example. It prices plain integer packets and a common-power-of-two encoding separately. Its cold query bills are not measurements of an alternative writer's full lifetime.
+
+| Cold input | Tree query, B | Plain dictionary query, B | Scaled dictionary query, B | Dense query, B |
+| --- | ---: | ---: | ---: | ---: |
+| 4,096 rows, 128 distinct keys | 354,944 | 360,832 | 65,664 | 2,097,152 |
+| 4,096 rows, 4,096 distinct keys | 1,330,560 | 11,537,280 | 2,100,096 | 2,097,152 |
+
+All outputs and occupied-bin receipts match. The duplicate-free tree opens no raw row and makes 123 mixed-child descents and 110 simplex searches. Its cold writer costs 35,582,720 B including source reads and writes, versus 6,294,656 B for the scaled dictionary and 2,097,152 B for the raw dense append. The tree therefore loses a build-plus-one-query comparison despite saving query bytes. These controls use one varying key coordinate and do not compare against an optimal one-dimensional prefix-sum index. [Physical layouts, verification and writer bills](dictionary.md)
 
 ## The 64K control
 
@@ -56,6 +67,6 @@ Both original SmolLM3 PG-19 interiors at layer 17, KV group 0 reached only raw r
 
 [Chazelle’s cutting construction](https://www.cs.princeton.edu/research/techreps/39) controls how many hyperplanes can cross a simplex. [Chan’s partition trees](https://experts.illinois.edu/en/publications/optimal-partition-trees-2/) give much stronger dimension-dependent query exponents for classical simplex range searching. [Dehghankar and Asudeh](https://arxiv.org/abs/2605.06763) formulate sparse attention retrieval above a threshold as halfspace range searching. We make no priority claim for those connections. The [proof here](proof.md) gives its own checked, deliberately loose construction so the charges for exact signed sums, finite precision, all probes and append-only rebuilding can be traced to the same output.
 
-Finite BF16 alone allows a dictionary keyed by distinct original keys with counts and signed sums. Its worst-case number of entries is independent of \(n\) but astronomical. The geometric argument does not enumerate the key alphabet. Its range-query step still works at growing polylogarithmic integer precision. The FP32 error proof uses the native BF16 lattice.
+Finite BF16 alone allows a dictionary keyed by distinct original keys with counts and signed sums. There are \(65{,}279^{128}\) possible numerical keys after identifying signed zeros. A sparse dictionary has \(u\le\min(n,65{,}279^{128})\) entries, so a scan and the same binning cost \(O((u+1)\operatorname{polylog}(n+1))\). With the alphabet treated as fixed this is already formally polylogarithmic in \(n\), with deterministic polylogarithmic append work. The existence of a sublinear fixed-format algorithm is therefore not the novelty claim. The geometric argument does not enumerate that alphabet; the [growing-precision statement](precision.md) makes the full output reduction's dependence on key and query bit length explicit while retaining BF16 values for the FP32 error proof.
 
 The output reduction need never generate a sample hit. It leaves [Li’s missed-hit question](https://arxiv.org/html/2610.24991v1#A1.SS9) and [K3's ordinary missed mass](../../../../../investigation/4a3f1fea-5093-48ff-9bec-50b9d2affce3.md) distinct. The 4,096-row case illustrates why. Every native key may be unopened by the live query even though every contribution is represented by a purchased signed sum. A useful next test is whether an exact low-dimensional representation of native blocks, with a paid residual for the discarded directions, can beat the [practical shared-mark reader](short.md) after paying both index construction and repeated probes.

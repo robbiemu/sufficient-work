@@ -15,7 +15,7 @@
 \renewcommand{\headrulewidth}{0.3pt}
 \setlength{\emergencystretch}{2em}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \widowpenalty=10000 \clubpenalty=10000
 \raggedbottom
@@ -23,9 +23,9 @@
 {\color{ink}\sffamily\bfseries\fontsize{24}{27}\selectfont
 Certified attention from\\ integer halfspace sums\par}
 \vspace{3pt}
-{\sffamily\color{teal}A deterministic output bound for an append-only BF16 cache\par}
+{\sffamily\color{teal}A deterministic output bound with BF16 values\par}
 \vspace{5pt}
-\textbf{Abstract.} A decoder can account for unopened rows using exact counts and signed sums of values. We give a checked halfspace index and a reduction from softmax attention to a logarithmic number of range sums. The proof charges all index probes and the search for a score reference. It also controls the emitted FP32 vectors at subnormal magnitudes. The worst-case query bound is sublinear at fixed dimension. The construction has severe dimension dependence. Two 64K controls pay for a full scan plus the index.
+\textbf{Abstract.} A decoder can account for unopened rows using exact counts and signed sums of values. We give a checked halfspace index and a reduction from softmax attention to a logarithmic number of range sums. The proof charges all index probes and the search for a score reference, and controls the emitted FP32 vectors at subnormal magnitudes. The geometric bound is independent of a finite key-alphabet ceiling. Fixed BF16 keys also admit a simpler distinct-key dictionary with a formally polylogarithmic query bound in the cache length; sublinear existence at fixed format is therefore not our novelty claim. The construction has severe dimension dependence. A repeated-key control largely benefits from aggregation, and two native 64K controls pay for a full scan plus the index.
 
 \section{Statement}\label{statement}
 
@@ -35,7 +35,7 @@ Fix a finite number of query heads sharing an append-only sequence of \(n\ge1\) 
 
 The cost model charges distinct aligned 128 B backing lines per call with in-call staging. We also upper-bound total bit work and total accesses \emph{without} relying on staging. Use growing addresses, exact integers and rationals, and the usual random-access bit-cost model where indexing a polynomial-size store costs at most polynomial work in the address length. Count a pointer of growing length across as many lines as it takes. At fixed dimension the worst-case query costs \[O\!\left(n^{1-1/500000}\operatorname{polylog}(n+1)\right)=o(n).\] The index takes \(O(n)\) nodes and \(O(n\log(n+1))\) bits or better with fixed input formats. Expected amortized append work, including writer randomness, is polylogarithmic. A single binary carry can rebuild the entire prefix. Backing store and maintenance are separate from the query. A direct dense reference reads \(512n\) B of K and V before numerical work. The theorem has very large dimension-dependent constants. It promises no finite-length advantage at 64K.
 
-This answers the K criterion in the specified native format and model. The index can account for unread data by buying sufficient statistics. It need not prove that the attention mass of every unopened key is small. The shared-mark retrieval protocol has a different interface. The theorem here makes no claim of recovering its sample hits, of reproducing a particular dense kernel's rounding order or of improving wall time.
+This gives K a constructive upper bound in the specified native format and model. The index can account for unread data by buying sufficient statistics. It need not prove that the attention mass of every unopened key is small. The shared-mark retrieval protocol has a different interface. The theorem here makes no claim of recovering its sample hits, of reproducing a particular dense kernel's rounding order or of improving wall time. A fixed-format dictionary already establishes formal sublinear existence; the contribution is the alphabet-independent range bound composed with the full numerical and access accounting.
 
 \section{A paid halfspace query}\label{a-paid-halfspace-query}
 
@@ -78,7 +78,19 @@ With \(\alpha=1-1/500000\), the uncertain sizes obey \[\sum_i m_i^\alpha\le B^{1
 
 One successful node construction takes expected \(O(m\operatorname{polylog}(n+1))\) bit work. Class formation can use sorting. The tree has logarithmic depth and linear node count since each nonleaf has at least two nonempty children. Keep a chronological forest with one static tree per occupied bit of \(n\). Append a singleton, then merge equal-size blocks by rebuilding from original rows. Retain the native backing and pay its read on every rebuild. Each row participates in at most \(1+\lfloor\log_2 n\rfloor\) such levels. Building the forest from scratch and all appends together cost \(O(n\operatorname{polylog}(n+1))\) in expectation. A carry that constructs and replaces trees can use linear nodes of temporary storage. The reader buys the directory, including lengths and offsets, and sums local replies across all roots. The sum of their sizes to power \(\alpha\) is at most \(n^\alpha/(1-2^{-\alpha})\).
 
-The combinatorial argument does not enumerate the BF16 alphabet. For the range oracle alone it still works if input integer precision grows polylogarithmically with \(n\), at fixed dimension. Determinants, threshold comparisons and exact sums then acquire only polylogarithmic bit costs. The FP32 error proof below uses the native BF16 format.
+The combinatorial argument does not enumerate the BF16 alphabet. The following extension pays for growing coordinate precision throughout the complete attention computation. The final rounding proof uses the BF16 format only for values.
+
+\subsection{Growing key and query precision}\label{growing-precision}
+
+The complete attention reduction also permits an unbounded key alphabet. Keep the value vectors in BF16, but let keys and queries have coordinates $2^{-133}K_{ij}$ and $2^{-133}Q_j$ for arbitrary signed integers. Let $b_K$ be the maximum magnitude bit length of the keys in the current prefix, $b_Q$ the maximum over the supplied query heads, and $b=\max(1,b_K,b_Q)$. The writer reads each incoming key and publishes the monotone bound $b_K$ in its paid prefix directory. For each head, all integer dots lie strictly between $-R$ and $R$, where $R=2^{7+b_K+b_Q}$. A paid binary search therefore finds the exact maximum in at most $8+b_K+b_Q$ probes per head. The fixed bin width and coefficients in Section~\ref{replacing-score-enumeration-with-range-sums} remain valid. Only the value format enters the subnormal rounding argument in Section~\ref{actual-fp32-certificate}.
+
+This gives the same deterministic $0.036M$ output bound with worst-case query bit work and aligned backing-line accesses
+\[
+ O\!\left(n^{1-1/500000}\operatorname{poly}(b+\log(n+1))\right).
+\]
+The index takes $O(n(b_K+\log(n+1)))$ bits, apart from the original source, and all construction through a prefix takes expected $O(n\operatorname{poly}(b_K+\log(n+1)))$ bit work. The bound uses that prefix's largest key width; a late wide append pays its entire input and any carry rebuild. A wide query increases only its own cost. Fixed-dimensional determinants have $O_{128}(1+b_K)$ bits, while query systems and thresholds have $O_{128}(b+\log(n+1))$ bits. The combinatorial recurrence is unchanged. Every field is charged across as many 128~B lines as it occupies.
+
+For fixed $C,c$, restricting $b\le C(1+\log(n+1))^c$ gives a worst-case $o(n)$ query bound uniformly over that precision schedule, with expected amortized polylogarithmic append work. Dependence on unrestricted $b$ is polynomial in the bit length itself. The original $512n$~B dense comparison applies only to native BF16 K/V. Wider keys require their actual encoded source bytes. The companion \texttt{precision.md} supplies the full statement, paid-header reduction, and integer fixtures beyond the BF16 key range.
 
 \section{Replacing score enumeration with range sums}\label{replacing-score-enumeration-with-range-sums}
 
@@ -106,9 +118,25 @@ Take one variable key coordinate, sorted values of that coordinate \((-1,-1,0,1,
 The proof explains a limit of the method. The fanout bound, the sample cap and the number of vertices depend severely on dimension. A functioning bounded leaf scan can be cheaper than even constructing a single general full-rank vertex list at the measured lengths. The asymptotic theorem does not extrapolate the finite shared-mark traffic measurements. A practical use of the range reduction needs inexpensive structure in the actual keys. The calibrated 16K experiment is separate from this deterministic claim.
 
 \subsection{Paid controls}
-The packed reference buys aligned 128~B lines and stages them for the duration of one four-head call. At 4,096 rows with one varying key coordinate it pays 354,944~B and opens no raw row. The raw baseline costs 2,097,152~B. Without staging the repeated probes transfer 202,448,640~B on this example. A separate 128-row input with all 128 coordinates varying pays 65,920~B against 65,536~B for dense.
+The growing-width executable fixture tests the paid header and output reduction over small packed integer trees; the general variable-width writer is specified by the proof. The native packed reference buys aligned 128~B lines and stages them for the duration of one four-head call. At 4,096 rows with one varying key coordinate it pays 354,944~B and opens no raw row. The raw baseline costs 2,097,152~B. Without staging the repeated probes transfer 202,448,640~B on this example. The example has only 128 distinct keys, so a distinct-key aggregate scan is a necessary control. A separate 128-row input with 127 varying coordinates and 127 distinct keys pays 65,920~B against 65,536~B for dense. Earlier versions used the generator's requested parameter, 128, as the measured count; zero-based coordinate 63 is constant. The corrected label preserves the original operands and bills.
 
-The complete cube alone has \(2^{129}\) corners at full dimension. The implementation therefore uses a fixed dimension-dependent raw-leaf cutoff. On SmolLM3-3B, PG-19, layer 17, KV group 0, the two native interior probes below used only raw leaves. The reader stages keys and values and moves a local cursor over sorted exact scores. The error column is an outward upper bound on the largest emitted error divided by the original weighted RMS, using separate 192-bit MPFR weight intervals.
+The new dictionary control reads an original BF16 key, an exact count and a signed value-sum vector per distinct numerical key. The plain encoding uses the existing line-padded integer packets. A second encoding factors a common power of two out of the sum vector and stores its exponent. Both use a paid sequential directory. A duplicate-free control has 4,096 different BF16 values in one varying coordinate and keeps the original values and four queries. All binned receipts and FP32 output words match across the readers.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Distinct keys & Tree, B & Plain dictionary, B & Scaled dictionary, B & Dense, B \\
+\midrule
+128 & 354,944 & 360,832 & 65,664 & 2,097,152 \\
+4,096 & 1,330,560 & 11,537,280 & 2,100,096 & 2,097,152 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On the duplicate-free control the tree makes 123 mixed-child descents and 110 simplex searches, with no raw row read. Its cold writer costs 35,582,720~B including source reads and writes, compared with 6,294,656~B for the scaled dictionary and 2,097,152~B for dense append. The build-plus-one-query tree cost is 36,913,280~B, versus 4,194,304~B for dense. Thus this geometric query saving does not repay construction in one call. The control also does not compare with an optimal one-dimensional prefix-sum index. The companion \texttt{dictionary.md} gives the wire format, complete bills and reproduction.
+
+The complete cube alone has \(2^{129}\) corners at full dimension. The implementation therefore uses a fixed dimension-dependent raw-leaf cutoff. With 128 varying coordinates, it permits a raw scan through $2^{1024}$ rows; the reference implementation consequently provides no useful native pruning at practical lengths. On SmolLM3-3B, PG-19, layer 17, KV group 0, the two native interior probes below used only raw leaves. The reader stages keys and values and moves a local cursor over sorted exact scores. The error column is an outward upper bound on the largest emitted error divided by the original weighted RMS, using separate 192-bit MPFR weight intervals.
 
 \begin{center}
 \small
@@ -125,11 +153,10 @@ Offset & Visible rows & Reader bytes & Dense bytes & Error / RMS \\
 \subsection{Relation to prior work}
 The sampled geometry relates to hyperplane cuttings \cite{chazelle}. Classical partition trees attain much stronger exponents for simplex searching \cite{chan}. The view of threshold retrieval in attention as halfspace searching also appears in Louver \cite{louver}. Here the object returned for a threshold is an exact count and signed value sum. We need no address list and give no certificate for missed Horvitz--Thompson sample weight in Li's problem \cite[Appendix A.9]{li}.
 
-A finite format also permits a dictionary of distinct keys with exact counts and value sums. Its size has a fixed but enormous alphabet ceiling. The geometric range argument is independent of that ceiling. Neither the present bounds nor the controls establish a serving-speed improvement.
+A finite format also permits a dictionary of distinct keys with exact counts and value sums. After identifying the two zero encodings, BF16 has 65,279 finite numerical scalars and at most $U=65{,}279^{128}$ numerical keys of width 128. With $u\le\min(n,U)$ observed keys, a sparse aggregate dictionary followed by the same binning uses $O((u+1)\operatorname{polylog}(n+1))$ query work and deterministic polylogarithmic append work. At fixed format this is formally polylogarithmic in $n$. The geometric range argument is independent of that alphabet ceiling. Neither the present bounds nor the controls establish a serving-speed improvement.
 
-\textbf{Reproduction.} The companion directory in the Sufficient Work repository is \path{artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/}. It contains the checked argument in \path{proof.md}, the charging model, independent checks and \path{verify.py}. Contribution \texttt{1ffd3b15-aaba-4da3-958c-8d5f37c992b9} identifies this result.
+\textbf{Reproduction.} The companion directory in the Sufficient Work repository is \path{artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/}. It contains the checked argument in \path{proof.md}, the charging model, independent checks and \path{verify.py}. Contribution \texttt{408e11ab-7f49-4e41-9231-f887385228c1} identifies this result.
 
-\clearpage
 \appendix
 \section{Implementing the numerical steps}
 

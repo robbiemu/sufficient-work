@@ -52,6 +52,8 @@ Before encoding, \(fL/M\le x<fL^2/M\), so \(L\le x'<L^2\). The slot \(x'\bmod M\
 
 The prior writer remains fully charged. The separate builder buys a source descriptor, the previous companion directory if any, the whole basis, added first strings and rails, and the touched ball lines on every seal. It writes the padded segment and a directory. Existing immutable segments remain resident even when the nested walk grows past 16K. The resident addition is the final wire size. Query savings below are constant within each observed window.
 
+The matched split control in the original native tables uses its original uncompressed two-bit first pass. It scans that pass too, so lossless compression is also available to it without changing its screening decisions. Its original-coordinate codes differ from this reader's projected codes: neither the compression ratio nor a native saving can be transferred from one representation to the other. The [compressed split control](split-packing.md) supplies the separate comparison and identifies which native runs still require the authenticated operands. The tables below remain the measured comparison against the original split layout.
+
 <!-- publication -->
 
 | 16K | Extra writer, B | Extra resident, B | Saved per query, B | Net saved over 384 calls, B |
@@ -110,6 +112,8 @@ Full lifetime includes the norm on every call, cold construction, native appends
 <!-- /lifetime -->
 
 On the six separate histories the largest observed output error is below 1.314% of weighted RMS. On the nested history it is below 1.047%. The probability guarantee comes from the gate. Ordinary unread-key mass is a different measurement. Because raw K addresses matched the paired reference, the largest observed mass across the six histories is still about 9.37% and the nested maximum is about 8.22%. See [the separate K3 experiment](../dyadic/ordinary.md) for what buying additional keys costs. Neither a timing win nor generalization to other layers or serving with approximate feedback follows from the byte counts.
+
+Before adding the companion packing, the same deposited comparison saves 351,145,728 B (6.24%) across the six histories and 167,449,088 B (6.07%) on the carried trajectory. At the three primary 16K windows, the unpacked short reader's p95 margins are only 7,552, 16,768 and 19,072 B for PG-19, RULER and nested respectively. Packing adds 55,296, 56,064 and 55,808 B. The compression contribution and the controller contribution should be compared separately against the corresponding split layouts.
 
 ## Two more schedules
 

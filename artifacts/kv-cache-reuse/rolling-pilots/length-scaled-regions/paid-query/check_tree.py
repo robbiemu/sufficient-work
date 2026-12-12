@@ -20,6 +20,7 @@ def bf16(x):
 
 
 def fixture(n, rank):
+    """Historical generators. The selector is not a measured dimension."""
     i = np.arange(n)[:, None]
     j = np.arange(DIM)[None, :]
     k = np.broadcast_to((j % 5 - 2)/4, (n, DIM)).copy()
@@ -31,6 +32,13 @@ def fixture(n, rank):
     q[:, 0] = [.25, -.25, .125, 0]
     v = (((i*19+3*j+7*i*j) % 193)-96)/64
     return bf16(k), bf16(v), bf16(q)
+
+
+def key_profile(keys):
+    """Count numerical keys and varying coordinates in decoded native BF16."""
+    first = keys[0]
+    varying = sum(any(k[j] != first[j] for k in keys) for j in range(DIM))
+    return dict(varying=varying, distinct_keys=len(set(keys)))
 
 
 def observe(k, v, q, x, n):
@@ -74,8 +82,8 @@ def observe(k, v, q, x, n):
     return receipt, format(root, ".8E")
 
 
-def run(n, rank, cuts):
-    k, v, q = fixture(n, rank)
+def run_tree(k, v, q, cuts):
+    n = len(k)
     w = Writer()
     begin = 0
     for stop in cuts:
@@ -95,19 +103,30 @@ def run(n, rank, cuts):
         output.update(x.astype("<f4").tobytes())
         errors.append(error)
     assert reader.bill["ranges"] == sum(record["calls"] for _, record in answers)
+    report = dict(n=n, **key_profile(keys), cuts=cuts, backing=w.size(), writer=dict(w.bill),
+                  query=reader.cost(), dense_B=512*n, relative_error=errors,
+                  fp32_sha256=output.hexdigest(), heads=[record for _, record in answers])
+    return report, answers
+
+
+def run(n, rank, cuts):
+    report, _ = run_tree(*fixture(n, rank), cuts)
     if rank == DIM:
-        assert reader.cost()["native_B"] == 512*n
+        assert report["query"]["native_B"] == report["dense_B"]
     if rank == 1 and n >= 4096:
-        assert reader.cost()["paid_B"] < 512*n and reader.cost()["mixed"] > 0
-    return dict(n=n, varying=rank, cuts=cuts, backing=w.size(), writer=dict(w.bill),
-                query=reader.cost(), dense_B=512*n, relative_error=errors,
-                fp32_sha256=output.hexdigest(), heads=[record for _, record in answers])
+        assert report["query"]["paid_B"] < report["dense_B"] and report["query"]["mixed"] > 0
+    return report
+
+
+HISTORIES = [(128, 0, [128]), (128, DIM, [128]), (4096, 1, [4096]),
+             (4096, 1, [2032, 2047, 2048, 4095, 4096]),
+             (1037, 1, [1024, 1036, 1037])]
 
 
 def suite():
-    reports = [run(128, 0, [128]), run(128, DIM, [128]), run(4096, 1, [4096]),
-               run(4096, 1, [2032, 2047, 2048, 4095, 4096]),
-               run(1037, 1, [1024, 1036, 1037])]
+    reports = [run(n, rank, cuts) for n, rank, cuts in HISTORIES]
+    assert [(r["varying"], r["distinct_keys"]) for r in reports] == [
+        (0, 1), (127, 127), (1, 128), (1, 128), (1, 128)]
     assert reports[2]["fp32_sha256"] == reports[3]["fp32_sha256"]
     assert reports[2]["query"] == reports[3]["query"]
     return reports
@@ -123,5 +142,5 @@ if __name__ == "__main__":
     else:
         assert result == json.loads(Path(__file__).with_name("evidence").joinpath("tree.json").read_text())
     for r in result:
-        print(r["n"], r["varying"], r["query"]["paid_B"], r["dense_B"],
+        print(r["n"], r["varying"], r["distinct_keys"], r["query"]["paid_B"], r["dense_B"],
               r["query"]["mixed"], max(map(float, r["relative_error"])))
