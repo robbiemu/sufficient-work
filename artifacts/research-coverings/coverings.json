@@ -5,7 +5,7 @@
       "key": "K",
       "name": "Certified KV-cache reads",
       "question": "investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md",
-      "evidence_revision": "939c7c43e7cdb8c1c9760b7fe9c651c09f490163",
+      "evidence_revision": "b3dc27cd7806e1dc456df530322a950d1096de66",
       "poles": [
         {
           "id": "output",
@@ -400,11 +400,23 @@
           "reach": {
             "output": 98
           },
-          "note": "At fixed head count and dimension 128, exact signed sums on the integer lattice give at most 1.439% of original weighted value RMS. Relative counts on rational inputs give 1.9%. Both use BF16 values, return exact zero at zero RMS and have sublinear worst-case query work and 128-byte accesses at polylogarithmic precision. These are written proofs. Both native integer controls cost more than dense.",
+          "note": "At dimension 128 with finite BF16 values, Lean checks the actual FP32 output of the integer-lattice reader, its construction and paid line count. The error is at most 1.439% of original weighted value RMS. A separate written argument gives 1.9% for rational inputs via relative counts. Both have zero failure probability and return exact zero at zero RMS. Worst-case query work and 128-byte accesses are sublinear at fixed head count and polylogarithmic precision. Both native integer controls cost more than dense.",
           "sources": [
             {
               "label": "Integer sums and direct rounding (v2 PDF)",
               "path": "drafts/certified-attention-from-integer-halfspace-sums-v2.pdf"
+            },
+            {
+              "label": "Integer halfspace proof and correspondence",
+              "path": "lean/KVReads/Halfspace.md"
+            },
+            {
+              "label": "Lean result and verification",
+              "path": "records/827a1f78-f193-471f-9bdd-c8ed279f474d.md"
+            },
+            {
+              "label": "Independent whole-line and FP32 audit",
+              "path": "records/c897d6f7-5758-4b34-837c-68e7ec259327.md"
             },
             {
               "label": "Integer result",
