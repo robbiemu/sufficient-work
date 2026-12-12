@@ -3,3 +3,5 @@ artifacts/kv-cache-reuse/li-k-search/native-screen/capture/gutenberg-11.txt -tex
 artifacts/kv-cache-reuse/li-k-search/heldout-native/capture/gutenberg-1661.txt -text -diff
 # Preserve the exact registered CPython capture input, including its final separator.
 artifacts/kv-cache-reuse/li-k-search/aggregate-native/capture/cpython-v3.12.0.txt -text -diff
+# Preserve hash-pinned CSV line endings; standard CSV writers may emit CRLF.
+artifacts/kv-cache-reuse/li-k-search/**/*.csv -text whitespace=cr-at-eol
