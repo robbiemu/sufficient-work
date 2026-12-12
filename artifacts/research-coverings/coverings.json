@@ -5,7 +5,7 @@
       "key": "K",
       "name": "Certified KV-cache reads",
       "question": "investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md",
-      "evidence_revision": "b3dc27cd7806e1dc456df530322a950d1096de66",
+      "evidence_revision": "9c3e93ae820a251c914dcf292fc8a936501e7598",
       "poles": [
         {
           "id": "output",
@@ -398,10 +398,14 @@
           "label": "FP32 from halfspaces",
           "color": "#313f83",
           "reach": {
-            "output": 98
+            "output": 100
           },
-          "note": "At dimension 128 with finite BF16 values, Lean checks the actual FP32 output of the integer-lattice reader, its construction and paid line count. The error is at most 1.439% of original weighted value RMS. A separate written argument gives 1.9% for rational inputs via relative counts. Both have zero failure probability and return exact zero at zero RMS. Worst-case query work and 128-byte accesses are sublinear at fixed head count and polylogarithmic precision. Both native integer controls cost more than dense.",
+          "note": "K’s output criterion is resolved. At dimension 128 with finite BF16 values, Lean checks the actual FP32 output of the integer-lattice reader, its construction and paid line count. The error is at most 1.439% of original weighted value RMS. A separate written argument gives 1.9% for rational inputs via relative counts. Both have zero failure probability and return exact zero at zero RMS. Worst-case query work and 128-byte accesses are sublinear at fixed head count and polylogarithmic precision. Both native integer controls cost more than dense.",
           "sources": [
+            {
+              "label": "K resolution and scope",
+              "path": "records/04fcad04-44b9-4fc5-b286-ea1ddb577b51.md"
+            },
             {
               "label": "Integer sums and direct rounding (v2 PDF)",
               "path": "drafts/certified-attention-from-integer-halfspace-sums-v2.pdf"
