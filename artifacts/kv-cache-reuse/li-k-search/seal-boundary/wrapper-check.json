@@ -1,0 +1,38 @@
+{
+  "corrected_wrapper_sha256": "f301c9e73ca51f28b32723995d81f63822e1c84dc009dedfade1f9184018241d",
+  "original_wrapper_sha256": "3bbfdd73269da08d1e82cc3c7333c99cab81e642663a89eb2f844624233fc6ff",
+  "original_wrapper_exit_code": 1,
+  "original_failure_stderr": "archive/wrapper-initial/failure.log",
+  "snapshot_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "registered_torch_version": "2.7.1+cpu",
+  "probes": [
+    {
+      "PY_form": "default",
+      "SNAPSHOT_form": "relative",
+      "capture_phase": "inputs",
+      "tokens": 16583,
+      "input_ids_file_sha256": "3e8d6981db50f3377303deb3656161d5053375c4c6dfba1c468a12ab4ad05406"
+    },
+    {
+      "PY_form": "relative",
+      "SNAPSHOT_form": "absolute",
+      "capture_phase": "inputs",
+      "tokens": 16583,
+      "input_ids_file_sha256": "3e8d6981db50f3377303deb3656161d5053375c4c6dfba1c468a12ab4ad05406"
+    },
+    {
+      "PY_form": "absolute",
+      "SNAPSHOT_form": "relative",
+      "capture_phase": "inputs",
+      "tokens": 16583,
+      "input_ids_file_sha256": "3e8d6981db50f3377303deb3656161d5053375c4c6dfba1c468a12ab4ad05406"
+    }
+  ],
+  "stop_condition": "Each author probe was intentionally stopped after the capture wrote the token IDs and reported its inputs phase. The input IDs were compared byte for byte with the sealed capture.",
+  "deposited_capture_probe": {
+    "PY_form": "default",
+    "SNAPSHOT_form": "unset",
+    "overlap_json_sha256": "b26f8afdf6110da71762faa281dd92703319ec08e6a622063254ef884b089bca",
+    "stop_condition": "The wrapper passed its overlap comparison and opened the first layer reader log. The caller then stopped the probe."
+  }
+}

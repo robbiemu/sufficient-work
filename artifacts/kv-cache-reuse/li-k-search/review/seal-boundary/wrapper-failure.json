@@ -1,0 +1,15 @@
+{
+  "subject_manifest_before_sha256": "ea60dc0f0c63bfef502cfb3640c27fbc06f388a0443ce6c4f69bf24759598edf",
+  "subject_wrapper_before_sha256": "3bbfdd73269da08d1e82cc3c7333c99cab81e642663a89eb2f844624233fc6ff",
+  "operation": "From the repository root, set SNAPSHOT to the pinned Qwen revision and execute the subject reproduce.sh in a fresh output directory, using its default Python argument.",
+  "actual_exit_code": 1,
+  "file": "seal-boundary/capture_boundary.py",
+  "failing_statement": "import torch",
+  "exception": "ModuleNotFoundError: No module named 'torch'",
+  "default_venv_python_can_import_torch": true,
+  "realpath_of_default_venv_python_can_import_torch": false,
+  "path_resolution": "The environment's bin/python symlinks through bin/python3 to the base runtime. realpath selected that base interpreter and lost the virtualenv site packages.",
+  "review_wrapper_exposed_same_issue": true,
+  "independent_confirmation": "The integration owner reproduced exit 1 in a second fresh output directory using the unmodified subject wrapper and direct virtualenv control.",
+  "affected_claim": "The original documented native reproduction entry point did not run as supplied with the pinned virtualenv. Direct native, writer, decision and accounting commands had already completed successfully."
+}
