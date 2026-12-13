@@ -2,7 +2,7 @@ module
 
 public import KVReads.Li.Reader.Writer
 public import KVReads.Li.Reader.Raised
-public import KVReads.Li.Reader.Paid
+public import KVReads.Li.Reader.Blocks
 public import KVReads.Li.Cost.Asymptotic
 
 /-!
@@ -65,6 +65,7 @@ theorem supplied_growth (H W : ℕ) [NeZero H] {width : ℕ → ℕ} (hw : Halfs
 
 /-- Theorem 2, finite part. Select one threshold per head from the
 purchased maxima before sampling. OneLevel.budget controls proposals.
+OneLevel.blocks bounds the number of blocks needing local tests.
 OneLevel.accuracy applies to the actual returned FP32 words, with
 nontermination counted as failure and one budget for the whole call. -/
 theorem paid_start (K : Keys B m) (hk : ∀ a, Index.Fits b (K a)) :

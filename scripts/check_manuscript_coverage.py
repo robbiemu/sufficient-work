@@ -35,34 +35,50 @@ def reachable(linked, files, modules):
     return seen
 
 
-def halfspace_manifest(files, modules):
-    """Check the exact proof, its replay roots and the six non-Lean inputs."""
-    roots = {
-        ROOT / "lean/KVReads" / name for name in (
-            "VerifyHalfspaceAxioms.lean",
-            "Halfspace/Geometry/Replay.lean",
-            "Halfspace/Sampling/Replay.lean",
-            "Halfspace/Replay.lean",
-        )
-    }
-    checked = reachable(roots, files, modules)
-    expected = {str(p.relative_to(ROOT)) for p in checked} | {
-        "drafts/certified-attention-from-integer-halfspace-sums-v2.tex",
-        "drafts/certified-attention-from-integer-halfspace-sums-v2.pdf",
-        "lean/KVReads/Halfspace/reference.py",
+def manifest_paths(roots, extras, files, modules):
+    """Return a verifier's complete local import closure and its declared non-Lean inputs."""
+    checked = reachable({ROOT / "lean/KVReads" / name for name in roots}, files, modules)
+    expected = {str(p.relative_to(ROOT)) for p in checked} | set(extras) | {
         "lean/lake-manifest.json", "lean/lakefile.toml", "lean/lean-toolchain",
     }
-    rows = (ROOT / "lean/HALFSPACE-SHA256SUMS").read_text().splitlines()
+    return expected, len(checked)
+
+
+def verify_manifest(name, paths):
+    expected, source_count = paths
+    rows = (ROOT / "lean" / f"{name}-SHA256SUMS").read_text().splitlines()
     entries = [line.split("  ", 1) for line in rows]
-    listed = [name for _, name in entries]
+    listed = [path for _, path in entries]
     if len(listed) != len(set(listed)):
-        raise SystemExit("Duplicate halfspace manifest entry")
+        raise SystemExit(f"Duplicate {name} manifest entry")
     if set(listed) != expected:
-        raise SystemExit(f"Halfspace manifest paths differ: {sorted(set(listed) ^ expected)}")
-    for digest, name in entries:
-        if sha256((ROOT / name).read_bytes()).hexdigest() != digest:
-            raise SystemExit(f"Halfspace manifest mismatch: {name}")
-    print(f"Verified {len(rows)} halfspace inputs including {len(checked)} local Lean files.")
+        raise SystemExit(f"{name} manifest paths differ: {sorted(set(listed) ^ expected)}")
+    for digest, path in entries:
+        if sha256((ROOT / path).read_bytes()).hexdigest() != digest:
+            raise SystemExit(f"{name} manifest mismatch: {path}")
+    print(f"Verified {len(rows)} {name} inputs including {source_count} local Lean files.")
+
+
+def halfspace_paths(files, modules):
+    return manifest_paths(
+        ("VerifyHalfspaceAxioms.lean", "Halfspace/Geometry/Replay.lean",
+         "Halfspace/Sampling/Replay.lean", "Halfspace/Replay.lean"),
+        ("drafts/certified-attention-from-integer-halfspace-sums-v2.tex",
+         "drafts/certified-attention-from-integer-halfspace-sums-v2.pdf",
+         "lean/KVReads/Halfspace/reference.py"),
+        files, modules,
+    )
+
+
+def li_paths(files, modules):
+    return manifest_paths(
+        ("VerifyLiAxioms.lean", "Li/Index/Replay.lean", "Li/Marks/Replay.lean",
+         "Li/Cost/Oracle/Replay.lean", "Li/Accuracy/Replay.lean", "Li/Replay.lean"),
+        ("drafts/certified-candidate-generation-for-li.tex",
+         "drafts/certified-candidate-generation-for-li.pdf",
+         "lean/KVReads/Li.md", "lean/KVReads/Li/reference.py"),
+        files, modules,
+    )
 
 
 def inventory():
@@ -92,7 +108,8 @@ def inventory():
     for path in sorted(papers):
         if not path.with_suffix(".pdf").is_file():
             print("No adjacent PDF:", path.relative_to(ROOT))
-    halfspace_manifest(files, modules)
+    verify_manifest("HALFSPACE", halfspace_paths(files, modules))
+    verify_manifest("LI", li_paths(files, modules))
 
 
 def charged_manifest():

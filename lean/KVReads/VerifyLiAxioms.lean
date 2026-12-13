@@ -9,7 +9,7 @@ run_cmd do
   for required in #[`KVReads.Li, `KVReads.Li.Reader.Writer, `KVReads.Li.Index.Block,
       `KVReads.Li.Grid.Boxes, `KVReads.Li.Marks.Measurable, `KVReads.Li.Reader.Access,
       `KVReads.Li.Cost.Oracle, `KVReads.Li.Reader.Certificate, `KVReads.Li.Accuracy.Integer,
-      `KVReads.Li.Reader.Paid, `KVReads.Li.Cost.Asymptotic] do
+      `KVReads.Li.Reader.Paid, `KVReads.Li.Reader.Blocks, `KVReads.Li.Cost.Asymptotic] do
     unless loaded.contains required do
       throwError "Missing Li proof module {required}"
   KVReads.auditAxioms #[`KVReads.Li, `KVReads.Halfspace, `KVReads.SharedMarks, `KVReads.Moments]

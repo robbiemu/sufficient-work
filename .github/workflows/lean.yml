@@ -5,6 +5,8 @@ name: Lean verification
       - 'lean/**'
       - 'drafts/certified-attention-from-integer-halfspace-sums-v2.tex'
       - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
+      - 'drafts/certified-candidate-generation-for-li.tex'
+      - 'drafts/certified-candidate-generation-for-li.pdf'
       - 'artifacts/qualia-sprint-2026-12/k1b3/**'
       - 'artifacts/qualia-sprint-2026-12/rekv/*.lean'
       - 'scripts/exact_tc_c4_coupled.py'
@@ -17,6 +19,8 @@ name: Lean verification
       - 'lean/**'
       - 'drafts/certified-attention-from-integer-halfspace-sums-v2.tex'
       - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
+      - 'drafts/certified-candidate-generation-for-li.tex'
+      - 'drafts/certified-candidate-generation-for-li.pdf'
       - 'artifacts/qualia-sprint-2026-12/k1b3/**'
       - 'artifacts/qualia-sprint-2026-12/rekv/*.lean'
       - 'scripts/exact_tc_c4_coupled.py'
@@ -111,6 +115,19 @@ jobs:
         run: |
           lake --wfail build KVReads.Halfspace.TransferBounds KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyHalfspaceTransfers.lean
+      - name: Verify Li's index, coupled lists, query costs and actual FP32 words
+        run: |
+          (cd .. && sha256sum --check --quiet lean/LI-SHA256SUMS)
+          lake --wfail build KVReads.VerifyLi KVReads.AxiomAudit KVReads.Li.Index.Replay \
+            KVReads.Li.Marks.Replay KVReads.Li.Cost.Oracle.Replay \
+            KVReads.Li.Accuracy.Replay KVReads.Li.Replay
+          lake env lean -DwarningAsError=true KVReads/VerifyLiAxioms.lean
+          lake env lean -DwarningAsError=true --run KVReads/Li/Index/Replay.lean --full
+          lake env lean -DwarningAsError=true --run KVReads/Li/Marks/Replay.lean
+          lake env lean -DwarningAsError=true --run KVReads/Li/Cost/Oracle/Replay.lean
+          lake env lean -DwarningAsError=true --run KVReads/Li/Accuracy/Replay.lean
+          lake env lean -DwarningAsError=true --run KVReads/Li/Replay.lean --emit \
+            | python3 -B KVReads/Li/reference.py --check
       - name: Verify the score-feature research proof
         run: |
           lake --wfail build KVReads.Research.ScoreFeatures KVReads.AxiomAudit

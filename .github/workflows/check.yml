@@ -32,6 +32,12 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
+      - name: Check research graph boundaries, labels and coverage
+        run: |
+          python -B scripts/test_research_coverings.py
+          python -B scripts/render_research_coverings.py --check
+      - name: Trace manuscripts and Lean entry points and check pinned sources
+        run: python -B scripts/check_manuscript_coverage.py
       - name: Install numerical audit dependency
         run: python -m pip install --only-binary=numpy numpy==2.5.5
       - name: Audit ReKV re-scoring

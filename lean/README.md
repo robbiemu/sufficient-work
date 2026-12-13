@@ -15,6 +15,7 @@ The proofs use one pinned Lake project. Each formalized manuscript listed below 
 | Exact Shared-Mark Retrieval on a Length-Scaled BF16 Grid | `KVReads.SharedMarks` | [Shared-mark retrieval](KVReads/SharedMarks/README.md) |
 | Charged bounded-envelope retrieval with actual FP32 words | `KVReads.SharedMarks.ChargedFixedBF16` | [Fixed-BF16 theorem and v3 manuscript](KVReads/SharedMarks/ChargedFixedBF16-v3.md) |
 | Certified attention from integer halfspace sums | `KVReads.Halfspace` | [Append-only writer, query bill and FP32 output](KVReads/Halfspace.md) |
+| [Certified candidate generation for Li’s sparse attention sample](../drafts/certified-candidate-generation-for-li.pdf) | [`KVReads.Li`](KVReads/Li.lean) | [Exact sample IDs, skipped rows, paid work and simultaneous FP32 error](KVReads/Li.md) |
 
 ## Research proofs
 

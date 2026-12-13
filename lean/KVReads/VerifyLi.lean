@@ -1,4 +1,5 @@
 import KVReads.Li
+import KVReads.Li.Example
 
 /-! Check the statements cited by the paper and the guide in paper order. -/
 
@@ -8,9 +9,11 @@ import KVReads.Li
 #print axioms KVReads.Li.paid_start
 #print axioms KVReads.Li.paid_growth
 #print axioms KVReads.Li.Certified.polynomial
+#print axioms KVReads.Li.OneLevel.accuracy
 #print axioms KVReads.Li.OneLevel.five_percent
 
 -- Charging the writer and recovering original maxima
+#print axioms KVReads.Li.publish
 #print axioms KVReads.Li.storedSlot_eq
 #print axioms KVReads.Li.writer_paid
 #print axioms KVReads.Li.expectedConstruction_eq
@@ -32,6 +35,7 @@ import KVReads.Li
 #print axioms KVReads.Li.Sound.paid_range
 #print axioms KVReads.Li.Grid.budget
 #print axioms KVReads.Li.Grid.valid_boxes
+#print axioms KVReads.Li.prepare
 #print axioms KVReads.Li.ready
 #print axioms KVReads.Li.Ready.requested
 #print axioms KVReads.Li.Ready.paid
@@ -54,6 +58,7 @@ import KVReads.Li
 #print axioms KVReads.Li.retrieval
 
 -- Exact lists, skipped rows and the addresses still needed
+#print axioms KVReads.Li.query
 #print axioms KVReads.Li.ExactLists.zero_missed
 #print axioms KVReads.Li.ExactLists.replies
 #print axioms KVReads.Li.ExactLists.all_hit
@@ -61,13 +66,21 @@ import KVReads.Li
 #print axioms KVReads.Li.rescore_eq
 #print axioms KVReads.Li.afterSearch_eq
 #print axioms KVReads.Li.access
+#print axioms KVReads.Li.Completed.zero_missed
 #print axioms KVReads.Li.Completed.no_tests
+#print axioms KVReads.Li.Certified.skips
 #print axioms KVReads.Li.observed_skip
 #print axioms KVReads.Li.empty_probability
 #print axioms KVReads.Li.observed_keys
 #print axioms KVReads.Li.observed_values
+#print axioms KVReads.Li.inactive_iff
+#print axioms KVReads.Li.Completed.inactive
+#print axioms KVReads.Li.Certified.blocks
+#print axioms KVReads.Li.OneLevel.blocks
 
 -- Pricing the executed query
+#print axioms KVReads.Li.Cost.work
+#print axioms KVReads.Li.Cost.lines
 #print axioms KVReads.Li.Cost.selection
 #print axioms KVReads.Li.Cost.Oracle.tested_list
 #print axioms KVReads.Li.Cost.oracle_paid
