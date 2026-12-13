@@ -29,7 +29,7 @@
 \newcommand{\bits}{\operatorname{bits}}
 \newcommand{\norm}[1]{\lVert#1\rVert_2}
 \newcommand{\liurl}[2]{\href{https://arxiv.org/html/2610.24991v1\##1}{#2}}
-\newcommand{\repo}[2]{\href{https://github.com/robbiemu/sufficient-work/blob/1f0d490524037113d1c77d6380f20adad241041c/#1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/robbiemu/sufficient-work/blob/7e317256925ed3c0fe6d10c8fd266447fcc768a8/#1}{#2}}
 \newcommand{\decl}[2]{\repo{lean/KVReads/#1.lean}{\texttt{\small #2}}}
 \newcommand{\smallhead}[1]{{\color{teal}\sffamily\bfseries #1}}
 \newcommand{\bitword}[1]{\texttt{\small #1}}
@@ -51,7 +51,7 @@ Certified candidate generation\\for Li's sparse attention sample\par}
 {\sffamily\color{teal}A block index for rational keys\quad\textbar\quad Sufficient Work\par}
 \vspace{6pt}
 \textbf{Abstract.}
-Runguo Li asks whether one can certify the recall of a perturbed retrieval query while avoiding a linear scan of attention keys. We give a reader that enumerates exactly the sampled row IDs under the ideal joint mark law, almost surely. It buys one maximum per block and test, then jumps over runs of rows that cannot hit any test. On a supplied grid even reporting can cost linear work. Following Li's suggestion to choose a starting level before sampling, we give a one-level rule with sublinear expected query work and sublinear expected aligned reads on a growing cache family. With finite BF16 values, all returned FP32 vectors simultaneously have error at most 5\% of their respective original attention-weighted value RMS with probability greater than 95\% per call. We prove the result for the executable reader in Lean.
+Runguo Li asks whether one can certify the recall of a perturbed retrieval query while avoiding a linear scan of attention keys. We give a reader that enumerates exactly the sampled row IDs under the ideal joint mark law, almost surely. It buys one maximum per block and test, then jumps over runs of rows that cannot hit any test. On a supplied grid even reporting can cost linear work. Following Li's suggestion to choose a starting level before sampling, we give a one-level rule with sublinear expected query work and sublinear expected aligned reads on a growing cache family. With finite BF16 values, all returned FP32 vectors simultaneously have error at most 5\% of their respective original attention-weighted value RMS with probability greater than 95\% per call. Lean verifies this unbounded reader through its executable finite observations.
 
 \section{What the index must recover}\label{sec:statement}
 Li's \liurl{A6.SS2}{Appendix F.2} identifies a linear cost that persists even if a sparse sample is tiny. A pass over compressed keys to find the candidates still inspects every row. Li's \liurl{A1.SS9}{Appendix A.9} asks for control of the weight of any \emph{sampled} keys the replacement index misses. We take the exact-recovery route.
@@ -103,7 +103,7 @@ For the decoded FP32 vectors $x_h$ returned by this call,
 \]
 \end{theorem}
 
-\smallhead{Scope.} The finite probability guarantee needs no growth assumption. The growth bound allows arbitrary scores at the declared widths. The exponent saving is too small to predict a practical speedup. The reader has no empirical stopping check and no dense fallback. Earlier calls can inform the present input, but the error budget applies to one fresh call.
+\smallhead{Scope.} The finite probability guarantee holds for every $H\ge1$ without growth assumptions. The growth bound allows arbitrary scores at the declared widths. The exponent saving is too small to predict a practical speedup. The reader has no empirical stopping check and no dense fallback. Earlier calls can inform the present input, but the error budget applies to one fresh call.
 
 \nextpage
 \section{Buying an original maximizer}\label{sec:peak}
@@ -205,7 +205,7 @@ Indeed $\E|P_j|=mc_j$. On every pass, including retries, a block with $P_j=\varn
 \nextpage
 \section{Finite random bits and the query bill}\label{sec:bits}
 \paragraph{Decide or refine.}
-Use the same independent fair-bit streams on every attempt. At precision $l$, compare the prefix interval against directed intervals for the powers of $1-c$, using binary search and repeated squaring \cite{band}. For a local comparison use \eqref{eq:exp} at precision $l+2p+\bits(k_h)+1$. Division by $\tau_h c=s_h C_j/(T^2 k_h)$ then leaves an interval of width at most $2^{-l}$, since $s_h,C_j\ge1$. Return a decision only when the intervals certify it. On ambiguity retry the block. A successful block keeps its first receipt.
+Use the same independent fair-bit streams on every attempt. A prefix with integer value $j$ at precision $l$ specifies the interval $(j/2^l,(j+1)/2^l]$. Dyadic uniforms therefore use the expansion ending in ones. Compare this cell against directed intervals for the powers of $1-c$, using binary search and repeated squaring \cite{band}. For a local comparison use \eqref{eq:exp} at precision $l+2p+\bits(k_h)+1$. Division by $\tau_h c=s_h C_j/(T^2 k_h)$ then leaves an interval of width at most $2^{-l}$, since $s_h,C_j\ge1$. Return a decision only when the intervals certify it. On ambiguity retry the block. A successful block keeps its first receipt.
 
 Let $L=\lceil\log_2(m+1)\rceil$ and $l=5L+5+r$ at attempt $r=0,1,\ldots$. Reserve $m+1$ possible gap slots and $m$ local slots. Draw prefixes on demand. A gap ambiguity for \emph{any} possible suffix places its uniform within $(3m+1)2^{-l}$ of one of the $m+1$ powers \cite{band}. A local ambiguity lies within $2\cdot2^{-l}$ of a test boundary. A union bound over fixed slots bounds the probability of an inconclusive pass by
 \[
@@ -265,7 +265,7 @@ Indeed the light-row variances are $w_a(\tau-w_a)$, the centered cross terms van
 For the first violation apply the second-moment inequality at $D/4$, and for the second at $DM/80$ when $M>0$. If $M=0$, positivity of all weights forces all values to vanish. For $M>0$, by \eqref{eq:scale}, the union bound over heads is at most $2(16+80^2)/2^{18}=401/8192<1/20$.
 
 \paragraph{Rational computation.}
-The reader replaces $w_a$ in these coefficients by $a_a=A_p(t-d_a)/T$. It uses $a_a$ on $R$ and $\max(a_a,\tau)$ on a sampled row. Scale by $T k_h$ to see that the accumulation needs only integers, with an additional factor $2^{133}$ for BF16 values. Each sum has width polynomial in $b+\bits(n)+\ell$. The computation touches only $R$ and the reported addresses. In particular the coefficient for a reported row in integer units is $\max(k_h A_p(t-d_a),s_h)$. Form the exact ratio $y$ of the resulting numerator and denominator, taking zero at a zero denominator, and round each coordinate to nearest finite FP32, with ties to even.
+The reader replaces $w_a$ in these coefficients by $a_a=A_p(t-d_a)/T$. It uses $a_a$ on $R$ and $\max(a_a,\tau)$ on a sampled row. Scale by $T k_h$ to see that the accumulation needs only integers, with an additional factor $2^{133}$ for BF16 values. For fixed $H$, each sum has width polynomial in $b+\bits(n)+\ell$. The computation touches only $R$ and the reported addresses. In particular the coefficient for a reported row in integer units is $\max(k_h A_p(t-d_a),s_h)$. Form the exact ratio $y$, taking zero for a zero denominator. Round to nearest finite FP32, ties to even, encoding every zero as $+0$ even after negative underflow.
 
 \paragraph{Loss relative to the exact sample.}
 The coefficient lost on a row is between zero and $\min(w_a,2/T)$. Call it $e_a$ and set $\eta=2^{-10}$. Then $\sum_a e_a^2/w_a\le\sum_a e_a\le\eta^2 D$. Weighted Cauchy--Schwarz gives $\norm{\sum_a e_a v_a}\le\eta D M$, and $\norm{o}\le M$. On \eqref{eq:good} the rational denominator is positive and
@@ -276,7 +276,7 @@ For BF16 inputs, rounding the original mean to FP32 costs at most $\sqrt{2^{-17}
 \[
  \norm{x-o}\le 2\norm{y-o}+\sqrt{2^{-17}}\,M\le M/20 .
 \]
-This proves Theorem~\ref{thm:paid}, including zero RMS. We used no unbiasedness claim for a ratio. The reference $o$ uses the original unrounded exponential weights and all original values.
+This proves Theorem~\ref{thm:paid} against the original dense mean $o$, without assuming an unbiased ratio. At zero RMS every numerator vanishes. For either policy, every stream yielding a receipt then gives 128 positive zero words (\decl{Li/Reader/Completion}{Ready.zero\_words}).
 
 \note{Why the probability matters.}{Take a flat one-head cache with $R=\varnothing$, a common nonzero value and $B>k$. The paid threshold exceeds one. With positive probability there are no hits, the denominator is zero, and the specified output is zero. Its error on that tape is $M$. The 5\% tolerance is simultaneous across heads outside the exceptional event, with no promise on every tape.}
 
@@ -374,7 +374,7 @@ Call-wide FP32 error & \decl{Li/Accuracy}{Accuracy.oneHead}, \decl{Li/Reader/Pai
 \end{tabularx}
 \endgroup
 
-The \repo{lean/KVReads/Li.md}{proof guide} gives the pinned build, axiom audit and replay commands. The \repo{lean/KVReads/Li/reference.py}{independent reference} computes hits by scanning the complete tape and checks both neighbors of every expected FP32 pattern as exact rationals. The \decl{Li/Replay}{replay} rejects requests for skipped local marks or unused values. With integer batches fixed it also rejects original score requests for row 2 on the supplied grid and rows 0 and 2 on the shifted paid call.
+The \repo{lean/KVReads/Li.md}{proof guide} gives the pinned build, axiom audit and replay commands. The \repo{lean/KVReads/Li/reference.py}{independent reference} scans the full tape, decides hits with rational bounds and compares distances to adjacent finite FP32 words exactly. The \decl{Li/Replay}{replay} rejects requests for skipped local marks or unused values. With integer batches fixed it also rejects original score requests for row 2 on the supplied grid and rows 0 and 2 on the shifted paid call. A separate four-row test compares all 64 joint list probabilities by exact arithmetic.
 
 \smallhead{The finite error bound.} This \decl{Li/Example}{checked example} applies Theorem~\ref{thm:paid} to the actual cache. The event \decl{Li/Reader/Result}{failure} includes nonreturn and excess error on any emitted vector.
 \IfFileExists{lean/KVReads/Li/Example.lean}{\def\proofpath{lean/KVReads/Li/Example.lean}}{\def\proofpath{../lean/KVReads/Li/Example.lean}}
