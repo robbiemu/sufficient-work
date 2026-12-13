@@ -39,6 +39,17 @@ SOURCE_DATE_EPOCH=1797091200 FORCE_SOURCE_DATE=1 TZ=UTC \
 
 The PDF document ID can change with the output directory. On a clean local rebuild, all other bytes matched. Typesetting can vary with the TeX installation. The [result record](../../../records/904c501e-4f4b-45d0-b388-73bcb722b718.md) pins the deposited source and PDF.
 
+The [Li paper](../../../drafts/certified-candidate-generation-for-li.pdf) has its own [build, axiom audit and five replays](../../../lean/KVReads/Li.md#reproduce-the-checks) and [manifest](../../../lean/LI-SHA256SUMS). These checks need no model or GPU. To render Section 11, TeX reads the [Lean example](../../../lean/KVReads/Li/Example.lean) directly. Run from the repository root with TeX Live, TikZ, `fancyvrb` and `latexmk`.
+
+```sh
+OUT_LI=$(mktemp -d)
+latexmk -pdf -halt-on-error -interaction=nonstopmode \
+  -outdir="$OUT_LI" drafts/certified-candidate-generation-for-li.tex
+cmp "$OUT_LI/certified-candidate-generation-for-li.pdf" drafts/certified-candidate-generation-for-li.pdf
+```
+
+The comparison was byte-identical with the same TeX Live 2026 installation. Other installations can vary.
+
 The [second Qwen review](qwen-audit/unit-check.md) independently decodes the selected append frames and checks the original weights with Decimal enclosures. [Its script](qwen-audit/unit-check.py) runs as part of `--numerical`. The [all-call review](qwen-audit/joint-check.md) separately recovers the gate inputs before dense observation and checks the rounding of all 245,760 FP32 words. Its [independent program](qwen-audit/joint-check.py) is included in the same command.
 
 The [earlier Li review](li-math/window-check.md) identifies the [seven reviewed files](li-math/revision.sha256). The [earlier arithmetic checks](../li-k-search/REPRODUCE.md#short-independent-arithmetic-checks) include the shallow geometry, adaptive stops and finite issuers. These checks do not instantiate the high-dimensional geometric compiler.
