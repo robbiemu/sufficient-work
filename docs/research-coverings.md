@@ -1,6 +1,6 @@
 # Generate and update research coverings
 
-A covering gives each research question a square. The center represents 0% and every named pole reaches 100% at the edge. Distance along a pole is an estimate of the share of difficulty already addressed. Each colored region shows the reach of one partial result across the poles it informs.
+A covering gives each main question a square. Each colored region shows one result’s estimated reach. Measure distance along a named pole from 0% at the center to 100% at the edge. A gold outline and one labeled check identify the results that settle the square’s question.
 
 ## Choose the poles
 
@@ -18,17 +18,26 @@ Counterexamples and negative replays can earn coverage when they resolve a regim
 
 The square uses the same radial scale in every direction. For a unit ray with coordinates `(x, y)`, draw a partial with reach `r` at `(r / 100) × (x, y) / max(|x|, |y|)`, in units of half the square’s width. The color boundary interpolates between the reaches at neighboring poles.
 
+## Mark a resolution
+
+Use the [adopted decisions](../catalog/investigation.json) and [main questions](../investigation/R.md). Give a resolved square one `resolution` object. Set `decision` to the decision UUID, `results` to the result UUIDs behind the answer and `scope` to a short statement of what the decision settles. Each result must appear in the `sources` of one plotted region. Remove the object if the question reopens or needs fresh review. A resolved subquestion or a pole at 100% earns no check of its own.
+
+The renderer traces the full outer boundary of the contributing regions and marks their legend swatches. Where two regions cross, it switches at the intersection. Taking the larger reach on each ray after interpolation preserves gaps between the regions. Leave the reach estimates unchanged when recording a decision.
+
+For example, [K’s decision](../records/04fcad04-44b9-4fc5-b286-ea1ddb577b51.md) uses the [integer result](../records/904c501e-4f4b-45d0-b388-73bcb722b718.md) and [Lean proof](../records/827a1f78-f193-471f-9bdd-c8ed279f474d.md). Both appear in **FP32 from halfspaces**, at 98% on the output pole. **Rolling value refinement** extends to 99% on that pole independently. The gold outline follows the halfspace result alone. K has a sufficient read budget. The minimum cost and a serving-time advantage remain open.
+
 ## Read breadth and choose a milestone
 
-The edge of each pole is relative to that pole’s target. A square with more ink shows broader coverage across its chosen targets. To choose a milestone, identify a specific claim under the parent criterion and estimate what it will take to finish and verify it. For example, T has results across cutoff decisions, numerical checks, and full-gradient ranking. K’s 16K replay gives a shorter route to a scoped read-budget answer because it already pairs a fixed byte budget with a per-head certificate on pinned traces. [T research question](../investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md) · [K packed-read replay](https://github.com/robbiemu/sufficient-work/blob/b8cfa9896a969b7dba3adb365ce7827de0de1aee/records/7697b28c-157f-4341-beeb-c184a265bbe7.md)
+The edge of each pole is relative to that pole’s target. A square with more ink shows broader coverage across its chosen targets. To choose a milestone, identify a specific claim under the parent criterion and estimate what it will take to finish and verify it. For example, [H](../investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md) reaches 100% on the Walsh peak pole. Extending the guarantee to [any supplied Hadamard](../investigation/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md) remains open.
 
 ## Regenerate the README figure
 
-Run from the repository root with Python 3. The renderer uses the standard library.
+After updating the [research map](../CONTRIBUTING.md#contribute-with-a-pull-request), run from the repository root with Python 3. The renderer and tests use the standard library.
 
 ```sh
 python3 scripts/render_research_coverings.py
 python3 scripts/render_research_coverings.py --check
+python3 -B scripts/test_research_coverings.py
 ```
 
-Open the [generated SVG](../artifacts/research-coverings/research-coverings.svg) and check that each pole label and legend entry is readable, that the colored regions reach the intended spokes, and that the cited records still support the stated scope. Include the JSON and regenerated SVG in the same change. The README embeds the SVG at the top of Open Questions. For an interactive chat version, use the same data and let the legend highlight each partial and show its evidence note and links.
+Open the [generated SVG](../artifacts/research-coverings/research-coverings.svg) and check that each pole label and legend entry is readable, that the colored regions reach the intended spokes, and that the cited records still support the stated scope. Check each gold outline against the decision and its contributing results. Include the JSON and regenerated SVG in the same change. For an interactive chat version, use the same data and let the legend highlight each partial and show its evidence note and links.

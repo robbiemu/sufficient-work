@@ -1,0 +1,179 @@
+{
+  "accounting": {
+    "jensen_integer_enclosure_cases": 9,
+    "normalizer_ratio_upper": "1101659111424/1093077564929",
+    "observed_directory_prefixes": [
+      1,
+      2,
+      7,
+      127,
+      255,
+      1025
+    ],
+    "power_threshold_cases": 90,
+    "rounding_error_factor_ppm_upper": 18523
+  },
+  "conversion": {
+    "all_finite_bf16_words": 65280,
+    "negative_flat_mean_fp32": {
+      "131072": "0x80000000",
+      "262144": "0x80000000"
+    },
+    "positive_fp32_overflow_midpoint_after_bf16_clamp": "0x7f7f0000",
+    "quarter_and_midpoint_comparisons": 6126,
+    "sub_binary64_midpoint_perturbations": 4
+  },
+  "local_count_tree": {
+    "adjacent_estimates": [
+      "3075",
+      "12590081/4096"
+    ],
+    "adjacent_true_counts": [
+      3075,
+      3076
+    ],
+    "all_coefficients_checked": 23552,
+    "at_sparse_boundary": 2,
+    "dense_queries": 18435,
+    "maximum_relative_count_error": "9215/12599296",
+    "oriented_prefix_queries": 24584,
+    "relative_step_mass_error": "3986881120603/3265435284437921408",
+    "repaired_coefficients": 638,
+    "rows": 12291,
+    "sample": 12288,
+    "signed_estimated_bin": "-5119/4096",
+    "uniform_discrepancy_upper": "1/4097",
+    "upward_steps_before_repair": 638
+  },
+  "paid_threshold": {
+    "finite_mark_denominator": 1048576,
+    "flat_actual_tree_counts": {
+      "1": {
+        "expected_pool_hits": "0",
+        "tau": "1/131072"
+      },
+      "262143": {
+        "expected_pool_hits": "131070",
+        "tau": "2"
+      },
+      "262144": {
+        "expected_pool_hits": "262141/2",
+        "tau": "2"
+      },
+      "262145": {
+        "expected_pool_hits": "131071",
+        "tau": "2"
+      },
+      "524288": {
+        "expected_pool_hits": "524285/4",
+        "tau": "4"
+      }
+    },
+    "mixed_continuous_expected_hits_strictly_exceed_finite": true,
+    "mixed_finite_expected_pool_hits": "204090849091/1048576",
+    "mixed_rows": 786451,
+    "mixed_tau": "4",
+    "per_head_hit_budget": 262144
+  },
+  "square_root_loss": {
+    "bits": 44,
+    "certified_rms_error_ppm_open_interval": [
+      20,
+      21
+    ],
+    "first_zero_bin": 10841,
+    "physical_weight_in_grid_units": [
+      1,
+      2
+    ],
+    "retained_bins": 22528,
+    "rows": 4095,
+    "squared_error_over_lambda0_strict_lower": "3/4"
+  },
+  "vectors": {
+    "all_signed_zeros": {
+      "certified_rms_error_ppm_upper": 0,
+      "clamped_coordinates": 0,
+      "coordinates": 128,
+      "distinct_coordinate_patterns": 2,
+      "empty_last_bins_or_tail": 1,
+      "rows": 10,
+      "word_prefix": [
+        "0x00000000",
+        "0x00000000",
+        "0x00000000",
+        "0x00000000"
+      ]
+    },
+    "clamp_both_signs": {
+      "certified_rms_error_ppm_upper": 1,
+      "clamped_coordinates": 128,
+      "coordinates": 128,
+      "distinct_coordinate_patterns": 2,
+      "empty_last_bins_or_tail": 1,
+      "rows": 10,
+      "word_prefix": [
+        "0x7f7f0000",
+        "0xff7f0000",
+        "0x7f7f0000",
+        "0xff7f0000"
+      ]
+    },
+    "exact_small_counter": {
+      "certified_rms_error_ppm_upper": 219,
+      "clamped_coordinates": 0,
+      "coordinates": 128,
+      "distinct_coordinate_patterns": 8,
+      "empty_last_bins_or_tail": 2,
+      "rows": 174,
+      "word_prefix": [
+        "0x3bdb7cd2",
+        "0xbc5b7cd2",
+        "0x800001b7",
+        "0x0000d9c6"
+      ]
+    },
+    "first_query": {
+      "certified_rms_error_ppm_upper": 1752,
+      "clamped_coordinates": 0,
+      "coordinates": 128,
+      "distinct_coordinate_patterns": 8,
+      "empty_last_bins_or_tail": 2,
+      "rows": 174,
+      "word_prefix": [
+        "0x3c0e056b",
+        "0xbc1bcab7",
+        "0x80000138",
+        "0x000119d3"
+      ]
+    },
+    "only_nonzero_values_in_tail": {
+      "certified_rms_error_ppm_upper": 1,
+      "clamped_coordinates": 0,
+      "coordinates": 128,
+      "distinct_coordinate_patterns": 1,
+      "empty_last_bins_or_tail": 1,
+      "rows": 10,
+      "word_prefix": [
+        "0x00000000",
+        "0x00000000",
+        "0x00000000",
+        "0x00000000"
+      ]
+    },
+    "query_selected_from_first_word": {
+      "certified_rms_error_ppm_upper": 1879,
+      "clamped_coordinates": 0,
+      "coordinates": 128,
+      "distinct_coordinate_patterns": 8,
+      "empty_last_bins_or_tail": 6,
+      "rows": 174,
+      "word_prefix": [
+        "0xbd1c251d",
+        "0x3dac2d21",
+        "0x00000ac3",
+        "0x8004d767"
+      ]
+    }
+  }
+}

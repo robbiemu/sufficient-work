@@ -4,11 +4,13 @@
 import argparse
 import json
 import math
+from itertools import combinations
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
 
-ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts" / "research-coverings"
+ROOT = Path(__file__).resolve().parents[1]
+ARTIFACTS = ROOT / "artifacts" / "research-coverings"
 DATA = ARTIFACTS / "coverings.json"
 FIGURE = ARTIFACTS / "research-coverings.svg"
 
@@ -25,6 +27,8 @@ BACKGROUND = "#ffffff"
 FOREGROUND = "#1a1c1f"
 GRID = "#e0e2e5"
 AXIS = "#b7bbc2"
+GOLD = "#ffcc46"
+GOLD_INK = "#684100"
 
 
 def svg_element(parent, tag, text=None, **attributes):
@@ -42,23 +46,92 @@ def ray(center, angle, reach):
     return center[0] + x * distance, center[1] + y * distance
 
 
-def region_path(center, poles, reach):
-    points = []
+def contributors(covering):
+    """Several result records may support the same plotted region."""
+    if "resolution" not in covering:
+        return []
+    chosen = []
+    for result in covering["resolution"]["results"]:
+        sources = [p for p in covering["partials"]
+                   if any(s["path"] == f"records/{result}.md" for s in p["sources"])]
+        if len(sources) != 1:
+            raise ValueError(f"{result} must identify one plotted region")
+        if sources[0] not in chosen:
+            chosen.append(sources[0])
+    if not chosen:
+        raise ValueError(f"{covering['key']} needs a result for its resolution")
+    return chosen
+
+
+def check_resolutions(coverings):
+    """Use the generated map's verdict, including reopenings and stale reviews."""
+    decisions = json.loads((ROOT / "catalog/investigation.json").read_text(encoding="utf-8"))["decisions"]
+    branches = (ROOT / "investigation/R.md").read_text(encoding="utf-8").splitlines()
+    for covering in coverings:
+        question = Path(covering["question"])
+        line, = (s for s in branches if s.startswith("- [") and f"]({question.name})" in s)
+        if line.endswith(" · Resolved") != ("resolution" in covering):
+            raise ValueError(f"{covering['key']} resolution disagrees with the research map")
+        if "resolution" not in covering:
+            continue
+        decision = decisions[question.stem]
+        resolution = covering["resolution"]
+        if resolution["decision"] != decision:
+            raise ValueError(f"{covering['key']} needs the adopted decision {decision}")
+        record = (ROOT / f"records/{decision}.md").read_text(encoding="utf-8")
+        basis = record.partition("\n---\n")[0].partition("\nbasis:")[2]
+        for result in resolution["results"]:
+            if result not in basis:
+                raise ValueError(f"{result} absent from decision {decision}")
+
+
+def sample_rays(poles, selected):
+    """Share vertices between the fills and their outer boundary."""
     for index, pole in enumerate(poles):
         next_pole = poles[(index + 1) % len(poles)]
         start = math.radians(pole["degrees"])
         end = math.radians(next_pole["degrees"])
         span = (end - start) % math.tau
-        low = reach.get(pole["id"], 0)
-        high = reach.get(next_pole["id"], 0)
+        a, b = pole["id"], next_pole["id"]
         samples = max(1, math.ceil(24 * span))
-        for sample in range(samples):
-            u = sample / samples
-            weight = u * u * (3 - 2 * u)
-            angle = start + u * span
-            x, y = ray(center, angle, low + weight * (high - low))
-            points.append(f"{x:.2f},{y:.2f}")
+        steps = {i / samples for i in range(samples)}
+        # Insert every change of order. Interpolating the pole maxima alone
+        # would bridge the valley between two differently supported results.
+        for left, right in combinations(selected, 2):
+            diff_a = left["reach"].get(a, 0) - right["reach"].get(a, 0)
+            diff_b = left["reach"].get(b, 0) - right["reach"].get(b, 0)
+            if diff_a * diff_b < 0:
+                weight = diff_a / (diff_a - diff_b)
+                # Invert weight = u²(3 - 2u).
+                steps.add(.5 - math.sin(math.asin(1 - 2 * weight) / 3))
+        for u in sorted(steps):
+            yield a, b, start + u * span, u * u * (3 - 2 * u)
+
+
+def region_path(center, samples, partials):
+    points = []
+    for a, b, angle, weight in samples:
+        radius = max((1 - weight) * p["reach"].get(a, 0) + weight * p["reach"].get(b, 0)
+                     for p in partials)
+        x, y = ray(center, angle, radius)
+        points.append(f"{x:.2f},{y:.2f}")
     return "M" + " L".join(points) + " Z"
+
+
+def draw_resolution(panel, covering, selected, samples, center):
+    key = covering["key"]
+    mark = svg_element(panel, "g", id=f"resolution-{key.lower()}")
+    names = ", ".join(p["label"] for p in selected)
+    svg_element(mark, "title", f"{key} resolved by {names}. {covering['resolution']['scope']}")
+    outline = region_path(center, samples, selected)
+    for color, width in [(GOLD_INK, 4), (GOLD, 2.3)]:
+        svg_element(mark, "path", d=outline, fill="none", stroke=color, stroke_width=width,
+                    stroke_linejoin="round")
+    x, y = center[0] - PANEL_WIDTH / 2, center[1] - 83
+    svg_element(mark, "path", d=f"M{x},{y} l3,-3 5,5 11,-13 3,3 -14,16 Z",
+                fill=GOLD, stroke=GOLD_INK, stroke_width=1.4, stroke_linejoin="round")
+    svg_element(mark, "text", f"{key} accepted", x=x + 27, y=y + 4,
+                font_size=13, font_weight=600, fill=GOLD_INK)
 
 
 def draw_pole(panel, pole, center):
@@ -97,11 +170,15 @@ def draw_covering(svg, covering, x, y):
                     stroke=AXIS if fraction == 1 else GRID)
 
     poles = sorted(covering["poles"], key=lambda pole: pole["degrees"])
+    selected = contributors(covering)
+    samples = list(sample_rays(poles, selected))
     for partial in covering["partials"]:
-        shape = svg_element(panel, "path", d=region_path(center, poles, partial["reach"]),
+        shape = svg_element(panel, "path", d=region_path(center, samples, [partial]),
                             fill=partial["color"], fill_opacity=.36)
         svg_element(shape, "title", f"{partial['label']}. {partial['note']}")
 
+    if selected:
+        draw_resolution(panel, covering, selected, samples, center)
     for pole in poles:
         draw_pole(panel, pole, center)
     svg_element(panel, "circle", cx=center[0], cy=center[1], r=2.5)
@@ -117,14 +194,22 @@ def draw_covering(svg, covering, x, y):
         svg_element(legend, "title", partial["note"])
         svg_element(legend, "rect", x=label_x, y=label_y - 9, width=10, height=10,
                     rx=2, fill=partial["color"])
+        if partial in selected:
+            svg_element(legend, "rect", x=label_x - 2, y=label_y - 11, width=14, height=14,
+                        rx=3, fill="none", stroke="#ab7600", stroke_width=2)
         svg_element(legend, "text", partial["label"], x=label_x + 17, y=label_y, font_size=14)
 
 
 def render(coverings):
-    legend_rows = max(math.ceil(len(covering["partials"]) / 2) for covering in coverings)
-    panel_height = LEGEND_TOP + (legend_rows - 1) * LEGEND_STEP + 12
-    rows = math.ceil(len(coverings) / 2)
-    height = PANEL_TOP + rows * panel_height + (rows - 1) * ROW_GAP + 10
+    # A long legend only needs to extend the row containing that square.
+    row_tops = []
+    top = PANEL_TOP
+    for start in range(0, len(coverings), 2):
+        row_tops.append(top)
+        pair = coverings[start:start + 2]
+        legend_rows = max(math.ceil(len(c["partials"]) / 2) for c in pair)
+        top += LEGEND_TOP + (legend_rows - 1) * LEGEND_STEP + 12 + ROW_GAP
+    height = top - ROW_GAP + 10
     svg = ET.Element("svg", {
         "xmlns": "http://www.w3.org/2000/svg",
         "width": str(WIDTH), "height": str(height), "viewBox": f"0 0 {WIDTH} {height}",
@@ -133,20 +218,24 @@ def render(coverings):
         "fill": FOREGROUND,
     })
     svg_element(svg, "title", "Four research coverings", id="coverings-title")
+    resolved = " ".join(f"{c['key']} resolved. {c['resolution']['scope']}"
+                        for c in coverings if "resolution" in c)
     svg_element(svg, "desc",
                 "Colored partial results extend from the center of four squares toward research targets. "
                 "The square edge is 100% of the estimated difficulty on each pole. "
+                f"Gold outlines and checks mark resolved questions. {resolved} "
                 "The accompanying drawing data lists all targets, estimates, and sources.",
                 id="coverings-description")
     svg_element(svg, "rect", width=WIDTH, height=height, fill=BACKGROUND)
     svg_element(svg, "text", "0% at the center · 100% at each pole’s edge",
                 x=MARGIN, y=23, fill="#5d626a", font_size=14)
+    svg_element(svg, "text", "Gold outline and check · Question resolved",
+                x=MARGIN + PANEL_WIDTH + COLUMN_GAP, y=23, fill=GOLD_INK, font_size=14)
 
     for index, covering in enumerate(coverings):
         row, column = divmod(index, 2)
         x = MARGIN + column * (PANEL_WIDTH + COLUMN_GAP)
-        y = PANEL_TOP + row * (panel_height + ROW_GAP)
-        draw_covering(svg, covering, x, y)
+        draw_covering(svg, covering, x, row_tops[row])
 
     ET.indent(svg, space="  ")
     return ET.tostring(svg, encoding="utf-8", xml_declaration=True) + b"\n"
@@ -157,6 +246,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="verify the existing SVG")
     args = parser.parse_args()
     cover_data = json.loads(DATA.read_text(encoding="utf-8"))
+    check_resolutions(cover_data["coverings"])
     figure = render(cover_data["coverings"])
     if args.check:
         if not FIGURE.is_file() or FIGURE.read_bytes() != figure:

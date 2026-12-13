@@ -1,18 +1,21 @@
 # Lean formalizations
 
-The proofs use one pinned Lake project. Each manuscript has its own build target and proof guide.
+The proofs use one pinned Lake project. Each formalized manuscript listed below has a build target and proof guide. The [manuscript inventory](Manuscripts.md) traces both directions, including older editions, research targets and exceptions. The [K proof-status table](../artifacts/kv-cache-reuse/paid-comparisons/README.md#proof-status) distinguishes Lean theorems from written proofs and replay evidence.
 
 | Manuscript | Lake target | Proof guide |
 | --- | --- | --- |
 | Fast deterministic Walsh sign selection | `WalshSigns` | [Walsh sign selection](#walsh-sign-selection-in-lean) |
 | Certifying Attention While Refining Keys and Values | `KVReads.AttentionRefinement` | [Attention refinement](KVReads/AttentionRefinement/README.md) |
 | Certified value refinement for growing KV caches | `KVReads.RollingValue` | [Rolling certificate](KVReads/RollingValue/README.md) · [Directed scan and issued vectors](KVReads/RollingValue/DirectedSnapshotOverview.md) |
+| Incremental re-scoring and read-budget bounds for RefineKV | `KVReads.RefineKV` | [RefineKV certificate](KVReads/RefineKV/README.md) |
 | When Feedback Saves Reads in RefineKV | `KVReads.RefineKV.Feedback` | [RefineKV feedback](KVReads/RefineKV/Feedback/README.md) |
 | Sharp error and attainable products in fixed-grid contraction quantization | `FixedGridQuantization` | [Fixed-grid quantization](FixedGridQuantization/README.md) |
 | Certifying gradient top-k and update alignment from partial observations | `GradientSelection` | [Gradient selection](GradientSelection/README.md) |
 | GaugeFloors for rotated and correlated matrix quantization | `GaugeFloors` | [GaugeFloors](GaugeFloors/README.md) |
 | Exact Shared-Mark Retrieval on a Length-Scaled BF16 Grid | `KVReads.SharedMarks` | [Shared-mark retrieval](KVReads/SharedMarks/README.md) |
-| Charged bounded-envelope retrieval with actual FP32 words | `KVReads.SharedMarks.ChargedFixedBF16` | [Fixed-BF16 theorem](KVReads/SharedMarks/ChargedFixedBF16.md) |
+| Charged bounded-envelope retrieval with actual FP32 words | `KVReads.SharedMarks.ChargedFixedBF16` | [Fixed-BF16 theorem and v3 manuscript](KVReads/SharedMarks/ChargedFixedBF16-v3.md) |
+| Certified attention from integer halfspace sums | `KVReads.Halfspace` | [Append-only writer, query bill and FP32 output](KVReads/Halfspace.md) |
+| [Certified candidate generation for Li’s sparse attention sample](../drafts/certified-candidate-generation-for-li.pdf) | [`KVReads.Li`](KVReads/Li.lean) | [Exact sample IDs, skipped rows, paid work and simultaneous FP32 error](KVReads/Li.md) |
 
 ## Research proofs
 

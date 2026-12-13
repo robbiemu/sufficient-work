@@ -1,0 +1,395 @@
+\documentclass[11pt,letterpaper]{article}
+% Keep timestamps and working-directory identifiers out of the verification digest.
+\ifdefined\pdfinfoomitdate \pdfinfoomitdate=1 \fi
+\ifdefined\pdftrailerid \pdftrailerid{} \fi
+\ifdefined\pdfsuppressptexinfo \pdfsuppressptexinfo=15 \fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.97in,headheight=14pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,microtype,tabularx,array,xcolor,fancyhdr,hyperref,xurl}
+\usepackage{tikz,fancyvrb}
+\usepackage{titlesec}
+\definecolor{ink}{HTML}{19334B}
+\definecolor{teal}{HTML}{006D63}
+\definecolor{muted}{HTML}{54697B}
+\definecolor{amber}{HTML}{91580B}
+\hypersetup{colorlinks=true,allcolors=teal,pdftitle={Certified candidate generation for Li's sparse attention sample},pdfauthor={Sufficient Work}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}SUFFICIENT WORK\quad / \quad SPARSE ATTENTION}
+\fancyhead[R]{\sffamily\footnotesize\color{teal}Candidate generation\quad / \quad Li}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Exact sample IDs and a paid threshold}
+\fancyfoot[R]{\sffamily\footnotesize\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\widowpenalty=10000 \clubpenalty=10000
+\raggedbottom
+\newcommand{\E}{\mathbb E}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\norm}[1]{\lVert#1\rVert_2}
+\newcommand{\liurl}[2]{\href{https://arxiv.org/html/2610.24991v1\##1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/robbiemu/sufficient-work/blob/c4649842d3a29c43847c5853850830ef5d9df431/#1}{#2}}
+\newcommand{\decl}[2]{\repo{lean/KVReads/#1.lean}{\texttt{\small #2}}}
+\newcommand{\smallhead}[1]{{\color{teal}\sffamily\bfseries #1}}
+\newcommand{\bitword}[1]{\texttt{\small #1}}
+\newcommand{\note}[2]{\par\medskip\noindent\begingroup\setlength{\fboxsep}{9pt}%
+\colorbox{teal!6}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\smallhead{#1}\quad #2}}\par\endgroup}
+\titleformat{\section}{\large\sffamily\color{ink}\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{8pt}{6pt}
+\titleformat{\paragraph}[runin]{\normalsize\sffamily\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{6pt}{6pt}
+\newcommand{\nextpage}{\clearpage}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}
+
+\begin{document}
+{\color{ink}\sffamily\bfseries\fontsize{23}{26}\selectfont
+Certified candidate generation\\for Li's sparse attention sample\par}
+\vspace{3pt}
+{\sffamily\color{teal}A block index for rational keys\quad\textbar\quad Sufficient Work\par}
+\vspace{6pt}
+\textbf{Abstract.}
+Runguo Li asks whether one can certify the recall of a perturbed retrieval query while avoiding a linear scan of attention keys. We give a reader that enumerates exactly the sampled row IDs under the ideal joint mark law, almost surely. It buys one maximum per block and test, then jumps over runs of rows that cannot hit any test. On a supplied grid even reporting can cost linear work. Following Li's suggestion to choose a starting level before sampling, we give a one-level rule with sublinear expected query work and sublinear expected aligned reads on a growing cache family. With finite BF16 values, all returned FP32 vectors simultaneously have error at most 5\% of their respective original attention-weighted value RMS with probability greater than 95\% per call. Lean verifies this unbounded reader through its executable finite observations.
+
+\section{What the index must recover}\label{sec:statement}
+Li's \liurl{A6.SS2}{Appendix F.2} identifies a linear cost that persists even if a sparse sample is tiny. A pass over compressed keys to find the candidates still inspects every row. Li's \liurl{A1.SS9}{Appendix A.9} asks for control of the weight of any \emph{sampled} keys the replacement index misses. We take the exact-recovery route.
+
+A cache has $B\ge1$ consecutive blocks of $m\ge1$ rows each, $n=Bm$. The address $a=(j,i)$ identifies row $jm+i$, counting from zero, even in the presence of duplicates. Supply the window $R$ as a duplicate-free list of valid local addresses per block. Allow empty lists. Fix $H\ge1$ tests. A test is a query head at one threshold. Repeating a head at several levels counts as several tests.
+
+Keys $k_a$ and queries $q_h$ have 128 rational coordinates. Numerator magnitudes and positive denominators are at most $2^b$. Use the true maximum to fix the weight units,
+\[
+ d_{ha}=q_h^\top k_a,\quad t_h=\max_a d_{ha},\quad
+ w_{ha}=\exp\!\left((d_{ha}-t_h)/\sqrt{128}\right),\quad D_h=\sum_a w_{ha}.
+\]
+Thus $1\le D_h\le n$. Before sampling, freeze the inputs and the positive thresholds $\tau_h$. Give each row a fresh independent uniform $U_a$ in $(0,1]$, shared across \emph{all} tests on this call. The complete scan in \liurl{S4.SS1}{Li, Section 4.1} would give the lists
+\[
+ S_h=\{a\notin R: U_a\le w_{ha}/\tau_h\}.
+\]
+Every test also uses the window. The reader enumerates original address pairs in no prescribed order.
+
+\note{What can be skipped?}{Every block pays for a search of its integer index. A block with no proposals needs no local row tests. It still re-scores a winning original key per test and reads any window rows. Original values are needed only on the window and the reported lists. Section~\ref{sec:example} traces two six-row caches.}
+
+\nextpage
+\section{Two guarantees for the same reader}\label{sec:results}
+We charge bit work and accesses to aligned 128-byte lines. Write $\bits(a)$ for the binary length of a natural number, with $\bits(0)=0$, and $\alpha=1-1/500000$. The writer knows $m$ and $b$ before construction. Its expected cost is over its own random bits for a fixed append history. The query results hold for \emph{every} published writer outcome and every subsequent fixed input with fresh sampling bits.
+
+\begin{theorem}[Joint retrieval]\label{thm:retrieve}
+On any finite grid of positive rational thresholds, the reader almost surely terminates and returns exactly the $S_h$ under one coupling to the full row tape. Let $\ell$ be the largest bit length of a threshold numerator or denominator. For fixed $H$ and the query-dependent caps $c_j$ from Section~\ref{sec:threshold}, the expected query work and expected line count are each at most
+\[
+ O_H\!\left(\left[B m^\alpha+B+|R|+m^2\sum_j c_j\right]
+   (b+\bits(n)+\ell+1)^{20}\right). \tag{1}\label{eq:bill}
+\]
+The index, including the original keys, uses $O(n(b+\bits(n)+1))$ bits. The expected cost of construction over the $n$ appends is $O(n(b+\bits(n)+1)^8)$.
+\end{theorem}
+
+All returned ID lists share the same tape. A controller may inspect those lists adaptively and choose when to stop. The reader pays for the entire supplied grid, including lists the controller never inspects. For each test the missed Horvitz--Thompson weight is $\sum_{a\in S_h\setminus L_h}\max(w_{ha},\tau_h)=0$, where $L_h$ is the returned list. Ordinary attention weight outside $R\cup L_h$ can be large. With a zero query and threshold one, writing the list alone takes $\Omega(n-|R|)$ operations, and \eqref{eq:bill} can even be superlinear.
+
+\begin{theorem}[Paid starting threshold]\label{thm:paid}
+Use one test per head. From the purchased maxima the reader sets $\tau_h=V_h/(H2^{18})$, where $V_h$ is the sum of rounded block weight bounds in Section~\ref{sec:threshold}. This happens before drawing any marks. It retains exact joint retrieval, with $\sum_j c_j\le 1+H^2 2^{18}$. For $B=m^2$, fixed $H$, bounded $|R|$ and polylogarithmic $b$, both expected query costs on $n=m^3$ rows are
+\[
+ O\!\left(n^{1-1/1500000}\operatorname{polylog}(n+1)\right)=o(n).
+\]
+For finite BF16 value vectors $v_a$ of dimension 128 put
+\[
+ o_h=\frac{\sum_a w_{ha}v_a}{D_h},\qquad
+ M_h^2=\frac{\sum_a w_{ha}\norm{v_a}^2}{D_h}.
+\]
+For the decoded FP32 vectors $x_h$ returned by this call,
+\[
+ \Pr\bigl\{\text{no return or some }h\text{ has }\norm{x_h-o_h}>M_h/20\bigr\}
+ \le 401/8192 < 1/20 .
+\]
+\end{theorem}
+
+\smallhead{Scope.} The finite probability guarantee holds for every $H\ge1$ without growth assumptions. The growth bound allows arbitrary scores at the declared widths. The exponent saving is too small to predict a practical speedup. The reader has no empirical stopping check and no dense fallback. Earlier calls can inform the present input, but the error budget applies to one fresh call.
+
+\nextpage
+\section{Buying an original maximizer}\label{sec:peak}
+At every block the reader needs an upper bound tight enough to be charged to an actual weight in that block. We buy the exact maximum. The writer stores the original keys and builds a separate integer index. A live query pays for the \emph{entire} integer attention computation of \cite{K}, with zero integer value payloads, although we use only its exact peak field. We must make that field identify an original row without adding a 129th coordinate.
+
+\paragraph{Preserve strict order.}
+Suppress the block and head indices. Let $D_q$ be the product of the 128 positive query denominators. Store $A_i=\lfloor S k_i\rfloor$ coordinatewise with $S=2^{513b+10}$. Form $F=D_q q$ exactly. Each rational dot product has denominator at most $2^{256b}$, using the product of all key and query denominators. Unequal scores therefore differ by at least $2^{-512b}$. Since $\lvert q_j\rvert\le 2^b$,
+\[
+ \left|A_i^\top F/(S D_q)-k_i^\top q\right|
+ \le 128\cdot 2^b/S=2^{-512b}/8.
+\]
+The error at two rows together cannot reverse a strict comparison.
+
+\paragraph{Recover the row.}
+Set $L=514b+\bits(m)+12$, $X=2^L$ and $P=16 X^2$. Then $m$, all $|A_{ij}|$ and all $|F_j|$ are less than $X$. With $e_0$ the first coordinate vector, index $P A_i+i e_0$ and query with $P F+e_0$. Their integer dot product is
+\[
+ P^2 A_i^\top F+P(A_{i0}+i F_0)+i .
+\]
+The last two terms have combined absolute value below $P(X+X^2)+X<P^2/4$. A strict integer advantage survives. The Euclidean remainder of the winning dot product modulo $P$ is precisely its local row $i$, including at negative scores. Any winner of a tie is sufficient. Read that one original key and compute its rational score. The largest of the $B$ block maxima gives the true shift $t_h$.
+
+\paragraph{What the integer index reads.}
+The index in \cite{K} answers integer halfspace queries from a forest. An accepted subtree can supply an aggregate, a rejected one contributes nothing, and a crossing subtree requires further traversal. The reader pays for raw leaves where necessary. It also pays for peak search, subsequent bins and the unused integer output. The encoded coordinate width is at most $3L+5$ bits in magnitude. The checked per-block query bound, including decoding and re-scoring, is
+$O_H(m^\alpha(b+\bits(m)+1)^6)$. An original key can remain unread in its rational form even when its encoded copy was inspected.
+
+\paragraph{Writer and layout.}
+Append rows in order, retaining the source and paying for encoding, random bits, carries, rebuilding and publication. Each block has a fixed slot at the storage upper bound of \cite{K} plus the source allowance, rounded \emph{down} to a whole number of 128-byte lines. This fits because realized sizes are already integral in lines. Set the base offset once per block and use local addresses within it. We include one extra setup packet per block at width at most $b+\bits(B)+\bits(m)$. Summing storage and expected construction over blocks gives Theorem~\ref{thm:retrieve}. The growth family compares full-block boundaries with $m$ declared for each history. A change of block size would require separate accounting.
+
+\nextpage
+\section{Paying for the thresholds and caps}\label{sec:threshold}
+\paragraph{An integer exponential enclosure.}
+For a rational deficit $\delta=t_h-d_{ha}\ge0$ use an integer $A_p(\delta)$ with
+\[
+ 0\le A_p(\delta)/2^p\le e^{-\delta/\sqrt{128}}\le
+ (A_p(\delta)+2)/2^p. \tag{2}\label{eq:exp}
+\]
+A zero deficit returns $2^p$. For $\delta=a/d>0$, let $r=\bits(2p)$ and $f=p+r+3$. Find by integer square comparisons
+\[
+ J=\left\lceil\frac{2^{p+3}a}{\sqrt{128}\,d}\right\rceil .
+\]
+Then $J/2^f$ rounds $\delta/(2^r\sqrt{128})$ upward. If $J>2^f$, the target exponential is below $e^{-2^r}\le 2^{-p}$, so return zero. Otherwise evaluate the odd Taylor polynomial for $e^{-x}$ at $x=J/2^f$ through degree $2\lfloor f/2\rfloor+1$ using integer arithmetic \cite{K}. Round down to $f$ fractional bits. The argument, series and rounding errors cost at most three units of $2^{-f}$ together. Each of the $r$ squarings rounds down at the same precision, at most doubling the previous error and adding one unit. The error is then at most $(4\cdot2^r-1)2^{-f}$. Shifting down by $r+3$ bits loses less than one further unit of $2^{-p}$, proving \eqref{eq:exp}. The evaluator costs polynomial work in $p$ and the input width.
+
+\paragraph{A paid scale for each head.}
+Take $p=\bits(n)+24$ and $T=2^p$. From the purchased maxima compute
+\[
+ u_{hj}=A_p(t_h-\max_{a\in j}d_{ha})+2,\qquad V_h=\sum_j u_{hj}/T .
+\]
+Each $u_{hj}/T$ bounds every weight in its block from above and exceeds its maximum by at most $2/T$. One weight is one, and block maximizers are distinct rows. Thus
+\[
+  1\le V_h,\qquad D_h/m\le V_h\le D_h+2B/T\le 2D_h .
+\]
+Here $mV_h$ is the upper bound on mass. Choose $k=H2^{18}$ and $\tau_h=V_h/k$. Using the sum of block maxima saves a more precise estimate of $D_h$ at the price of up to a factor $m$ in expected hits. We obtain
+\[
+ D_h/(mk)\le \tau_h\le 2D_h/k. \tag{3}\label{eq:scale}
+\]
+
+\paragraph{One cap across tests.}
+Represent $\tau_h=s_h/(T k_h)$. For supplied $a/d>0$ put $s_h=Ta$, $k_h=d$. For the paid level put $s_h=\sum_j u_{hj}\le B(T+2)$, $k_h=k$. Both operands are positive integers. Compute
+\[
+ C_j=\min\!\left(T,\max_h\left\lceil T u_{hj} k_h/s_h\right\rceil\right),
+ \qquad c_j=C_j/T .
+\]
+For every row in block $j$, $\min(1,w_{ha}/\tau_h)\le c_j\le1$. For the paid thresholds,
+$\sum_j c_j\le B/T+\sum_h\sum_j u_{hj} k/s_h\le 1+Hk$.
+Raising any thresholds only decreases the caps or leaves them unchanged.
+
+\nextpage
+\section{The joint sample and the rows it skips}\label{sec:marks}
+\paragraph{Jump to the next possible hit.}
+Within a block of cap $c$, propose the rows for which $U_a\le c$. With $s$ positions left, draw a fresh uniform $G$ for this request. If $G\le(1-c)^s$, finish the block. Otherwise skip $d$ misses and propose the following address, where
+\[
+ (1-c)^{d+1}<G\le (1-c)^d,\qquad 0\le d<s .
+\]
+Continue on the remaining suffix. Gap streams are indexed by request number within a block. The local uniform $z_a$ at a proposed address is indexed by the original row and reused for every test. The row passes test $h$ precisely when
+\[
+ z_a\le w_{ha}/(\tau_h c).
+\]
+A proposed window row goes through the same tests. Remove window addresses from the reported lists and include the whole window once in the output.
+
+\paragraph{Couple to a full tape.}
+A specified pattern of proposals has probability $c^{N}(1-c)^{m-N}$, by multiplying the probabilities of its successive gaps and terminal suffix. This includes $c=1$ by proposing every row. Conditional on the flags, set $U_a=cz_a$ on proposals. For the proof only, set $U_a=c+(1-c)z'_a$ on the others using independent uniforms $z'_a$. These latter streams are never read. The conditional laws on the two intervals and the product law of the flags give exactly the independent uniform row law. Independent blocks give the product law on the cache \cite{band}.
+
+A row outside the proposals cannot pass any requested test. On a proposal the local inequality is precisely the full one. Under this coupling, all returned ID lists agree simultaneously with the full-scan lists almost surely. Revealing the lists adaptively therefore preserves their joint transcript. The reader needs no external table of preassigned real numbers.
+
+\paragraph{Original addresses.}
+Write $P_j$ for the proposed addresses in block $j$, $P=\bigcup_jP_j$ and $F$ for the block winners across tests. Let $K_*$ and $V_*$ denote the sets of sufficient original-key and original-value addresses. After the integer search the following sets suffice for the whole call, including retries,
+\[
+ K_*=F\cup R\cup P,\qquad V_*=R\cup\bigcup_h S_h\subseteq R\cup P .
+\]
+With the integer search results fixed, supplying identical original scores on $K_*$ and identical values on $V_*$ gives the same reports, charges and words regardless of the other records. In particular
+\[
+ \Pr(P_j=\varnothing)=(1-c_j)^m,\quad
+ \E|K_*|\le BH+|R|+m\sum_j c_j,\qquad
+ \E|V_*|\le |R|+m\sum_jc_j.
+\]
+Indeed $\E|P_j|=mc_j$. On every pass, including retries, a block with $P_j=\varnothing$ delivers zero rows to local tests. These counts concern distinct originals. We charge separately for repeated accesses and for the encoded index.
+
+\note{How often does the paid rule skip local tests?}{Each block with proposals contains at least one proposed address. Hence the expected number of such blocks is at most $\E|P|\le m(1+H^2 2^{18})$. Out of $m^2$ blocks, only an $O_H(1/m)$ fraction in expectation can require any local test. The constant is large and this bound can be vacuous at finite lengths.}
+
+\nextpage
+\section{Finite random bits and the query bill}\label{sec:bits}
+\paragraph{Decide or refine.}
+Use the same independent fair-bit streams on every attempt. A prefix with integer value $j$ at precision $l$ specifies the interval $(j/2^l,(j+1)/2^l]$. Dyadic uniforms therefore use the expansion ending in ones. Compare this cell against directed intervals for the powers of $1-c$, using binary search and repeated squaring \cite{band}. For a local comparison use \eqref{eq:exp} at precision $l+2p+\bits(k_h)+1$. Division by $\tau_h c=s_h C_j/(T^2 k_h)$ then leaves an interval of width at most $2^{-l}$, since $s_h,C_j\ge1$. Return a decision only when the intervals certify it. On ambiguity retry the block. A successful block keeps its first receipt.
+
+Let $L=\lceil\log_2(m+1)\rceil$ and $l=5L+5+r$ at attempt $r=0,1,\ldots$. Reserve $m+1$ possible gap slots and $m$ local slots. Draw prefixes on demand. A gap ambiguity for \emph{any} possible suffix places its uniform within $(3m+1)2^{-l}$ of one of the $m+1$ powers \cite{band}. A local ambiguity lies within $2\cdot2^{-l}$ of a test boundary. A union bound over fixed slots bounds the probability of an inconclusive pass by
+\[
+ [8(m+1)^3+4Hm]\,2^{-l}\le
+ \frac{1+H}{(m+1)^2}\,2^{-r}. \tag{4}\label{eq:retry}
+\]
+This avoids conditioning a suffix on the bits that chose it. There is almost surely a decisive pass. Finite observations depend on finite bit prefixes, so events about the returned receipt are measurable by a countable union over observation lengths. No return is charged infinite cost. The fuel parameter observes this one continuing execution for a specified number of attempts. Repeated restarts from the beginning would incur extra charges.
+
+\paragraph{Charge each pass.}
+We use indexed input records and streams with addressed reads. In the schoolbook bit model of \cite{K,band}, put
+\[
+ w=4096\bigl(b+\bits(n)+\bits(B)+\bits(m)+H+\ell+1024\bigr),\qquad
+ a_r=w+12L+H+29+r .
+\]
+Use $\ell=0$ in the paid policy. The sampler charges
+$2048(H+1)a_r^{10}(1+mN)$, with $N=|P_j|$ on success and $N=m$ on failure. This covers gap inversion, prefix reads, forming and testing the local enclosures and list handling. At most $N+1$ gap requests and $N$ row addresses are needed on success. A local window lookup can inspect $m$ entries. No cache-sized bitmap is initialized.
+
+On the first pass, bound $\mathbf{1}_{\{\text{success}\}}(1+mN)$ by $1+m|P_j|$ on the coupled tape. Bound a failed first pass and every later reached pass by the quadratic maximum, using \eqref{eq:retry} for the failure or preceding failure. The series $\sum_{r\ge0}(1+r)^{10}2^{-r}$ converges. Summed over blocks, the expected sampling charge is $O_H(w^{10}(B+m^2\sum_j c_j))$. This uses the unconditional proposal count even if difficult comparisons make retries more likely on tapes with many hits.
+
+\paragraph{Finish the call.}
+If the sampling receipts sum to $A$, the rest outside the index, together with $A$, costs at most $2^{20}(H+1)^2 w^{10}(B+|R|+1+A)$. This pays for peak processing, threshold choice, cap rounding, list output and the integer reductions detailed next. Adding the index proves \eqref{eq:bill}. Section~\ref{sec:ledger} gives the operation and line accounting.
+
+\nextpage
+\section{From the receipts to a sublinear bound}\label{sec:ledger}
+\paragraph{What is counted.}
+The arrays of original coordinates, values, thresholds and window lists are indexed records. A function argument in Lean denotes a lookup, with its address, data and use charged. The bit streams are similarly addressed. The model excludes any unrelated computation hidden in an input callback. We use block-relative offsets after setting the base address for a block. The global setup is covered once per block, including $\bits(B)$ in its width. The query retains the published cache between calls and pays no destruction cost for it. Repeated visits to the same backing record are charged again. The line count refers to backing data. Internal arithmetic and scratch work are charged in bit operations. We make no assertion about allocator traffic, machine instruction counts or hardware cache misses.
+
+\paragraph{Tariffs.}
+A fixed packet at parameter $w$ spans $w+4096$ aligned lines. Its work allowance $F(w)$ includes those bits and $256\cdot129^2$ signed operations at $128[2(w+4096)]^3$ bit steps each \cite{K}. Each block search pays the integer receipt plus three packets per test for the query, source and answer at the block width. Let $A$ be the total sampling charge of Section~\ref{sec:bits}, $N=|P|$ and $J_h=|R|+|S_h|$. Outside the integer searches and their three-packet extensions, the work charged is
+\[
+ \begin{split}
+  &64(H+1)(B+|R|+1+mN)\,F(w)\\
+  &\quad{}+\bigl(BH+256\textstyle\sum_h J_h\bigr)w^{10}
+             +\sum_{h,d}\mathrm{reduction}_{hd}+A .
+ \end{split}
+\]
+The first term covers plan arithmetic, records and lists. The second allows a directed evaluation at every peak and two per issued coordinate per addressed row, even when coefficients are recomputed. An evaluation reserves eight packets plus the integer exponential meter. Its total fits $w^{10}$. A reduction is the charged integer summation and FP32 rounding for coordinate $d$, at most $(14J_h+410)(\bits(J_h)+w+564)^2$ bit steps. For the line bill replace each packet by its lines, allow eight packets per evaluation and conservatively use a line per remaining sampling and reduction bit step. This bound is dominated by the work bill. Since $B+mN\le A$, $J_h\le |R|+N$ and $w\ge 2^{22}$, the displayed charge fits the bound in Section~\ref{sec:bits}.
+
+\paragraph{Growth, including supplied grids.}
+At $B=m^2$ the paid cap budget makes the non-index term $O_H((m^2+|R|)\,w^{20})$. The leading length power is $m^{2+\alpha}=n^{1-1/1500000}$. Any fixed power of $\log(n+1)$ fits the remaining exponent gap. This proves the growth claim of Theorem~\ref{thm:paid}.
+
+A supplied grid with a fixed number of tests has the same cost bound if $b+\ell$ is polylogarithmic and every $\tau_h\ge V_h/k$. Indeed each cap is no larger than under the paid rule for those test positions, and $b+\ell$ bounds the combined width. A score-independent example uses levels $6B/k$ then $3B/k$ on each head, since $V_h\le B(1+2/T)\le3B$. This corollary concerns exact retrieval and cost. Larger thresholds can increase output variance.
+
+\nextpage
+\section{What the FP32 guarantee covers}\label{sec:words}
+Use the paid one-level policy. Fix a head and suppress $h$. For the analysis let $\widehat D,\widehat N$ be the denominator and numerator with the exact weight $w_a$ on the window, $\max(w_a,\tau)$ on sampled pool rows and zero elsewhere. This is Li's Horvitz--Thompson construction. Write $Z=\widehat N-o\widehat D$. The window and pool rows with $w_a\ge\tau$ are deterministic. On other rows the random coefficient is $\tau$ times a Bernoulli variable of mean $w_a/\tau$. As in \liurl{S5}{Li, Theorem 1} and \liurl{A1.SS2}{Appendix A.2}, independence across rows gives
+\[
+ \E\widehat D=D,\qquad
+ \E(\widehat D-D)^2\le \tau D,\qquad
+ \E\norm{Z}^2\le\tau\sum_a w_a\norm{v_a-o}^2\le\tau D M^2.
+\]
+Indeed the light-row variances are $w_a(\tau-w_a)$, the centered cross terms vanish, and subtracting the weighted mean removes $D\norm{o}^2$ from the energy. No assumption of independence across heads is used. Outside an event of probability at most $(16+80^2)\tau/D$ we have
+\[
+ \widehat D\ge 3D/4,\qquad \norm{Z}\le DM/80.
+ \tag{5}\label{eq:good}
+\]
+For the first violation apply the second-moment inequality at $D/4$, and for the second at $DM/80$ when $M>0$. If $M=0$, positivity of all weights forces all values to vanish. For $M>0$, by \eqref{eq:scale}, the union bound over heads is at most $2(16+80^2)/2^{18}=401/8192<1/20$.
+
+\paragraph{Rational computation.}
+The reader replaces $w_a$ in these coefficients by $a_a=A_p(t-d_a)/T$. It uses $a_a$ on $R$ and $\max(a_a,\tau)$ on a sampled row. Scale by $T k_h$ to see that the accumulation needs only integers, with an additional factor $2^{133}$ for BF16 values. For fixed $H$, each sum has width polynomial in $b+\bits(n)+\ell$. The computation touches only $R$ and the reported addresses. In particular the coefficient for a reported row in integer units is $\max(k_h A_p(t-d_a),s_h)$. Form the exact ratio $y$, taking zero for a zero denominator. Round to nearest finite FP32, ties to even, encoding every zero as $+0$ even after negative underflow.
+
+\paragraph{Loss relative to the exact sample.}
+The coefficient lost on a row is between zero and $\min(w_a,2/T)$. Call it $e_a$ and set $\eta=2^{-10}$. Then $\sum_a e_a^2/w_a\le\sum_a e_a\le\eta^2 D$. Weighted Cauchy--Schwarz gives $\norm{\sum_a e_a v_a}\le\eta D M$, and $\norm{o}\le M$. On \eqref{eq:good} the rational denominator is positive and
+\[
+ \norm{y-o}\le \frac{1/80+\eta+\eta^2}{3/4-\eta^2}M\le M/50.
+\]
+For BF16 inputs, rounding the original mean to FP32 costs at most $\sqrt{2^{-17}}\,M$ in Euclidean norm, including subnormal coordinates \cite{band}. Nearest rounding of $y$ costs at most its distance to the rounded $o$. Two triangle inequalities now give
+\[
+ \norm{x-o}\le 2\norm{y-o}+\sqrt{2^{-17}}\,M\le M/20 .
+\]
+This proves Theorem~\ref{thm:paid} against the original dense mean $o$, without assuming an unbiased ratio. At zero RMS every numerator vanishes. For either policy, every stream yielding a receipt then gives 128 positive zero words (\decl{Li/Reader/Completion}{Ready.zero\_words}).
+
+\note{Why the probability matters.}{Take a flat one-head cache with $R=\varnothing$, a common nonzero value and $B>k$. The paid threshold exceeds one. With positive probability there are no hits, the denominator is zero, and the specified output is zero. Its error on that tape is $M$. The 5\% tolerance is simultaneous across heads outside the exceptional event, with no promise on every tape.}
+
+
+\nextpage
+\section{Three calls on six rows}\label{sec:example}
+The \decl{Li/Replay}{replay} starts with two blocks of three rows. The first coordinates of the keys are $(-1,1,0\mid 1,-1,0)$, the three queries are $(1,1,-1)$ in that coordinate and all other entries are zero. Take $R=\{1\}$. The first value coordinates are $(-1,3,4\mid 2,1,-2)$, with the sign alternating across 128 coordinates in each row.
+
+\paragraph{Supplied grid $(4,2,2)$.}
+Each block has peak one for all three tests. With $T=2^{27}$ this gives $c=67108865/134217728$ in each block. In the first, $G=1/16<(1-c)^3$, so there is no proposal. In the second, $3/4>1-c$ selects row 3, then $(1-c)^2<3/8<1-c$ selects row 5. The local uniforms $7/8$ and $3/8$ give full marks $7c/8$ and $3c/8$. A compatible completion sets the four other marks to $3/4$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.29cm,y=0.62cm,font=\sffamily\small]
+ \fill[teal!6] (0.55,0.2) rectangle (3.45,-5.68);
+ \fill[ink!5] (3.55,0.2) rectangle (6.45,-5.68);
+ \node[font=\sffamily\small\bfseries,text=teal] at (2,0.65) {Block 0};
+ \node[font=\sffamily\small\bfseries,text=ink] at (5,0.65) {Block 1};
+ \foreach \x in {1,2,3,4,5,6} {
+  \node[text=ink] at (\x,-0.37) {\pgfmathparse{int(\x-1)}\pgfmathresult};
+  \foreach \y in {1,2,3,4,5} \draw[muted!28] (\x,-\y-0.37) circle[radius=2.1pt];
+ }
+ \foreach \y/\lab in {0/Original row ID,1/Wins at least one search,2/Proposed for local tests,3/In the window,4/Reported by some test,5/Original value read}
+   \node[anchor=east,text=ink] at (0.28,-\y-0.37) {\lab};
+ \foreach \x/\y in {1/1,2/1,4/1,5/1,4/2,6/2,2/3,4/4,6/4,2/5,4/5,6/5}
+   \fill[teal] (\x,-\y-0.37) circle[radius=3.3pt];
+ \draw[amber,line width=0.7pt,rounded corners=3pt] (2.62,0) rectangle (3.38,-5.65);
+\end{tikzpicture}
+
+\small\textcolor{teal}{\textbullet}\, Filled dots mark the addresses used.
+\textcolor{amber}{Row 2 needs no original key or value.}
+\end{center}
+The winners by test are $(1,1,0)$ and $(3,3,4)$ in global addresses. Rows 0 and 4 need only a score. The reader skips all local tests in block 0 while still taking row 1 from the window. On these tiny blocks the integer search can inspect encoded copies of all rows.
+
+\begin{center}\small
+\begin{tabular}{@{}clll@{}}
+\toprule
+Test & Returned pool IDs & First coordinate before rounding & First FP32 word\\
+\midrule
+0 & $\{5\}$ & $-1$ & \bitword{bf800000}\\
+1 & $\{3,5\}$ & $3/5$ & \bitword{3f19999a}\\
+2 & $\{5\}$ & $-199460879/380905467$ & \bitword{bf060de1}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Test 1 combines window value 3 at weight one with values 2 and $-2$ at weight two each. Test 0 misses no sample weight, yet rows 0, 2, 3 and 4 lie outside its estimator. Its error is about $0.915 M_0$ against dense attention. The supplied grid has no 5\% error promise.
+
+\paragraph{Paid policy, same data.}
+Each threshold is $67108865/26388279066624$. Both caps are one. Each test returns all five pool IDs, with first words \bitword{3f9ec6e2}, \bitword{3f9ec6e2}, \bitword{3f8bf1fa}. The paid rule saves no original rows here.
+
+\paragraph{Paid policy with a separated block.}
+Keep the first key coordinates. Fill the other 127 with $-1$ in block 0 and 1 in block 1. Use one all-ones query and an empty window. The maxima are $-126$ and 128. The threshold is $33554433/8796093022208$, and the caps are $1/256$ and 1. With the same first gap draw, block 0 needs just its winning original key at row 1 and no values. The list is $\{3,4,5\}$ and the first word is \bitword{3ebb48d7}. The independent scan checks all 896 words across the three calls.
+
+\nextpage
+\section{Relation to Li and earlier constructions}\label{sec:scope}
+\paragraph{What the answer settles.}
+Li's \liurl{A1.SS9}{Proposition 2} asks for the effect on the estimator of hits that an index misses. A small \emph{expected} loss would still leave a high-probability recall obligation. Here the loss and missed count are both zero simultaneously on the supplied grid, almost surely. Each output list is explicit, even on ties. Searching, producing the lists and forming the output are all included. Theorem~\ref{thm:paid} gives one pre-mark policy under which this cost is sublinear and every issued head has the stated common risk budget.
+
+\paragraph{Li's implementation.}
+Li uses a grid $2^{-j/4}$ and 53-bit hashed uniforms in the experimental kernel \cite{Li}. Most of those exact levels are irrational. We answer the ideal continuous sampling question on positive rational grids and implement the marks by lazy fair bits. A fixed hash has atoms and need not have the independent product law. Li's \liurl{A6.SS3}{Appendix F.3} tries $\max(1,D_4/s)$ using an upper bound from the four-bit scan. We use the same pre-mark principle, with $\tau_h=V_h/k$ that can be below one. This does not reproduce the kernel's bits, confidence intervals or stopping decisions.
+
+\paragraph{What remains outside the sample.}
+Take a flat one-head input with no window and every weight one. Then $V=B(1+2/T)$. For $V\le k$ the paid policy must report every row. For $V>k$ the expected number reported is $mk/(1+2/T)$. As $B$ grows, almost all ordinary weight can remain outside the sample even with exact sample recall. The project's \repo{investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md}{K question} concerns certified attention output. The separate \repo{investigation/4a3f1fea-5093-48ff-9bec-50b9d2affce3.md}{K3 question} concerns ordinary weight on unopened keys. Neither exact recovery nor the RMS guarantee is a certificate of small unopened mass.
+
+\paragraph{Related sampling work.}
+Common seeds across probability-proportional-to-size tests are classical coordinated sampling \cite{cohen}. Geometric gaps and thinning by upper probabilities appear in subset sampling \cite{sanders,joins}. Here those probabilities must be purchased from a live dot-product query, the comparisons must terminate using finite bits, and one set of original addresses must support all tests. We use the integer reader of \cite{K} for maxima and the single-band coupling, arithmetic and rounding results of \cite{band}. We do not assume a bounded ratio of block upper and lower envelopes.
+
+\paragraph{The project's first solution.}
+The earlier geometric construction \cite{shallow} pays for shallow halfspace supersets. Its cost can depend on distinct hits at \emph{reached} levels. Its separate one-level rule buys a preliminary sweep giving $D\le V\le(A+1)D$ and rounds $V/((A+1)k)$ upward to a power of two. This yields $D/((A+1)k)\le\tau<2D/k$. Its 5\% RMS result and the \repo{artifacts/kv-cache-reuse/li-k-search/rational-inputs/finite-marks.md}{finite independent mark extension} have separate written proofs. The Lean theorems here use the block construction throughout and pay for the whole grid. The stronger geometric estimate and discrete law are outside this formalization.
+
+\paragraph{Contributions.}
+Runguo Li posed the question and proposed setting the start from a weight bound. Robert Thomas Collins directed the project. GPT-6.2 Astra developed and independently reviewed the \repo{records/4f624cb1-50de-4d6c-b16a-0130a279c70c.md}{geometric construction} in separate contexts. GPT-6 Astra Pro integrated those results. ChatGPT 6 Pro contributed directly to the \repo{records/70de6069-78be-4940-b330-5423a47c2ecb.md}{research synthesis} and reviewed the reporting criterion. OpenAI Codex with GPT-6 and GPT-6.3 Astra developed this block construction, manuscript, Lean proof and replays.
+
+\note{A remaining question.}{Can an index pay only for the levels an adaptive controller reaches, prove the same accuracy for the selected output, and include the expected cost of any dense fallback? The coupling gives the correct joint law of the ID lists. Choosing a level from those lists can change the risk of its estimate.}
+
+\nextpage
+\section{Proof correspondence and reproducibility}\label{sec:lean}
+The \decl{Li}{main Lean file} starts from the original arrays. For every writer tape, the stored source equals those keys. The same query receipt determines the searches, chosen thresholds, proposed addresses, lists, FP32 words and charges. Names below are in \texttt{KVReads.Li}.
+
+\begingroup
+\small\renewcommand{\arraystretch}{1.26}
+\begin{tabularx}{\linewidth}{@{}p{0.34\linewidth}Y@{}}
+\toprule
+\textbf{Paper obligation} & \textbf{Lean declaration or executable}\\
+\midrule
+Both theorems & \decl{Li}{joint\_retrieval}, \decl{Li}{paid\_start}, \decl{Li}{paid\_growth}\\
+Several supplied levels & \decl{Li}{supplied\_growth}, \decl{Li/Reader/Raised}{Supplied.raised\_cost}\\
+Append and retrieve & \decl{Li/Reader/Publication}{publish}, \decl{Li/Reader/Writer}{writer\_paid}, \decl{Li/Index/Query}{Index.checked\_read}\\
+Directed caps and thresholds & \decl{Li/Weight}{Weight.enclosure}, \decl{Li/Grid/Budget}{Grid.budget}, \decl{Li/Reader/Call}{ready}\\
+Shared marks and retries & \decl{Li/Reader/Tape}{complete\_preserving}, \decl{Li/Marks}{Marks.paid\_run}\\
+Original accesses and skips & \decl{Li/Reader/Access}{access}, \decl{Li/Reader/Skips}{Completed.no\_tests}, \decl{Li/Reader/Certificate}{Certified.skips}, \decl{Li/Reader/Blocks}{OneLevel.blocks}\\
+Actual fees and expected cost & \decl{Li/Reader/Debits}{debits}, \decl{Li/Reader/Certificate}{Certified.polynomial}, \decl{Li/Cost/Asymptotic}{Cost.paid\_sublinear}\\
+Exact lists and actual words & \decl{Li/Reader/Call}{query}, \decl{Li/Reader/Completion}{Completed.zero\_missed}, \decl{Li/Reader/Completion}{Completed.words}\\
+Call-wide FP32 error & \decl{Li/Accuracy}{Accuracy.oneHead}, \decl{Li/Reader/Paid}{Certified.simultaneous}\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+The \repo{lean/KVReads/Li.md}{proof guide} gives the pinned build, axiom audit and replay commands. The \repo{lean/KVReads/Li/reference.py}{independent reference} scans the full tape, decides hits with rational bounds and compares distances to adjacent finite FP32 words exactly. The \decl{Li/Replay}{replay} rejects requests for skipped local marks or unused values. With integer batches fixed it also rejects original score requests for row 2 on the supplied grid and rows 0 and 2 on the shifted paid call. A separate four-row test compares all 64 joint list probabilities by exact arithmetic.
+
+\smallhead{The finite error bound.} This \decl{Li/Example}{checked example} applies Theorem~\ref{thm:paid} to the actual cache. The event \decl{Li/Reader/Result}{failure} includes nonreturn and excess error on any emitted vector.
+\IfFileExists{lean/KVReads/Li/Example.lean}{\def\proofpath{lean/KVReads/Li/Example.lean}}{\def\proofpath{../lean/KVReads/Li/Example.lean}}
+\VerbatimInput[fontsize=\small,baselinestretch=1]{\proofpath}
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{Li} Runguo Li. \href{https://arxiv.org/abs/2610.24991v1}{\emph{Certified Sparse Attention via Perturbed Retrieval}}. 2026. Sections 4--5 and Appendices A.2, A.9, F.2--F.3.
+\bibitem{cohen} Edith Cohen and Haim Kaplan. \href{https://arxiv.org/pdf/1206.5637v6\#page=5}{\emph{What you can do with Coordinated Samples}}. 2013, Section 2.
+\bibitem{sanders} Lorenz H\"ubschle-Schneider and Peter Sanders. \href{https://arxiv.org/pdf/1903.00227v3\#page=24}{\emph{Parallel Weighted Random Sampling}}. Section 8.
+\bibitem{joins} Aryan Esmailpour, Xiao Hu, Jinchao Huang and Stavros Sintos. \href{https://arxiv.org/pdf/2512.16321v1\#page=7}{\emph{Subset Sampling over Joins}}. Sections 2.2--2.3, Algorithm 3 and Lemma 2.4.
+\bibitem{K} Sufficient Work. \repo{drafts/certified-attention-from-integer-halfspace-sums-v2.pdf}{\emph{Certified attention from integer halfspace sums}}, v2. \repo{lean/KVReads/Halfspace.md}{Proof guide}.
+\bibitem{band} Sufficient Work. \repo{drafts/shared-mark-retrieval-fixed-bf16-v3.pdf}{\emph{Shared-mark retrieval on a bounded BF16 envelope}}, v3. \repo{lean/KVReads/SharedMarks/ChargedFixedBF16-v3.md}{Proof guide}.
+\bibitem{shallow} Sufficient Work. \repo{artifacts/kv-cache-reuse/li-k-search/shallow-sampling/proof.md}{\emph{Shallow sampling and a paid one-level threshold}}, \repo{artifacts/kv-cache-reuse/li-k-search/shallow-sampling/geometry.md}{geometry} and \repo{artifacts/kv-cache-reuse/li-k-search/review/shallow-core/review.md}{independent review}.
+\end{thebibliography}
+\endgroup
+\end{document}

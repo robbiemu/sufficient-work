@@ -253,6 +253,17 @@ def validate_links(links, nodes)
   end
 end
 
+# Scope notes explain the evidence while a question is open. Decisions take precedence.
+def attach_status_notes(nodes, notes)
+  ensure_value(notes.is_a?(Hash), "Catalog status_notes must map question IDs to text")
+  notes.each_key do |id|
+    ensure_value(nodes.key?(id), "#{id}: identify a question for the status note")
+    note = text_field(notes, id, "Status note")
+    node = nodes.fetch(id)
+    node["status_note"] = note if node["state"] == "open"
+  end
+end
+
 def attach_reading(nodes, reading)
   ensure_value(reading.is_a?(Hash), "Catalog reading must map question IDs to lists of links")
   reading.each do |id, entries|
@@ -348,6 +359,7 @@ end
 def question_page(node, nodes, children, links, contributions, records, replacements, decisions)
   id = node["id"]
   sections = [MARK, "# #{node_title(node)}", "**#{question_status(node)}**"]
+  sections << node["status_note"] if node["status_note"]
   sections << "Editorial decision · #{record_link(records.fetch(decisions[id]))}" if decisions.key?(id)
   if node["parent"]
     parent = nodes.fetch(node["parent"])
@@ -427,6 +439,7 @@ begin
   adopt_decisions(decisions, nodes, records, replacements)
   nodes = feature_questions(nodes, catalog.fetch("featured", []))
   assign_short_labels(nodes, catalog.fetch("short_labels", {}))
+  attach_status_notes(nodes, catalog.fetch("status_notes", {}))
   attach_reading(nodes, catalog.fetch("reading", {}))
 
   children = nodes.values.group_by { |node| node["parent"] }

@@ -44,6 +44,8 @@
     "42d9af46-702d-4957-a1dc-a7d807b44415": "K4d1",
     "729285c2-9c37-4383-9298-8cc3f481be4c": "K4d2",
     "c7a638d4-3632-4f34-9ce2-5c767287fdf5": "K4e",
+    "fad9d0fd-f110-4a9d-80b4-366b05eeb7b3": "K4f",
+    "def232a0-6d5d-41b4-a0d8-bb09ecb33890": "Li",
     "6a4393e6-ff85-476e-85d5-4e6aa305c9b8": "C",
     "08066a75-d0df-4c1e-bcc3-255b45902e0a": "C1",
     "6750bb57-7218-4663-887e-8d6c189ef682": "C2",
@@ -320,13 +322,78 @@
       "relation": "Read costs across re-scoring rounds",
       "reason": "The matched comparison tests whether updating a useful page order avoids enough reads to pay for state transfers and repeated selection.",
       "source": "records/a595f4a2-f8d7-40b1-809e-8f879e21c343.md"
+    },
+    {
+      "origin": "4a3f1fea-5093-48ff-9bec-50b9d2affce3",
+      "target": "def232a0-6d5d-41b4-a0d8-bb09ecb33890",
+      "relation": "Sample hits and unopened regions",
+      "reason": "With eight pool rows, no window and a zero query, a threshold of eight samples each row with probability 1/8. Even perfect retrieval leaves 7/8 of the ordinary mass outside the sample in expectation.",
+      "source": "artifacts/kv-cache-reuse/paid-comparisons/retrieval.md"
+    },
+    {
+      "origin": "4a3f1fea-5093-48ff-9bec-50b9d2affce3",
+      "target": "fad9d0fd-f110-4a9d-80b4-366b05eeb7b3",
+      "relation": "What a mass certificate covers",
+      "reason": "Two Qwen calls separate mass outside the retained set from error in the emitted vector in both directions. A region certificate must also specify which keys were opened.",
+      "source": "artifacts/kv-cache-reuse/paid-comparisons/qwen-review.md"
+    },
+    {
+      "origin": "93448af4-8554-4638-9990-e8fc20e06f10",
+      "target": "fad9d0fd-f110-4a9d-80b4-366b05eeb7b3",
+      "relation": "Giving both readers the same packing opportunity",
+      "reason": "Packing the split reader’s first pass reduces the apparent advantage of its competitor. Publication and fallback costs can reverse the result over a whole history.",
+      "source": "artifacts/kv-cache-reuse/paid-comparisons/packing.md"
     }
   ],
   "decisions": {
+    "6ff60e91-f7a4-4257-ba96-5232ea94e392": "04fcad04-44b9-4fc5-b286-ea1ddb577b51",
+    "def232a0-6d5d-41b4-a0d8-bb09ecb33890": "c9d1f63d-bf11-484f-8c61-2b18aa0b6910",
     "a595f4a2-f8d7-40b1-809e-8f879e21c343": "22e419bf-f35b-49b4-820b-1a69f97fa4e3"
   },
+  "status_notes": {
+    "4a3f1fea-5093-48ff-9bec-50b9d2affce3": "The layer-13 index certified less than 0.884% ordinary unopened mass on its finite panels. Its joint key-side p95 was 70.70% and 70.95% of a BF16 key scan. A visited key can be absent from a retained set, so the Qwen retained-mass test measures a different quantity. Can the regional guarantee and savings persist across layers and growing lengths?",
+    "fad9d0fd-f110-4a9d-80b4-366b05eeb7b3": "The descriptive criterion has an answer on one pinned Qwen history. The eight-bit cap improved lifetime bytes and three-layer position p95, while pooled layer-call p95 rose. Open pending maintainer acceptance. Two separate follow-ups remain. Does the saving persist on independent histories when the routing policy and query unit are fixed in advance? What does it cost to certify both targets at a single stop?"
+  },
   "reading": {
+    "4a3f1fea-5093-48ff-9bec-50b9d2affce3": [
+      {
+        "citation": "Native ordinary-mass certificate and key-side traffic",
+        "source": "records/960edff5-716b-41d3-89d3-c0157599889d.md"
+      },
+      {
+        "citation": "Cross-layer limits",
+        "source": "records/b30f833c-5253-424d-8b74-756f3eb8ede3.md"
+      },
+      {
+        "citation": "Buying an ordinary-mass bound after sampling",
+        "source": "artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/dyadic/ordinary.md"
+      },
+      {
+        "citation": "Qwen retained-set comparison",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/qwen-review.md"
+      }
+    ],
     "6ff60e91-f7a4-4257-ba96-5232ea94e392": [
+      {
+        "citation": "Which bounds and measurements to use now",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/README.md"
+      },
+      {
+        "citation": "Integer halfspace sums and direct rounding (v2 PDF)",
+        "source": "drafts/certified-attention-from-integer-halfspace-sums-v2.pdf"
+      },
+      {
+        "citation": "Lean proof and replays of the integer reader",
+        "source": "lean/KVReads/Halfspace.md"
+      },
+      {
+        "citation": "Independent numerical review and checks",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/rounding/review.md"
+      },
+      {
+        "citation": "Deterministic FP32 output from relative counts",
+        "source": "artifacts/kv-cache-reuse/li-k-search/shallow-sampling/relative-issuer.md"
+      },
       {
         "citation": "Certified value refinement for growing KV caches (cited TeX)",
         "source": "drafts/certified-value-refinement-for-growing-kv-caches-directed-v2.tex"
@@ -353,7 +420,143 @@
       },
       {
         "citation": "Charged fixed-BF16 receipt (Lean)",
-        "source": "lean/KVReads/SharedMarks/ChargedFixedBF16.md"
+        "source": "lean/KVReads/SharedMarks/ChargedFixedBF16-v3.md"
+      },
+      {
+        "citation": "Previous integer-halfspace edition (3.6%, PDF)",
+        "source": "drafts/certified-attention-from-integer-halfspace-sums.pdf"
+      },
+      {
+        "citation": "Full attention certificate with growing key and query precision",
+        "source": "artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/precision.md"
+      },
+      {
+        "citation": "Exact-key dictionaries and a duplicate-free geometric control",
+        "source": "artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/dictionary.md"
+      },
+      {
+        "citation": "Completed comparison with both first passes packed",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/packing.md#construction-plus-the-entire-walk"
+      },
+      {
+        "citation": "Pre-native packing protocol (archived)",
+        "source": "artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/split-packing.md"
+      }
+    ],
+    "fad9d0fd-f110-4a9d-80b4-366b05eeb7b3": [
+      {
+        "citation": "Qwen with a compressed full-key scan and two query units",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/qwen.md"
+      },
+      {
+        "citation": "Independent assessment of the pinned comparison",
+        "source": "records/35349bb0-7d1f-4c04-8b08-3eadd3e9303c.md"
+      },
+      {
+        "citation": "Both accuracy tests on the same emitted vectors",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/both-tests.md"
+      },
+      {
+        "citation": "Which mass bound was available at the stopping point?",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/qwen-audit/joint-check.md"
+      },
+      {
+        "citation": "SmolLM3 native results and archived split reader protocol",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/README.md#smollm3-packing"
+      },
+      {
+        "citation": "Independent check of the six SmolLM3 histories",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/split-audit/split-check.md"
+      },
+      {
+        "citation": "Independent check of the carried writer and its intervening seals",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/split-audit/carried-check.md"
+      },
+      {
+        "citation": "Matched-grid verification and independent packet construction",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/split-audit/review.md"
+      },
+      {
+        "citation": "Qwen cost, p95 and two different accuracy requests",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/qwen-review.md"
+      },
+      {
+        "citation": "Qwen publication boundaries and lifecycle checks",
+        "source": "artifacts/kv-cache-reuse/li-k-search/review/seal-boundary/review.md"
+      },
+      {
+        "citation": "Reproduction instructions",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/REPRODUCE.md"
+      }
+    ],
+    "def232a0-6d5d-41b4-a0d8-bb09ecb33890": [
+      {
+        "citation": "Li, Appendix F.2, sublinear candidate generation",
+        "source": "https://arxiv.org/html/2610.24991v1#A6.SS2"
+      },
+      {
+        "citation": "Li, Appendix F.3, threshold selection before sampling",
+        "source": "https://arxiv.org/html/2610.24991v1#A6.SS3"
+      },
+      {
+        "citation": "Li, Appendix A.9",
+        "source": "https://arxiv.org/html/2610.24991v1#A1.SS9"
+      },
+      {
+        "citation": "Certified candidate generation for Li’s sparse attention sample (PDF)",
+        "source": "drafts/certified-candidate-generation-for-li.pdf"
+      },
+      {
+        "citation": "Lean statements for joint retrieval and the paid one-level policy",
+        "source": "lean/KVReads/Li.lean"
+      },
+      {
+        "citation": "Skipped rows, simultaneous FP32 guarantee and replays",
+        "source": "lean/KVReads/Li.md"
+      },
+      {
+        "citation": "Geometric retrieval and its limits",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/retrieval.md"
+      },
+      {
+        "citation": "Independent review of the enumeration criterion",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/li-math/enumeration-review.md"
+      },
+      {
+        "citation": "Earlier check of the window and grid conditions",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/li-math/window-check.md"
+      },
+      {
+        "citation": "Independent checks of the retrieval and output guarantees",
+        "source": "artifacts/kv-cache-reuse/paid-comparisons/li-math-review.md"
+      },
+      {
+        "citation": "Shallow sampling proof",
+        "source": "artifacts/kv-cache-reuse/li-k-search/shallow-sampling/proof.md"
+      },
+      {
+        "citation": "Paid threshold selection and one-level FP32 output",
+        "source": "artifacts/kv-cache-reuse/li-k-search/shallow-sampling/proof.md#a-paid-one-level-threshold-and-fp32-output"
+      },
+      {
+        "citation": "Independent review of the one-level guarantee",
+        "source": "artifacts/kv-cache-reuse/li-k-search/review/shallow-core/review.md"
+      },
+      {
+        "citation": "Finite random marks",
+        "source": "artifacts/kv-cache-reuse/li-k-search/rational-inputs/finite-marks.md"
+      },
+      {
+        "citation": "Separate bounded-envelope BF16 result (PDF)",
+        "source": "drafts/shared-mark-retrieval-fixed-bf16-v3.pdf"
+      },
+      {
+        "citation": "Lean proof of the BF16 result",
+        "source": "lean/KVReads/SharedMarks/ChargedFixedBF16-v3.md"
+      },
+      {
+        "citation": "Why a stopping rule still matters",
+        "source": "artifacts/kv-cache-reuse/li-k-search/scope/stopping-boundary.md"
       }
     ],
     "ee3fa03a-c7b4-4872-a1bf-7e8d23bb5917": [
@@ -441,8 +644,8 @@
       "label": "Primary candidate",
       "branch_context": {
         "framing": "How much of a growing KV cache must a decoder read to produce an attention output within a stated tolerance of dense attention on the same inputs?",
-        "label": "Related published open problem",
-        "summary": "Li asks whether sublinear candidate generation can certify the Horvitz–Thompson weight of missed sample hits. This branch studies what observations suffice for an output-error certificate in a growing KV cache, charging index reads and checking against dense attention.",
+        "label": "Related published question",
+        "summary": "Li asks whether sublinear candidate generation can certify the Horvitz–Thompson weight of missed sample hits. The [Li subquestion](def232a0-6d5d-41b4-a0d8-bb09ecb33890.md) resolves the supplied-grid case by recovering every hit in a stated regime. K instead asks for an output certificate against dense attention with all reads charged.",
         "sources": [
           {"citation": "Li, §7", "source": "https://arxiv.org/html/2610.24991v1#S7"},
           {"citation": "Li, Appendix A.9", "source": "https://arxiv.org/html/2610.24991v1#A1.SS9"}

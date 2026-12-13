@@ -1,0 +1,75 @@
+{
+  "review_base_commit": "84dc3ffb9df67e4bdc0b21b729fc7ca4d601b026",
+  "review_input_manifest_sha256": "e3fe98a452893dd465740cba0534c871165521feea7efa432c0169a860d3abb9",
+  "listed_review_inputs_verified": 21,
+  "assigned_digests": {
+    "reader_freeze": "a79271a295b9403acc59cd997cd276d9bc1685dbccdea1d606b7d910ebc396d5",
+    "design": "14bea2e3dfee9de023c835a612deb68351a1302dac3c682139367c7f1e4eec60",
+    "producer": "6ce229db466a072f3946b25bc04cc63e553ab0c119874a172915933a8e738cf7",
+    "capture_manifest": "82cf6b3e8a3e096b359278b262de7b0a86f21125ce68cad17925d41a9dabf536",
+    "old_capture_manifest": "a38914dea61295c3566d3a8ab1ba8b0f50c1c34d4e88c43fe05cee9730560686"
+  },
+  "current_reader_freeze_entries_verified": 16,
+  "execution_json_sha256": "a097a81d7aa66bc97a8b105259d13dc51895b1c7ed66791d81214b4ebc8c1ef1",
+  "execution_json_records_pre_reader_freeze_verification": true,
+  "producer_changed_line_numbers": [
+    1,
+    23,
+    59
+  ],
+  "prior_independent_SDPA_checker_sha256": "6647413d97210e953352f49f683ab8af5034af282cbf9706dc3089d0392e9bbe",
+  "model_files_checked": 9,
+  "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+  "weight_payload": {
+    "bytes": 1503300328,
+    "BF16_tensors": 311,
+    "stored_BF16_words": 751632384
+  },
+  "archived_arrays_per_panel": 12,
+  "all_stored_QKV_words_finite": true,
+  "source_texts": {
+    "Alice's Adventures in Wonderland": {
+      "raw_bytes": 174311,
+      "raw_sha256": "01b38ea4c710a84bc18d0bd41271a5a1a92b94e97b2812f4dece97d4a694725e",
+      "CRLF_pairs": 3762,
+      "tokenizer_string_UTF8_sha256": "9a6730d17a67f0a73034ab7df4b86779e67c8e19f6a64e1c5d81d0a697288278"
+    },
+    "The Adventures of Sherlock Holmes": {
+      "raw_bytes": 607606,
+      "raw_sha256": "922e2a12ccb43a4c9544c260b2166c6ad2097aeb5957faeee113f173bb857cd0",
+      "CRLF_pairs": 12310,
+      "tokenizer_string_UTF8_sha256": "51bf912e17919195e50cfa25458a6660ef35e00a5f44598b221196285c2220a5"
+    }
+  },
+  "longest_shared_contiguous_token_run": {
+    "Alice_start": 10,
+    "Holmes_start": 10,
+    "tokens": 100
+  },
+  "exact_Alice_Holmes_word_comparison": {
+    "layer-00.npz": {
+      "same_aligned_K_rows": 250,
+      "same_aligned_V_rows": 250,
+      "same_aligned_full_query_vectors": 0,
+      "possible_aligned_K_or_V_rows": 16386,
+      "possible_query_vectors": 8,
+      "heldout_archive_sha256": "880f5034324e73718e1813a3d85c40e56f223cce7abb28a98670d5ddc097d52c"
+    },
+    "layer-13.npz": {
+      "same_aligned_K_rows": 5,
+      "same_aligned_V_rows": 5,
+      "same_aligned_full_query_vectors": 0,
+      "possible_aligned_K_or_V_rows": 16386,
+      "possible_query_vectors": 8,
+      "heldout_archive_sha256": "046ba51a7d8127166b363229d933a4a21f000c0d2ef7f8d29050e4b945a10d7d"
+    },
+    "layer-27.npz": {
+      "same_aligned_K_rows": 5,
+      "same_aligned_V_rows": 5,
+      "same_aligned_full_query_vectors": 0,
+      "possible_aligned_K_or_V_rows": 16386,
+      "possible_query_vectors": 8,
+      "heldout_archive_sha256": "eb920783843e5ae321aea648b2600f1609b5089f8eab477a327587d5c3900ed3"
+    }
+  }
+}

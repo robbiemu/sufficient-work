@@ -1,0 +1,217 @@
+{
+  "dense": {
+    "exhaustion": {
+      "K_B": 94336,
+      "V_B": 49152,
+      "issued": false,
+      "output_sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "rational_tests": 0,
+      "raw_K_B": 49152,
+      "reason": "grid exhaustion",
+      "refinements": 0,
+      "rng_bits": 8128,
+      "stops": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "precision": {
+      "K_B": 86144,
+      "V_B": 49152,
+      "issued": false,
+      "output_sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "rational_tests": 0,
+      "raw_K_B": 49152,
+      "reason": "binary64 mark unresolved at the 1-bit precision limit",
+      "refinements": 0,
+      "rng_bits": 64,
+      "stops": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "range": {
+      "K_B": 49280,
+      "V_B": 49152,
+      "issued": false,
+      "output_sha256": "711e6813587b2474f0203714b8dc9eb5c8264e97c90b23db983523d99a04b51a",
+      "rational_tests": 0,
+      "raw_K_B": 49152,
+      "reason": "BF16 grid range",
+      "refinements": 0,
+      "rng_bits": 0,
+      "stops": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "source": {
+      "K_B": 86144,
+      "V_B": 49152,
+      "issued": false,
+      "output_sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "rational_tests": 0,
+      "raw_K_B": 49152,
+      "reason": "the getrandbits source failed",
+      "refinements": 0,
+      "rng_bits": 0,
+      "stops": [
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "exact_only": {
+    "K_B": 104320,
+    "V_B": 23552,
+    "divisors": [
+      8388608
+    ],
+    "hits": [
+      27,
+      27,
+      27,
+      27
+    ],
+    "issued": true,
+    "max_error": 0.00010508664420930293,
+    "output_sha256": "ae58478ee0495adf4142a56302e2f42b86430343813c8f74ab2b1cd2cec01a51",
+    "rational_tests": 148,
+    "raw_K_B": 26112,
+    "reason": null,
+    "refinements": 0,
+    "rng_bits": 69696,
+    "stops": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "layouts": [
+    {
+      "pages": 128,
+      "regions": 2048,
+      "visible": 16448,
+      "width": 8
+    },
+    {
+      "pages": 512,
+      "regions": 4096,
+      "visible": 65600,
+      "width": 16
+    },
+    {
+      "pages": 8192,
+      "regions": 16384,
+      "visible": 1048640,
+      "width": 64
+    },
+    {
+      "pages": 65536,
+      "regions": 65536,
+      "visible": 16777280,
+      "width": 256
+    },
+    {
+      "pages": 262144,
+      "regions": 262144,
+      "visible": 268435520,
+      "width": 1024
+    },
+    {
+      "pages": 1048576,
+      "regions": 1048576,
+      "visible": 4294967360,
+      "width": 4096
+    },
+    {
+      "pages": 16777216,
+      "regions": 16777216,
+      "visible": 1099511627840,
+      "width": 65536
+    },
+    {
+      "pages": 268435456,
+      "regions": 268435456,
+      "visible": 281474976710720,
+      "width": 1048576
+    }
+  ],
+  "merge": {
+    "old_node_read_B": 65024,
+    "pools": [
+      16256,
+      16384,
+      16512
+    ],
+    "widths": [
+      4,
+      8,
+      8
+    ]
+  },
+  "overflow": {
+    "K_B": 1133696,
+    "V_B": 1064960,
+    "issued": false,
+    "output_sha256": "fef951e6c76ad6a01b208af650ca6d95769bec840e009981c5ae1316a42c90b1",
+    "rational_tests": 0,
+    "raw_K_B": 1064960,
+    "reason": "grid range",
+    "refinements": 0,
+    "rng_bits": 0,
+    "stops": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "repeated": {
+    "eventual_arm_from": 33554433,
+    "max_upper": 1.0006649768911302,
+    "min_lower": 0.8844077654648572,
+    "ratio_ceiling": 1.1314520473089318
+  },
+  "terminal": {
+    "K_B": 103040,
+    "V_B": 24064,
+    "divisors": [
+      512,
+      896,
+      1280,
+      1792,
+      2560,
+      8388608
+    ],
+    "hits": [
+      29,
+      29,
+      29,
+      29
+    ],
+    "issued": true,
+    "max_error": 0.00014084172084061146,
+    "output_sha256": "348aec76eba990134c682e855fbf217019bb62fa7a5925ae79ddc998bbd7bfeb",
+    "rational_tests": 0,
+    "raw_K_B": 24064,
+    "reason": null,
+    "refinements": 0,
+    "rng_bits": 398784,
+    "stops": [
+      5,
+      5,
+      5,
+      5
+    ]
+  }
+}

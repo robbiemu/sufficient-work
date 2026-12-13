@@ -1,0 +1,131 @@
+{
+  "directory": {
+    "checksum_scope": {
+      "canonical_payload_equal": true,
+      "legacy_headers_differ": true,
+      "native_checks_bind_stored_grid_to_original_K": true,
+      "original_grid": 0,
+      "other_consistent_grid": -1
+    },
+    "historical_prefix_in_final_frame_file": {
+      "0": {
+        "body_read_B": 0,
+        "directory_B": 0,
+        "entire_final_file_B": 4352,
+        "fine_read_B": 128,
+        "last_incremental_writer_B": 128,
+        "last_prior_directory_read_B": 0
+      },
+      "1": {
+        "body_read_B": 256,
+        "directory_B": 128,
+        "entire_final_file_B": 4352,
+        "fine_read_B": 512,
+        "last_incremental_writer_B": 33408,
+        "last_prior_directory_read_B": 0
+      },
+      "15": {
+        "body_read_B": 3840,
+        "directory_B": 128,
+        "entire_final_file_B": 4352,
+        "fine_read_B": 4096,
+        "last_incremental_writer_B": 33536,
+        "last_prior_directory_read_B": 128
+      },
+      "16": {
+        "body_read_B": 4096,
+        "directory_B": 128,
+        "entire_final_file_B": 4352,
+        "fine_read_B": 4352,
+        "last_incremental_writer_B": 33536,
+        "last_prior_directory_read_B": 128
+      },
+      "17": {
+        "body_read_B": 4352,
+        "directory_B": 256,
+        "entire_final_file_B": 4352,
+        "fine_read_B": 4736,
+        "last_incremental_writer_B": 33408,
+        "last_prior_directory_read_B": 0
+      }
+    },
+    "strict_file_directory_rejections": [
+      "descriptor_extra_byte",
+      "directory_extra_byte",
+      "nonzero_directory_pad",
+      "short_pointer_page",
+      "short_selected_body",
+      "empty_descriptor_wrong_grid",
+      "unused_count",
+      "wrong_minimum_grid",
+      "zero_first_pointer",
+      "nonmonotone_pointer",
+      "nonaligned_pointer",
+      "unreachable_final_extent",
+      "forward_frame_swap",
+      "unknown_pointer_width",
+      "invalid_global_extent",
+      "oversized_root_count"
+    ]
+  },
+  "frame": {
+    "all_four_code_offsets_exhausted": true,
+    "original_signed_zero_endpoint_word": 32768,
+    "padding_reclassification": {
+      "bad_B": 69,
+      "both_frame_B": 256,
+      "good_B": 68,
+      "good_sha256": "d89f853d9be6e0af9be5c39b756b1cb19c96f8b36b6e94cbfc9b67a3fedca4a6",
+      "malformed_sha256": "5478bd049dd15dd316f1fc8f1c3e20a403d03af9e9d10097c4f47ce1e9413ef8",
+      "ordinary_zlib_returns_same_bytes": true
+    },
+    "strict_frame_rejections": [
+      "unknown_layout",
+      "unknown_encoding",
+      "header_flags",
+      "ordinal",
+      "reserved_word",
+      "declared_length_zero",
+      "wrong_uncompressed_extent",
+      "oversized_frame_declaration",
+      "frame_checksum",
+      "wrong_grid",
+      "header_pad",
+      "body_padding",
+      "trailing_frame_line",
+      "incomplete_zlib",
+      "unused_input",
+      "concatenated_second_stream",
+      "extra_decoded_byte",
+      "short_decoded_stream",
+      "literal_truncated",
+      "literal_bad_digest"
+    ],
+    "synthetic_raw_fallback": {
+      "codec": 0,
+      "frame_B": 8832,
+      "layout": 0,
+      "payload_B": 8704,
+      "sha256": "db753316198d1cfa87c7e2100894a444908840b3f608ef3bebf3012114c269ad"
+    },
+    "two_minimum_zero_layouts": [
+      0,
+      1
+    ],
+    "zero_frame_selected": {
+      "codec": 1,
+      "frame_B": 256,
+      "layout": 0,
+      "payload_B": 31,
+      "sha256": "54d7448e140333e65734e7f4a1cb9f09bfb676f57bf5077f94437d6213665cad"
+    }
+  },
+  "scope": "The archive is a lossless representation of registered fine cells and extrema.",
+  "unsupported_native_grid_fixture": {
+    "frozen_seal_rejects": true,
+    "source_words": [
+      1,
+      32639
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+"""Run with python3 -B scripts/test_research_coverings.py."""
+
+import json
+import math
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+import render_research_coverings as chart
+
+
+def points(path):
+    return [tuple(map(float, p.split(","))) for p in path[1:-2].split(" L")]
+
+
+class CoveringTests(unittest.TestCase):
+    def setUp(self):
+        self.panels = json.loads(chart.DATA.read_text(encoding="utf-8"))["coverings"]
+
+    def test_resolved_question_and_independent_reaches(self):
+        chart.check_resolutions(self.panels)
+        svg = ET.fromstring(chart.render(self.panels))
+        self.assertEqual(len(svg.findall(f".//{{*}}path[@fill='{chart.GOLD}']")), 1)
+        self.assertEqual(svg.find(".//*[@id='resolution-k']/{*}text").text, "K accepted")
+        gold = svg.findall(f".//{{*}}path[@stroke='{chart.GOLD}']")
+        self.assertEqual(len(gold), 1)
+        k = self.panels[0]
+        self.assertEqual([p["label"] for p in chart.contributors(k)], ["FP32 from halfspaces"])
+        paths = svg.find(".//*[@id='covering-k']").findall("{*}path")
+        shapes = dict(zip((p["label"] for p in k["partials"]), (p.get("d") for p in paths)))
+        self.assertEqual(gold[0].get("d"), shapes["FP32 from halfspaces"])
+        for label, expected in [("FP32 from halfspaces", 98), ("Rolling value refinement", 99)]:
+            # The first vertex lies on the output ray, whose endpoint is on the top side.
+            _, y = points(shapes[label])[0]
+            self.assertAlmostEqual(100 * (chart.PANEL_TOP + 174 - y) / chart.HALF_SIDE, expected)
+
+    def test_wrong_decision_or_missing_result_fails(self):
+        k = self.panels[0]
+        with self.assertRaises(ValueError):
+            chart.check_resolutions([{**self.panels[1], "resolution": k["resolution"]}])
+        with self.assertRaises(ValueError):
+            chart.check_resolutions([{**k, "resolution": {**k["resolution"], "results": [
+                "70de6069-78be-4940-b330-5423a47c2ecb"
+            ]}}])
+        k["resolution"]["decision"] = "c9d1f63d-bf11-484f-8c61-2b18aa0b6910"  # Li
+        with self.assertRaises(ValueError):
+            chart.check_resolutions(self.panels)
+        k["resolution"]["results"] = ["unknown"]
+        with self.assertRaises(ValueError):
+            chart.contributors(k)
+
+    def test_combined_boundary_and_open_gap(self):
+        panel = self.panels[1]
+        first, second, other = panel["partials"][:3]
+        first["reach"] = {"loss": 80, "rounding": 10}
+        second["reach"] = {"loss": 20, "rounding": 50}
+        other["reach"] = {p["id"]: 100 for p in panel["poles"]}
+        panel["resolution"] = {"scope": "Synthetic joint result", "results": [
+            Path(p["sources"][0]["path"]).stem for p in (first, second)
+        ]}
+        svg = ET.fromstring(chart.render([panel]))
+        self.assertEqual(len(svg.findall(f".//{{*}}path[@fill='{chart.GOLD}']")), 1)
+        self.assertEqual([t.text for t in svg.findall(".//{*}text")].count("C accepted"), 1)
+        gold, = svg.findall(f".//{{*}}path[@stroke='{chart.GOLD}']")
+        boundary = points(gold.get("d"))
+        shapes = svg.find(".//*[@id='covering-c']").findall("{*}path")
+        a, b = [points(p.get("d")) for p in shapes[:2]]
+        center = chart.MARGIN + chart.PANEL_WIDTH / 2, chart.PANEL_TOP + 174
+        self.assertEqual(boundary, [max(pair, key=lambda p: math.dist(center, p))
+                                    for pair in zip(a, b)])
+        # At interpolation weight 0.6 both reach 38%. Interpolating the
+        # endpoint maxima would give 62%. Require a shared vertex at 38%.
+        self.assertTrue(any(p == q and abs(max(abs(x - y) for x, y in zip(p, center))
+                                           / chart.HALF_SIDE * 100 - 38) < .01
+                            for p, q in zip(a, b)))
+        self.assertIn(center, boundary)
+
+
+if __name__ == "__main__":
+    unittest.main()

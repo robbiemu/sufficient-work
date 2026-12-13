@@ -1,0 +1,11 @@
+# Independent check of the Qwen comparison
+
+**Reproduced for the stated continuation.** I checked K4f result `34daf4c0-05e2-4d38-ab29-97966e8a3a0a` against question `fad9d0fd-f110-4a9d-80b4-366b05eeb7b3` on base `b2b8b29e785c4f17bef5d6ee827acde73e188201`. The 15-file review manifest had SHA-256 `7b7c66b064b711e030041ac6f6151ea9cc23e8e4eef151f85b963d147ecde4b9`.
+
+I ran `routes.py`, `audit.py`, `reissue.py`, `cross.py` and `cold_tail.py`. Eight requests reproduced their purchases, stops and FP32 words. Both JSON outputs matched byte for byte. My separate check decoded all 1,161 selected append frames against the original keys or coordinate cells. It rebuilt all 960 cold prices from physical extents and paid address streams, included all 129 seals per append archive and added 25,618,944 B of common transfers once per comparison total. All twelve rows matched.
+
+Both the fixed eight-bit cap and the earlier layer choices lost to immediate append at rank 92 of 96 layer calls and won at rank 31 of 32 position sums under both requests. Every position sum was cheaper. At position 16,445 under RMS, the earlier choices cost 202,624 B more on layer 0, tied on 13 and saved 720,512 B on 27. The net saving was 517,888 B.
+
+I independently enclosed the original weights using 82-digit Decimal arithmetic and checked all 512 emitted coordinates against both neighboring FP32 numbers. On head 1, layer 27 at 16,580 passed mass with 2.203% omitted but incurred 5.824% RMS error. Layer 13 at 16,569 passed RMS with 0.733% error but omitted 2.730%. The omitted mass counts every row outside the retained set, including any visited keys left out. K3 asks separately about unopened regions.
+
+Run `python3 -B ../paid-comparisons/qwen-audit/unit-check.py` from `artifacts/kv-cache-reuse/li-k-search`. I used CPython 3.12.10, NumPy 2.5.5 and zlib 1.2.12. I verified whole-prefix frame lengths and source suffixes without regenerating compressed payloads or the original model forward. Registration hashes link the plan and capture but supply no independent timestamp. This retrospective comparison covers cold backing transfers on one dense history. It leaves latency, model feedback and generalization open.

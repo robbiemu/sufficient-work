@@ -1,0 +1,1298 @@
+{
+  "adaptive_numeric_and_fallback": {
+    "largest_finite_BF16_cancellation_and_minimum_subnormals": {
+      "RMS_error_ratio_upper": "0.000000000001",
+      "branch": "adaptive",
+      "first_three_words": [
+        "0xff",
+        "0x800000ff",
+        "0x0"
+      ],
+      "index_read_B": 2048,
+      "key_read_B": 768,
+      "output_FP32_sha256": "b280223a8e2a794bd8b52787e9c93ad9c26fcf36317ff0b21cb4e388175c577e",
+      "returned_intervals": 2,
+      "score_span_approx": 0.0,
+      "shifted_mass_lower_approx": 257.0,
+      "total_read_B": 2816,
+      "value_read_B": 0,
+      "zero_weight_rows": 0
+    },
+    "opposite_FP32_subnormal_coordinates": {
+      "RMS_error_ratio_upper": "0.000000951818",
+      "branch": "adaptive",
+      "first_three_words": [
+        "0xff",
+        "0x800000ff",
+        "0x0"
+      ],
+      "index_read_B": 2048,
+      "key_read_B": 768,
+      "output_FP32_sha256": "b280223a8e2a794bd8b52787e9c93ad9c26fcf36317ff0b21cb4e388175c577e",
+      "returned_intervals": 2,
+      "score_span_approx": 0.0,
+      "shifted_mass_lower_approx": 257.0,
+      "total_read_B": 2816,
+      "value_read_B": 0,
+      "zero_weight_rows": 0
+    },
+    "outside_cone": {
+      "RMS_error_ratio_upper": "0.000000002203",
+      "branch": "dense",
+      "first_three_words": [
+        "0xbb59213d",
+        "0x3f106d02",
+        "0x3e6ef111"
+      ],
+      "index_read_B": 1152,
+      "key_read_B": 65792,
+      "output_FP32_sha256": "87faf0915cbe9d2e30b392280b353b9c838285f31eeff34a7c02ca5f2fc67f26",
+      "returned_intervals": 0,
+      "score_span_approx": 0.02296,
+      "shifted_mass_lower_approx": 254.082212,
+      "total_read_B": 132736,
+      "value_read_B": 65792,
+      "zero_weight_rows": 0
+    },
+    "rare_value_cliff": {
+      "RMS_error_ratio_upper": "0.001897225938",
+      "branch": "adaptive",
+      "first_three_words": [
+        "0x3c751e37",
+        "0x0",
+        "0x0"
+      ],
+      "index_read_B": 4096,
+      "key_read_B": 11776,
+      "output_FP32_sha256": "f0b101c273f4a400f0cddc86ae45e6abbb926d72480e6cf78620d777ce7be97a",
+      "returned_intervals": 24,
+      "score_span_approx": 45.254834,
+      "shifted_mass_lower_approx": 4212.0,
+      "total_read_B": 38144,
+      "value_read_B": 22272,
+      "zero_weight_rows": 3981
+    },
+    "wide_query": {
+      "RMS_error_ratio_upper": "0.000000000001",
+      "branch": "adaptive",
+      "first_three_words": [
+        "0x40000000",
+        "0x3f800000",
+        "0xbe800000"
+      ],
+      "index_read_B": 2176,
+      "key_read_B": 4352,
+      "output_FP32_sha256": "6781bc60e368a7856e5aebddf3c4a455447dad7a55c05d657f6150f8a5d57550",
+      "returned_intervals": 10,
+      "score_span_approx": 2.1348755380276302e+169,
+      "shifted_mass_lower_approx": 1.0,
+      "total_read_B": 6784,
+      "value_read_B": 256,
+      "zero_weight_rows": 256
+    },
+    "zero_RMS": {
+      "RMS_error_ratio_upper": "0",
+      "branch": "adaptive",
+      "first_three_words": [
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "index_read_B": 2048,
+      "key_read_B": 768,
+      "output_FP32_sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+      "returned_intervals": 2,
+      "score_span_approx": 0.0,
+      "shifted_mass_lower_approx": 257.0,
+      "total_read_B": 2816,
+      "value_read_B": 0,
+      "zero_weight_rows": 0
+    }
+  },
+  "dimension": 128,
+  "output_target_RMS": "0.039",
+  "panels": [
+    {
+      "dense_shared_KV_read_B": 2097152,
+      "four_head_shared": {
+        "index_read_B": 48640,
+        "key_read_B": 322560,
+        "total_read_B": 371200,
+        "value_read_B": 0
+      },
+      "index_sha256": "fb052c096c66d01f1285b98e262ff50fee9645799980efa8b50dc3de01dddcad",
+      "method": "score_bands",
+      "rows": 4096,
+      "single_heads": {
+        "concentrated": {
+          "RMS_error_ratio_upper": "0.000523857760",
+          "branch": "score_bins",
+          "index_read_B": 33152,
+          "key_read_B": 190464,
+          "output_FP32_sha256": "23d53c1c3ef5ab7e712b871dd70b3084e91fc98aa1251c38c69bf737a78ed7ea",
+          "score_bands": 58,
+          "tail_rows": 0,
+          "total_read_B": 223616,
+          "value_read_B": 0
+        },
+        "diffuse": {
+          "RMS_error_ratio_upper": "0.007492342227",
+          "branch": "score_bins",
+          "index_read_B": 1280,
+          "key_read_B": 512,
+          "output_FP32_sha256": "ad5e9c5fa5579ca2eb3330458280f4b93575b552ce327b67bf38ba3fae80f670",
+          "score_bands": 1,
+          "tail_rows": 0,
+          "total_read_B": 1792,
+          "value_read_B": 0
+        },
+        "reverse": {
+          "RMS_error_ratio_upper": "0.000325751806",
+          "branch": "score_bins",
+          "index_read_B": 32896,
+          "key_read_B": 190464,
+          "output_FP32_sha256": "18d200a3e4e315de01cec8e93a81fabdc55788dda5787ba0a06823ac80b2c3ac",
+          "score_bands": 58,
+          "tail_rows": 0,
+          "total_read_B": 223360,
+          "value_read_B": 0
+        },
+        "reverse_diffuse": {
+          "RMS_error_ratio_upper": "0.007496244557",
+          "branch": "score_bins",
+          "index_read_B": 1280,
+          "key_read_B": 512,
+          "output_FP32_sha256": "ad5e9c5fa5579ca2eb3330458280f4b93575b552ce327b67bf38ba3fae80f670",
+          "score_bands": 1,
+          "tail_rows": 0,
+          "total_read_B": 1792,
+          "value_read_B": 0
+        }
+      },
+      "source_sha256": "8d7ae88a83f7a252a65869a2d33e233195b6a97af9c31634ed9880d03b9a6b12",
+      "spacing": 1,
+      "writer": {
+        "incoming_KV_read_B": 2097152,
+        "index_write_B_including_zeroed_and_rewritten_directory": 611200,
+        "resident_index_B": 611072,
+        "retained_KV_write_B": 2097152,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 2097152
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 2097152,
+      "four_head_shared": {
+        "index_read_B": 40960,
+        "key_read_B": 54272,
+        "total_read_B": 95232,
+        "value_read_B": 0
+      },
+      "index_sha256": "fb052c096c66d01f1285b98e262ff50fee9645799980efa8b50dc3de01dddcad",
+      "method": "adaptive_ranges",
+      "rows": 4096,
+      "single_heads": {
+        "concentrated": {
+          "RMS_error_ratio_upper": "0.000247367700",
+          "branch": "adaptive",
+          "index_read_B": 21376,
+          "key_read_B": 27648,
+          "output_FP32_sha256": "332319739d057cf9cbffcdd13fe68726c7dbfe501bf13c148be80ccb284869e7",
+          "returned_intervals": 55,
+          "total_read_B": 49024,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        },
+        "diffuse": {
+          "RMS_error_ratio_upper": "0.007492342227",
+          "branch": "adaptive",
+          "index_read_B": 1280,
+          "key_read_B": 512,
+          "output_FP32_sha256": "ad5e9c5fa5579ca2eb3330458280f4b93575b552ce327b67bf38ba3fae80f670",
+          "returned_intervals": 1,
+          "total_read_B": 1792,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        },
+        "reverse": {
+          "RMS_error_ratio_upper": "0.000316477231",
+          "branch": "adaptive",
+          "index_read_B": 21248,
+          "key_read_B": 27648,
+          "output_FP32_sha256": "cea96e9eb3dbd5dcefc42096e3f2018bcbd12b3f3486b9fc31122b1c8db6683d",
+          "returned_intervals": 55,
+          "total_read_B": 48896,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        },
+        "reverse_diffuse": {
+          "RMS_error_ratio_upper": "0.007496244557",
+          "branch": "adaptive",
+          "index_read_B": 1280,
+          "key_read_B": 512,
+          "output_FP32_sha256": "ad5e9c5fa5579ca2eb3330458280f4b93575b552ce327b67bf38ba3fae80f670",
+          "returned_intervals": 1,
+          "total_read_B": 1792,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        }
+      },
+      "source_sha256": "8d7ae88a83f7a252a65869a2d33e233195b6a97af9c31634ed9880d03b9a6b12",
+      "spacing": 1,
+      "writer": {
+        "incoming_KV_read_B": 2097152,
+        "index_write_B_including_zeroed_and_rewritten_directory": 611200,
+        "resident_index_B": 611072,
+        "retained_KV_write_B": 2097152,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 2097152
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 2097152,
+      "four_head_shared": {
+        "index_read_B": 33408,
+        "key_read_B": 322560,
+        "total_read_B": 448384,
+        "value_read_B": 92416
+      },
+      "index_sha256": "58e665fc41eb4a4444a77533297b8ec155fdbfbb52314067577c7706f951a6a2",
+      "method": "score_bands",
+      "rows": 4096,
+      "single_heads": {
+        "concentrated": {
+          "branch": "score_bins",
+          "index_read_B": 32000,
+          "key_read_B": 190464,
+          "output_FP32_sha256": "23d53c1c3ef5ab7e712b871dd70b3084e91fc98aa1251c38c69bf737a78ed7ea",
+          "score_bands": 58,
+          "tail_rows": 0,
+          "total_read_B": 281344,
+          "value_read_B": 58880
+        },
+        "diffuse": {
+          "branch": "score_bins",
+          "index_read_B": 1280,
+          "key_read_B": 512,
+          "output_FP32_sha256": "ad5e9c5fa5579ca2eb3330458280f4b93575b552ce327b67bf38ba3fae80f670",
+          "score_bands": 1,
+          "tail_rows": 0,
+          "total_read_B": 1792,
+          "value_read_B": 0
+        },
+        "reverse": {
+          "branch": "score_bins",
+          "index_read_B": 32000,
+          "key_read_B": 190464,
+          "output_FP32_sha256": "18d200a3e4e315de01cec8e93a81fabdc55788dda5787ba0a06823ac80b2c3ac",
+          "score_bands": 58,
+          "tail_rows": 0,
+          "total_read_B": 281600,
+          "value_read_B": 59136
+        },
+        "reverse_diffuse": {
+          "branch": "score_bins",
+          "index_read_B": 1280,
+          "key_read_B": 512,
+          "output_FP32_sha256": "ad5e9c5fa5579ca2eb3330458280f4b93575b552ce327b67bf38ba3fae80f670",
+          "score_bands": 1,
+          "tail_rows": 0,
+          "total_read_B": 1792,
+          "value_read_B": 0
+        }
+      },
+      "source_sha256": "8d7ae88a83f7a252a65869a2d33e233195b6a97af9c31634ed9880d03b9a6b12",
+      "spacing": 16,
+      "writer": {
+        "incoming_KV_read_B": 2097152,
+        "index_write_B_including_zeroed_and_rewritten_directory": 54144,
+        "resident_index_B": 54016,
+        "retained_KV_write_B": 2097152,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 2097152
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 2097152,
+      "four_head_shared": {
+        "index_read_B": 30336,
+        "key_read_B": 54272,
+        "total_read_B": 113792,
+        "value_read_B": 29184
+      },
+      "index_sha256": "58e665fc41eb4a4444a77533297b8ec155fdbfbb52314067577c7706f951a6a2",
+      "method": "adaptive_ranges",
+      "rows": 4096,
+      "single_heads": {
+        "concentrated": {
+          "branch": "adaptive",
+          "index_read_B": 19968,
+          "key_read_B": 27648,
+          "output_FP32_sha256": "332319739d057cf9cbffcdd13fe68726c7dbfe501bf13c148be80ccb284869e7",
+          "returned_intervals": 55,
+          "total_read_B": 62464,
+          "value_read_B": 14848,
+          "zero_weight_rows": 0
+        },
+        "diffuse": {
+          "branch": "adaptive",
+          "index_read_B": 1280,
+          "key_read_B": 512,
+          "output_FP32_sha256": "ad5e9c5fa5579ca2eb3330458280f4b93575b552ce327b67bf38ba3fae80f670",
+          "returned_intervals": 1,
+          "total_read_B": 1792,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        },
+        "reverse": {
+          "branch": "adaptive",
+          "index_read_B": 20096,
+          "key_read_B": 27648,
+          "output_FP32_sha256": "cea96e9eb3dbd5dcefc42096e3f2018bcbd12b3f3486b9fc31122b1c8db6683d",
+          "returned_intervals": 55,
+          "total_read_B": 62592,
+          "value_read_B": 14848,
+          "zero_weight_rows": 0
+        },
+        "reverse_diffuse": {
+          "branch": "adaptive",
+          "index_read_B": 1280,
+          "key_read_B": 512,
+          "output_FP32_sha256": "ad5e9c5fa5579ca2eb3330458280f4b93575b552ce327b67bf38ba3fae80f670",
+          "returned_intervals": 1,
+          "total_read_B": 1792,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        }
+      },
+      "source_sha256": "8d7ae88a83f7a252a65869a2d33e233195b6a97af9c31634ed9880d03b9a6b12",
+      "spacing": 16,
+      "writer": {
+        "incoming_KV_read_B": 2097152,
+        "index_write_B_including_zeroed_and_rewritten_directory": 54144,
+        "resident_index_B": 54016,
+        "retained_KV_write_B": 2097152,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 2097152
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 2097152,
+      "four_head_shared": {
+        "index_read_B": 26368,
+        "key_read_B": 322560,
+        "total_read_B": 628992,
+        "value_read_B": 280064
+      },
+      "index_sha256": "00ab437125f5f24cbf499dc9169a687ea3dcde260ddae58efc82cebe442b16f7",
+      "method": "score_bands",
+      "rows": 4096,
+      "single_heads": {
+        "concentrated": {
+          "branch": "score_bins",
+          "index_read_B": 26368,
+          "key_read_B": 190464,
+          "output_FP32_sha256": "23d53c1c3ef5ab7e712b871dd70b3084e91fc98aa1251c38c69bf737a78ed7ea",
+          "score_bands": 58,
+          "tail_rows": 0,
+          "total_read_B": 452864,
+          "value_read_B": 236032
+        },
+        "diffuse": {
+          "branch": "score_bins",
+          "index_read_B": 1280,
+          "key_read_B": 512,
+          "output_FP32_sha256": "ad5e9c5fa5579ca2eb3330458280f4b93575b552ce327b67bf38ba3fae80f670",
+          "score_bands": 1,
+          "tail_rows": 0,
+          "total_read_B": 1792,
+          "value_read_B": 0
+        },
+        "reverse": {
+          "branch": "score_bins",
+          "index_read_B": 26368,
+          "key_read_B": 190464,
+          "output_FP32_sha256": "18d200a3e4e315de01cec8e93a81fabdc55788dda5787ba0a06823ac80b2c3ac",
+          "score_bands": 58,
+          "tail_rows": 0,
+          "total_read_B": 452608,
+          "value_read_B": 235776
+        },
+        "reverse_diffuse": {
+          "branch": "score_bins",
+          "index_read_B": 1280,
+          "key_read_B": 512,
+          "output_FP32_sha256": "ad5e9c5fa5579ca2eb3330458280f4b93575b552ce327b67bf38ba3fae80f670",
+          "score_bands": 1,
+          "tail_rows": 0,
+          "total_read_B": 1792,
+          "value_read_B": 0
+        }
+      },
+      "source_sha256": "8d7ae88a83f7a252a65869a2d33e233195b6a97af9c31634ed9880d03b9a6b12",
+      "spacing": 64,
+      "writer": {
+        "incoming_KV_read_B": 2097152,
+        "index_write_B_including_zeroed_and_rewritten_directory": 26496,
+        "resident_index_B": 26368,
+        "retained_KV_write_B": 2097152,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 2097152
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 2097152,
+      "four_head_shared": {
+        "index_read_B": 22528,
+        "key_read_B": 54272,
+        "total_read_B": 117248,
+        "value_read_B": 40448
+      },
+      "index_sha256": "00ab437125f5f24cbf499dc9169a687ea3dcde260ddae58efc82cebe442b16f7",
+      "method": "adaptive_ranges",
+      "rows": 4096,
+      "single_heads": {
+        "concentrated": {
+          "branch": "adaptive",
+          "index_read_B": 16128,
+          "key_read_B": 27648,
+          "output_FP32_sha256": "332319739d057cf9cbffcdd13fe68726c7dbfe501bf13c148be80ccb284869e7",
+          "returned_intervals": 55,
+          "total_read_B": 64256,
+          "value_read_B": 20480,
+          "zero_weight_rows": 0
+        },
+        "diffuse": {
+          "branch": "adaptive",
+          "index_read_B": 1280,
+          "key_read_B": 512,
+          "output_FP32_sha256": "ad5e9c5fa5579ca2eb3330458280f4b93575b552ce327b67bf38ba3fae80f670",
+          "returned_intervals": 1,
+          "total_read_B": 1792,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        },
+        "reverse": {
+          "branch": "adaptive",
+          "index_read_B": 16128,
+          "key_read_B": 27648,
+          "output_FP32_sha256": "cea96e9eb3dbd5dcefc42096e3f2018bcbd12b3f3486b9fc31122b1c8db6683d",
+          "returned_intervals": 55,
+          "total_read_B": 64256,
+          "value_read_B": 20480,
+          "zero_weight_rows": 0
+        },
+        "reverse_diffuse": {
+          "branch": "adaptive",
+          "index_read_B": 1280,
+          "key_read_B": 512,
+          "output_FP32_sha256": "ad5e9c5fa5579ca2eb3330458280f4b93575b552ce327b67bf38ba3fae80f670",
+          "returned_intervals": 1,
+          "total_read_B": 1792,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        }
+      },
+      "source_sha256": "8d7ae88a83f7a252a65869a2d33e233195b6a97af9c31634ed9880d03b9a6b12",
+      "spacing": 64,
+      "writer": {
+        "incoming_KV_read_B": 2097152,
+        "index_write_B_including_zeroed_and_rewritten_directory": 26496,
+        "resident_index_B": 26368,
+        "retained_KV_write_B": 2097152,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 2097152
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 8388608,
+      "four_head_shared": {
+        "index_read_B": 231168,
+        "key_read_B": 1432576,
+        "total_read_B": 1663744,
+        "value_read_B": 0
+      },
+      "index_sha256": "b5612554c465754bc4bb72dff1aa0a2cb03aad557741058ef5e321ffc24ed9e3",
+      "method": "score_bands",
+      "rows": 16384,
+      "single_heads": {
+        "concentrated": {
+          "RMS_error_ratio_upper": "0.000534902675",
+          "branch": "score_bins",
+          "index_read_B": 147968,
+          "key_read_B": 762880,
+          "output_FP32_sha256": "f613c034366ce99fd560eedd3fbdd5dab732382297000735ee1b1d406df18af8",
+          "score_bands": 229,
+          "tail_rows": 201,
+          "total_read_B": 910848,
+          "value_read_B": 0
+        },
+        "diffuse": {
+          "RMS_error_ratio_upper": "0.002576357719",
+          "branch": "score_bins",
+          "index_read_B": 7552,
+          "key_read_B": 19712,
+          "output_FP32_sha256": "be36fd19dd5bc72f0bd297dc7960c710414824b17bd504b7beb3db380cd1a784",
+          "score_bands": 4,
+          "tail_rows": 0,
+          "total_read_B": 27264,
+          "value_read_B": 0
+        },
+        "reverse": {
+          "RMS_error_ratio_upper": "0.000322624184",
+          "branch": "score_bins",
+          "index_read_B": 146432,
+          "key_read_B": 762880,
+          "output_FP32_sha256": "f9ed1dd3852a31f4cab44b591d8f041c75de44a188e7ca72a7631e3147e6560e",
+          "score_bands": 229,
+          "tail_rows": 201,
+          "total_read_B": 909312,
+          "value_read_B": 0
+        },
+        "reverse_diffuse": {
+          "RMS_error_ratio_upper": "0.002581192240",
+          "branch": "score_bins",
+          "index_read_B": 7552,
+          "key_read_B": 19712,
+          "output_FP32_sha256": "cad723408caccf716edac22c4cded430b06ccc7753b5d7ce7cf12d519b984557",
+          "score_bands": 4,
+          "tail_rows": 0,
+          "total_read_B": 27264,
+          "value_read_B": 0
+        }
+      },
+      "source_sha256": "b9721f8011ff19a8781911227c1c296e666e6961a5b03e402ef760c5402c9724",
+      "spacing": 1,
+      "writer": {
+        "incoming_KV_read_B": 8388608,
+        "index_write_B_including_zeroed_and_rewritten_directory": 3785600,
+        "resident_index_B": 3785472,
+        "retained_KV_write_B": 8388608,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 8388608
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 8388608,
+      "four_head_shared": {
+        "index_read_B": 77440,
+        "key_read_B": 84992,
+        "total_read_B": 162432,
+        "value_read_B": 0
+      },
+      "index_sha256": "b5612554c465754bc4bb72dff1aa0a2cb03aad557741058ef5e321ffc24ed9e3",
+      "method": "adaptive_ranges",
+      "rows": 16384,
+      "single_heads": {
+        "concentrated": {
+          "RMS_error_ratio_upper": "0.000241904366",
+          "branch": "adaptive",
+          "index_read_B": 36352,
+          "key_read_B": 43008,
+          "output_FP32_sha256": "6eeab65e1007f7e32abdb705082a20d95266b09657a03db7af716c9d206c6347",
+          "returned_intervals": 85,
+          "total_read_B": 79360,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        },
+        "diffuse": {
+          "RMS_error_ratio_upper": "0.000105866873",
+          "branch": "adaptive",
+          "index_read_B": 6912,
+          "key_read_B": 7680,
+          "output_FP32_sha256": "4b69ee8547fa7cbdf813d9ba3684512d9febd7879a41026ee6724a750c51448a",
+          "returned_intervals": 16,
+          "total_read_B": 14592,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        },
+        "reverse": {
+          "RMS_error_ratio_upper": "0.000252410420",
+          "branch": "adaptive",
+          "index_read_B": 42880,
+          "key_read_B": 43008,
+          "output_FP32_sha256": "c402487835140c0094f5e01eb737c83d6989a32f5ead10ed0f025b62ca544723",
+          "returned_intervals": 85,
+          "total_read_B": 85888,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        },
+        "reverse_diffuse": {
+          "RMS_error_ratio_upper": "0.000107426146",
+          "branch": "adaptive",
+          "index_read_B": 7808,
+          "key_read_B": 7680,
+          "output_FP32_sha256": "7ed80d388d62e1c1ad8510d39bb2c79df5e2aad73bfa478fe35d2b38e8b58ef7",
+          "returned_intervals": 16,
+          "total_read_B": 15488,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        }
+      },
+      "source_sha256": "b9721f8011ff19a8781911227c1c296e666e6961a5b03e402ef760c5402c9724",
+      "spacing": 1,
+      "writer": {
+        "incoming_KV_read_B": 8388608,
+        "index_write_B_including_zeroed_and_rewritten_directory": 3785600,
+        "resident_index_B": 3785472,
+        "retained_KV_write_B": 8388608,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 8388608
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 8388608,
+      "four_head_shared": {
+        "index_read_B": 182912,
+        "key_read_B": 1432576,
+        "total_read_B": 2090624,
+        "value_read_B": 475136
+      },
+      "index_sha256": "fa0286b26f1271453dcc8f2c6cf26c4f7f45fd32d4acb7a233c68e1587aee156",
+      "method": "score_bands",
+      "rows": 16384,
+      "single_heads": {
+        "concentrated": {
+          "branch": "score_bins",
+          "index_read_B": 147200,
+          "key_read_B": 762880,
+          "output_FP32_sha256": "f613c034366ce99fd560eedd3fbdd5dab732382297000735ee1b1d406df18af8",
+          "score_bands": 229,
+          "tail_rows": 201,
+          "total_read_B": 1145344,
+          "value_read_B": 235264
+        },
+        "diffuse": {
+          "branch": "score_bins",
+          "index_read_B": 7424,
+          "key_read_B": 19712,
+          "output_FP32_sha256": "be36fd19dd5bc72f0bd297dc7960c710414824b17bd504b7beb3db380cd1a784",
+          "score_bands": 4,
+          "tail_rows": 0,
+          "total_read_B": 30208,
+          "value_read_B": 3072
+        },
+        "reverse": {
+          "branch": "score_bins",
+          "index_read_B": 146176,
+          "key_read_B": 762880,
+          "output_FP32_sha256": "f9ed1dd3852a31f4cab44b591d8f041c75de44a188e7ca72a7631e3147e6560e",
+          "score_bands": 229,
+          "tail_rows": 201,
+          "total_read_B": 1144320,
+          "value_read_B": 235264
+        },
+        "reverse_diffuse": {
+          "branch": "score_bins",
+          "index_read_B": 7552,
+          "key_read_B": 19712,
+          "output_FP32_sha256": "cad723408caccf716edac22c4cded430b06ccc7753b5d7ce7cf12d519b984557",
+          "score_bands": 4,
+          "tail_rows": 0,
+          "total_read_B": 29568,
+          "value_read_B": 2304
+        }
+      },
+      "source_sha256": "b9721f8011ff19a8781911227c1c296e666e6961a5b03e402ef760c5402c9724",
+      "spacing": 16,
+      "writer": {
+        "incoming_KV_read_B": 8388608,
+        "index_write_B_including_zeroed_and_rewritten_directory": 297856,
+        "resident_index_B": 297728,
+        "retained_KV_write_B": 8388608,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 8388608
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 8388608,
+      "four_head_shared": {
+        "index_read_B": 73472,
+        "key_read_B": 84992,
+        "total_read_B": 203008,
+        "value_read_B": 44544
+      },
+      "index_sha256": "fa0286b26f1271453dcc8f2c6cf26c4f7f45fd32d4acb7a233c68e1587aee156",
+      "method": "adaptive_ranges",
+      "rows": 16384,
+      "single_heads": {
+        "concentrated": {
+          "branch": "adaptive",
+          "index_read_B": 38784,
+          "key_read_B": 43008,
+          "output_FP32_sha256": "6eeab65e1007f7e32abdb705082a20d95266b09657a03db7af716c9d206c6347",
+          "returned_intervals": 85,
+          "total_read_B": 104320,
+          "value_read_B": 22528,
+          "zero_weight_rows": 0
+        },
+        "diffuse": {
+          "branch": "adaptive",
+          "index_read_B": 5504,
+          "key_read_B": 7680,
+          "output_FP32_sha256": "4b69ee8547fa7cbdf813d9ba3684512d9febd7879a41026ee6724a750c51448a",
+          "returned_intervals": 16,
+          "total_read_B": 18048,
+          "value_read_B": 4864,
+          "zero_weight_rows": 0
+        },
+        "reverse": {
+          "branch": "adaptive",
+          "index_read_B": 39040,
+          "key_read_B": 43008,
+          "output_FP32_sha256": "c402487835140c0094f5e01eb737c83d6989a32f5ead10ed0f025b62ca544723",
+          "returned_intervals": 85,
+          "total_read_B": 104576,
+          "value_read_B": 22528,
+          "zero_weight_rows": 0
+        },
+        "reverse_diffuse": {
+          "branch": "adaptive",
+          "index_read_B": 5760,
+          "key_read_B": 7680,
+          "output_FP32_sha256": "7ed80d388d62e1c1ad8510d39bb2c79df5e2aad73bfa478fe35d2b38e8b58ef7",
+          "returned_intervals": 16,
+          "total_read_B": 18304,
+          "value_read_B": 4864,
+          "zero_weight_rows": 0
+        }
+      },
+      "source_sha256": "b9721f8011ff19a8781911227c1c296e666e6961a5b03e402ef760c5402c9724",
+      "spacing": 16,
+      "writer": {
+        "incoming_KV_read_B": 8388608,
+        "index_write_B_including_zeroed_and_rewritten_directory": 297856,
+        "resident_index_B": 297728,
+        "retained_KV_write_B": 8388608,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 8388608
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 8388608,
+      "four_head_shared": {
+        "index_read_B": 123904,
+        "key_read_B": 1432576,
+        "total_read_B": 3046656,
+        "value_read_B": 1490176
+      },
+      "index_sha256": "224460c74b0cb21d7c5f3645263648c1d2ea10bbd3f0aaf4213a5f71b9f1a347",
+      "method": "score_bands",
+      "rows": 16384,
+      "single_heads": {
+        "concentrated": {
+          "branch": "score_bins",
+          "index_read_B": 120832,
+          "key_read_B": 762880,
+          "output_FP32_sha256": "f613c034366ce99fd560eedd3fbdd5dab732382297000735ee1b1d406df18af8",
+          "score_bands": 229,
+          "tail_rows": 201,
+          "total_read_B": 1826560,
+          "value_read_B": 942848
+        },
+        "diffuse": {
+          "branch": "score_bins",
+          "index_read_B": 7296,
+          "key_read_B": 19712,
+          "output_FP32_sha256": "be36fd19dd5bc72f0bd297dc7960c710414824b17bd504b7beb3db380cd1a784",
+          "score_bands": 4,
+          "tail_rows": 0,
+          "total_read_B": 43392,
+          "value_read_B": 16384
+        },
+        "reverse": {
+          "branch": "score_bins",
+          "index_read_B": 120576,
+          "key_read_B": 762880,
+          "output_FP32_sha256": "f9ed1dd3852a31f4cab44b591d8f041c75de44a188e7ca72a7631e3147e6560e",
+          "score_bands": 229,
+          "tail_rows": 201,
+          "total_read_B": 1826816,
+          "value_read_B": 943360
+        },
+        "reverse_diffuse": {
+          "branch": "score_bins",
+          "index_read_B": 7424,
+          "key_read_B": 19712,
+          "output_FP32_sha256": "cad723408caccf716edac22c4cded430b06ccc7753b5d7ce7cf12d519b984557",
+          "score_bands": 4,
+          "tail_rows": 0,
+          "total_read_B": 43776,
+          "value_read_B": 16640
+        }
+      },
+      "source_sha256": "b9721f8011ff19a8781911227c1c296e666e6961a5b03e402ef760c5402c9724",
+      "spacing": 64,
+      "writer": {
+        "incoming_KV_read_B": 8388608,
+        "index_write_B_including_zeroed_and_rewritten_directory": 124032,
+        "resident_index_B": 123904,
+        "retained_KV_write_B": 8388608,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 8388608
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 8388608,
+      "four_head_shared": {
+        "index_read_B": 59392,
+        "key_read_B": 84992,
+        "total_read_B": 261632,
+        "value_read_B": 117248
+      },
+      "index_sha256": "224460c74b0cb21d7c5f3645263648c1d2ea10bbd3f0aaf4213a5f71b9f1a347",
+      "method": "adaptive_ranges",
+      "rows": 16384,
+      "single_heads": {
+        "concentrated": {
+          "branch": "adaptive",
+          "index_read_B": 32640,
+          "key_read_B": 43008,
+          "output_FP32_sha256": "6eeab65e1007f7e32abdb705082a20d95266b09657a03db7af716c9d206c6347",
+          "returned_intervals": 85,
+          "total_read_B": 134528,
+          "value_read_B": 58880,
+          "zero_weight_rows": 0
+        },
+        "diffuse": {
+          "branch": "adaptive",
+          "index_read_B": 5120,
+          "key_read_B": 7680,
+          "output_FP32_sha256": "4b69ee8547fa7cbdf813d9ba3684512d9febd7879a41026ee6724a750c51448a",
+          "returned_intervals": 16,
+          "total_read_B": 23296,
+          "value_read_B": 10496,
+          "zero_weight_rows": 0
+        },
+        "reverse": {
+          "branch": "adaptive",
+          "index_read_B": 31872,
+          "key_read_B": 43008,
+          "output_FP32_sha256": "c402487835140c0094f5e01eb737c83d6989a32f5ead10ed0f025b62ca544723",
+          "returned_intervals": 85,
+          "total_read_B": 133760,
+          "value_read_B": 58880,
+          "zero_weight_rows": 0
+        },
+        "reverse_diffuse": {
+          "branch": "adaptive",
+          "index_read_B": 5504,
+          "key_read_B": 7680,
+          "output_FP32_sha256": "7ed80d388d62e1c1ad8510d39bb2c79df5e2aad73bfa478fe35d2b38e8b58ef7",
+          "returned_intervals": 16,
+          "total_read_B": 23680,
+          "value_read_B": 10496,
+          "zero_weight_rows": 0
+        }
+      },
+      "source_sha256": "b9721f8011ff19a8781911227c1c296e666e6961a5b03e402ef760c5402c9724",
+      "spacing": 64,
+      "writer": {
+        "incoming_KV_read_B": 8388608,
+        "index_write_B_including_zeroed_and_rewritten_directory": 124032,
+        "resident_index_B": 123904,
+        "retained_KV_write_B": 8388608,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 8388608
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 33554432,
+      "four_head_shared": {
+        "index_read_B": 477056,
+        "key_read_B": 2065152,
+        "total_read_B": 2542208,
+        "value_read_B": 0
+      },
+      "index_sha256": "2c2305c389901474ec631cb8dcac0a9d9ab70f9e4c18c5744f98b061612ecf5c",
+      "method": "score_bands",
+      "rows": 65536,
+      "single_heads": {
+        "concentrated": {
+          "RMS_error_ratio_upper": "0.001149513342",
+          "branch": "score_bins",
+          "index_read_B": 137472,
+          "key_read_B": 579584,
+          "output_FP32_sha256": "87b490e40d6e83adc32067fdbdd0dd2e8bd059788fbaa4e86b8b0daa2f2557fc",
+          "score_bands": 323,
+          "tail_rows": 62522,
+          "total_read_B": 717056,
+          "value_read_B": 0
+        },
+        "diffuse": {
+          "RMS_error_ratio_upper": "0.000203805891",
+          "branch": "score_bins",
+          "index_read_B": 92416,
+          "key_read_B": 282624,
+          "output_FP32_sha256": "0435f6093e42018cdee0f41fe6c6fb7e833ef30b56a2493eb94d5a6664b7a41a",
+          "score_bands": 55,
+          "tail_rows": 0,
+          "total_read_B": 375040,
+          "value_read_B": 0
+        },
+        "reverse": {
+          "RMS_error_ratio_upper": "0.000321423774",
+          "branch": "score_bins",
+          "index_read_B": 193792,
+          "key_read_B": 975616,
+          "output_FP32_sha256": "d67558ac5f3b668330b669e6cd9a3f5ca97a18b29e97a4e208d28c338e712435",
+          "score_bands": 304,
+          "tail_rows": 46554,
+          "total_read_B": 1169408,
+          "value_read_B": 0
+        },
+        "reverse_diffuse": {
+          "RMS_error_ratio_upper": "0.000149095593",
+          "branch": "score_bins",
+          "index_read_B": 92928,
+          "key_read_B": 282880,
+          "output_FP32_sha256": "0b5fdf50da20c5e9f72b04f7cc44d7c9494201d4e60b803e95986ba97bcdd9f7",
+          "score_bands": 55,
+          "tail_rows": 0,
+          "total_read_B": 375808,
+          "value_read_B": 0
+        }
+      },
+      "source_sha256": "61ad9a735d87dbc757eca38330f7817e53b2e1aa6851bce8c2b65cb9b492b891",
+      "spacing": 1,
+      "writer": {
+        "incoming_KV_read_B": 33554432,
+        "index_write_B_including_zeroed_and_rewritten_directory": 17171328,
+        "resident_index_B": 17171200,
+        "retained_KV_write_B": 33554432,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 33554432
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 33554432,
+      "four_head_shared": {
+        "index_read_B": 117120,
+        "key_read_B": 121856,
+        "total_read_B": 238976,
+        "value_read_B": 0
+      },
+      "index_sha256": "2c2305c389901474ec631cb8dcac0a9d9ab70f9e4c18c5744f98b061612ecf5c",
+      "method": "adaptive_ranges",
+      "rows": 65536,
+      "single_heads": {
+        "concentrated": {
+          "RMS_error_ratio_upper": "0.000458244035",
+          "branch": "adaptive",
+          "index_read_B": 36224,
+          "key_read_B": 41984,
+          "output_FP32_sha256": "3f634a8d9e89eb6fbc4a77c8ebb8d1e9a666036f1fc58a628da1e688116c0ea5",
+          "returned_intervals": 83,
+          "total_read_B": 78208,
+          "value_read_B": 0,
+          "zero_weight_rows": 61441
+        },
+        "diffuse": {
+          "RMS_error_ratio_upper": "0.000080789973",
+          "branch": "adaptive",
+          "index_read_B": 31744,
+          "key_read_B": 31232,
+          "output_FP32_sha256": "fec6e5fd98ddf1434cab8897d87db5100ba3e46279cb622a30bc728e814c616f",
+          "returned_intervals": 62,
+          "total_read_B": 62976,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        },
+        "reverse": {
+          "RMS_error_ratio_upper": "0.000255057503",
+          "branch": "adaptive",
+          "index_read_B": 43520,
+          "key_read_B": 44032,
+          "output_FP32_sha256": "09eddce86813be07df65ec4e6aa9f7dfeaa877b6bb71526399c5a4ca44027c5c",
+          "returned_intervals": 87,
+          "total_read_B": 87552,
+          "value_read_B": 0,
+          "zero_weight_rows": 49153
+        },
+        "reverse_diffuse": {
+          "RMS_error_ratio_upper": "0.000116415656",
+          "branch": "adaptive",
+          "index_read_B": 24576,
+          "key_read_B": 24064,
+          "output_FP32_sha256": "a15a266935f276fa9d4b0b4e456f7defa8f9f455e231a6ceed4eca4c612568fd",
+          "returned_intervals": 48,
+          "total_read_B": 48640,
+          "value_read_B": 0,
+          "zero_weight_rows": 0
+        }
+      },
+      "source_sha256": "61ad9a735d87dbc757eca38330f7817e53b2e1aa6851bce8c2b65cb9b492b891",
+      "spacing": 1,
+      "writer": {
+        "incoming_KV_read_B": 33554432,
+        "index_write_B_including_zeroed_and_rewritten_directory": 17171328,
+        "resident_index_B": 17171200,
+        "retained_KV_write_B": 33554432,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 33554432
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 33554432,
+      "four_head_shared": {
+        "index_read_B": 397184,
+        "key_read_B": 2065152,
+        "total_read_B": 3210112,
+        "value_read_B": 747776
+      },
+      "index_sha256": "f460aefc708e84fe42326b784dae1d408200087738e10532208f87b533f4e8f9",
+      "method": "score_bands",
+      "rows": 65536,
+      "single_heads": {
+        "concentrated": {
+          "branch": "score_bins",
+          "index_read_B": 61824,
+          "key_read_B": 579584,
+          "output_FP32_sha256": "87b490e40d6e83adc32067fdbdd0dd2e8bd059788fbaa4e86b8b0daa2f2557fc",
+          "score_bands": 323,
+          "tail_rows": 62522,
+          "total_read_B": 973184,
+          "value_read_B": 331776
+        },
+        "diffuse": {
+          "branch": "score_bins",
+          "index_read_B": 92416,
+          "key_read_B": 282624,
+          "output_FP32_sha256": "0435f6093e42018cdee0f41fe6c6fb7e833ef30b56a2493eb94d5a6664b7a41a",
+          "score_bands": 55,
+          "tail_rows": 0,
+          "total_read_B": 431360,
+          "value_read_B": 56320
+        },
+        "reverse": {
+          "branch": "score_bins",
+          "index_read_B": 193792,
+          "key_read_B": 975616,
+          "output_FP32_sha256": "d67558ac5f3b668330b669e6cd9a3f5ca97a18b29e97a4e208d28c338e712435",
+          "score_bands": 304,
+          "tail_rows": 46554,
+          "total_read_B": 1481472,
+          "value_read_B": 312064
+        },
+        "reverse_diffuse": {
+          "branch": "score_bins",
+          "index_read_B": 92928,
+          "key_read_B": 282880,
+          "output_FP32_sha256": "0b5fdf50da20c5e9f72b04f7cc44d7c9494201d4e60b803e95986ba97bcdd9f7",
+          "score_bands": 55,
+          "tail_rows": 0,
+          "total_read_B": 431360,
+          "value_read_B": 55552
+        }
+      },
+      "source_sha256": "61ad9a735d87dbc757eca38330f7817e53b2e1aa6851bce8c2b65cb9b492b891",
+      "spacing": 16,
+      "writer": {
+        "incoming_KV_read_B": 33554432,
+        "index_write_B_including_zeroed_and_rewritten_directory": 1319808,
+        "resident_index_B": 1319680,
+        "retained_KV_write_B": 33554432,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 33554432
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 33554432,
+      "four_head_shared": {
+        "index_read_B": 91776,
+        "key_read_B": 121856,
+        "total_read_B": 304768,
+        "value_read_B": 91136
+      },
+      "index_sha256": "f460aefc708e84fe42326b784dae1d408200087738e10532208f87b533f4e8f9",
+      "method": "adaptive_ranges",
+      "rows": 65536,
+      "single_heads": {
+        "concentrated": {
+          "branch": "adaptive",
+          "index_read_B": 22912,
+          "key_read_B": 41984,
+          "output_FP32_sha256": "3f634a8d9e89eb6fbc4a77c8ebb8d1e9a666036f1fc58a628da1e688116c0ea5",
+          "returned_intervals": 83,
+          "total_read_B": 114048,
+          "value_read_B": 49152,
+          "zero_weight_rows": 61441
+        },
+        "diffuse": {
+          "branch": "adaptive",
+          "index_read_B": 30080,
+          "key_read_B": 31232,
+          "output_FP32_sha256": "fec6e5fd98ddf1434cab8897d87db5100ba3e46279cb622a30bc728e814c616f",
+          "returned_intervals": 62,
+          "total_read_B": 77952,
+          "value_read_B": 16640,
+          "zero_weight_rows": 0
+        },
+        "reverse": {
+          "branch": "adaptive",
+          "index_read_B": 42240,
+          "key_read_B": 44032,
+          "output_FP32_sha256": "09eddce86813be07df65ec4e6aa9f7dfeaa877b6bb71526399c5a4ca44027c5c",
+          "returned_intervals": 87,
+          "total_read_B": 108800,
+          "value_read_B": 22528,
+          "zero_weight_rows": 49153
+        },
+        "reverse_diffuse": {
+          "branch": "adaptive",
+          "index_read_B": 23040,
+          "key_read_B": 24064,
+          "output_FP32_sha256": "a15a266935f276fa9d4b0b4e456f7defa8f9f455e231a6ceed4eca4c612568fd",
+          "returned_intervals": 48,
+          "total_read_B": 60160,
+          "value_read_B": 13056,
+          "zero_weight_rows": 0
+        }
+      },
+      "source_sha256": "61ad9a735d87dbc757eca38330f7817e53b2e1aa6851bce8c2b65cb9b492b891",
+      "spacing": 16,
+      "writer": {
+        "incoming_KV_read_B": 33554432,
+        "index_write_B_including_zeroed_and_rewritten_directory": 1319808,
+        "resident_index_B": 1319680,
+        "retained_KV_write_B": 33554432,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 33554432
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 33554432,
+      "four_head_shared": {
+        "index_read_B": 315520,
+        "key_read_B": 2065152,
+        "total_read_B": 4660608,
+        "value_read_B": 2279936
+      },
+      "index_sha256": "e0bc0b73ce94f069874ba4e2cf6dc78d104d6b7b1cf1d0e410599b9a6df097d9",
+      "method": "score_bands",
+      "rows": 65536,
+      "single_heads": {
+        "concentrated": {
+          "branch": "score_bins",
+          "index_read_B": 25472,
+          "key_read_B": 579584,
+          "output_FP32_sha256": "87b490e40d6e83adc32067fdbdd0dd2e8bd059788fbaa4e86b8b0daa2f2557fc",
+          "score_bands": 323,
+          "tail_rows": 62522,
+          "total_read_B": 1263232,
+          "value_read_B": 658176
+        },
+        "diffuse": {
+          "branch": "score_bins",
+          "index_read_B": 92416,
+          "key_read_B": 282624,
+          "output_FP32_sha256": "0435f6093e42018cdee0f41fe6c6fb7e833ef30b56a2493eb94d5a6664b7a41a",
+          "score_bands": 55,
+          "tail_rows": 0,
+          "total_read_B": 593664,
+          "value_read_B": 218624
+        },
+        "reverse": {
+          "branch": "score_bins",
+          "index_read_B": 150656,
+          "key_read_B": 975616,
+          "output_FP32_sha256": "d67558ac5f3b668330b669e6cd9a3f5ca97a18b29e97a4e208d28c338e712435",
+          "score_bands": 304,
+          "tail_rows": 46554,
+          "total_read_B": 2369664,
+          "value_read_B": 1243392
+        },
+        "reverse_diffuse": {
+          "branch": "score_bins",
+          "index_read_B": 92928,
+          "key_read_B": 282880,
+          "output_FP32_sha256": "0b5fdf50da20c5e9f72b04f7cc44d7c9494201d4e60b803e95986ba97bcdd9f7",
+          "score_bands": 55,
+          "tail_rows": 0,
+          "total_read_B": 597248,
+          "value_read_B": 221440
+        }
+      },
+      "source_sha256": "61ad9a735d87dbc757eca38330f7817e53b2e1aa6851bce8c2b65cb9b492b891",
+      "spacing": 64,
+      "writer": {
+        "incoming_KV_read_B": 33554432,
+        "index_write_B_including_zeroed_and_rewritten_directory": 527232,
+        "resident_index_B": 527104,
+        "retained_KV_write_B": 33554432,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 33554432
+      }
+    },
+    {
+      "dense_shared_KV_read_B": 33554432,
+      "four_head_shared": {
+        "index_read_B": 74624,
+        "key_read_B": 121856,
+        "total_read_B": 438912,
+        "value_read_B": 242432
+      },
+      "index_sha256": "e0bc0b73ce94f069874ba4e2cf6dc78d104d6b7b1cf1d0e410599b9a6df097d9",
+      "method": "adaptive_ranges",
+      "rows": 65536,
+      "single_heads": {
+        "concentrated": {
+          "branch": "adaptive",
+          "index_read_B": 12928,
+          "key_read_B": 41984,
+          "output_FP32_sha256": "3f634a8d9e89eb6fbc4a77c8ebb8d1e9a666036f1fc58a628da1e688116c0ea5",
+          "returned_intervals": 83,
+          "total_read_B": 219008,
+          "value_read_B": 164096,
+          "zero_weight_rows": 61441
+        },
+        "diffuse": {
+          "branch": "adaptive",
+          "index_read_B": 29312,
+          "key_read_B": 31232,
+          "output_FP32_sha256": "fec6e5fd98ddf1434cab8897d87db5100ba3e46279cb622a30bc728e814c616f",
+          "returned_intervals": 62,
+          "total_read_B": 82816,
+          "value_read_B": 22272,
+          "zero_weight_rows": 0
+        },
+        "reverse": {
+          "branch": "adaptive",
+          "index_read_B": 35072,
+          "key_read_B": 44032,
+          "output_FP32_sha256": "09eddce86813be07df65ec4e6aa9f7dfeaa877b6bb71526399c5a4ca44027c5c",
+          "returned_intervals": 87,
+          "total_read_B": 137984,
+          "value_read_B": 58880,
+          "zero_weight_rows": 49153
+        },
+        "reverse_diffuse": {
+          "branch": "adaptive",
+          "index_read_B": 22272,
+          "key_read_B": 24064,
+          "output_FP32_sha256": "a15a266935f276fa9d4b0b4e456f7defa8f9f455e231a6ceed4eca4c612568fd",
+          "returned_intervals": 48,
+          "total_read_B": 65024,
+          "value_read_B": 18688,
+          "zero_weight_rows": 0
+        }
+      },
+      "source_sha256": "61ad9a735d87dbc757eca38330f7817e53b2e1aa6851bce8c2b65cb9b492b891",
+      "spacing": 64,
+      "writer": {
+        "incoming_KV_read_B": 33554432,
+        "index_write_B_including_zeroed_and_rewritten_directory": 527232,
+        "resident_index_B": 527104,
+        "retained_KV_write_B": 33554432,
+        "scope": "seal the displayed binary prefix roots; no compact export necessary",
+        "seal_source_read_B": 33554432
+      }
+    }
+  ],
+  "score_gap_upper": "1/15",
+  "supplied_query_and_output_B_per_native_head": [
+    256,
+    512
+  ],
+  "tail_mass_upper_per_retained_mass": "2^-24"
+}

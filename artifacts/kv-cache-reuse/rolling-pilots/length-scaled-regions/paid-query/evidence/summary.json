@@ -1,0 +1,944 @@
+{
+  "fallbacks": [
+    {
+      "case": "pg19-16384",
+      "nominal": 16384,
+      "offset": 199,
+      "priced_norm": 9290368,
+      "reason": "grid exhaustion",
+      "split_norm": 7351040
+    },
+    {
+      "case": "pg19-32768",
+      "nominal": 32768,
+      "offset": 223,
+      "priced_norm": 18445952,
+      "reason": "grid exhaustion",
+      "split_norm": 14683904
+    },
+    {
+      "case": "pg19-32768",
+      "nominal": 32768,
+      "offset": 232,
+      "priced_norm": 18339200,
+      "reason": "grid exhaustion",
+      "split_norm": 14607744
+    },
+    {
+      "case": "pg19-65536",
+      "nominal": 65536,
+      "offset": 230,
+      "priced_norm": 36718464,
+      "reason": "grid exhaustion",
+      "split_norm": 29304192
+    },
+    {
+      "case": "ruler-16384",
+      "nominal": 16384,
+      "offset": 85,
+      "priced_norm": 9312128,
+      "reason": "grid exhaustion",
+      "split_norm": 7348992
+    },
+    {
+      "case": "ruler-32768",
+      "nominal": 32768,
+      "offset": 155,
+      "priced_norm": 18531328,
+      "reason": "grid exhaustion",
+      "split_norm": 14681728
+    },
+    {
+      "case": "ruler-32768",
+      "nominal": 32768,
+      "offset": 196,
+      "priced_norm": 18510464,
+      "reason": "grid exhaustion",
+      "split_norm": 14702208
+    },
+    {
+      "case": "ruler-65536",
+      "nominal": 65536,
+      "offset": 65,
+      "priced_norm": 36577408,
+      "reason": "grid exhaustion",
+      "split_norm": 29152384
+    },
+    {
+      "case": "ruler-65536",
+      "nominal": 65536,
+      "offset": 171,
+      "priced_norm": 36580992,
+      "reason": "grid exhaustion",
+      "split_norm": 29182208
+    },
+    {
+      "case": "nested",
+      "nominal": 16384,
+      "offset": 79,
+      "priced_norm": 9170944,
+      "reason": "grid exhaustion",
+      "split_norm": 7268352
+    },
+    {
+      "case": "nested",
+      "nominal": 16384,
+      "offset": 93,
+      "priced_norm": 9235200,
+      "reason": "grid exhaustion",
+      "split_norm": 7319424
+    },
+    {
+      "case": "nested",
+      "nominal": 16384,
+      "offset": 335,
+      "priced_norm": 9369088,
+      "reason": "grid exhaustion",
+      "split_norm": 7414528
+    },
+    {
+      "case": "nested",
+      "nominal": 16384,
+      "offset": 357,
+      "priced_norm": 9351168,
+      "reason": "grid exhaustion",
+      "split_norm": 7414016
+    },
+    {
+      "case": "nested",
+      "nominal": 32768,
+      "offset": 95,
+      "priced_norm": 18561024,
+      "reason": "grid exhaustion",
+      "split_norm": 14684928
+    }
+  ],
+  "histories": {
+    "nested": {
+      "calls": 1152,
+      "checks": 13121,
+      "dense": 5,
+      "error_max": 0.010467178260677865,
+      "fallback_priced_norm_B": 55687424,
+      "fallback_split_norm_B": 44101248,
+      "guard_max": 0.04999534501599122,
+      "joint_wins": 1136,
+      "observed_unread_max": 0.08216164866174153,
+      "p95": {
+        "bits": 1131456,
+        "joint": 3253376,
+        "old": 3253376,
+        "old_priced": 3374336,
+        "priced": 3374336,
+        "priced_norm": 3374464,
+        "source": 141440,
+        "split": 3599104,
+        "split_norm": 3599232
+      },
+      "skipped_calls": 435,
+      "ties": 0,
+      "total": {
+        "bits": 552962880,
+        "joint": 2455452160,
+        "old": 2481011712,
+        "old_priced": 2554299136,
+        "priced": 2524643072,
+        "priced_norm": 2524790528,
+        "source": 69190912,
+        "split": 2715870976,
+        "split_norm": 2716018432
+      },
+      "wins": 1112
+    },
+    "pg19-16384": {
+      "calls": 384,
+      "checks": 3875,
+      "dense": 1,
+      "error_max": 0.01087247455769341,
+      "fallback_priced_norm_B": 9290368,
+      "fallback_split_norm_B": 7351040,
+      "guard_max": 0.04998377891348579,
+      "joint_wins": 368,
+      "observed_unread_max": 0.08384318477789421,
+      "p95": {
+        "bits": 151488,
+        "joint": 1649408,
+        "old": 1716608,
+        "old_priced": 1745664,
+        "priced": 1668352,
+        "priced_norm": 1668480,
+        "source": 18944,
+        "split": 1675904,
+        "split_norm": 1676032
+      },
+      "skipped_calls": 0,
+      "ties": 0,
+      "total": {
+        "bits": 36841664,
+        "joint": 471684352,
+        "old": 497136000,
+        "old_priced": 506099584,
+        "priced": 476311296,
+        "priced_norm": 476360448,
+        "source": 4626944,
+        "split": 504169728,
+        "split_norm": 504218880
+      },
+      "wins": 364
+    },
+    "pg19-32768": {
+      "calls": 384,
+      "checks": 4249,
+      "dense": 2,
+      "error_max": 0.009394408333592478,
+      "fallback_priced_norm_B": 36785152,
+      "fallback_split_norm_B": 29291648,
+      "guard_max": 0.04999961199509634,
+      "joint_wins": 380,
+      "observed_unread_max": 0.07486129293002522,
+      "p95": {
+        "bits": 414400,
+        "joint": 2271488,
+        "old": 2271488,
+        "old_priced": 2317184,
+        "priced": 2317184,
+        "priced_norm": 2317312,
+        "source": 51840,
+        "split": 2545920,
+        "split_norm": 2546048
+      },
+      "skipped_calls": 38,
+      "ties": 0,
+      "total": {
+        "bits": 127627136,
+        "joint": 754161536,
+        "old": 754161536,
+        "old_priced": 770137472,
+        "priced": 770137472,
+        "priced_norm": 770186624,
+        "source": 15975936,
+        "split": 839082880,
+        "split_norm": 839132032
+      },
+      "wins": 379
+    },
+    "pg19-65536": {
+      "calls": 384,
+      "checks": 4602,
+      "dense": 1,
+      "error_max": 0.010293805353915038,
+      "fallback_priced_norm_B": 36718464,
+      "fallback_split_norm_B": 29304192,
+      "guard_max": 0.04999620111419304,
+      "joint_wins": 383,
+      "observed_unread_max": 0.09365859963693125,
+      "p95": {
+        "bits": 1186752,
+        "joint": 3734272,
+        "old": 3734272,
+        "old_priced": 3831296,
+        "priced": 3831296,
+        "priced_norm": 3831424,
+        "source": 148352,
+        "split": 4069888,
+        "split_norm": 4070016
+      },
+      "skipped_calls": 365,
+      "ties": 0,
+      "total": {
+        "bits": 328525120,
+        "joint": 1293637248,
+        "old": 1293637248,
+        "old_priced": 1334726144,
+        "priced": 1334726144,
+        "priced_norm": 1334775296,
+        "source": 41088896,
+        "split": 1421993728,
+        "split_norm": 1422042880
+      },
+      "wins": 380
+    },
+    "ruler-16384": {
+      "calls": 384,
+      "checks": 4353,
+      "dense": 1,
+      "error_max": 0.013134213550874954,
+      "fallback_priced_norm_B": 9312128,
+      "fallback_split_norm_B": 7348992,
+      "guard_max": 0.04999729459023822,
+      "joint_wins": 376,
+      "observed_unread_max": 0.07875825261054782,
+      "p95": {
+        "bits": 157504,
+        "joint": 1725440,
+        "old": 1791616,
+        "old_priced": 1820928,
+        "priced": 1745152,
+        "priced_norm": 1745280,
+        "source": 19712,
+        "split": 1761920,
+        "split_norm": 1762048
+      },
+      "skipped_calls": 0,
+      "ties": 0,
+      "total": {
+        "bits": 37668096,
+        "joint": 482939776,
+        "old": 508452224,
+        "old_priced": 517453440,
+        "priced": 487672832,
+        "priced_norm": 487721984,
+        "source": 4733056,
+        "split": 517919744,
+        "split_norm": 517968896
+      },
+      "wins": 364
+    },
+    "ruler-32768": {
+      "calls": 384,
+      "checks": 4444,
+      "dense": 2,
+      "error_max": 0.010500934421729507,
+      "fallback_priced_norm_B": 37041792,
+      "fallback_split_norm_B": 29383936,
+      "guard_max": 0.04998416113866972,
+      "joint_wins": 382,
+      "observed_unread_max": 0.07710390380686095,
+      "p95": {
+        "bits": 367680,
+        "joint": 2271488,
+        "old": 2271488,
+        "old_priced": 2315904,
+        "priced": 2315904,
+        "priced_norm": 2316032,
+        "source": 46080,
+        "split": 2531584,
+        "split_norm": 2531712
+      },
+      "skipped_calls": 10,
+      "ties": 0,
+      "total": {
+        "bits": 124600896,
+        "joint": 779926400,
+        "old": 779926400,
+        "old_priced": 795525632,
+        "priced": 795525632,
+        "priced_norm": 795574784,
+        "source": 15599232,
+        "split": 864710016,
+        "split_norm": 864759168
+      },
+      "wins": 382
+    },
+    "ruler-65536": {
+      "calls": 384,
+      "checks": 4524,
+      "dense": 2,
+      "error_max": 0.009876372063900317,
+      "fallback_priced_norm_B": 73158400,
+      "fallback_split_norm_B": 58334592,
+      "guard_max": 0.04999925027959182,
+      "joint_wins": 382,
+      "observed_unread_max": 0.06560044059606657,
+      "p95": {
+        "bits": 1333120,
+        "joint": 3454080,
+        "old": 3454080,
+        "old_priced": 3554048,
+        "priced": 3554048,
+        "priced_norm": 3554176,
+        "source": 166656,
+        "split": 3830272,
+        "split_norm": 3830400
+      },
+      "skipped_calls": 381,
+      "ties": 0,
+      "total": {
+        "bits": 339086592,
+        "joint": 1235824128,
+        "old": 1235824128,
+        "old_priced": 1278233088,
+        "priced": 1278233088,
+        "priced_norm": 1278282240,
+        "source": 42408960,
+        "split": 1376242304,
+        "split_norm": 1376291456
+      },
+      "wins": 382
+    },
+    "six_separate": {
+      "calls": 2304,
+      "checks": 26047,
+      "dense": 9,
+      "error_max": 0.013134213550874954,
+      "fallback_priced_norm_B": 202306304,
+      "fallback_split_norm_B": 161014400,
+      "guard_max": 0.04999961199509634,
+      "joint_wins": 2271,
+      "observed_unread_max": 0.09365859963693125,
+      "p95": {
+        "bits": 999488,
+        "joint": 3471232,
+        "old": 3471232,
+        "old_priced": 3569536,
+        "priced": 3569536,
+        "priced_norm": 3569664,
+        "source": 125056,
+        "split": 3788032,
+        "split_norm": 3788160
+      },
+      "skipped_calls": 794,
+      "ties": 0,
+      "total": {
+        "bits": 994349504,
+        "joint": 5018173440,
+        "old": 5069137536,
+        "old_priced": 5202175360,
+        "priced": 5142606464,
+        "priced_norm": 5142901376,
+        "source": 124433024,
+        "split": 5524118400,
+        "split_norm": 5524413312
+      },
+      "wins": 2251
+    }
+  },
+  "lifecycle": {
+    "nested": {
+      "appended_after_cold": 49535,
+      "cold_visible": 15937,
+      "dyadic_resident_B": 39606784,
+      "fused_B": 2591580672,
+      "fused_saving_B": 167449088,
+      "seals": 388,
+      "split_fused_B": 2759029760,
+      "split_resident_B": 30063872,
+      "split_unfused_B": 2792518656,
+      "split_writer_fused_B": 43011328,
+      "split_writer_unfused_B": 76500224,
+      "unfused_B": 2625069568,
+      "unfused_saving_B": 167449088,
+      "writer_fused_B": 66790144,
+      "writer_unfused_B": 100279040
+    },
+    "pg19-16384": {
+      "appended_after_cold": 383,
+      "cold_visible": 15937,
+      "dyadic_resident_B": 9765888,
+      "fused_B": 486303744,
+      "fused_saving_B": 25518208,
+      "seals": 4,
+      "split_fused_B": 511821952,
+      "split_resident_B": 7502720,
+      "split_unfused_B": 520145024,
+      "split_writer_fused_B": 7603072,
+      "split_writer_unfused_B": 15926144,
+      "unfused_B": 494626816,
+      "unfused_saving_B": 25518208,
+      "writer_fused_B": 9943296,
+      "writer_unfused_B": 18266368
+    },
+    "pg19-32768": {
+      "appended_after_cold": 383,
+      "cold_visible": 32321,
+      "dyadic_resident_B": 19270144,
+      "fused_B": 789634176,
+      "fused_saving_B": 64613888,
+      "seals": 4,
+      "split_fused_B": 854248064,
+      "split_resident_B": 15015680,
+      "split_unfused_B": 870959744,
+      "split_writer_fused_B": 15116032,
+      "split_writer_unfused_B": 31827712,
+      "unfused_B": 806345856,
+      "unfused_saving_B": 64613888,
+      "writer_fused_B": 19447552,
+      "writer_unfused_B": 36159232
+    },
+    "pg19-65536": {
+      "appended_after_cold": 383,
+      "cold_visible": 65089,
+      "dyadic_resident_B": 38538752,
+      "fused_B": 1373491456,
+      "fused_saving_B": 78734208,
+      "seals": 4,
+      "split_fused_B": 1452225664,
+      "split_resident_B": 30082432,
+      "split_unfused_B": 1485714560,
+      "split_writer_fused_B": 30182784,
+      "split_writer_unfused_B": 63671680,
+      "unfused_B": 1406980352,
+      "unfused_saving_B": 78734208,
+      "writer_fused_B": 38716160,
+      "writer_unfused_B": 72205056
+    },
+    "ruler-16384": {
+      "appended_after_cold": 383,
+      "cold_visible": 15937,
+      "dyadic_resident_B": 9765888,
+      "fused_B": 497665280,
+      "fused_saving_B": 27916672,
+      "seals": 4,
+      "split_fused_B": 525581952,
+      "split_resident_B": 7512704,
+      "split_unfused_B": 533905024,
+      "split_writer_fused_B": 7613056,
+      "split_writer_unfused_B": 15936128,
+      "unfused_B": 505988352,
+      "unfused_saving_B": 27916672,
+      "writer_fused_B": 9943296,
+      "writer_unfused_B": 18266368
+    },
+    "ruler-32768": {
+      "appended_after_cold": 383,
+      "cold_visible": 32321,
+      "dyadic_resident_B": 19270144,
+      "fused_B": 815022336,
+      "fused_saving_B": 64876032,
+      "seals": 4,
+      "split_fused_B": 879898368,
+      "split_resident_B": 15038848,
+      "split_unfused_B": 896610048,
+      "split_writer_fused_B": 15139200,
+      "split_writer_unfused_B": 31850880,
+      "unfused_B": 831734016,
+      "unfused_saving_B": 64876032,
+      "writer_fused_B": 19447552,
+      "writer_unfused_B": 36159232
+    },
+    "ruler-65536": {
+      "appended_after_cold": 383,
+      "cold_visible": 65089,
+      "dyadic_resident_B": 38538752,
+      "fused_B": 1316998400,
+      "fused_saving_B": 89486720,
+      "seals": 4,
+      "split_fused_B": 1406485120,
+      "split_resident_B": 30093312,
+      "split_unfused_B": 1439974016,
+      "split_writer_fused_B": 30193664,
+      "split_writer_unfused_B": 63682560,
+      "unfused_B": 1350487296,
+      "unfused_saving_B": 89486720,
+      "writer_fused_B": 38716160,
+      "writer_unfused_B": 72205056
+    },
+    "six_separate": {
+      "appended_after_cold": 2298,
+      "cold_visible": 226694,
+      "fused_B": 5279115392,
+      "fused_saving_B": 351145728,
+      "seals": 24,
+      "split_fused_B": 5630261120,
+      "split_unfused_B": 5747308416,
+      "split_writer_fused_B": 105847808,
+      "split_writer_unfused_B": 222895104,
+      "unfused_B": 5396162688,
+      "unfused_saving_B": 351145728,
+      "writer_fused_B": 136214016,
+      "writer_unfused_B": 253261312
+    }
+  },
+  "oracle": {
+    "nested": {
+      "frozen": {
+        "joint_B": 596830592,
+        "joint_p95": 1881856,
+        "wins": 248
+      },
+      "ideal": {
+        "joint_B": 282563328,
+        "joint_p95": 1009152,
+        "wins": 380
+      },
+      "oracle": {
+        "joint_B": 320475008,
+        "joint_p95": 1148672,
+        "wins": 380
+      },
+      "unit": {
+        "joint_B": 596880768,
+        "joint_p95": 1881856,
+        "wins": 248
+      }
+    },
+    "pg19-16384": {
+      "frozen": {
+        "joint_B": 497136000,
+        "joint_p95": 1716608,
+        "wins": 310
+      },
+      "ideal": {
+        "joint_B": 202592000,
+        "joint_p95": 804608,
+        "wins": 383
+      },
+      "oracle": {
+        "joint_B": 228844416,
+        "joint_p95": 947200,
+        "wins": 383
+      },
+      "unit": {
+        "joint_B": 497294080,
+        "joint_p95": 1716608,
+        "wins": 310
+      }
+    },
+    "ruler-16384": {
+      "frozen": {
+        "joint_B": 508452224,
+        "joint_p95": 1791616,
+        "wins": 304
+      },
+      "ideal": {
+        "joint_B": 191805696,
+        "joint_p95": 829696,
+        "wins": 383
+      },
+      "oracle": {
+        "joint_B": 220909312,
+        "joint_p95": 984576,
+        "wins": 383
+      },
+      "unit": {
+        "joint_B": 508549504,
+        "joint_p95": 1791616,
+        "wins": 304
+      }
+    }
+  },
+  "short_hashes": {
+    "oracle/nested.jsonl.gz": "3b5fef17edaf89b08b0dd25666a00d22cad6fb2e2fd00d215e2106641b0500be",
+    "oracle/pg19-16384.jsonl.gz": "c51c986860b0509346d421580af87644e3d677c4bc743e4ac44e6183aa713cc9",
+    "oracle/ruler-16384.jsonl.gz": "6049a52c48d356261bfb05d685375473aa09191b7f3cded3e6fdc96ac62c446e",
+    "short/nested.jsonl.gz": "603a9e96ead72553e1b69db19867f2ddb90668d3ac67c2ad21894f55e7d9b4c1",
+    "short/pg19-16384.jsonl.gz": "e413c18785c7c05c381ce20cb32ff1b6da113c177e8ea8bdcd569789eb269e80",
+    "short/ruler-16384.jsonl.gz": "71894604ffb4edac13ee2e3e9b08e1056f183e4dffee2fae80f903bf370e76a8"
+  },
+  "windows": {
+    "nested-16384": {
+      "calls": 384,
+      "checks": 4267,
+      "dense": 4,
+      "error_max": 0.010467178260677865,
+      "fallback_priced_norm_B": 37126400,
+      "fallback_split_norm_B": 29416320,
+      "guard_max": 0.04999296162866024,
+      "joint_wins": 369,
+      "observed_unread_max": 0.0780779458453431,
+      "p95": {
+        "bits": 166528,
+        "joint": 1814656,
+        "old": 1881856,
+        "old_priced": 1912448,
+        "priced": 1835648,
+        "priced_norm": 1835776,
+        "source": 20864,
+        "split": 1854720,
+        "split_norm": 1854848
+      },
+      "skipped_calls": 0,
+      "ties": 0,
+      "total": {
+        "bits": 46028416,
+        "joint": 571271040,
+        "old": 596830592,
+        "old_priced": 606704512,
+        "priced": 577048448,
+        "priced_norm": 577097600,
+        "source": 5777408,
+        "split": 593080960,
+        "split_norm": 593130112
+      },
+      "wins": 346
+    },
+    "nested-32768": {
+      "calls": 384,
+      "checks": 4108,
+      "dense": 1,
+      "error_max": 0.009662962957845335,
+      "fallback_priced_norm_B": 18561024,
+      "fallback_split_norm_B": 14684928,
+      "guard_max": 0.04999534501599122,
+      "joint_wins": 383,
+      "observed_unread_max": 0.07792450677534869,
+      "p95": {
+        "bits": 422400,
+        "joint": 2136448,
+        "old": 2136448,
+        "old_priced": 2183936,
+        "priced": 2183936,
+        "priced_norm": 2184064,
+        "source": 52864,
+        "split": 2384640,
+        "split_norm": 2384768
+      },
+      "skipped_calls": 52,
+      "ties": 0,
+      "total": {
+        "bits": 126685248,
+        "joint": 715130496,
+        "old": 715130496,
+        "old_priced": 730990336,
+        "priced": 730990336,
+        "priced_norm": 731039488,
+        "source": 15859840,
+        "split": 801473920,
+        "split_norm": 801523072
+      },
+      "wins": 383
+    },
+    "nested-65536": {
+      "calls": 384,
+      "checks": 4746,
+      "dense": 0,
+      "error_max": 0.010430188263600383,
+      "fallback_priced_norm_B": 0,
+      "fallback_split_norm_B": 0,
+      "guard_max": 0.04998902314725911,
+      "joint_wins": 384,
+      "observed_unread_max": 0.08216164866174153,
+      "p95": {
+        "bits": 1389568,
+        "joint": 3394944,
+        "old": 3394944,
+        "old_priced": 3534464,
+        "priced": 3534464,
+        "priced_norm": 3534592,
+        "source": 173696,
+        "split": 3722496,
+        "split_norm": 3722624
+      },
+      "skipped_calls": 383,
+      "ties": 0,
+      "total": {
+        "bits": 380249216,
+        "joint": 1169050624,
+        "old": 1169050624,
+        "old_priced": 1216604288,
+        "priced": 1216604288,
+        "priced_norm": 1216653440,
+        "source": 47553664,
+        "split": 1321316096,
+        "split_norm": 1321365248
+      },
+      "wins": 383
+    },
+    "pg19-16384": {
+      "calls": 384,
+      "checks": 3875,
+      "dense": 1,
+      "error_max": 0.01087247455769341,
+      "fallback_priced_norm_B": 9290368,
+      "fallback_split_norm_B": 7351040,
+      "guard_max": 0.04998377891348579,
+      "joint_wins": 368,
+      "observed_unread_max": 0.08384318477789421,
+      "p95": {
+        "bits": 151488,
+        "joint": 1649408,
+        "old": 1716608,
+        "old_priced": 1745664,
+        "priced": 1668352,
+        "priced_norm": 1668480,
+        "source": 18944,
+        "split": 1675904,
+        "split_norm": 1676032
+      },
+      "skipped_calls": 0,
+      "ties": 0,
+      "total": {
+        "bits": 36841664,
+        "joint": 471684352,
+        "old": 497136000,
+        "old_priced": 506099584,
+        "priced": 476311296,
+        "priced_norm": 476360448,
+        "source": 4626944,
+        "split": 504169728,
+        "split_norm": 504218880
+      },
+      "wins": 364
+    },
+    "pg19-32768": {
+      "calls": 384,
+      "checks": 4249,
+      "dense": 2,
+      "error_max": 0.009394408333592478,
+      "fallback_priced_norm_B": 36785152,
+      "fallback_split_norm_B": 29291648,
+      "guard_max": 0.04999961199509634,
+      "joint_wins": 380,
+      "observed_unread_max": 0.07486129293002522,
+      "p95": {
+        "bits": 414400,
+        "joint": 2271488,
+        "old": 2271488,
+        "old_priced": 2317184,
+        "priced": 2317184,
+        "priced_norm": 2317312,
+        "source": 51840,
+        "split": 2545920,
+        "split_norm": 2546048
+      },
+      "skipped_calls": 38,
+      "ties": 0,
+      "total": {
+        "bits": 127627136,
+        "joint": 754161536,
+        "old": 754161536,
+        "old_priced": 770137472,
+        "priced": 770137472,
+        "priced_norm": 770186624,
+        "source": 15975936,
+        "split": 839082880,
+        "split_norm": 839132032
+      },
+      "wins": 379
+    },
+    "pg19-65536": {
+      "calls": 384,
+      "checks": 4602,
+      "dense": 1,
+      "error_max": 0.010293805353915038,
+      "fallback_priced_norm_B": 36718464,
+      "fallback_split_norm_B": 29304192,
+      "guard_max": 0.04999620111419304,
+      "joint_wins": 383,
+      "observed_unread_max": 0.09365859963693125,
+      "p95": {
+        "bits": 1186752,
+        "joint": 3734272,
+        "old": 3734272,
+        "old_priced": 3831296,
+        "priced": 3831296,
+        "priced_norm": 3831424,
+        "source": 148352,
+        "split": 4069888,
+        "split_norm": 4070016
+      },
+      "skipped_calls": 365,
+      "ties": 0,
+      "total": {
+        "bits": 328525120,
+        "joint": 1293637248,
+        "old": 1293637248,
+        "old_priced": 1334726144,
+        "priced": 1334726144,
+        "priced_norm": 1334775296,
+        "source": 41088896,
+        "split": 1421993728,
+        "split_norm": 1422042880
+      },
+      "wins": 380
+    },
+    "ruler-16384": {
+      "calls": 384,
+      "checks": 4353,
+      "dense": 1,
+      "error_max": 0.013134213550874954,
+      "fallback_priced_norm_B": 9312128,
+      "fallback_split_norm_B": 7348992,
+      "guard_max": 0.04999729459023822,
+      "joint_wins": 376,
+      "observed_unread_max": 0.07875825261054782,
+      "p95": {
+        "bits": 157504,
+        "joint": 1725440,
+        "old": 1791616,
+        "old_priced": 1820928,
+        "priced": 1745152,
+        "priced_norm": 1745280,
+        "source": 19712,
+        "split": 1761920,
+        "split_norm": 1762048
+      },
+      "skipped_calls": 0,
+      "ties": 0,
+      "total": {
+        "bits": 37668096,
+        "joint": 482939776,
+        "old": 508452224,
+        "old_priced": 517453440,
+        "priced": 487672832,
+        "priced_norm": 487721984,
+        "source": 4733056,
+        "split": 517919744,
+        "split_norm": 517968896
+      },
+      "wins": 364
+    },
+    "ruler-32768": {
+      "calls": 384,
+      "checks": 4444,
+      "dense": 2,
+      "error_max": 0.010500934421729507,
+      "fallback_priced_norm_B": 37041792,
+      "fallback_split_norm_B": 29383936,
+      "guard_max": 0.04998416113866972,
+      "joint_wins": 382,
+      "observed_unread_max": 0.07710390380686095,
+      "p95": {
+        "bits": 367680,
+        "joint": 2271488,
+        "old": 2271488,
+        "old_priced": 2315904,
+        "priced": 2315904,
+        "priced_norm": 2316032,
+        "source": 46080,
+        "split": 2531584,
+        "split_norm": 2531712
+      },
+      "skipped_calls": 10,
+      "ties": 0,
+      "total": {
+        "bits": 124600896,
+        "joint": 779926400,
+        "old": 779926400,
+        "old_priced": 795525632,
+        "priced": 795525632,
+        "priced_norm": 795574784,
+        "source": 15599232,
+        "split": 864710016,
+        "split_norm": 864759168
+      },
+      "wins": 382
+    },
+    "ruler-65536": {
+      "calls": 384,
+      "checks": 4524,
+      "dense": 2,
+      "error_max": 0.009876372063900317,
+      "fallback_priced_norm_B": 73158400,
+      "fallback_split_norm_B": 58334592,
+      "guard_max": 0.04999925027959182,
+      "joint_wins": 382,
+      "observed_unread_max": 0.06560044059606657,
+      "p95": {
+        "bits": 1333120,
+        "joint": 3454080,
+        "old": 3454080,
+        "old_priced": 3554048,
+        "priced": 3554048,
+        "priced_norm": 3554176,
+        "source": 166656,
+        "split": 3830272,
+        "split_norm": 3830400
+      },
+      "skipped_calls": 381,
+      "ties": 0,
+      "total": {
+        "bits": 339086592,
+        "joint": 1235824128,
+        "old": 1235824128,
+        "old_priced": 1278233088,
+        "priced": 1278233088,
+        "priced_norm": 1278282240,
+        "source": 42408960,
+        "split": 1376242304,
+        "split_norm": 1376291456
+      },
+      "wins": 382
+    }
+  }
+}

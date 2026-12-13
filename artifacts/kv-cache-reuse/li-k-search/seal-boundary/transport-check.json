@@ -1,0 +1,30 @@
+{
+  "layers": [
+    {
+      "exact_bytes": 81212160,
+      "exact_files": 32,
+      "layer": 0
+    },
+    {
+      "exact_bytes": 95814656,
+      "exact_files": 32,
+      "layer": 13
+    },
+    {
+      "exact_bytes": 94281344,
+      "exact_files": 32,
+      "layer": 27
+    }
+  ],
+  "minimal_tree_sha256": {
+    "review/key-codecs/check.py": "cdf16716d41295b86b2d455fbfdc59a1c705dce7fdd65e3e52da71299984757a",
+    "review/key-codecs/planes.c": "e3167b9a7eeb8ded25d54ca2860043a85e9c8dd05144ab6ab0e7546a91cb2765",
+    "seal-boundary/0.bundle": "15bed2a2258a12abaf792d31e5bdfd09e63135b7dce06514ac8b337a762e7295",
+    "seal-boundary/13.bundle": "f7b6f79b954cbc39b75a9ddaa29a80f7ca4d787ad48021baf8099c52ba1af009",
+    "seal-boundary/27.bundle": "2b3549030608393886ec897bb519d8a9647b82d134702e6bce1891500b33148c",
+    "seal-boundary/frame_bundle.py": "50cd08529d0e8c7db686817905d5e3968774603731e8e48ee00f7c5a0a60e7b3",
+    "seal-boundary/schedule.py": "705fed2f9154c594eb204485710ecf816edbbdd012037ebbb617c5dfd05519b0"
+  },
+  "test": "New sparse directory contained only the two subject scripts, two pinned review codec sources and the three measured bundles. Each layer was extracted in a separate process with no native corpus, token, model, receipt, or capture files in that tree. The outer verifier compared every output byte with the physical measured files.",
+  "total_exact_bytes": 271308160
+}

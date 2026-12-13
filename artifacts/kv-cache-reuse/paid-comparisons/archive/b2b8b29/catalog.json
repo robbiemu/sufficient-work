@@ -1,0 +1,506 @@
+{
+  "schema": 1,
+  "root": {
+    "id": "R",
+    "title": "When can an ML algorithm do less work while still giving us a checkable guarantee about the result?",
+    "diagram_title": "Checkable guarantees with less work",
+    "criterion": "For a stated input class and computational baseline, identify the work saved and give a guarantee someone can check. Account for the cost of checking it and state the assumptions under which it holds.",
+    "source": "README.md#research-question",
+    "by": [
+      {
+        "id": "robbiemu",
+        "roles": [
+          "set the research scope"
+        ]
+      }
+    ]
+  },
+  "short_labels": {
+    "6ff60e91-f7a4-4257-ba96-5232ea94e392": "K",
+    "1d48e13f-6d1f-4412-97b6-c9caf50d4070": "K1",
+    "2f86ab1f-4fe5-4a17-a2ca-7eb7e9899b1a": "K1a",
+    "f0247384-8ea4-4c67-8838-c8d20451306c": "K1b",
+    "dc564b62-7a89-406d-ba42-b9a8fa821d73": "K1b1",
+    "b7586bd9-adb8-49fa-8a8b-1e2288f169b1": "K1b2",
+    "d06a6722-40fc-4e3e-95fc-e533001e1ee5": "K1b3",
+    "a595f4a2-f8d7-40b1-809e-8f879e21c343": "ReKV",
+    "ee3fa03a-c7b4-4872-a1bf-7e8d23bb5917": "ReKV1",
+    "b722ab1b-e9bc-4962-afe3-10dbc6d6cbd9": "ReKV2",
+    "233e72d4-6c93-4e55-b961-cad8b7223d64": "ReKV3",
+    "bb26c2ab-372c-4e78-87b8-03d29d1822b7": "ReKV3a",
+    "265b8204-fb91-4604-9d94-8c483145970e": "K2",
+    "5b015514-8f1a-47da-b4d2-267a80b4a701": "K2a",
+    "68eda7bf-19a5-4766-892f-561aac875c07": "K2b",
+    "25430c3f-da34-43eb-a0b6-62f8f7270aa3": "K2b1",
+    "4a3f1fea-5093-48ff-9bec-50b9d2affce3": "K3",
+    "655f7c95-d8c8-4345-ba06-c03bf711e926": "K4",
+    "7461a2a8-ef42-45f8-835d-0510f1ce557c": "K4a",
+    "f550fc5f-0ca7-40db-8cc3-f02ddb02107f": "K4a1",
+    "84f5b5fd-08c2-4309-a81d-15ac965df9a1": "K4a2",
+    "93448af4-8554-4638-9990-e8fc20e06f10": "K4b",
+    "a38c6a72-33c6-4328-a737-1945c2c6a49d": "K4c",
+    "51989f3b-366b-45fd-876b-9afb579867e7": "K4c1",
+    "a80c8950-568f-4503-9c30-443017642a57": "K4d",
+    "42d9af46-702d-4957-a1dc-a7d807b44415": "K4d1",
+    "729285c2-9c37-4383-9298-8cc3f481be4c": "K4d2",
+    "c7a638d4-3632-4f34-9ce2-5c767287fdf5": "K4e",
+    "6a4393e6-ff85-476e-85d5-4e6aa305c9b8": "C",
+    "08066a75-d0df-4c1e-bcc3-255b45902e0a": "C1",
+    "6750bb57-7218-4663-887e-8d6c189ef682": "C2",
+    "e3d781c3-9286-4798-9297-3328c593925c": "C3",
+    "c6996cc8-c36b-422c-881b-dab42beecb1e": "C4",
+    "5000eda7-4ed3-44b1-927f-15741c4fd991": "C4a",
+    "8d2dccc7-231e-44d5-8065-3aa7d1186a84": "GF",
+    "15d93018-1e73-431d-bac2-851c9bfe3fc3": "H",
+    "6dac2fa9-bbf1-4653-a1f9-b65ad102e9da": "H1",
+    "068b1c63-d838-4d70-9789-ab8253dd52e7": "H1a",
+    "c75afd13-1451-47a0-9fdb-85c52ca1ef92": "H2",
+    "cb9fc5ac-2045-4eef-9178-3a6cf8594631": "H2a",
+    "ed8eaa41-5305-43aa-80b7-9de1b4adb832": "H2b",
+    "b5b93d2d-6e5b-4679-92be-417d295592cf": "T",
+    "2e927923-1d2b-4fd9-b4ff-840597589515": "T1",
+    "3c4605f7-1785-4f1b-a895-3c2d9100d227": "T2",
+    "99bac845-f277-4b27-a29a-ff307af8481c": "T3",
+    "bd4a1ea4-9e51-4ee2-861b-ae2299412628": "T1a",
+    "d06bfa1c-cd00-40df-8936-39b4f2ac29be": "T2a",
+    "2dbc4fcf-ff4c-4819-a053-ce87a57a4d1a": "C1a",
+    "e43f7303-397c-41ae-b761-b8ff66e7d86e": "C2a",
+    "2284ad62-ae84-4518-8bea-feb36bcd84a7": "C3a",
+    "d454ffa1-a8bd-4a5a-b8ac-a623e7e78fb0": "T1b",
+    "7176d152-6714-4b3a-91ec-f008325c9add": "T1c",
+    "5976515e-c00f-4a15-b71a-8b791824b963": "T1c1",
+    "d12fd8dd-6690-4556-bb77-945a4f6e8d53": "T2b",
+    "e65f8699-49ff-4c10-a873-50b0712ca5fd": "T2c",
+    "fb1b77f6-13da-4d19-9342-60b74adb781a": "T2d",
+    "6dff740b-dd0d-44be-bf30-596f94b5c0b2": "T3a",
+    "b9990649-739d-41de-8740-80983067f20f": "T3b"
+  },
+  "links": [
+    {
+      "origin": "5976515e-c00f-4a15-b71a-8b791824b963",
+      "target": "b9990649-739d-41de-8740-80983067f20f",
+      "relation": "Projected cosine bounds and staged reverse cost",
+      "reason": "The joint score envelope gives a cutoff before the full directional derivative is known. The staged replay measures the resulting screen against a fused exact dot-and-norm pass.",
+      "source": "records/12bd185b-6010-49cb-b716-989835ecba60.md"
+    },
+    {
+      "origin": "f550fc5f-0ca7-40db-8cc3-f02ddb02107f",
+      "target": "a80c8950-568f-4503-9c30-443017642a57",
+      "relation": "Lattice values and selective keys",
+      "reason": "The same fixed 79-byte value representation is certified with full reconstructed keys. The joint replay recomputes the exact-key refinements it needs.",
+      "source": "records/f9914a0e-e7ee-4e28-a654-a68aba5b1b69.md"
+    },
+    {
+      "origin": "dc564b62-7a89-406d-ba42-b9a8fa821d73",
+      "target": "42d9af46-702d-4957-a1dc-a7d807b44415",
+      "relation": "Page charges and encoder choices",
+      "reason": "The global search holds the certified page charges fixed. A new encoder changes those charges and needs the same read test.",
+      "source": "records/bd3a0507-9ad9-41ec-ab1a-9b588f1dc7fa.md"
+    },
+    {
+      "origin": "b7586bd9-adb8-49fa-8a8b-1e2288f169b1",
+      "target": "dc564b62-7a89-406d-ba42-b9a8fa821d73",
+      "relation": "Global and bounded selection",
+      "reason": "The unsealed tail raises the initial mass floor and brings bounded selection close to the global two-choice result. The three-choice comparison measures the cost of more limited lookahead.",
+      "source": "records/e861616c-f235-449e-9c97-1704e47954d5.md"
+    },
+    {
+      "origin": "84f5b5fd-08c2-4309-a81d-15ac965df9a1",
+      "target": "f550fc5f-0ca7-40db-8cc3-f02ddb02107f",
+      "relation": "Exact refinement bytes",
+      "reason": "The native mixed-radix reader reconstructs the same BF16 keys. Narrow and progressive bins change both the first read and the subsequent refinement and reread bill.",
+      "source": "records/5fb73d28-60ef-47ea-9f68-8689368b2d73.md"
+    },
+    {
+      "origin": "84f5b5fd-08c2-4309-a81d-15ac965df9a1",
+      "target": "dc564b62-7a89-406d-ba42-b9a8fa821d73",
+      "relation": "Joint key and value page upgrades",
+      "reason": "The same interval certificate can choose a mixed-radix key upgrade or a value-payload upgrade using page residual witnesses.",
+      "source": "records/1c169dc8-9122-4a35-9344-786c2215bfb6.md"
+    },
+    {
+      "origin": "dc564b62-7a89-406d-ba42-b9a8fa821d73",
+      "target": "4a3f1fea-5093-48ff-9bec-50b9d2affce3",
+      "relation": "Which value associations matter in an unread page?",
+      "reason": "Even exact attention mass can leave a sharp ambiguity when the only retained key–value associations are low-degree mixed moments.",
+      "source": "records/819bd48d-30a9-4dfd-8664-33089660eea4.md"
+    },
+    {
+      "origin": "f550fc5f-0ca7-40db-8cc3-f02ddb02107f",
+      "target": "729285c2-9c37-4383-9298-8cc3f481be4c",
+      "relation": "Readable radius witnesses and direct value bodies",
+      "reason": "Separate synopsis and coordinate arenas preserve lattice points and calibrated radius classes. Their charged header and body costs drive new key-read decisions.",
+      "source": "records/53129cfd-86db-408e-8a2b-7881af6fb511.md"
+    },
+    {
+      "origin": "42d9af46-702d-4957-a1dc-a7d807b44415",
+      "target": "b7586bd9-adb8-49fa-8a8b-1e2288f169b1",
+      "relation": "Mean-only and E8 pages on a device",
+      "reason": "The Metal replay applies the same value tiers, defers the common inverse transform, and compares combined score and value time with a matched dense kernel.",
+      "source": "records/7cad9b2a-3e58-43b1-ad8f-f32867320cf1.md"
+    },
+    {
+      "origin": "4a3f1fea-5093-48ff-9bec-50b9d2affce3",
+      "target": "b7586bd9-adb8-49fa-8a8b-1e2288f169b1",
+      "relation": "Knowing the causal tail",
+      "reason": "The anchor study uses exact local pairs outside the prefill and measures how calibration-token reuse limits the value of its unopened-prefix certificate.",
+      "source": "records/0d1be908-3ce5-4164-9d05-2dc79468634a.md"
+    },
+    {
+      "origin": "b7586bd9-adb8-49fa-8a8b-1e2288f169b1",
+      "target": "f550fc5f-0ca7-40db-8cc3-f02ddb02107f",
+      "relation": "Bound both key and value state",
+      "reason": "The streaming page certificate uses compact mass intervals and prices both cold reads. Releasing a value page when its key becomes exact reduces rereads at a fixed cache capacity.",
+      "source": "records/9e160720-8841-4283-b2cb-76ed76c6a316.md"
+    },
+    {
+      "origin": "f550fc5f-0ca7-40db-8cc3-f02ddb02107f",
+      "target": "dc564b62-7a89-406d-ba42-b9a8fa821d73",
+      "relation": "Apply spectral bounds to uncertain key weights",
+      "reason": "The weighted Gram of the represented values bounds the output contribution of key-box uncertainty near the stopping threshold. It composes with the existing page residual bound.",
+      "source": "records/83db1086-d250-4897-bf5d-25e9c2535a9b.md"
+    },
+    {
+      "origin": "265b8204-fb91-4604-9d94-8c483145970e",
+      "target": "1d48e13f-6d1f-4412-97b6-c9caf50d4070",
+      "relation": "Omitted mass",
+      "reason": "The same minimax output ball applies when page summaries supply the bound on unread mass.",
+      "source": "records/0452669c-87c1-458b-a643-717498245374.md"
+    },
+    {
+      "origin": "68eda7bf-19a5-4766-892f-561aac875c07",
+      "target": "c7a638d4-3632-4f34-9ce2-5c767287fdf5",
+      "relation": "Separate key and value costs",
+      "reason": "The replay includes a full key scan followed by selective value fetches.",
+      "source": "records/c7a638d4-3632-4f34-9ce2-5c767287fdf5.md"
+    },
+    {
+      "origin": "1d48e13f-6d1f-4412-97b6-c9caf50d4070",
+      "target": "a38c6a72-33c6-4328-a737-1945c2c6a49d",
+      "relation": "Page certificates on traces",
+      "reason": "The paired replay measures whether tighter bounds repay their metadata reads.",
+      "source": "records/a38c6a72-33c6-4328-a737-1945c2c6a49d.md"
+    },
+    {
+      "origin": "51989f3b-366b-45fd-876b-9afb579867e7",
+      "target": "3c4605f7-1785-4f1b-a895-3c2d9100d227",
+      "relation": "Bounds on unseen weighted terms",
+      "reason": "Both tests bound a signed score using interval masses, with uncertainty determined by what can be read cheaply.",
+      "source": "records/46d671dc-b29e-4546-b9c5-48de2f816e4b.md"
+    },
+    {
+      "origin": "08066a75-d0df-4c1e-bcc3-255b45902e0a",
+      "target": "2e927923-1d2b-4fd9-b4ff-840597589515",
+      "relation": "Spectral residual certificates",
+      "reason": "In both comparisons a low-dimensional summary can certify a decision, and the measured crossover depends on the exact batched baseline.",
+      "source": "records/03a2c08e-6e4f-473b-a07d-8a053f824642.md"
+    },
+    {
+      "origin": "e3d781c3-9286-4798-9297-3328c593925c",
+      "target": "cb9fc5ac-2045-4eef-9178-3a6cf8594631",
+      "relation": "Fixed scalar grids",
+      "reason": "Predeclared quantizer boundaries make exact calibration summaries and separable transformed-loss checks possible.",
+      "source": "records/e377198a-e707-42aa-988b-bedc55b1c3b6.md"
+    },
+    {
+      "origin": "068b1c63-d838-4d70-9789-ab8253dd52e7",
+      "target": "cb9fc5ac-2045-4eef-9178-3a6cf8594631",
+      "relation": "Walsh shift averaging",
+      "reason": "The dyadic shift identity applies to cosh for crest control and to a cosine expansion of fixed-grid squared loss.",
+      "source": "records/e377198a-e707-42aa-988b-bedc55b1c3b6.md"
+    },
+    {
+      "origin": "c75afd13-1451-47a0-9fdb-85c52ca1ef92",
+      "target": "6dac2fa9-bbf1-4653-a1f9-b65ad102e9da",
+      "relation": "Peak and rounding error",
+      "reason": "The exact INT4 witness shows that a lower peak can increase rounding error on the same input.",
+      "source": "records/bab11aa6-4f29-4606-a507-d74f97b1f837.md#exact-witnesses-and-scope"
+    },
+    {
+      "origin": "1d48e13f-6d1f-4412-97b6-c9caf50d4070",
+      "target": "a80c8950-568f-4503-9c30-443017642a57",
+      "relation": "Separate key and value traffic",
+      "reason": "The box ambiguity forces key observations even when all values are supplied. Exact-key policies use the full normalization to control value error.",
+      "source": "records/70ddf397-70d8-48da-8f66-9c54d2867a22.md"
+    },
+    {
+      "origin": "a80c8950-568f-4503-9c30-443017642a57",
+      "target": "93448af4-8554-4638-9990-e8fc20e06f10",
+      "relation": "128-token records",
+      "reason": "Separate value reads and whole KV page policies share the need to charge complete physical records and intermediates.",
+      "source": "records/236282ca-a4f3-40d5-ac4e-8a0aaeb7657b.md"
+    },
+    {
+      "origin": "6ff60e91-f7a4-4257-ba96-5232ea94e392",
+      "target": "7461a2a8-ef42-45f8-835d-0510f1ce557c",
+      "relation": "The remaining key scan",
+      "reason": "The key comparison holds the value representation fixed and charges the index and raw refinements to isolate key traffic.",
+      "source": "records/7461a2a8-ef42-45f8-835d-0510f1ce557c.md"
+    },
+    {
+      "origin": "6ff60e91-f7a4-4257-ba96-5232ea94e392",
+      "target": "f0247384-8ea4-4c67-8838-c8d20451306c",
+      "relation": "Joint key–value summaries",
+      "reason": "The mixed moments retain information about which values are associated with the keys. The decoder replay tests when that information saves raw value reads after charging the summary and temporary traffic.",
+      "source": "records/2f4dda95-e2c6-48d8-bed2-d087fe5fc81c.md"
+    },
+    {
+      "origin": "4a3f1fea-5093-48ff-9bec-50b9d2affce3",
+      "target": "7461a2a8-ef42-45f8-835d-0510f1ce557c",
+      "relation": "Key-byte comparison",
+      "reason": "The region index and per-key summaries can be compared against the same exact key scan with value traffic accounted for separately.",
+      "source": "records/4a3f1fea-5093-48ff-9bec-50b9d2affce3.md"
+    },
+    {
+      "origin": "bd4a1ea4-9e51-4ee2-861b-ae2299412628",
+      "target": "3c4605f7-1785-4f1b-a895-3c2d9100d227",
+      "relation": "Joint projection and class bounds",
+      "reason": "Combining a projected direction with partial class masses saves some fallback at fixed pivots. A larger rank-free pivot set can save more total class rows.",
+      "source": "records/5665d8ff-c9ff-4431-82d6-759095437f93.md"
+    },
+    {
+      "origin": "e43f7303-397c-41ae-b761-b8ff66e7d86e",
+      "target": "08066a75-d0df-4c1e-bcc3-255b45902e0a",
+      "relation": "Nested sketch with shared shrink budgets",
+      "reason": "A coarse view derived from the fixed fine sketch carries the sum of shrink budgets. Actual matching retained factors can still leave the next rounding code ambiguous.",
+      "source": "records/cd4f9a4e-82f4-42ea-9785-054ea99ac6bc.md"
+    },
+    {
+      "origin": "2dbc4fcf-ff4c-4819-a053-ce87a57a4d1a",
+      "target": "2e927923-1d2b-4fd9-b4ff-840597589515",
+      "relation": "Residual refinement and exact comparators",
+      "reason": "Both tasks can refine a spectral residual under a retained-state budget. The exact validation-factor path and exact calibration scoring set distinct crossover costs.",
+      "source": "records/54167b04-5f08-49f8-8965-3f14c8565cee.md"
+    },
+    {
+      "origin": "6ff60e91-f7a4-4257-ba96-5232ea94e392",
+      "target": "d06bfa1c-cd00-40df-8936-39b4f2ac29be",
+      "relation": "Association moments for unopened blocks",
+      "reason": "A per-query weighted class centroid transfers the K association idea and separates an exact witness. Its extra state and work add no trace coverage in the matched four-query comparison.",
+      "source": "records/df21a5dc-088e-42b1-b053-c3e3e8c82dc6.md"
+    },
+    {
+      "origin": "e3d781c3-9286-4798-9297-3328c593925c",
+      "target": "15d93018-1e73-431d-bac2-851c9bfe3fc3",
+      "relation": "Fixed grids and transformed magnitudes",
+      "reason": "Clipped loss decomposes into transformed per-cell counts and moments after a fixed mask. A Walsh witness shows that original magnitude histograms can hide the preferred mask.",
+      "source": "records/46b958ec-9321-43b8-a496-d1bced5fe68f.md"
+    },
+    {
+      "origin": "d454ffa1-a8bd-4a5a-b8ac-a623e7e78fb0",
+      "target": "d06bfa1c-cd00-40df-8936-39b4f2ac29be",
+      "relation": "Shared mass for a mean validation gradient",
+      "reason": "Combining the observed contributions into one scalar preserves cancellations discarded by independent query intervals.",
+      "source": "records/a8714f86-1f02-4030-89f5-ebd8e24758ac.md"
+    },
+    {
+      "origin": "d12fd8dd-6690-4556-bb77-945a4f6e8d53",
+      "target": "6ff60e91-f7a4-4257-ba96-5232ea94e392",
+      "relation": "Class association after geometric summaries",
+      "reason": "Exact class marginals and weighted centroids can hide the joint exponential mass needed for a strict cutoff.",
+      "source": "records/2883cbc9-e333-4110-8309-3e234f575d07.md"
+    },
+    {
+      "origin": "d12fd8dd-6690-4556-bb77-945a4f6e8d53",
+      "target": "e65f8699-49ff-4c10-a873-50b0712ca5fd",
+      "relation": "Approximation scale of the mixed partition",
+      "reason": "The moment construction supplies a small-radius positive regime. Matched smooth statistics quantify a separate class-association obstruction.",
+      "source": "records/c62ffe3b-5f0e-4c26-9ef7-1e87d3a88936.md"
+    },
+    {
+      "origin": "d06bfa1c-cd00-40df-8936-39b4f2ac29be",
+      "target": "fb1b77f6-13da-4d19-9342-60b74adb781a",
+      "relation": "Dense precision at the fallback boundary",
+      "reason": "Prospective and equal-read controls distinguish safe abstention and inherited full-head cutoff errors.",
+      "source": "records/93584212-7563-4bc4-8d28-c224fb8a32e5.md"
+    },
+    {
+      "origin": "a595f4a2-f8d7-40b1-809e-8f879e21c343",
+      "target": "655f7c95-d8c8-4345-ba06-c03bf711e926",
+      "relation": "Read costs across re-scoring rounds",
+      "reason": "The matched comparison tests whether updating a useful page order avoids enough reads to pay for state transfers and repeated selection.",
+      "source": "records/a595f4a2-f8d7-40b1-809e-8f879e21c343.md"
+    }
+  ],
+  "decisions": {
+    "a595f4a2-f8d7-40b1-809e-8f879e21c343": "22e419bf-f35b-49b4-820b-1a69f97fa4e3"
+  },
+  "reading": {
+    "6ff60e91-f7a4-4257-ba96-5232ea94e392": [
+      {
+        "citation": "Certified value refinement for growing KV caches (cited TeX)",
+        "source": "drafts/certified-value-refinement-for-growing-kv-caches-directed-v2.tex"
+      },
+      {
+        "citation": "Proof companion (Markdown)",
+        "source": "drafts/certified-value-refinement-for-growing-kv-caches-v2.md"
+      },
+      {
+        "citation": "Directed snapshot to issued group (Lean)",
+        "source": "lean/KVReads/RollingValue/DirectedSnapshotOverview.md"
+      },
+      {
+        "citation": "Rolling value theorem and reproduction",
+        "source": "lean/KVReads/RollingValue/README.md"
+      },
+      {
+        "citation": "Frozen three-model panel and ablation",
+        "source": "artifacts/kv-cache-reuse/rolling-generalization/README.md"
+      },
+      {
+        "citation": "Exact shared-mark retrieval on a length-scaled BF16 grid (PDF)",
+        "source": "drafts/shared-mark-retrieval-fixed-bf16-v3.pdf"
+      },
+      {
+        "citation": "Charged fixed-BF16 receipt (Lean)",
+        "source": "lean/KVReads/SharedMarks/ChargedFixedBF16.md"
+      },
+      {
+        "citation": "Certified attention from integer halfspace sums (PDF)",
+        "source": "drafts/certified-attention-from-integer-halfspace-sums.pdf"
+      },
+      {
+        "citation": "Full attention certificate with growing key and query precision",
+        "source": "artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/precision.md"
+      },
+      {
+        "citation": "Exact-key dictionaries and a duplicate-free geometric control",
+        "source": "artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/dictionary.md"
+      },
+      {
+        "citation": "Equally packed split control: synthetic results and native replay requirements",
+        "source": "artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/split-packing.md"
+      }
+    ],
+    "ee3fa03a-c7b4-4872-a1bf-7e8d23bb5917": [
+      {
+        "citation": "Switching separation and replay",
+        "source": "artifacts/rekv-followup/theory/result.md"
+      },
+      {
+        "citation": "Lean proof",
+        "source": "lean/KVReads/RefineKV/Switching/README.md"
+      }
+    ],
+    "b722ab1b-e9bc-4962-afe3-10dbc6d6cbd9": [
+      {
+        "citation": "Matched held-out decoder replay",
+        "source": "artifacts/rekv-followup/opportunity/README.md"
+      }
+    ],
+    "233e72d4-6c93-4e55-b961-cad8b7223d64": [
+      {
+        "citation": "Engineering companion (PDF)",
+        "source": "drafts/rekv-certified-compact-attention.pdf"
+      },
+      {
+        "citation": "Engineering companion (TeX)",
+        "source": "drafts/rekv-certified-compact-attention.tex"
+      },
+      {
+        "citation": "Illustrated engineering guide",
+        "source": "drafts/rekv-certified-compact-attention-guide.md"
+      },
+      {
+        "citation": "Certified compact attention on natural decoder states",
+        "source": "artifacts/rekv-engineering/README.md"
+      },
+      {
+        "citation": "Spark execution report",
+        "source": "artifacts/rekv-followup/device/README.md"
+      },
+      {
+        "citation": "Certified ranking prefix",
+        "source": "artifacts/rekv-followup/stability/README.md"
+      }
+    ],
+    "bb26c2ab-372c-4e78-87b8-03d29d1822b7": [
+      {
+        "citation": "Growing-cache decoder replay",
+        "source": "artifacts/rekv-engineering/serving/README.md"
+      },
+      {
+        "citation": "Engineering companion (PDF)",
+        "source": "drafts/rekv-certified-compact-attention.pdf"
+      },
+      {
+        "citation": "Illustrated engineering guide",
+        "source": "drafts/rekv-certified-compact-attention-guide.md"
+      }
+    ],
+    "a595f4a2-f8d7-40b1-809e-8f879e21c343": [
+      {
+        "citation": "Manuscript (PDF)",
+        "source": "drafts/refinekv-mixed-state-rescoring.pdf"
+      },
+      {
+        "citation": "Illustrated guide",
+        "source": "drafts/refinekv-mixed-state-rescoring-guide.md"
+      },
+      {
+        "citation": "Lean formalization",
+        "source": "lean/KVReads/RefineKV/Feedback/README.md"
+      },
+      {
+        "citation": "Earlier certificate manuscript (PDF)",
+        "source": "drafts/refinekv-rescoring-certificate-audit.pdf"
+      },
+      {
+        "citation": "Earlier Lean proof",
+        "source": "lean/KVReads/RefineKV/README.md"
+      }
+    ]
+  },
+  "featured": [
+    {
+      "question": "6ff60e91-f7a4-4257-ba96-5232ea94e392",
+      "label": "Primary candidate",
+      "branch_context": {
+        "framing": "How much of a growing KV cache must a decoder read to produce an attention output within a stated tolerance of dense attention on the same inputs?",
+        "label": "Related published open problem",
+        "summary": "Li asks whether sublinear candidate generation can certify the Horvitz–Thompson weight of missed sample hits. This branch studies what observations suffice for an output-error certificate in a growing KV cache, charging index reads and checking against dense attention.",
+        "sources": [
+          {"citation": "Li, §7", "source": "https://arxiv.org/html/2610.24991v1#S7"},
+          {"citation": "Li, Appendix A.9", "source": "https://arxiv.org/html/2610.24991v1#A1.SS9"}
+        ]
+      }
+    },
+    {
+      "question": "6a4393e6-ff85-476e-85d5-4e6aa305c9b8",
+      "label": "Exploratory",
+      "branch_context": {
+        "framing": "Can a deterministic sketch preserve enough information for quantization calibration at lower total cost?",
+        "label": "Related published open problem",
+        "summary": "Sao et al. ask which properties of the inputs govern finite-rate error for quantized matrix products when clipping or correlated rounding matters. This branch fixes a calibration objective, such as GPTQ's layer reconstruction loss, and asks which summaries can certify losses or grid choices at lower cost.",
+        "sources": [
+          {"citation": "Sao et al., Open Problem 4", "source": "https://arxiv.org/html/2609.05641v1#S10"},
+          {"citation": "GPTQ, §3", "source": "https://arxiv.org/html/2210.17323v2#S3"}
+        ]
+      }
+    },
+    {
+      "question": "15d93018-1e73-431d-bac2-851c9bfe3fc3",
+      "label": "Exploratory",
+      "branch_context": {
+        "framing": "Can one shared sign mask reliably control actual low-bit layer-output error at a competitive calibration cost? Can deterministic selection attain the peak guarantee in near-linear time for an arbitrary supplied Hadamard matrix?",
+        "label": "Related published open problem",
+        "summary": "Sao et al.'s Open Problem 2 asks for a near-linear deterministic algorithm attaining the finite-bank peak bound of Theorem 7.1. The verified algorithm covers Sylvester–Walsh, and the arbitrary supplied-matrix case remains open.",
+        "sources": [
+          {"citation": "Sao et al., Open Problem 2", "source": "https://arxiv.org/html/2609.05641v1#S10"}
+        ]
+      }
+    },
+    {
+      "question": "b5b93d2d-6e5b-4679-92be-417d295592cf",
+      "label": "Exploratory",
+      "branch_context": {
+        "framing": "Can cheap gradient summaries certify which training examples exceed a stated score cutoff?",
+        "label": "Related published question",
+        "summary": "Zhang et al. propose developing diagnostics to predict when output-layer gradients preserve full-gradient rankings or update directions. This branch fixes a score and cutoff and asks whether cheap summaries can certify individual decisions, with exact evaluation for ambiguous examples.",
+        "sources": [
+          {"citation": "LESSER, §6", "source": "https://arxiv.org/html/2610.03702v1#S6"}
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+# Independent accounting review of seven histories
+
+I reproduced the [walks](../../evidence/walk/summary.json) for SmolLM3 layer 17, KV group 0. The exact comparison is conditional on the frozen bank, the supplied bound producer and in-call retention of paid lines. The [raw replay](native.json) recovered 39,168 pairs of hit and heavy masks at reached head-level checks, the sparse stops and dense dispatches, all 1,769,472 emitted FP32 words and the matched split line bills. The largest measured error was 1.313421% of original weighted value RMS. The [source check](source.md) separately tests an optional schedule on the same marks.
+
+Each row below gives the count of dense exits, sparse calls skipping at least one whole region and sparse calls buying every first prefix line. Query p95 values in bytes include every exit. Fused savings in bytes subtract the candidate's total lifecycle from split's. The last column charges only the candidate for the eager source. Each named capture has 384 calls. The carried trajectory has 1,152.
+
+| History | Dense | Skip any | All first lines | K p95 | Split K p95 | Joint p95 | Split joint p95 | Fused saving | With eager source |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PG-19 16K | 1 | 46 | 337 | 1,480,064 | 1,440,128 | 1,716,608 | 1,675,904 | 4,693,504 | -44,760,448 |
+| PG-19 32K | 2 | 38 | 323 | 2,082,432 | 2,331,264 | 2,271,488 | 2,545,920 | 80,589,824 | -19,628,544 |
+| PG-19 64K | 1 | 364 | 3 | 3,537,920 | 3,840,512 | 3,734,272 | 4,069,888 | 119,823,104 | -83,503,488 |
+| RULER 16K | 1 | 36 | 347 | 1,542,400 | 1,507,328 | 1,791,616 | 1,761,920 | 7,137,280 | -42,301,568 |
+| RULER 32K | 2 | 10 | 364 | 2,074,368 | 2,330,240 | 2,271,488 | 2,531,584 | 80,475,264 | -19,401,600 |
+| RULER 64K | 2 | 379 | 0 | 3,318,912 | 3,686,144 | 3,454,080 | 3,830,272 | 131,895,680 | -70,927,744 |
+| Six separate | 9 | 873 | 1,374 | 3,310,720 | 3,622,912 | 3,471,232 | 3,788,032 | 424,614,656 | -280,523,392 |
+| Carried | 5 | 457 | 673 | 3,115,136 | 3,425,536 | 3,253,376 | 3,599,104 | 211,080,448 | -141,800,448 |
+
+Full raw K p95 is 4,173,056 B at 16K, 8,367,360 B at 32K and 16,755,968 B at 64K. All three 16K windows cost more than split at joint p95. On the carried trajectory the 16K window also costs 3,749,632 B more in summed query traffic, including four dense exits. The 32K window saves 86,343,424 B with one dense exit. The 64K window saves 152,265,472 B with none. The carried writer costs an additional 23,778,816 B relative to split.
+
+**One sparse call lacks prefixes for a region containing a paid key.** The controller records regions without a prefix request. On the carried trajectory, [call index 895](../../evidence/source/nested-65536-127-source.json) (the 64K window, offset 127, 65,216 visible rows) bought the retained sink at raw address zero and no prefix in its region. Its 2,517 no-prefix regions include 2,516 whole skips. This is the only such exception. All other sparse no-prefix regions had no original K or V purchase. Regional metadata remains charged in every case. The correction leaves 457 carried calls with at least one whole skip. The [replay](native.json) identifies the exceptional call in `retained_sink_exceptions`.
+
+Of 2,295 separate sparse calls, 873 skip whole regions and another 48 skip some lines inside regions they do visit. Together the six histories skip 214,865 of 12,387,264 sparse regions, versus 174,405 of 6,197,888 on the carried trajectory. Dense exits complete every original row.
+
+**How much do missing first lines explain?** Charge all remaining first lines, including on attempts ending dense, and hold decisions, later purchases and writers fixed. Across the six histories the extra 69,257,344 B leaves 355,357,312 B of the original 424,614,656 B fused saving. On the carried history the extra 55,429,760 B leaves 155,650,688 B. This isolates a direct charge. It does not estimate what a reader redesigned around a full first pass would cost.
+
+No sparse call met the initial 2.5% ordinary-mass cap. The full-data observer found mass within that limit on 520 separate and 119 carried sparse calls. The [receipt](receipt.json) prices a full original-key continuation on cap failure. A [selective continuation](../../ordinary.md) is a different experiment.
+
+## Checks against the decision boundaries
+
+The smallest absolute log-score separation in the split screen was 2.415e-08. For native hits and heavy decisions the smallest distance of the weight-to-cutoff ratio from one was 3.42e-08. The closest independent guard was 7.398e-08 from 0.05. Where a saved guard was available, the largest numerical discrepancy was 2.959e-12. These are observed margins in this run.
+
+## What the comparison buys
+
+The measured unit is one distinct aligned 128 B line of persistent backing per query or publication. Both readers retain fetched lines during a call and begin the next call cold. A BF16 K or V row costs 256 B. The query tables exclude the common 128 B sealed-value norm read. Lifecycle totals include that read, the first norm write and a read and rewrite at every subsequent seal. The full raw reference buys every BF16 K and V row once per call. Internal gathers, sorting, coefficient arrays, the interval solver, local mark tables and decoded scratch occupy separate working memory. No limit on that workspace or memory hierarchy is imposed here. Repeated Python indexing and copies can move much more data locally than the line model charges.
+
+[The matched control](../../split_control.py) buys the sink through the split rank stream and the suffix raw. It receives the complete mark tape and the same threshold sequence for free. In the recorded calls the retained mass floor sets every start. I checked that the regional lower sum stays below the retained floor and that the all-light support test is unavailable. Each head's cut falls monotonically until its stop. A fixed upper score that crosses any active cut for that head crosses its last cut. Taking the union across heads thus recovers exactly the terminal split requests. The control uses the tested 2+1+1 codec. It is a price for the same decisions, with the same true-hit V union and fallback, and carries no claim of optimality among split readers. The Python comparison validates dense data after the addressed decisions. Its split writer uses placeholder values for codec construction and prices the same norm updates as the K/V writer.
+
+[One paid interior](../../evidence/pg19-65536-255.json) illustrates the arithmetic. At offset 255 there are 65,280 sealed rows. Metadata costs 429,568 B. The two prefix streams cost 1,897,344 B and 412,544 B. The reader buys 840 original keys and 416 values, for 3,060,992 B jointly against 3,725,696 B for matched split. The reader skips 561 of 8,160 regions. Its 56,357 proposals leave 9,918,832 B in just the ID, mark, first-code and first-cap arrays of [the controller](../../issue.py), at 8, 8, 128 and 32 B per proposal. The line buffers separately retain 2,631,424 B of prefix and original K/V data. Total peak workspace is unmeasured. An extra 11.8 backing bytes per proposal relative to split would consume the entire saving before source charges. Even adding 534,912 B for 4,279,232 source bits padded once to lines leaves 129,792 B. Head zero leaves 3.8684% of ordinary mass unread. The initial cap fails. Completing the K3-only key scan here would add another 16,513,024 B.
+
+[A dense exit](../../evidence/ruler-65536-65.json) shows why these wins can disappear. At RULER 64K offset 65, head one exhausts the five checks. The group completes all 65,154 rows. Full K and V together cost 33,358,848 B. The 3,122,816 B already spent on metadata and prefixes remain charged, giving 36,481,664 B. The split control completes via rank and third-plane reads, retains 241,664 B of fourth-plane work and pays 29,152,256 B. Skips during a failed sparse attempt do not count as wholly unopened regions on that completed call. Even [a sparse pass](../../evidence/ruler-16384-255.json) can buy every first line and still save 11,136 B through selective finer reads.
+
+## Independent replay
+
+[The native checker](native.py) verifies the published layer archives and exact query positions, and binds the nested archive to its model, text, generated IDs, per-window prefixes and array hashes. The six original histories stay separate. The additional trajectory carries the cache through all three windows, keeping the intervening teacher-forced text and earlier generated tokens. I checked the supplied nested archive and [capture source](../../capture_nested.py). I did not regenerate the model forwards. The input locations and calibration data are fixed. PG-19 64K shares prefill text with the CUDA calibration control. Results on the chosen cases and seeds are descriptive.
+
+I used the supplied [writer](../../dyadic_index.py), [live numerical bounds](../../bounds.py) and the archived directed exponential and shifted-dot functions to obtain the published endpoints. I used new code for the remaining checks. In particular the replay imports none of the new issuing controller, gap sampler, split reader, lifecycle or statistics modules. Dense decoding of extra rows in this audit is verification work outside the paid query. The [reader audit](../reader/review.md) and [growth audit](../growth/review.md) cover the numerical premises and asymptotic proof separately.
+
+* I computed the exact BF16 dot products from independently scaled integers. For each head the sum of absolute query integers times the per-coordinate maximum absolute key integer is below \(2^{62}\). This permits the signed contraction and subtraction of the retained maximum. The retained set is exactly row zero and every visible row after the sealed prefix.
+* I replayed the seeded 64-bit purchases and consumed half-words from the most significant end. For a rise from integer tick \(a\) to \(b\), I enumerated the free addresses and compared the gap draw with the exact rational powers of \((2^{64}-b)/(2^{64}-a)\). Each tested gap draw lay more than 64 ticks from the floored survival boundary. Rounding a conditional mark used direct integer division on both endpoints, extending by 32 bits on disagreement. I filled the surviving addresses above their final cutoff only after freezing the paid draws. I required agreement on the complete tape digest and paid bit count. The extra bits used to complete the tape were observer work.
+* I used each recorded stop sequence as a proposed traversal, then tested every reached hit, heavy set and first passing check from the complete tape. I solved the Poisson and Bennett inversions numerically, independently of the directed issuer. The arithmetic check includes the actual rounded candidate residual. I required a chronological weighted reduction to reproduce the emitted sparse FP32 bytes. The compact data carry no per-word hashes for rejected candidates. [The MPFR observer](../../audit_paid.py) checks those before compaction. On dense exits the archived directed lower exponential endpoints feed an independent integer reduction and exact comparison of adjacent FP32 words. The completed output hash must match exactly. Error and ordinary-mass diagnostics must agree within absolute tolerances of 1e-10 and 1e-12. These numerical cross-checks test the fixed cases and do not supply new interval proofs.
+* I computed the exact union of raw K and V, requested prefix rows, and their physical line IDs. Each 32 B row string belongs to one four-row line. Both regional widths are multiples of four. For split I counted the ordered finite BF16 symbols in each closed three-bit cell, including both zeros. I rounded each rank record to bytes and each 128-row page to lines. Affine supports at depths two, three and four recover every addressed plane, checkpoint and rank request. I checked the digest combining every reached hit and heavy set, the raw and prefix addresses, and the sparse split lines, plus both final byte totals. The detailed checkpoints also carry separately tested first-entry hashes. Matching a digest tests the recorded address sets, with within-call repetitions priced once.
+
+[The standard-library census](audit.py) checks the full decompressed walks against those independent reconstruction digests, checks all 26 detailed receipts and recomputes every percentile and total. P95 is the element at zero-based index \(\lfloor c/20\rfloor\) in descending order of the \(c\) observations. The aggregate over six separately captured histories pools calls and sums six writer bills. A sum of their resident capacities describes six final snapshots.
+
+## Publication and scope
+
+I computed lifetime charges from the final live extents plus overwritten lines and discarded streams. The dyadic writer pays both raw streams, 64 B of prefixes per sealed row, 512 B of rails and 4 B of radii per 128-row page, 16 B per region per published phase, the descriptor, norm and bank. A partial prior ball line requires both a read and a rewrite. Split uses 68 B per sealed row before rank and directories. It writes raw V, the initial unsealed K tail and each later raw K append, compressing the initial sealed K directly. Page offsets are 8 B per boundary including the sentinel. Checkpoints cost 2 B per eight rows. I charged both directions for each partially overwritten directory line.
+
+The nested run makes one cold publication and 387 more seals, including the intervening text. At 16,384 sealed rows the frontier width doubles. The 127 previous pages contribute \(127\cdot512\cdot12=780{,}288\) B of old four-row records to both prior writes and the merge read. No old raw keys are rebuilt. With 65,408 sealed rows and 12 phases, the writer computes 784,896 row summaries before node reduction. Final resident storage is 39,606,784 B for dyadic and 30,063,872 B for split. The dyadic capacity including uninitialized reserves is 41,183,744 B.
+
+Fused publication assumes the writer can share incoming rows and stage them until their seal. On the carried history it costs 66,790,144 B for dyadic and 43,011,328 B for split. The unfused variants add one read of every newly sealed original K and V, including the cold batch, from available input. Both add 33,488,896 B here.
+
+The bank is a prevalidated deployment asset. The writer pays publication of the basis and four phases per independent case, twelve in the nested case, and reads that bank at every seal. The live query pays the basis and one phase. Fitting, Python asset validation, audit hashes, replay checks, CPU scratch and hardware timing lie outside this conditional ledger. A full bank validation pass would read 65,280 B. The fit reads 20,811,776 B of distinct BF16 calibration K and Q payload before temporary work. [Calibration](../../calibration.json) · [Independent refit](../reader/refit.json)
+
+The allocation of 1/400 per head and level sums to 1/20 across 20 possible checks. The per-call confidence statement requires fresh independent fair bits for a fixed exogenous call. The deterministic seeds repeat by absolute position across cases. The traces establish specific calculations and supply no joint confidence across calls. Exact recovery addresses [Li's missed samples](https://arxiv.org/html/2610.24991v1#A1.SS9). [K3](https://github.com/robbiemu/sufficient-work/blob/43ba6a4221b72b403f44703509f686729da84f02/investigation/4a3f1fea-5093-48ff-9bec-50b9d2affce3.md) concerns ordinary unopened mass. Its completion column prices the remaining original K reads on cap failure. The four-head SmolLM3 panel does not meet [K4a's six-head criterion](https://github.com/robbiemu/sufficient-work/blob/43ba6a4221b72b403f44703509f686729da84f02/investigation/7461a2a8-ef42-45f8-835d-0510f1ce557c.md). The calibrated cases do not establish generalization to held-out prompts or give a comparison of the selectors required by [K4](https://github.com/robbiemu/sufficient-work/blob/43ba6a4221b72b403f44703509f686729da84f02/investigation/655f7c95-d8c8-4345-ba06-c03bf711e926.md). For [K](https://github.com/robbiemu/sufficient-work/blob/43ba6a4221b72b403f44703509f686729da84f02/investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md), this review supports paid-cache accounting at the stated tolerance on the specified inputs. There is no timing measurement.
+
+## Reproduction
+
+[The local manifest](SHA256SUMS) pins these review files. [The source revisions](revision.json) identify the reader and controls over [43ba6a4](https://github.com/robbiemu/sufficient-work/commit/43ba6a4221b72b403f44703509f686729da84f02). Run the two standard-library checks from the repository root with assertions enabled. I checked the deposited records under CPython 3.9.6 and 3.12.10. The primary check works without the paired-source deposit.
+
+~~~sh
+P=artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/dyadic
+R="$P/review/walk"
+(cd "$R" && shasum -a 256 -c SHA256SUMS)
+python3 -B "$R/audit.py"
+python3 -B "$R/source.py"
+~~~
+
+For the full reconstruction, use the [pinned operands and environment](../../reproduce.md) with `$Y`, `$RAW`, `$NEST` and `$OUT` as defined there. The raw checker used CPython 3.12.10 and NumPy 2.5.5 on Linux aarch64, one numerical thread. Host arithmetic may change the floating margin diagnostics. Seeds are 2026121117 plus visible length minus 65216.
+
+~~~sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+"$Y" -B "$R/native.py" "$P" "$RAW" "$NEST" "$OUT/native.json" \
+  --walk "$P/evidence/walk" --source-out "$OUT/lanes.json"
+cmp "$R/native.json" "$OUT/native.json"
+cmp "$R/lanes.json" "$OUT/lanes.json"
+~~~
+
+I initially counted sink exceptions by history, then added the exceptional offset and reran the carried trajectory against the compressed deposit. Its other outputs and source digests must match the original run. The six separate histories had no such exception.
+
+The cases can also run separately with `--case`. Merge their disjoint output dictionaries in sorted-key order with two-space indentation and a trailing newline. Omitting `--source-out` checks the main evidence alone. The [review receipt](receipt.json) pins the primary summary, detailed records via the native digest, writer bills, all exit charges and the fixed-decision diagnostic. The [supplemental receipt](source.json) pins the paired comparison.
