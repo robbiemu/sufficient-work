@@ -6,18 +6,16 @@ Algorithms and complexity for machine learning.
 
 **When can an ML algorithm do less work while still giving us a checkable guarantee about the result?**
 
-We have resolved two questions about growing KV caches. [K](investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md) asks how much a decoder must read to certify its output. [Li](investigation/def232a0-6d5d-41b4-a0d8-bb09ecb33890.md) asks when an index can recover the sampled rows. The research tree also tracks quantization calibration, Hadamard sign selection, and training-data selection.
+Our four main questions concern [certified KV-cache reads (K)](investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md), [quantization calibration (C)](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md), [Hadamard sign selection (H)](investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md), and [training-data selection (T)](investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md).
 
 [Research tree](investigation/README.md) · [Root question R](investigation/R.md) · [Mermaid diagram](investigation/DIAGRAM.md)
 
-## Closed Questions
+## Resolved Main Questions
 
 - **[K · Certified KV-cache reads](investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md).** A decoder can certify its attention output with **sublinear reads** of a growing cache. An append-only index stores exact counts and signed value sums. These summaries account for rows the decoder leaves unread. For 128-dimensional finite BF16 inputs and a fixed number of heads, the Euclidean error of each returned FP32 vector against dense attention on the same inputs is at most **1.439% of the original attention-weighted value RMS**. The guarantee holds simultaneously with zero failure probability.\
   Lean checks the output, index construction and worst-case query cost, including metadata and aligned 128-byte reads. The result extends to keys and queries on a fixed integer lattice with polylogarithmic bit widths. The constants are large. At the two native 64K checks, the index cost 192,640 B and 193,024 B more than dense. [Resolution](records/04fcad04-44b9-4fc5-b286-ea1ddb577b51.md) · [Paper (PDF)](drafts/certified-attention-from-integer-halfspace-sums-v2.pdf) · [Note for v2 readers](drafts/certified-attention-from-integer-halfspace-sums-v2.md) · [Lean proof and replays](lean/KVReads/Halfspace.md) · [Independent review](records/c897d6f7-5758-4b34-837c-68e7ec259327.md) · [Rounding review](records/9a0090ad-f80c-41fc-9f3e-b07b9d3a791c.md)\
   A separate [written proof for rational keys and queries](records/10f83de3-ebc0-4548-87c6-de39ffb5a9fb.md) uses relative counts to guarantee **1.9%** at the same RMS scale with finite BF16 values. [Proof status](artifacts/kv-cache-reuse/paid-comparisons/README.md#proof-status) · [Earlier 3.6% paper (PDF)](drafts/certified-attention-from-integer-halfspace-sums.pdf) · [First edition (PDF)](artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/archive/e0c0c0d/certified-attention-from-integer-halfspace-sums.pdf)\
   *[@robbiemu](https://github.com/robbiemu) (research direction) · OpenAI Codex (GPT-6 and GPT-6.3 Astra, original integer reader, Lean and independent checks) · ChatGPT 6 Pro (review, direct proof and manuscript contributions) · GPT-6.2 Astra (growing precision and relative counts in ChatGPT)*
-
-- **[Li · Coordinated sample retrieval](investigation/def232a0-6d5d-41b4-a0d8-bb09ecb33890.md).** An index can return every sampled ID under one shared mark per row. A reader that pays to choose a starting threshold achieves sublinear expected work in a growing-cache regime. [Li’s question](https://arxiv.org/html/2610.24991v1#A6.SS2) · [Resolution](records/c9d1f63d-bf11-484f-8c61-2b18aa0b6910.md) · [Paper, Lean proof and credits](#other-accomplishments)
 
 ## Results at a glance
 
