@@ -33,9 +33,21 @@ theorem slot_ofFn (f : Fin B → Slot b m) (j : Fin B) : slot (Vector.ofFn f) j 
 
 def blockKeys (K : Keys B m) (j : Fin B) := fun i => K (j,i)
 
+/-- A published slot views the materialized rational source independently of its builder. -/
+def storedSlot {k : Fin m → Coordinates} (x : Index.Block b k) : Slot b m :=
+  ⟨Index.indexed x.source,
+    (show k = Index.indexed x.source from (funext x.original).symm) ▸ x⟩
+
+theorem storedSlot_eq {k : Fin m → Coordinates} (x : Index.Block b k) :
+    storedSlot x = ⟨k, x⟩ := by
+  have repack {v : Fin m → Coordinates} (h : k = v) : Slot.mk v (h ▸ x) = ⟨k, x⟩ := by
+    cases h
+    rfl
+  exact repack (show k = Index.indexed x.source from (funext x.original).symm)
+
 /-- Materialize the writer's directory once. -/
 def publish (b : ℕ) (K : Keys B m) (x : Writer B m) : Cache b B m :=
-  Vector.ofFn fun j => ⟨blockKeys K j, Index.block b (blockKeys K j) (x j)⟩
+  Vector.ofFn fun j => storedSlot (Index.block b (blockKeys K j) (x j))
 
 def source (db : Cache b B m) (a : Address B m) : Coordinates :=
   lookup (lookup (slot db a.1).index.source a.2)
@@ -43,7 +55,7 @@ def source (db : Cache b B m) (a : Address B m) : Coordinates :=
 @[simp] theorem original (b : ℕ) (K : Keys B m) (x : Writer B m) :
     source (publish b K x) = K := by
   funext a
-  rw [source, (slot (publish b K x) a.1).index.original, publish, slot_ofFn]
+  rw [source, (slot (publish b K x) a.1).index.original, publish, slot_ofFn, storedSlot_eq]
   rfl
 
 /-- The chronological writer's expected work is additive. This also
@@ -67,7 +79,7 @@ theorem maintained [NeZero m] {K : Keys B m} (hk : ∀ a, Index.Fits b (K a)) :
       _ ≤ ∑ _ : Fin B, Index.storageLimit m b := by
         rw [storage]
         refine sum_le_sum fun j _ => ?_
-        rw [publish, slot_ofFn]
+        rw [publish, slot_ofFn, storedSlot_eq]
         exact (h j).storage (x j)
       _ = _ := by rw [sum_const, card_univ, Fintype.card_fin, smul_eq_mul]
   · calc

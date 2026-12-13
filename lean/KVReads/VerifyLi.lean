@@ -11,6 +11,7 @@ import KVReads.Li
 #print axioms KVReads.Li.OneLevel.five_percent
 
 -- Charging the writer and recovering original maxima
+#print axioms KVReads.Li.storedSlot_eq
 #print axioms KVReads.Li.writer_paid
 #print axioms KVReads.Li.expectedConstruction_eq
 #print axioms KVReads.Li.live_publication_le

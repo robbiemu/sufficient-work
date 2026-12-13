@@ -85,7 +85,7 @@ theorem Maintained.placement {K : Keys B m} (ok : Maintained b K) (x : Writer B 
     Placement (publish b K x) := by
   have ha : 1024 ∣ slotBits m b := dvd_mul_right ..
   have fits (j : Fin B) : (slot (publish b K x) j).index.storage ≤ slotBits m b := by
-    rw [publish, slot_ofFn]
+    rw [publish, slot_ofFn, storedSlot_eq]
     exact aligned_fits ((ok.blocks j).aligned (x j)) ((ok.blocks j).storage (x j))
   refine ⟨ha, ?_, fits, ?_, fun j k hj => Nat.mul_le_mul_right _ hj,
     ⟨?_, Nat.mul_le_mul_left _ (slotBits_le m b)⟩, publication_extent .., slot_keys _⟩
