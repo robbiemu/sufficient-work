@@ -29,7 +29,7 @@
 \newcommand{\bits}{\operatorname{bits}}
 \newcommand{\norm}[1]{\lVert#1\rVert_2}
 \newcommand{\liurl}[2]{\href{https://arxiv.org/html/2610.24991v1\##1}{#2}}
-\newcommand{\repo}[2]{\href{https://github.com/robbiemu/sufficient-work/blob/7e317256925ed3c0fe6d10c8fd266447fcc768a8/#1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/robbiemu/sufficient-work/blob/c4649842d3a29c43847c5853850830ef5d9df431/#1}{#2}}
 \newcommand{\decl}[2]{\repo{lean/KVReads/#1.lean}{\texttt{\small #2}}}
 \newcommand{\smallhead}[1]{{\color{teal}\sffamily\bfseries #1}}
 \newcommand{\bitword}[1]{\texttt{\small #1}}
@@ -84,7 +84,7 @@ On any finite grid of positive rational thresholds, the reader almost surely ter
 The index, including the original keys, uses $O(n(b+\bits(n)+1))$ bits. The expected cost of construction over the $n$ appends is $O(n(b+\bits(n)+1)^8)$.
 \end{theorem}
 
-All levels share the same tape. A controller may use the replies to decide which test to inspect next and when to stop. We pay for the entire supplied grid, including replies it never requests. For each test the missed Horvitz--Thompson weight is $\sum_{a\in S_h\setminus L_h}\max(w_{ha},\tau_h)=0$, where $L_h$ is the returned list. Ordinary attention weight outside $R\cup L_h$ can be large. With a zero query and threshold one, writing the list alone takes $\Omega(n-|R|)$ operations, and \eqref{eq:bill} can even be superlinear.
+All returned ID lists share the same tape. A controller may inspect those lists adaptively and choose when to stop. The reader pays for the entire supplied grid, including lists the controller never inspects. For each test the missed Horvitz--Thompson weight is $\sum_{a\in S_h\setminus L_h}\max(w_{ha},\tau_h)=0$, where $L_h$ is the returned list. Ordinary attention weight outside $R\cup L_h$ can be large. With a zero query and threshold one, writing the list alone takes $\Omega(n-|R|)$ operations, and \eqref{eq:bill} can even be superlinear.
 
 \begin{theorem}[Paid starting threshold]\label{thm:paid}
 Use one test per head. From the purchased maxima the reader sets $\tau_h=V_h/(H2^{18})$, where $V_h$ is the sum of rounded block weight bounds in Section~\ref{sec:threshold}. This happens before drawing any marks. It retains exact joint retrieval, with $\sum_j c_j\le 1+H^2 2^{18}$. For $B=m^2$, fixed $H$, bounded $|R|$ and polylogarithmic $b$, both expected query costs on $n=m^3$ rows are
@@ -185,7 +185,7 @@ A proposed window row goes through the same tests. Remove window addresses from 
 \paragraph{Couple to a full tape.}
 A specified pattern of proposals has probability $c^{N}(1-c)^{m-N}$, by multiplying the probabilities of its successive gaps and terminal suffix. This includes $c=1$ by proposing every row. Conditional on the flags, set $U_a=cz_a$ on proposals. For the proof only, set $U_a=c+(1-c)z'_a$ on the others using independent uniforms $z'_a$. These latter streams are never read. The conditional laws on the two intervals and the product law of the flags give exactly the independent uniform row law. Independent blocks give the product law on the cache \cite{band}.
 
-A row outside the proposals cannot pass any requested test. On a proposal the local inequality is precisely the full one. Thus all replies coincide simultaneously on one event of probability one. Revealing any sequence of them, even adaptively, preserves their joint transcript. This is a coupling to a scan with the same marks. It requires no external table of preassigned real numbers.
+A row outside the proposals cannot pass any requested test. On a proposal the local inequality is precisely the full one. Under this coupling, all returned ID lists agree simultaneously with the full-scan lists almost surely. Revealing the lists adaptively therefore preserves their joint transcript. The reader needs no external table of preassigned real numbers.
 
 \paragraph{Original addresses.}
 Write $P_j$ for the proposed addresses in block $j$, $P=\bigcup_jP_j$ and $F$ for the block winners across tests. Let $K_*$ and $V_*$ denote the sets of sufficient original-key and original-value addresses. After the integer search the following sets suffice for the whole call, including retries,
@@ -349,7 +349,7 @@ The earlier geometric construction \cite{shallow} pays for shallow halfspace sup
 \paragraph{Contributions.}
 Runguo Li posed the question and proposed setting the start from a weight bound. Robert Thomas Collins directed the project. GPT-6.2 Astra developed and independently reviewed the \repo{records/4f624cb1-50de-4d6c-b16a-0130a279c70c.md}{geometric construction} in separate contexts. GPT-6 Astra Pro integrated those results. ChatGPT 6 Pro contributed directly to the \repo{records/70de6069-78be-4940-b330-5423a47c2ecb.md}{research synthesis} and reviewed the reporting criterion. OpenAI Codex with GPT-6 and GPT-6.3 Astra developed this block construction, manuscript, Lean proof and replays.
 
-\note{A remaining question.}{Can an index pay only for the levels an adaptive controller reaches, prove the same accuracy for the selected output, and include the expected cost of any dense fallback? The whole-grid coupling proves the right distribution of replies. Choosing a level from those replies can change the risk of its estimate.}
+\note{A remaining question.}{Can an index pay only for the levels an adaptive controller reaches, prove the same accuracy for the selected output, and include the expected cost of any dense fallback? The coupling gives the correct joint law of the ID lists. Choosing a level from those lists can change the risk of its estimate.}
 
 \nextpage
 \section{Proof correspondence and reproducibility}\label{sec:lean}
