@@ -1,15 +1,17 @@
 """Independent arithmetic and complete-tape checks for KVReads.Li.Replay.
 
 Only the standard library is needed. The membership test scans every row
-with a high-precision real exponential. No index or geometric gap program
-is used in that test. All FP32 reference words are checked against both
-adjacent floats as exact rationals.
+using exact rational bounds and a separate high-precision exponential.
+It does not use the index or a gap sampler. All FP32 reference words are checked against their
+finite neighbors as exact rationals.
 """
 
 import argparse
+from collections import defaultdict
 from decimal import Decimal, localcontext
 from fractions import Fraction as F
-from math import ceil, isqrt
+from itertools import product
+from math import ceil, isqrt, prod
 import json
 import struct
 import sys
@@ -37,14 +39,83 @@ def coefficient(delta, precision):
 
 
 def fp32(x):
-    bits, = struct.unpack(">I", struct.pack(">f", float(x)))
+    """Find the nearest finite magnitude by exact distances. Canonicalize zero."""
+    x = F(x)
+    target = abs(x)
+    largest = 0x7f7fffff
+
+    def value(code):
+        # Every binary32 magnitude is represented exactly by Python's binary64.
+        return F(struct.unpack(">f", struct.pack(">I", code))[0])
 
     def distance(code):
-        value, = struct.unpack(">f", struct.pack(">I", code))
-        return abs(F(value) - x), code & 1
+        return abs(value(code) - target), code & 1
 
-    assert bits and distance(bits) < min(distance(bits - 1), distance(bits + 1))
-    return bits
+    lo, hi = 0, largest
+    while lo + 1 < hi:
+        mid = (lo + hi) // 2
+        if value(mid) <= target:
+            lo = mid
+        else:
+            hi = mid
+    code = min((lo, hi), key=distance)
+    for neighbor in (code - 1, code + 1):
+        if 0 <= neighbor <= largest:
+            assert distance(code) < distance(neighbor)
+    return code | (0x80000000 if x < 0 and code else 0)
+
+
+def check_midpoints():
+    half = F(1, 2**150)
+    for n, expected in [(0, 0), (1, 0), (-1, 0), (3, 2), (-3, 0x80000002)]:
+        assert fp32(n * half) == expected
+
+
+def joint_law():
+    """Compare exact joint laws on four flat rows, with window row 2."""
+    m = 4
+    scale = 2**(m.bit_length() + 24)
+    levels = (F(3, 2), F(2), F(4))
+    # The block upper endpoint includes two outward units even at the maximum.
+    cap = F(ceil((scale + 2) / levels[0]), scale)
+    assert cap == F(89478487, 134217728)
+
+    # A full-tape row passes 0, 1, 2 or 3 tests at these probabilities.
+    weights = (F(1, 3), F(1, 6), F(1, 4), F(1, 4))
+    pool = (0, 1, 3)
+    dense = {tuple(tuple(i for i, count in zip(pool, counts) if count > h)
+                   for h in range(3)): prod(weights[count] for count in counts)
+             for counts in product(range(4), repeat=3)}
+
+    # Local cells are cut by the three conditional thresholds given a proposal.
+    ends = sorted([F(0), F(1), *(1 / (cap * t) for t in levels)])
+    cells = [(hi, hi - lo) for lo, hi in zip(ends, ends[1:])]
+    sparse = defaultdict(F)
+    for proposed in product((False, True), repeat=m):
+        probability, start = F(1), 0
+        for i in range(m):
+            if proposed[i]:
+                probability *= (1 - cap)**(i - start) * cap
+                start = i + 1
+        probability *= (1 - cap)**(m - start)
+        choices = [cells if flag else [(None, F(1))] for flag in proposed]
+        for rows in product(*choices):
+            reply = tuple(tuple(i for i in pool if proposed[i] and rows[i][0] * cap * t <= 1)
+                          for t in levels)
+            sparse[reply] += probability * prod(mass for _, mass in rows)
+    assert sum(dense.values()) == 1 and len(dense) == 64 and dense == sparse
+
+
+def hit(delta, mark, threshold):
+    """Decide every fixture comparison without calling a transcendental function."""
+    # 11 < sqrt(128) < 12. Apply exp(x) >= 1+x at x and -x.
+    lower = max(0, 1 - F(delta, 11))
+    # For the distant block also use exp(1) > 2.
+    upper = min(1 / (1 + F(delta, 12)), F(1, 2**(delta // 12)))
+    if mark * threshold <= lower:
+        return True
+    assert mark * threshold > upper, "rational bounds did not decide the comparison"
+    return False
 
 
 def decimal(x):
@@ -127,7 +198,9 @@ def fixture(name, verbose):
     for h, t in enumerate(grid):
         margin = [w - decimal(mark * t) for w, mark in zip(weights[h], tape)]
         assert min(map(abs, margin)) > Decimal("1e-7")
-        ids = [i for i, m in enumerate(margin) if i not in window and m >= 0]
+        flags = [hit(d, mark, t) for d, mark in zip(deltas[h], tape)]
+        assert flags == [m >= 0 for m in margin]
+        ids = [i for i, selected in enumerate(flags) if i not in window and selected]
         coeff = [a if i in window else max(a, t) if i in ids else F(0)
                  for i, a in enumerate(lower[h])]
         ratio = sum(a * v for a, v in zip(coeff, values)) / sum(coeff)
@@ -146,6 +219,9 @@ def fixture(name, verbose):
 
 
 def check(verify):
+    check_midpoints()
+    joint_law()
+    print("Matched all 64 joint list probabilities on the four-row control.")
     with localcontext() as ctx:
         ctx.prec = 160
         expected = [row for case in ("paid", "supplied", "shifted")

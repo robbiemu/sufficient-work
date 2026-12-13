@@ -5,7 +5,7 @@ public import KVReads.Li.Accuracy.Ratio
 public import KVReads.Li.Accuracy.IntegerWork
 
 /-!
-# Section 5. Which words are emitted?
+# Section 8. Which words are emitted?
 
 `oneHead` certifies the executable `emit` for any exact list of original hits.
 The bad set is determined by the original tape, before any coupling to the

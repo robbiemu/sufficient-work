@@ -8,8 +8,9 @@ import all Lean.Shell
 # Executable checks of the sparse emitter
 
 Run `lake env lean --run KVReads/Li/Accuracy/Replay.lean` from `lean/`.
-The expected words use the exact fractions below, independently converted
-with Python's `struct.pack(">f", float(Fraction(num, den)))`.
+The expected words use the exact fractions below. The adjacent-word
+comparisons in reference.py check both signs of the two midpoints.
+The encoder maps either sign of rounded zero to the same +0 word.
 -/
 
 public section
@@ -45,9 +46,19 @@ def check : IO Unit := do
   checkCase "negative (-1/7)" [0] [1] 4 a v 0xbe124925
   -- The least BF16 subnormal has magnitude 2⁻¹³³. The two ratios are
   -- 2⁻¹⁵⁰ and 3·2⁻¹⁵⁰, exactly halfway at consecutive FP32 ranks.
-  let tiny (i : ℕ) : FiniteBF16 := if i = 0 then ⟨false, 0, 1⟩ else ⟨false, 0, 0⟩
-  checkCase "even lower midpoint" [0, 1] [] 1 (fun i => if i = 0 then 1 else 2^17-1) tiny 0
-  checkCase "even upper midpoint" [0, 1] [] 1 (fun i => if i = 0 then 3 else 2^17-3) tiny 2
+  let tiny (neg : Bool) (i : ℕ) : FiniteBF16 :=
+    if i = 0 then ⟨neg, 0, 1⟩ else ⟨false, 0, 0⟩
+  let share (n i : ℕ) := if i = 0 then n else 2^17-n
+  checkCase "even lower midpoint" [0, 1] [] 1 (share 1) (tiny false) 0
+  checkCase "even upper midpoint" [0, 1] [] 1 (share 3) (tiny false) 2
+  checkCase "negative midpoint to positive zero" [0, 1] [] 1 (share 1) (tiny true) 0
+  checkCase "negative midpoint to even magnitude" [0, 1] [] 1 (share 3) (tiny true) 0x80000002
+  let largest (neg : Bool) : FiniteBF16 := ⟨neg, 254, 127⟩
+  checkCase "positive BF16 maximum" [0] [] 1 a (fun _ => largest false) 0x7f7f0000
+  checkCase "negative BF16 maximum" [0] [] 1 a (fun _ => largest true) 0xff7f0000
+  checkCase "extreme cancellation" [0, 1] [] 1 (fun _ => 1)
+    (fun i => largest (decide (i = 0))) 0
+  checkCase "signed zero RMS" [0, 1] [] 1 a (fun i => ⟨decide (i = 0), 0, 0⟩) 0
 
 end KVReads.Li.Accuracy.Replay
 

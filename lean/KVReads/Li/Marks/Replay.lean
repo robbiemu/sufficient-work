@@ -19,24 +19,24 @@ namespace KVReads.Li.Marks.Replay
 
 private def verify {m H : ℕ} (tag : String) (c : ℚ) (x : Bits m)
     (u : Fin m → ℚ) (threshold : Fin H → ℚ) (L expectedGaps : ℕ)
-    (retryBits : ℕ := 0) : IO Unit := do
-  let boxes : Boxes m H := fun _ _ h => (threshold h / c, threshold h / c)
+    (r retryBits : ℕ := 0) : IO Unit := do
   let dense := List.finRange m
   let proposed := dense.filter (fun i => u i ≤ c)
   let exact := List.ofFn fun h => dense.filter (fun i => u i ≤ threshold h)
-  let retry := decide (0 < retryBits)
-  let r := retry.toNat
+  let boxes : Boxes m H := fun _ i h =>
+    if i ∈ proposed then (threshold h / c, threshold h / c)
+    else panic! "local test at an unproposed address"
   let some (_,gaps) := attempt c boxes x r
     | throw (IO.userError s!"{tag} failed at the decisive precision")
   unless gaps = expectedGaps do
     throw (IO.userError s!"{tag} used {gaps} gap draws")
   let W := 12 + 12*L + H + 29
-  let failed := if retry then 2048 * (H+1) * W^4 * (1+m*m) else 0
+  let failed := ((List.range r).map fun j => 2048 * (H+1) * (W+j)^4 * (1+m*m)).sum
   let short := observe c 12 4 boxes x 0 r
   unless short.1.isNone && short.2 = failed do
     throw (IO.userError s!"{tag} dropped a failed pass or issued too early")
   let fee := failed + 2048 * (H+1) * (W+r)^4 * (1+m*proposed.length)
-  let reserved := (if retry then (2*m+1) * (5*L+5) else 0) +
+  let reserved := ((List.range r).map fun j => (2*m+1) * (5*L+5+j)).sum +
     (gaps+proposed.length) * (5*L+5+r)
   let reached := retryBits + (gaps+proposed.length) * (5*L+5+r)
   for fuel in [r+1, r+4] do
@@ -69,8 +69,16 @@ private def retryCases : IO Unit := do
   let near := fun b : ℕ => decide (b = 0 ∨ b ≥ 10)
   let localRetry : Bits 1 := ⟨fun _ _ => true, fun _ => near⟩
   let gapRetry : Bits 1 := ⟨fun _ => near, fun _ _ => true⟩
-  verify "mark retry" (H:=1) (1/2) localRetry ![1/4+1/2048] ![1/4] 1 1 20
-  verify "gap retry" (H:=1) (1/2) gapRetry ![1/2] ![1/2] 1 1 10
+  verify "mark retry" (H:=1) (1/2) localRetry ![1/4+1/2048] ![1/4] 1 1 1 20
+  verify "gap retry" (H:=1) (1/2) gapRetry ![1/2] ![1/2] 1 1 1 10
+  -- At the terminal boundary G = 1-c, neither pass can deliver a row.
+  let skip : Bits 1 := ⟨fun _ b => decide (b = 0 ∨ b ≥ 11),
+    fun _ _ => panic! "mark requested in skipped block"⟩
+  verify "terminal retry" (H:=2) (1023/2048) skip ![3/4] ![1/4,1/3] 1 1 1 10
+  -- The shared mark wins the tie on test 0 and just misses test 1.
+  -- The first four passes use two prefixes each, of lengths 10 through 13.
+  let shared : Bits 1 := ⟨fun _ _ => true, fun _ b => decide (b = 0 ∨ b ≥ 13)⟩
+  verify "shared equality" (H:=3) 1 shared ![4097/8192] ![4097/8192,1/2,3/4] 1 1 4 92
 
 def check : IO Unit := do
   Lean.Internal.setExitOnPanic true

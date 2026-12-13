@@ -17,6 +17,8 @@ open scoped ENNReal
 
 namespace KVReads.Li
 
+open SharedMarks.ChargedWords (rms values emitRat)
+
 variable {b B m H : ℕ} [NeZero B] [NeZero m]
 
 structure Completed (db : Cache b B m) (Q : Queries H) (R : Window B m) (V : Values B m)
@@ -47,6 +49,29 @@ theorem Completed.words (hr : Completed db Q R V f z out)
   have hv : Grid.Valid out.plan.grid := hr.planned.symm ▸ hp.valid
   rw [Receipt.words, Receipt.ids, hr.issued, issued_lists]
   exact issued_words _ _ hv R V _ _ h
+
+/-- At zero original RMS, both policies return the canonical positive zero
+in every coordinate. This holds even on an exceptional stream if it
+produces a receipt, regardless of the proposed rows and denominator. -/
+theorem Ready.zero_words (hp : Ready db Q f (prepare db Q f)) (h : Fin H)
+    (hz : rms (weights (scores (source db) Q) h) (values V) = 0)
+    {x : Streams B m} {fuel : ℕ} (hr : query db Q R V f x fuel = some out) :
+    ∀ i, (out.words h i).bits.toNat = 0 := by
+  unfold query at hr
+  obtain ⟨r, _, rfl⟩ := Option.map_eq_some_iff.mp hr
+  let s := scores (source db) Q
+  have hv (a : Address B m) (j : Fin 128) : (V a j).toRat = 0 := by
+    have he : ((V a j).toRat : ℝ) = 0 :=
+      congrArg (fun v : EuclideanSpace ℝ (Fin 128) => v j)
+        (Accuracy.values_zero (weight_pos s h) (values V) hz a)
+    exact_mod_cast he
+  intro i
+  change ((Halfspace.lookup (issue s (prepare db Q f).summary
+    (prepare db Q f).grid R V (tariffBits B m H b f.bits) r) h).words i).bits.toNat = 0
+  rw [issued_words _ _ hp.valid]
+  simp only [Accuracy.emit, emitRat, Accuracy.sparseMean, hv, mul_zero,
+    Finset.sum_const_zero, add_zero, zero_div]
+  decide +kernel
 
 theorem Completed.bounds (hr : Completed db Q R V f z out) :
     queryLines db Q R V f z ≤ queryWork db Q R V f z ∧

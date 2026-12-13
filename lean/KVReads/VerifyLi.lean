@@ -108,9 +108,12 @@ import KVReads.Li.Example
 #print axioms KVReads.Li.Accuracy.emit_zero_rms
 #print axioms KVReads.Li.Accuracy.integerRun_word
 #print axioms KVReads.Li.Accuracy.integerRun_work
+#print axioms KVReads.SharedMarks.ChargedWords.roundRat_midpoint_even
+#print axioms KVReads.SharedMarks.ChargedWords.roundWord_zero_sign
 #print axioms KVReads.Li.Accuracy.oneHead
 #print axioms KVReads.Li.issued_words
 #print axioms KVReads.Li.Completed.words
+#print axioms KVReads.Li.Ready.zero_words
 #print axioms KVReads.Li.stream_safety
 #print axioms KVReads.Li.failure_measurable
 #print axioms KVReads.Li.Certified.simultaneous
