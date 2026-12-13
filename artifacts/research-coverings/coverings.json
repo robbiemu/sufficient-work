@@ -5,7 +5,7 @@
       "key": "K",
       "name": "Certified KV-cache reads",
       "question": "investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md",
-      "evidence_revision": "522f04eeea4401e1d01cfa39601e94841beda187",
+      "evidence_revision": "21c008d1e633acffa3969b8a3188c47325130ff1",
       "resolution": {
         "decision": "04fcad04-44b9-4fc5-b286-ea1ddb577b51",
         "results": [
@@ -36,8 +36,8 @@
         {
           "id": "serving",
           "label": [
-            "Growing",
-            "cache"
+            "Serving",
+            "speed"
           ],
           "degrees": 10.3265,
           "target": "Establish the serving crossover with fixed memory budgets, growing caches, and changing requests."
@@ -54,8 +54,8 @@
         {
           "id": "raw",
           "label": [
-            "Raw-read",
-            "limits"
+            "Optimal",
+            "raw reads"
           ],
           "degrees": 167.4715,
           "target": "Characterize sharp raw-read budgets under public bounds, including randomized and separate key and value reads."
@@ -466,11 +466,27 @@
           "reach": {
             "index": 85
           },
-          "note": "Li’s supplied-grid criterion is resolved. Independent fresh row marks shared across heads and levels recover every sampled row ID at reached levels on a supplied grid. With fixed heads and dimension, polylogarithmic precision and grid size, a polynomial saving on window size plus expected distinct hits suffices for sublinear expected retrieval work. The proof charges the index and append maintenance. Grid selection, stopping and ordinary unopened mass remain separate.",
+          "note": "Li’s enumeration criterion is resolved. The block reader pays for each maximum, skips local tests in blocks with no proposals, and returns every sampled ID under fresh shared marks. Lean verifies sublinear expected work on the paid growth family and checks the emitted FP32 error. The earlier geometric proof charges only reached levels. Neither claim controls ordinary weight behind unopened keys or serving speed.",
           "sources": [
             {
               "label": "Li resolution and scope",
               "path": "records/c9d1f63d-bf11-484f-8c61-2b18aa0b6910.md"
+            },
+            {
+              "label": "Candidate generation and one paid level (PDF)",
+              "path": "drafts/certified-candidate-generation-for-li.pdf"
+            },
+            {
+              "label": "Lean proof and charged replays",
+              "path": "lean/KVReads/Li.md"
+            },
+            {
+              "label": "Block reader and its assumptions",
+              "path": "records/9c8e8318-5006-4fcb-9223-f3d04b8ab791.md"
+            },
+            {
+              "label": "Independent verification",
+              "path": "records/d1d9da6e-8e0e-4d28-bf77-5d5679bd97c4.md"
             },
             {
               "label": "Exact enumeration on the supplied grid",
