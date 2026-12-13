@@ -285,7 +285,7 @@ def feature_questions(nodes, entries)
     ensure_value(nodes.key?(id) && !ordered.key?(id), "Featured question #{id}: use a distinct subquestion ID")
     choice(entry, "label", ["Primary candidate", "Exploratory"], id)
     node = nodes.fetch(id)
-    node["label"] = entry["label"]
+    node["label"] = entry["label"] unless node["state"] == "resolved"
     if entry.key?("branch_context")
       ensure_value(node["parent"] == "R", "#{id}: put branch context on a main question")
       context = entry["branch_context"]

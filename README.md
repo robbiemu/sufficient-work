@@ -6,7 +6,13 @@ Algorithms and complexity for machine learning.
 
 **When can an ML algorithm do less work while still giving us a checkable guarantee about the result?**
 
-Our four main questions concern [certified KV-cache reads (K)](investigation/6ff60e91-f7a4-4257-ba96-5232ea94e392.md), [quantization calibration (C)](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md), [Hadamard sign selection (H)](investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md), and [training-data selection (T)](investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md).
+We measure savings against a baseline on the same inputs. We count preprocessing, verification, and any extra work needed when a check is inconclusive.
+
+Three of our four main questions remain open.
+
+- **[Quantization calibration (C)](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md).** Can a deterministic sketch preserve the choice of quantizer or bound the change in calibration loss while reducing total cost?
+- **[Hadamard sign selection (H)](investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md).** Can one shared sign mask control low-bit layer error at competitive calibration cost? For any supplied Hadamard matrix, can a deterministic algorithm match the known peak bound in near-linear time?
+- **[Training-data selection (T)](investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md).** Can inexpensive gradient summaries certify which examples cross a score cutoff, leaving only ambiguous cases for full scoring?
 
 [Research tree](investigation/README.md) · [Root question R](investigation/R.md) · [Mermaid diagram](investigation/DIAGRAM.md)
 
