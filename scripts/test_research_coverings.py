@@ -1,5 +1,6 @@
 """Run with python3 -B scripts/test_research_coverings.py."""
 
+import hashlib
 import json
 import math
 import unittest
@@ -48,6 +49,42 @@ class CoveringTests(unittest.TestCase):
         k["resolution"]["results"] = ["unknown"]
         with self.assertRaises(ValueError):
             chart.contributors(k)
+
+    def test_h1_milestone_outlines_only_the_full_scan(self):
+        h = next(c for c in self.panels if c["key"] == "H")
+        self.assertEqual(chart.contributors(h), [])
+        scan, = chart.contributors(h, "milestone")
+        self.assertEqual(scan["label"], "Full-table scan")
+        svg = ET.fromstring(chart.render(self.panels))
+        panel = svg.find(".//*[@id='covering-h']")
+        self.assertIsNone(panel.find(".//*[@id='resolution-h']"))
+        mark = panel.find(".//*[@id='milestone-h']")
+        self.assertEqual(mark.find("{*}text").text, "H1 · m ≥ d")
+        self.assertIn(h["milestone"]["scope"], svg.find("{*}desc").text)
+        shape = panel.findall("{*}path")[h["partials"].index(scan)]
+        paths = mark.findall("{*}path")
+        self.assertEqual([p.get("stroke") for p in paths], [chart.GOLD_INK, chart.YELLOW])
+        for path in paths:
+            self.assertEqual(path.get("d"), shape.get("d"))
+            self.assertEqual(path.get("stroke-dasharray"), chart.DASHES)
+        legend, = panel.findall(".//{*}rect[@stroke-dasharray]/..")
+        self.assertEqual(legend.find("{*}text").text, scan["label"])
+
+    def test_milestone_needs_its_own_scope_and_evidence(self):
+        k, _, h, _ = self.panels
+        with self.assertRaises(ValueError):
+            chart.check_resolutions([{**k, "milestone": h["milestone"]}])
+        for patch in [{"scope": ""}, {"results": []}, {"results": k["resolution"]["results"]}]:
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                chart.check_resolutions([{**h, "milestone": {**h["milestone"], **patch}}])
+
+    def test_h_evidence_revision(self):
+        h = next(c for c in self.panels if c["key"] == "H")
+        sources = {s["path"] for p in h["partials"] for s in p["sources"]}
+        digest = hashlib.sha256()
+        for path in sorted(sources):
+            digest.update((chart.ROOT / path).read_bytes())
+        self.assertEqual(h["evidence_revision"], "sha256:" + digest.hexdigest())
 
     def test_combined_boundary_and_open_gap(self):
         panel = self.panels[1]

@@ -1,6 +1,6 @@
 # Generate and update research coverings
 
-A covering gives each main question a square. Each colored region shows one result’s estimated reach. Measure distance along a named pole from 0% at the center to 100% at the edge. A gold outline and one labeled check identify the results that settle the square’s question.
+A covering gives each main question a square. Each colored region shows one result’s estimated reach. Measure distance along a named pole from 0% at the center to 100% at the edge. A solid gold outline and a labeled check mark a resolved main question. A dashed yellow outline marks a result that meets the project's current goal under the conditions shown.
 
 ## Choose the poles
 
@@ -18,6 +18,14 @@ Counterexamples and negative replays can earn coverage when they resolve a regim
 
 The square uses the same radial scale in every direction. For a unit ray with coordinates `(x, y)`, draw a partial with reach `r` at `(r / 100) × (x, y) / max(|x|, |y|)`, in units of half the square’s width. The color boundary interpolates between the reaches at neighboring poles.
 
+## Mark a goal met under stated conditions
+
+For an open square, an optional `milestone` identifies the result that meets the current goal. Give it a short `label` naming the node and condition, a list of `results` with UUIDs from the plotted sources, and a `scope` explaining what remains open. The renderer draws the contributing boundary and legend swatch with dashes. Only an adopted resolution earns a check. Remove the milestone if the goal changes or the main question is resolved.
+
+For [H1](../investigation/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md), the [full-table theorem](../records/1bf3c7a8-fc85-4273-9b8c-4fd926918005.md) and [practical test](../artifacts/h1-qwen4/README.md) share the **Full-table scan** region. The dashed outline follows that region alone at its existing reach. The condition $m\ge d$ applies to the known bank. The separate [layer-error test](../artifacts/h1-qwen4/layer-error.md) belongs to H2.
+
+H's `evidence_revision` is `sha256:` followed by the digest of the concatenated bytes of the distinct `sources[].path` files in lexicographic path order, relative to the repository root. The covering tests verify this digest.
+
 ## Mark a resolution
 
 Use the [adopted decisions](../catalog/investigation.json) and [main questions](../investigation/R.md). Give a resolved square one `resolution` object. Set `decision` to the decision UUID, `results` to the result UUIDs behind the answer and `scope` to a short statement of what the decision settles. Each result must appear in the `sources` of one plotted region. Remove the object if the question reopens or needs fresh review. A resolved subquestion or a pole at 100% earns no check of its own.
@@ -28,7 +36,7 @@ For example, [K’s decision](../records/04fcad04-44b9-4fc5-b286-ea1ddb577b51.md
 
 ## Read breadth and choose a milestone
 
-The edge of each pole is relative to that pole’s target. A square with more ink shows broader coverage across its chosen targets. To choose a milestone, identify a specific claim under the parent criterion and estimate what it will take to finish and verify it. For example, [H](../investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md) reaches 100% on the Walsh peak pole. Extending the guarantee to [any supplied Hadamard](../investigation/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md) remains open.
+The edge of each pole is relative to that pole’s target. A square with more ink shows broader coverage across its chosen targets. To choose a milestone, identify a specific claim under the parent criterion and estimate what it will take to finish and verify it. For example, [H](../investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md) reaches 100% on the Walsh peak pole. For arbitrary supplied Hadamards, the time target remains open when the bank is much smaller than its width.
 
 ## Regenerate the README figure
 
