@@ -1,0 +1,133 @@
+{
+  "checker": "6f89b70a1f836f9b87bb2c450cd2aac840c3f3568143170e9db7cff078a6a84d",
+  "check_routed": "edee1deef2f673c0cedbbda56dc626d2e56459a716fde6e29b6fdb1200a57bd0",
+  "check_banks": "6d91a201b7ec609bec45b1c1474cbd2d81a30a26cce4b7213338bcd145b89a4e",
+  "torch": "2.9.1+cpu",
+  "numpy": "2.3.5",
+  "inputs": {
+    "capture.json": "1e66f35a3a84d89cc07dfbbd42cc558990f150887de14329a36f3b7d2bab94d8",
+    "routed_tensors.json": "cc76a28797fa2b15e5684536fc70847acd4e2736dc84ffbdb11e6c3add4779fe",
+    "fp8.json": "ca2046670cfc056dafee228f4f592967f68e3fa32d8e5eefcc17c0698f8ae414"
+  },
+  "ids": [
+    189,
+    143,
+    2,
+    138,
+    95,
+    236,
+    114,
+    22
+  ],
+  "tolerance": 1e-11,
+  "results": {
+    "wide-bf16-walsh.json": {
+      "peak2": 26.195702654110335,
+      "limit2": 36.04389751484221,
+      "passed": true,
+      "exact": 20,
+      "attempts": [
+        {
+          "peak": 2349140,
+          "bad": [],
+          "peak2": 26.195702654110335,
+          "fraction": "12486173772919401/476649698532145",
+          "at": [
+            1220,
+            1563
+          ],
+          "missed": [],
+          "checked": 1
+        }
+      ],
+      "receipt": "98938475d4e175e2b1ff9c3fa73141c1c65e244e4fcb578e04728ec16095fe2f",
+      "bank": "71392611d9c59ae155568cf470828c98e5b837e546ddf553f30a5f1d34aa1a8b",
+      "table": {
+        "sha256": "1b0bbe0b93141d457a5eaacf3e9593a71b5bfa389219937d47c97082ff3e51dc",
+        "rank": 11
+      },
+      "relative_l2": 9.942801782750371e-16
+    },
+    "wide-bf16-mixed.json": {
+      "peak2": 28.795096666766778,
+      "limit2": 36.04389751484221,
+      "passed": true,
+      "exact": 20,
+      "attempts": [
+        {
+          "peak": 2462925,
+          "bad": [],
+          "peak2": 28.795096666766778,
+          "fraction": "218776263157092001/7597691568425529",
+          "at": [
+            304,
+            1815
+          ],
+          "missed": [],
+          "checked": 1
+        }
+      ],
+      "receipt": "aeb78c486cc23c7df9ebca4073c453e7b87c44e34714e731601ed4067abeaa16",
+      "bank": "71392611d9c59ae155568cf470828c98e5b837e546ddf553f30a5f1d34aa1a8b",
+      "table": {
+        "sha256": "88c6f35ea4d490702a8750d2f190325397d17e4be22b8bbd7b30746482c38617",
+        "rank": 199
+      },
+      "relative_l2": 9.88407589905804e-16
+    },
+    "wide-fp8-walsh.json": {
+      "peak2": 26.574426780585085,
+      "limit2": 36.04389751484221,
+      "passed": true,
+      "exact": 21,
+      "attempts": [
+        {
+          "peak": 2366016,
+          "bad": [],
+          "peak2": 26.574426780585085,
+          "fraction": "1577409193386450/59358164389039",
+          "at": [
+            1220,
+            1563
+          ],
+          "missed": [],
+          "checked": 1
+        }
+      ],
+      "receipt": "2be1bae9b7128b8f00f49e78b21303988589fc726e062b2d224b679431b11908",
+      "bank": "4d2b04f734388065d1076e1616d31b865fc3d92b0818e3872647f9b85cca02e3",
+      "table": {
+        "sha256": "1b0bbe0b93141d457a5eaacf3e9593a71b5bfa389219937d47c97082ff3e51dc",
+        "rank": 11
+      },
+      "relative_l2": 9.950038888719463e-16
+    },
+    "wide-fp8-mixed.json": {
+      "peak2": 29.35495233398207,
+      "limit2": 36.04389751484221,
+      "passed": true,
+      "exact": 21,
+      "attempts": [
+        {
+          "peak": 2486755,
+          "bad": [],
+          "peak2": 29.35495233398207,
+          "fraction": "890594567993138761/30338818399720681",
+          "at": [
+            304,
+            1815
+          ],
+          "missed": [],
+          "checked": 1
+        }
+      ],
+      "receipt": "48e239d5edfc2bc041ccae5173d407c9b715ec5b7e472b5e992fa7b2838f2565",
+      "bank": "4d2b04f734388065d1076e1616d31b865fc3d92b0818e3872647f9b85cca02e3",
+      "table": {
+        "sha256": "88c6f35ea4d490702a8750d2f190325397d17e4be22b8bbd7b30746482c38617",
+        "rank": 199
+      },
+      "relative_l2": 9.680765142438113e-16
+    }
+  }
+}

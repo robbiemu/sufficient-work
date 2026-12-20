@@ -1,0 +1,86 @@
+{
+  "checker": "2740ceffac408c5132778d5a405ad95d683a5a14fc772e6ae7203a997ad43b17",
+  "receipts": {
+    "data/parents.json": "3e9ec07ba3773999faa0b466cc2324d23fa33f9c3e2fb0af7c06c8ab49e7561f",
+    "capture/capture.json": "1e66f35a3a84d89cc07dfbbd42cc558990f150887de14329a36f3b7d2bab94d8",
+    "extra_data/parents.json": "1a1a345c0d2288d0f520ad5aaa327472cde701f7acbcb6e7555a73344a97eb78",
+    "extra/capture.json": "f74c8b9fcc985b110034fb9df6fd78265d698957f58dded79d2c5d5e6ec0b112"
+  },
+  "torch": "2.9.1+cpu",
+  "numpy": "2.3.5",
+  "tokenizers": "0.23.3",
+  "modeling_sha256": "6e0bac4c340c90ece8ecfceb5e7ce461266c76c5ea762546377bbf83dee0d9ce",
+  "tensors_sha256": "41fa03da9ae490b466f86c68aa9ea1add21c6377fb1c6170ed03ab115fe6e52b",
+  "sample": false,
+  "parents": {
+    "distinct_parents": 864,
+    "distinct_normalized_documents": 864,
+    "distinct_news_titles": 288,
+    "distinct_16_token_spans": 38849,
+    "spans_examined": 38880,
+    "cross_window_16_token_overlaps": 0,
+    "longest_shared_tokens": {
+      "calibration_to_test": 14,
+      "calibration_to_extra": 12,
+      "test_to_extra": 15
+    }
+  },
+  "positions_zero_based": [
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+  ],
+  "capture": {
+    "parents": 480,
+    "exact_hidden_tokens": 5760,
+    "exact_shared_tokens": 5760,
+    "exact_normalized_top8_tokens": 5760,
+    "exact_down_weight": true,
+    "shared_gate_max_abs": 0.0,
+    "top8_boundary_ties": 0,
+    "min_top8_probability_gap": 3.119930624961853e-08,
+    "first_batch_recurrent_check": {
+      "rows": 4,
+      "different_top8_sets": 0,
+      "hidden": {
+        "relative_l2": 5.56643851231615e-07,
+        "max_abs": 1.952052116394043e-06
+      },
+      "x": {
+        "relative_l2": 2.927351240771651e-07,
+        "max_abs": 5.960464477539062e-07
+      }
+    }
+  },
+  "extra": {
+    "parents": 384,
+    "exact_hidden_tokens": 4608,
+    "exact_shared_tokens": 4608,
+    "exact_normalized_top8_tokens": 4608,
+    "exact_down_weight": true,
+    "shared_gate_max_abs": 0.0,
+    "top8_boundary_ties": 0,
+    "min_top8_probability_gap": 9.313225746154785e-09,
+    "first_batch_recurrent_check": {
+      "rows": 4,
+      "different_top8_sets": 0,
+      "hidden": {
+        "relative_l2": 7.518279334651196e-07,
+        "max_abs": 1.1146068572998047e-05
+      },
+      "x": {
+        "relative_l2": 3.2080050994395364e-07,
+        "max_abs": 8.344650268554688e-07
+      }
+    }
+  }
+}

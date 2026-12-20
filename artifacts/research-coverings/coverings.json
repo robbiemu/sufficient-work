@@ -733,7 +733,15 @@
       "key": "H",
       "name": "Deterministic Hadamard signs",
       "question": "investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md",
-      "evidence_revision": "sha256:a2c64b884f6e83fe07e995406dc762ff275ca8c2f9d09aa77ecb55ed485bc700",
+      "evidence_revision": "sha256:cf0d72adf97f1c37d1555c9d71e5831c1b1b437127488c016e6960c1926e99f6",
+      "milestone": {
+        "label": "H1 · m ≥ d",
+        "results": [
+          "1bf3c7a8-fc85-4273-9b8c-4fd926918005",
+          "225ab725-9d52-4b24-aea1-372603d9c159"
+        ],
+        "scope": "The peak guarantee for fixed banks with m ≥ d meets our current goal for H1. The unrestricted small-bank case and general low-bit reliability remain open."
+      },
       "poles": [
         {
           "id": "walsh",
@@ -876,7 +884,7 @@
             "walsh": 30,
             "general": 60
           },
-          "note": "Any sign table admits exact-real selection in near-linear time in the combined sizes of table and bank. This reaches the target for m ≥ d. The construction uses long registers and an enormous walk. Small banks remain open.",
+          "note": "For m ≥ d, deterministic selection meets the exact-real time target including table access and setup. A certified early exit passed on two tables for each of 199 instances regenerated from Sao et al.'s experiments and on all 1,048 Qwen4 table–bank pairs, including 992 with both operands and 56 with weights only. The worst-case walk remains impractical.",
           "sources": [
             {
               "label": "Scan and circuit manuscript",
@@ -897,6 +905,14 @@
             {
               "label": "Third edition, scale and independent proof checks",
               "path": "records/c7f03a22-5ca7-434b-a25c-574c456eafae.md"
+            },
+            {
+              "label": "Certified early exit on published products and Qwen4",
+              "path": "records/225ab725-9d52-4b24-aea1-372603d9c159.md"
+            },
+            {
+              "label": "Independent checks of the peak decisions and costs",
+              "path": "records/cdf9a7a5-1458-4c9e-ac5a-5ba2f179ef5c.md"
             }
           ]
         },
@@ -936,7 +952,7 @@
             "layer": 80,
             "tails": 75
           },
-          "note": "All 1,213 evaluation parents were separate from calibration and previously studied. All four Qwen2.5 MLP cells passed. Plain Walsh had less squared error. Seven of 20 post hoc subgroups failed relative p99. Attention failed all four document gates.",
+          "note": "At one Qwen4 shared projection, Walsh and Paley passed all W4A4 gates on six domains. A third table failed every domain. Qwen2.5 MLP passed all four full cells but plain Walsh had less squared error. Seven of 20 post hoc subgroups failed relative p99. Attention failed all four document gates.",
           "sources": [
             {
               "label": "Shared-mask replay",
@@ -949,6 +965,14 @@
             {
               "label": "Independent cohort and gate checks",
               "path": "records/9a42b82f-2e35-4741-9c36-a3b248c6f8f3.md"
+            },
+            {
+              "label": "Qwen4 shared and routed four-bit projections",
+              "path": "records/f1b83500-a4bf-40a6-913d-9a81fa1e352c.md"
+            },
+            {
+              "label": "Independent Qwen4 calibration and tail checks",
+              "path": "records/6b0b4336-715b-4e2c-80bf-784b15c5b827.md"
             }
           ]
         }

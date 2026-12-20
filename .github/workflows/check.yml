@@ -38,6 +38,10 @@ jobs:
           python -B scripts/render_research_coverings.py --check
       - name: Trace manuscripts and Lean entry points and check pinned sources
         run: python -B scripts/check_manuscript_coverage.py
+      - name: Check the H1 repair example and archived Qwen4 peak and layer decisions
+        run: |
+          python -B artifacts/h1-qwen4/demo.py
+          python -B artifacts/h1-qwen4/verify.py
       - name: Install numerical audit dependency
         run: python -m pip install --only-binary=numpy numpy==2.5.5
       - name: Verify warm GQA telemetry, H2 outcomes and H1 boundary cases
