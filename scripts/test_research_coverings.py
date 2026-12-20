@@ -78,6 +78,14 @@ class CoveringTests(unittest.TestCase):
             with self.subTest(patch=patch), self.assertRaises(ValueError):
                 chart.check_resolutions([{**h, "milestone": {**h["milestone"], **patch}}])
 
+    def test_milestone_rejects_a_review_from_the_same_region(self):
+        h = next(c for c in self.panels if c["key"] == "H")
+        theorem, study = h["milestone"]["results"]
+        review = "cdf9a7a5-1458-4c9e-ac5a-5ba2f179ef5c"
+        for ids in ([review, review], [theorem, review], [review, study]):
+            with self.subTest(results=ids), self.assertRaisesRegex(ValueError, "kind: result"):
+                chart.check_resolutions([{**h, "milestone": {**h["milestone"], "results": ids}}])
+
     def test_h_evidence_revision(self):
         h = next(c for c in self.panels if c["key"] == "H")
         sources = {s["path"] for p in h["partials"] for s in p["sources"]}

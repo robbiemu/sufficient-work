@@ -54,10 +54,18 @@ def contributors(covering, marker="resolution"):
         return []
     chosen = []
     for result in covering[marker]["results"]:
+        path = f"records/{result}.md"
         sources = [p for p in covering["partials"]
-                   if any(s["path"] == f"records/{result}.md" for s in p["sources"])]
+                   if any(s["path"] == path for s in p["sources"])]
         if len(sources) != 1:
             raise ValueError(f"{result} must identify one plotted region")
+        # A region also cites reviews. Only a result can carry its outline.
+        header, end, _ = (ROOT / path).read_text(encoding="utf-8").partition("\n---\n")
+        kinds = [s.removeprefix("kind:").strip() for s in header.splitlines() if s.startswith("kind:")]
+        if not header.startswith("---\n") or not end or len(kinds) != 1 or kinds[0] not in (
+            "result", "'result'", '"result"'
+        ):
+            raise ValueError(f"{path} must have kind: result for a {marker}")
         if sources[0] not in chosen:
             chosen.append(sources[0])
     if not chosen:

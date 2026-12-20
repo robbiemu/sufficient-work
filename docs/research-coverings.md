@@ -20,7 +20,7 @@ The square uses the same radial scale in every direction. For a unit ray with co
 
 ## Mark a goal met under stated conditions
 
-For an open square, an optional `milestone` identifies the result that meets the current goal. Give it a short `label` naming the node and condition, a list of `results` with UUIDs from the plotted sources, and a `scope` explaining what remains open. The renderer draws the contributing boundary and legend swatch with dashes. Only an adopted resolution earns a check. Remove the milestone if the goal changes or the main question is resolved.
+For an open square, an optional `milestone` identifies the result that meets the current goal. Give it a short `label` naming the node and condition, a list of `results` with UUIDs from the plotted sources, and a `scope` explaining what remains open. Each UUID must identify a record with `kind: result`. Cite supporting reviews in the region’s `sources`. The renderer draws the contributing boundary and legend swatch with dashes. Only an adopted resolution earns a check. Remove the milestone if the goal changes or the main question is resolved.
 
 For [H1](../investigation/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md), the [full-table theorem](../records/1bf3c7a8-fc85-4273-9b8c-4fd926918005.md) and [practical test](../artifacts/h1-qwen4/README.md) share the **Full-table scan** region. The dashed outline follows that region alone at its existing reach. The condition $m\ge d$ applies to the known bank. The separate [layer-error test](../artifacts/h1-qwen4/layer-error.md) belongs to H2.
 
