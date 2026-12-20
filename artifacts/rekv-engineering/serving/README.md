@@ -1,5 +1,7 @@
 # Growing-cache decode on Spark
 
+For the [paired warm GQA layer test](../../../drafts/rekv-warm-gqa.note.md#which-driver-to-run), use [`checked_gqa.py`](checked_gqa.py) for both benchmarks and `--audit`. It checks the FP32 decision words before unpacking. [`paired_gqa.py`](paired_gqa.py) is the frozen source for the original measurements.
+
 The live reader reserves BF16 backing and compact storage. Each decode step
 appends the current key and value on the device and checks the returned
 attention vector. A whole 128-row tile can be compressed once all its rows

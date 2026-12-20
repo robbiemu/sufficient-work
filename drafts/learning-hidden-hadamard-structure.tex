@@ -1,0 +1,1292 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Learning hidden Hadamard structure from individual signs}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Span}{span}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\Oh}{\widetilde O}
+\newcommand{\ind}{\mathbf 1}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1em}
+\title{Learning hidden Hadamard structure\\from individual signs}
+\author{}
+\date{Working draft}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+An algorithm is given individual entries of a sign Hadamard of
+order $d$. We ask when it can choose signs on a bank of vectors in
+time nearly linear in the size of the bank, including the cost of
+finding a useful representation of the matrix. We show how to recover
+two hidden Walsh stages with arbitrary intermediate permutations and
+phases. A single isolated row is enough to begin. Translations of its
+observed label expose a block of characters, and two short lists
+certify the block even when all observed multiplicities are uniform.
+More generally, if the row and column translation groups have orders
+$P,Q$, an upper bound $U$ for $d^2/(PQ)$ suffices for discovery in
+$\Oh(d+U)$ time. We also give near-linear algorithms for hidden
+products of bounded-order Hadamards and, at $d=2^k$, for all tables
+of dephased binary rank at most $k+2$. In the latter case a density
+argument after removal of common periods detects a two-bit error.
+There are examples in this class at quadratic distance from every
+signed permutation of Walsh. These are promise results. An arbitrary
+raw Hadamard with a small bank remains outside the guarantees.
+\end{abstract}
+
+\section{The input and the results}
+
+Write $A$ for a matrix of signs with $AA\tr=dI$. A probe reads a
+single entry. A bank consists of $m\ge1$ real vectors $x_i\in\R^d$.
+The aim is to output one $s\in\{\pm1\}^d$ satisfying
+\begin{equation}\label{peak}
+ \left\|d^{-1/2}A\operatorname{diag}(s)x_i\right\|_\infty
+ \le \|x_i\|_2\sqrt{2\ln(4md)/d}\qquad (1\le i\le m).
+\end{equation}
+Sao et al.~\cite[Theorem 7.1 and Open Problem 2]{sao} give this
+bound and ask about near-linear deterministic sign selection.
+The hardest access regime includes $m=1$, when reading every entry
+would already overspend the budget. Independent permutations and
+sign changes on either axis are always allowed here. They are hidden.
+
+Recovery counts probes and ordinary operations on logarithmic-size
+words. For sign selection we additionally allow exact real arithmetic,
+comparisons, square roots, exponentials and logarithms. Integer
+registers in this model can be large. Constructing and extracting
+their contents is charged, with no floor, direct bit access or
+indexing by a long integer. We use $\Oh$ to suppress polynomial
+factors in $\log(2md)$, or $\log(2d)$ for recovery. All algorithms
+are deterministic. They assume their individual promises, with no
+recognition guarantee on other inputs.
+
+Encode $-1$ by one. In the resulting bits add the first row, first
+column and common corner to every cell, with their corresponding
+indices. This \emph{dephasing} yields a binary table $M$ with two
+zero anchor lines. Read the anchors once. This costs $O(d)$ and
+gives
+\[
+ A_{ij}=\alpha_i\beta_j(-1)^{M_{ij}},\qquad
+ \alpha_i=A_{i0},\quad \beta_j=A_{0j}A_{00}.
+\]
+Rows of $M$ are distinct, and so are columns. Each pair on the
+same axis differs in exactly $d/2$ positions. For a set $X$ of bit
+vectors put
+\[
+ K(X)=\{v:X+v=X\}.
+\]
+This is its translation space. Write $K,L$ for these spaces on the
+rows and columns of $M$, with $P=|K|$ and $Q=|L|$. Both divide $d$
+by the free action. Changing the anchor row translates the row set,
+and changing the anchor column from 0 to $j$ applies the invertible
+map $x\mapsto x+x_j\ind$ between the two anchored hyperplanes.
+Consequently the dimensions of $K,L$ and the rank of $M$ are
+invariant under the permitted decorations. For rank invariance use
+also that either translated set still spans the same space, since
+the translation is by a member of a set containing zero.
+
+\begin{theorem}[Two translation spaces]\label{groups}
+Given an integer upper bound $U$ with $d^2/(PQ)\le U\le d^2$, one can
+recover both spaces, their actions and an exact representation of
+$A$ in $\Oh(d+U)$ time. With setup included, selection and a
+certificate of~\eqref{peak} take $\Oh(md+U)$ exact-real operations.
+\end{theorem}
+
+The spaces and their individual dimensions are unknown. In particular
+$PQ\ge d/m$ suffices for the requested time. When $P=Q=1$ the
+bound instead charges for a whole table. An example at $PQ\ge d$ is
+\begin{equation}\label{grid}
+ M_{(a,u),(c,v)}=a\cdot c + u\cdot v + f(u,c)
+\end{equation}
+before decoration and dephasing, where $a,c$ are $p$-bit strings,
+$u,v$ are $q$-bit strings and $f$ is arbitrary. Translations in
+$a,v$ act on the two axes. The binary rank can grow as a power of
+$d$. At $p=q$ and $f(u,c)=\ind_{\{0\ne u=c\}}$, the slice $a=v=0$
+contains an identity matrix of order $\sqrt d-1$ after dephasing at
+zero.
+
+\begin{theorem}[Two Walsh stages]\label{stages}
+Let $d=2^k$. Suppose that up to the hidden decorations the table of
+bits has the form
+\begin{equation}\label{stage}
+ a\cdot c+f_c(u)+\sigma_c(u)\cdot v,\qquad
+ a,c\in\F^p,\quad u,v\in\F^q,\qquad p+q=k.
+\end{equation}
+The dimensions, all Boolean functions $f_c$, and independently
+chosen permutations $\sigma_c$ are unknown. Recovery costs
+$d\,\poly(1+k)$. Selection and all transforms then take
+$O(md(1+k))$ further operations, with $2md$ replacing $4md$
+in~\eqref{peak}. If either orientation of~\eqref{stage} is
+promised, the bound~\eqref{peak} and all transforms take
+$\Oh(md)$ time including setup.
+\end{theorem}
+
+Column orthogonality in~\eqref{stage} follows by summing first over
+$a$ for different $c$ and over $\sigma_c(u)$ otherwise. A shift in
+$v$ may act differently in every group, so the second large
+translation space in~\eqref{grid} need no longer be present.
+We use the orbit of just one observed singleton to find affine
+subsets of the column groups. This is where the freedom to probe
+adaptively is useful.
+
+\begin{theorem}[Equations and hidden products]\label{products}
+Let $M_{ij}=\langle x'_i,y'_j\rangle$ be a minimal binary
+factorization of rank $r$. If $r=\operatorname{polylog}(2d)$ and either label set
+is the common zero set of polynomials of a fixed bounded degree
+in its ambient space, recovery and selection cost $\Oh(md)$.
+Only the degree bound is given.
+For a tensor product of unknown sign Hadamards of orders at most
+a fixed $B$, with both axes decorated after taking the product,
+recovery, selection and all transforms cost $\Oh_B(md)$.
+\end{theorem}
+
+\begin{theorem}[Two extra binary dimensions]\label{two}
+For $d=2^k$ and $\rk_{\F} M\le k+2$, recovery takes
+$d\,\poly(k+1)$ time. Selection and all transforms take a further
+$O(md(k+1))$ operations, again with $2md$ replacing $4md$
+in~\eqref{peak}.
+\end{theorem}
+
+Theorem~\ref{two} extends the rank-$k+1$ result in~\cite{rank}.
+The obstruction at the first uncertain pivot is a table of errors
+with two binary coordinates. We will find a rectangle in this table
+by a sampling inequality, even if it is too sparse for a direct
+density test on the whole cube. Section~\ref{examples} gives
+examples at distance at least $d^2/1024$ from every signed and
+permuted Walsh table. Hence a hypothesis of $O(d)$ changes cannot
+give Theorem~\ref{two} in full.
+
+\section{Sampling and separation}\label{sample}
+
+An affine flat of dimension $b$ in $\F^n$ is a translate of a
+$b$-dimensional linear subspace. The Walsh character at $u$ sends
+$x$ to $(-1)^{u\cdot x}$. We use two facts from
+\cite[Theorem 1 and Corollary 2]{rank} for $0\le b\le n$.
+\begin{itemize}
+\item One can construct $\poly(n+1)$ linear maps from $n$ bits to
+$b$ bits in $\poly(n+1)$ time, with some map injective on each
+prescribed $b$-space. For any full-row-rank $b$ by $n$ matrix $C$,
+some transposed map $S$ then satisfies $\rk CS=b$.
+\item In $2^b\poly(n+1)$ time one can list points hitting every
+consistent affine system of rank at most $b$. Extend to rank $b$
+and use every image of a transposed map from the first item.
+\end{itemize}
+The zero-dimensional conventions require just the zero point.
+A useful consequence is a list in $\F^n$ affinely spanning every
+$p$-flat, in $2^{n-p}\poly(n+1)$ time. For $p=0$ take the cube.
+Otherwise hit every $(p-1)$-flat. Both halves of every nontrivial
+affine test on any $p$-flat then contain sampled points.
+
+\subsection{Isolating a row}
+
+Label the rows by their bits on a short list of columns, initially
+empty. Start with the cell of all rows. If the current cell has
+two distinct rows, read both, find a column where they differ, and
+append the whole column to the observed list. Continue in the
+smaller nonempty child of this cell. In at most $\lfloor\log_2 d\rfloor$
+steps a singleton label has been found. Other cells may still be
+large.
+
+Restriction of full row shifts to this panel is injective on $K$.
+Indeed a shift in the kernel fixes the singleton row and must be
+zero. Denote the projected space by $K'$. In each true row orbit
+the labels are all distinct and form a coset of $K'$. Meanwhile the
+group $G$ of translations preserving the \emph{multiset} of observed
+labels contains $K'$. It can be found in $\Oh(d)$ operations.
+Form the array of multiplicities on the label cube of size at most
+$d$. A shift fixes this array exactly when it annihilates every
+frequency with nonzero Walsh coefficient, by Fourier inversion.
+Use a fast Walsh transform and binary elimination. Every occupied
+$G$-orbit has constant multiplicity per label.
+
+\begin{lemma}[Row sample]\label{row}
+Suppose $G$ is any group of observed translations preserving the
+label multiset and containing a projected space $D$ of true
+translations of dimension $p$. In $\Oh(d)$ time we can take
+$\Oh(d/2^p)$ physical rows, in whole label fibers, affinely spanning
+every true $D$-orbit in translation coordinates. The algorithm
+needs $p$ and $G$ only.
+\end{lemma}
+\begin{proof}
+Use a basis to identify each occupied $G$-orbit with $\F^g$ where
+$g=\dim G$. Use the same list hitting all $(p-1)$-flats in each
+copy, with the convention above for $p=0$. Select \emph{all}
+physical rows at every listed label. Every true orbit maps
+bijectively to a $p$-flat. Each copy with multiplicity $b$ costs
+$b\,2^{g-p}\poly(1+g)$ selected rows for $b\,2^g$ residents.
+The size estimate holds for any guess $0\le p\le g$, independently
+of the promise.
+\end{proof}
+
+\subsection{A rectangle of samples suffices}
+
+The following observation will handle both theorems about translation
+groups. Suppose rows have a true translation subspace $D$ as in
+Lemma~\ref{row}. Suppose also the columns are partitioned into
+$C$ equal parts, each an affine flat of full column vectors over
+$\F$. Their directions may differ. We have a whole-fiber row
+sample $R$ as above, and a column sample $S$ affinely spanning
+each part. Only physical sample indices are needed. In particular
+the partition itself can be hidden.
+
+\begin{lemma}[Completing the panel]\label{panel}
+A scan of $R\times S$ and subsequent reads of
+$O((|S|/C)\log(2d))$ entire selected columns suffice to separate
+every row by extending the original panel. The scan may be
+processed in $O(1+(|S|/C)\log(2d))$ passes, each linear in the
+rectangle size up to logarithmic factors.
+\end{lemma}
+\begin{proof}
+Every two rows differ in half the table width, hence on at least
+$C/2$ parts. Their difference is affine on each part, so it is
+detected on at least $C/2$ members of $S$. Greedily choose a
+column separating as many still colliding pairs in $R$ as possible.
+For each candidate, sum the products of the two child sizes over
+the current cells. Averaging over $S$ shows that the remaining
+count falls by at least the fraction $C/(2|S|)$ at every step.
+Thus $\lceil 2(|S|/C)(1+2\ln d)\rceil$ steps suffice. This is an
+analysis bound. With $N>0$ colliding pairs and best gain $g$,
+discard a guess if $2|S|g<CN$. This uses only short integers and
+enforces the same geometric decrease for every surviving guess.
+
+Any original collision in the full table can be translated by a
+common shift from $D$ into $R$. Indeed the shared label can be
+moved to a selected point of its projected coset. We retained the
+entire fiber there. Their differences are unchanged at every column.
+This proves separation of all rows.
+\end{proof}
+
+\subsection{Removing false translations}
+
+We need periods also after the labels have become longer. Here is
+a direct algorithm for a list of $d$ distinct words of $w$ bits
+in $d\,\poly(w+\log(2d))$ operations. Write $f$ for its indicator.
+Start with the whole shift space as a candidate. Check a basis
+by sorted dictionary lookups. A failed shift $v$ gives a nonzero
+sparse function $b=f-f(\cdot+v)$ supported on at most $2d$ points.
+Find a nonzero Walsh coefficient of $b$ without listing the cube.
+Split the current function on its first bit. At least one of the
+sum and difference of the two halves is nonzero. Continue with
+such a choice and record the corresponding frequency bit. Each
+stage uses sorting and additions on at most $2d$ terms. Induction
+on the number of bits gives a frequency $\xi$ with
+\[
+ 0\ne\widehat b(\xi)=(1-(-1)^{v\cdot \xi})\widehat f(\xi).
+\]
+Intersect the candidate with $\xi^\perp$ and restart. This removes
+$v$ and retains every period. There are at most $w$ cuts, and a
+passing basis certifies the whole remaining space. All integer
+magnitudes throughout a single folding are at most $2d$.
+
+Now let $F$ be the stabilizer of the distinct extended row labels,
+of polylogarithmic length. Each $g\in F$ induces a known permutation
+$\pi_g$ on physical rows by adding $g$ to the label. All true shifts
+are represented, and $|F|\le d$ by following the image of a single
+label.
+
+\begin{lemma}[Testing a generator]\label{generator}
+Given the samples of Lemma~\ref{panel}, the full row translation
+space and its action can be recovered in
+$\Oh(d+|R||S|)$ time from the distinct labels and additional probes.
+A collection of rectangles of which at least one has the asserted
+properties works at the cost of their total size in place of
+$|R||S|$.
+\end{lemma}
+\begin{proof}
+A genuine translation is equivalent to the identity
+\[
+ \Delta_g(i,j)=
+ M_{\pi_g(i),j}+M_{i,j}+M_{\pi_g(0),j}=0
+\]
+on the entire table, since row zero is zero. For fixed $j$ this
+expression is constant along every true $D$-orbit of rows.
+Translations on the labels commute and the two extra bits cancel.
+For fixed $i$ the expression is affine within each column part.
+Thus checking on $R\times S$ suffices. This includes reading the
+indicated images of the sample. Additional rectangles cannot reject
+a genuine shift.
+
+Check each generator of $F$. After a failure at $(i,j)$ form
+$h(x)=M_{\pi_x(i),j}+M_{\pi_x(0),j}$ for $x\in F$.
+All genuine shifts are periods, but $h(0)\ne h(g)$. Replace $F$
+by this proper period space, found by a Walsh transform on $F$,
+and restart. This costs $\Oh(d)$ per cut, with at most $\log_2 d$
+cuts. At termination all elements of the passing basis act by
+true translations. Read their images of row zero for the full
+vectors.
+\end{proof}
+
+\section{The two-group algorithm}\label{gproof}
+
+Isolate a point on each axis and find the two multiset stabilizers.
+Try every pair $(p,q)$ of nonnegative dimensions up to their
+respective dimensions with $2^{p+q}\ge d^2/U$. This includes the
+exact pair $(\log_2 P,\log_2 Q)$. For each guess use
+Lemma~\ref{row} on each axis. The sample sizes are
+$\Oh(d/2^p)$ and $\Oh(d/2^q)$. Their product is $\Oh(U)$.
+
+For the exact guess, the column parts are the $d/Q$ true orbits,
+each an affine flat. Use Lemma~\ref{panel} with $C=d/2^q$ to
+extend the row labels. Use its integer gain test even for incorrect
+guesses. The ratio of sample size to
+guessed number of parts is always polylogarithmic. Run the
+transpose procedure with $d/2^p$ parts as well. Take the unions
+of all extended panels on their respective axes, retaining the
+original panels. At least the exact guess separates on each side.
+By Lemma~\ref{generator} on all the sampled rectangles we recover
+both actions in $\Oh(d+U)$ operations.
+
+Choose orbit representatives and bases so the rows are $(i,a)$
+and columns $(j,b)$ with $a\in K$, $b\in L$. Read the
+$d^2/(PQ)$ representative entries $B_{ij}$. The exact table has
+the form
+\begin{equation}\label{rectangle}
+ M_{(i,a),(j,b)}=B_{ij}+a\cdot y_j+x_i\cdot b+a\tr T b .
+\end{equation}
+A row shift adds a bit depending only on the column and linear in
+the shift. Likewise a column shift adds a bit depending only on
+the row. Taking a mixed difference gives a bit independent of both
+starting indices, linear in each argument. These bits on bases
+give $T$. The single differences on the representatives give $x_i,y_j$.
+All these probes and orbit dictionaries cost $\Oh(d)$. This proves
+recovery in Theorem~\ref{groups}. The signing step follows in
+Section~\ref{codes}.
+
+\paragraph{When the representation gives a fast transform.}
+Let $t=\rk T$ in~\eqref{rectangle} and let $L_0$ be the kernel
+on the column side. Partition the columns by the functional on $K$
+giving their responses to row shifts. Each of the $P$ groups has size
+$d/P$. Indeed for every nonzero shift the character sum over
+these functionals is zero by orthogonality of a row and its translate.
+Use Fourier inversion. Restriction to row representatives within
+one group is a square Hadamard, since column inner products have
+simply been divided by $P$. The full transform first applies these
+inner tables and then a Walsh transform over $K$ for each representative.
+
+Each group is a union of $L_0$-orbits of size $Q/2^t$. The column
+shifts remain distinct on the representatives since the restricted
+columns are orthogonal. Applying the transposed factorization inside
+each group gives a Walsh transform on each such orbit followed by
+square tables of order
+\[
+ h=\frac{d\,2^t}{PQ}.
+\]
+Thus $h$ is integral and the full transform costs $\Oh(mdh)$ after
+discovery, allowing dense multiplication in the last small tables.
+All the functional labels are obtained by reading basis responses
+in~\eqref{rectangle}. In~\eqref{grid} there are two annihilating
+subspaces of dimensions $p,q$ with $p+q=\log_2 d$. In bases
+extending these subspaces the resulting zero block gives
+$t\le\log_2 P-p+\log_2 Q-q$, so $h=1$ there.
+
+In contrast, tensor any order-$n$ sign Hadamard with Walsh of the
+same order. Then $PQ\ge n^2=d$. If the first factor has no
+nonzero periods on either axis then $P=Q=n$ and $h=n$. Indeed a
+tensor adds the two dephased bit functions on independent coordinates,
+so its translation spaces are the products of the two spaces, and
+the pairing is the direct sum. This explains why we will process
+the representative rectangle just once per signing query.
+
+\section{Two independently wired Walsh stages}\label{wproof}
+
+We prove the recovery assertion of Theorem~\ref{stages}. The form
+\eqref{stage} is preserved under dephasing. For anchors
+$(a_*,u_*)$ and $(c_*,v_*)$, shift $a,c$ by their origins.
+The coefficient of $v$ becomes
+$\sigma_c(u)+\sigma_c(u_*)$, still a permutation. Terms
+independent of $v$ besides the outer pairing go into new phases.
+In particular a column group with fixed $c$ is an affine flat in
+the space of full columns. Write $P_0=2^p$, $Q_0=2^q$.
+
+\subsection{Linearizing the orbit of a singleton}
+
+First suppose $p$ is known. Isolate a row as in
+Section~\ref{sample}. Let $z$ be its singleton label and
+$G$ the multiset stabilizer. The $a$-shifts inject as a subspace
+$D\le G$ of dimension $p$. For $g\in G$ let $r(g)$ be the unique
+physical row with label $z+g$. For each physical column $y=(c,v)$
+put
+\[
+ h_y(g)=M_{r(g),y}+M_{r(0),y}.
+\]
+For $b\in D$ corresponding to $a_b$ we know
+$h_y(g+b)=h_y(g)+a_b\cdot c$. Thus $h_y$ is affine on each
+$D$-coset, and for fixed $g$ it is affine in $v$ on each column
+group. Our first goal is to shrink $G$ while retaining $D$ until
+every $h_y$ is linear on $G$.
+
+For the current dimension $t=\dim G$, define $\lambda_y\in G^*$
+by the values of $h_y$ on a basis. This uses $O(d(1+k))$ probes.
+Any mismatch anywhere supplies a cut. Indeed, on the offending
+column, take the subgroup of shifts $b$ for which
+$h_y(g+b)+h_y(g)$ is constant in $g$. It contains $D$. If it
+were all of $G$, the function would be linear by $h_y(0)=0$,
+contrary to the mismatch. This subgroup is the annihilator of the
+differences of frequencies in the Walsh support of $(-1)^{h_y}$,
+since translation by $b$ must multiply the whole sign function by
+a constant sign. Subtracting one fixed support frequency suffices.
+One Walsh transform and elimination give a strict cut in
+$\Oh(d)$ time. Restart on this smaller $G$ with the same $z$.
+There are at most $k$ cuts.
+
+\begin{lemma}[Testing linearity]\label{lin}
+In $\Oh(d)$ time one can find a mismatch or prove equality
+$h_y(g)=\lambda_y(g)$ for all $g,y$. Upon equality each observed
+label fiber in the columns is an affine flat of size $2^{k-t}$
+within one true group.
+\end{lemma}
+\begin{proof}
+If the counts of $\lambda_y$ on $G^*$ are nonuniform, their
+Walsh transform finds a nonzero $g$ for which
+$\sum_y(-1)^{\lambda_y(g)}\ne0$. The sum for $h_y(g)$ is zero by
+row orthogonality. Compare on all columns to obtain a witness.
+
+Suppose the counts are uniform. Generate $R_0\subseteq G$
+affinely spanning every $p$-flat and $J\subseteq G^*$ affinely
+spanning every $(t-p)$-flat. The lengths and generation costs are
+$\Oh(2^{t-p})$ and $\Oh(2^p)$. Check the equality at
+\[
+  g\in R_0,\qquad y\text{ such that }\lambda_y\in J.
+\]
+Use \emph{every occurrence} of each selected label. The common
+multiplicity $d/2^t$ makes this a total of $\Oh(d)$ probes.
+
+Suppose all checks pass. For each tested $y$ the difference is
+affine on each $D$-coset, so equality holds on the whole of $G$.
+Identify $D^*$ with the $c$-coordinates and write
+$\pi:G^*\to D^*$ for restriction. The tested columns thus satisfy
+$\pi(\lambda_y)=c$.
+
+Fix $c$ and consider the image $H_c$ of $v\mapsto\lambda_{(c,v)}$.
+It is affine by the construction on the basis of $G$. It contains
+$J\cap\pi^{-1}(c)$ since all labels occur and every occurrence of
+such a label has actual group $c$. So $H_c$ contains the full flat
+$\pi^{-1}(c)$. If the image included any point over $c'\ne c$, its
+direction would still contain $\ker\pi$, so it would contain
+$\pi^{-1}(c')$ as well. This is impossible since $J$ meets that
+flat too. We have proved $H_c=\pi^{-1}(c)$.
+
+The tested $v$ therefore affinely span their entire space. Indeed
+the full preimage of an affinely spanning subset under a surjective
+affine map has differences spanning the kernel and spanning modulo
+the kernel. For each $g$ the difference $h_y(g)+\lambda_y(g)$ is
+affine in $v$ and vanishes on that preimage, so vanishes identically.
+Each label fiber is affine and has size $d/2^t$ by uniformity.
+\end{proof}
+
+Uniformity alone can be misleading. Take $p=q=2$ and in
+\eqref{grid} set $f(u,c)=u_1u_2c_1c_2$. Use the four unit columns
+as the row panel and zero as the singleton. With the unit basis
+the $\lambda_y$ are precisely $(c,v)$, all with multiplicity one.
+At $c=11$ the functions $h_y$ are nonlinear, and a cut leaves
+exactly the $a$-directions.
+
+\subsection{From one orbit to all rows}
+
+Use Lemma~\ref{row} with the final $G$ to take a whole-fiber
+sample $R$ of size $\Oh(Q_0)$ meeting every $a$-orbit. We need only
+$\Oh(P_0)$ columns spanning the true column groups. For each label
+in the list $J$ from Lemma~\ref{lin}, keep an affine basis of that
+fiber. There are $N=2^{k-t}\le Q_0$ columns in the fiber, and they
+remain distinct on $R$ because every pair difference is independent
+of $a$. Start with empty column labels. Compare two colliding
+columns on $R$, take a differing row and append its bits on the
+fiber. Each new coordinate is affine on the true fiber and is
+independent of previous coordinates modulo constants, by the
+collision. In at most $k-t$ steps the labels are distinct. They
+fill their cube, so use the origin and unit labels as a basis
+with origin. This includes $N=1$. The cost is $\Oh(Q_0)$ per
+selected label. The union $S$ of these bases spans each true
+column group by the preimage argument of Lemma~\ref{lin}.
+
+Now $|R||S|=\Oh(d)$. Apply Lemma~\ref{panel} with $C=P_0$,
+then Lemma~\ref{generator} to the resulting distinct row labels.
+For unknown $p$ run the preliminary steps for all integers between
+zero and the initial group dimension. Drop a guess if a dimension
+would fall below $p$, if a required pivot is unavailable, or if
+a cut, pivot or greedy search would exceed its stated bound.
+Even a false guess has the multiset size bound of Lemma~\ref{row}
+and must pass the uniformity check before the sampled linearity
+test. Hence the work caps apply. Use the union of completed panels
+and test the generators on each retained rectangle separately.
+The correct guess succeeds, and no extra test rejects a genuine
+translation.
+
+To finish, group columns by their response to the recovered full
+row space $K$. Every resulting group lies in a single true
+$c$-group since the original $a$-shifts are in $K$. The additional
+conditions are affine in $v$ since they compare two physical
+rows. Thus each group is an affine flat. As in
+Section~\ref{gproof}, retaining one representative per $K$-orbit
+of rows gives a square inner Hadamard. Its rows are signed
+characters on the flat. They must all be distinct up to sign and
+hence exhaust the dual. Each such table is signed permuted Walsh.
+One can recover its two coordinate lists by binary pivots as below,
+in time near-linear in the order of the table. These orders sum
+to $d$. The outer table is Walsh on $K$. This proves the discovery
+claim. We give the weighted selection and orientation test in
+Section~\ref{codes}.
+
+\section{Hidden products and equations}\label{productproof}
+
+Write $r=\rk M$ and $M_{ij}=\langle x'_i,y'_j\rangle$ with both
+label sets $X\subset V=\F^r$, $Y\subset V^*$ spanning. Both contain
+zero, and the two lists are unique up to an invertible linear change
+and its dual, by full rank. At a partial pivot keep an invertible
+minor $D=M[I,J]$ of size $s$ and all of its row and column lines,
+starting at size zero. Put
+\[
+ Z=M[:,J]D^{-1},\qquad W=M[I,:].
+\]
+A nonzero entry of $M-ZW$ extends the minor by the Schur complement.
+The residual has rank $r-s$. If two rows of $Z$ coincide, read
+their full rows to find a disagreement with the prediction since
+the true rows are different. The same applies to columns of $W$.
+In particular, for signed permuted Walsh of order $2^k$ dephasing
+gives rank $k$ and collisions suffice to reach it. Each such
+operation costs $d\,\poly(1+s)$.
+
+\begin{lemma}[Testing a section]\label{eqs}
+If $X$ is the common zero set in $V$ of unknown binary polynomials
+of degree at most $b$, a minimal factorization can be recovered
+in $d(1+r)^{O(b+1)}$ time for fixed $b$. Either side may have
+this property, without specifying which.
+\end{lemma}
+\begin{proof}
+Once the observed row labels $z_i$ in $Z$ are distinct, take
+a basis of the evaluation vectors on the squarefree monomials of
+degree at most $b$ in the $s$ observed coordinates. Include the
+constant. Choose physical rows realizing this basis and read them
+in full, extending at any disagreement. The number of monomials
+is at most $\sum_{j=0}^b\binom{s}{j}$.
+
+Let $\pi:V\to\F^s$ pair with the pivot columns and then multiply
+by $D^{-1}$ in row coordinates. We have $\pi x'_i=z_i$.
+The section $\ell(z)=\sum_h z_h x'_{I_h}$ has
+$\pi\ell=\mathrm{id}$ and predicts the row $zW$. For every
+tested row, agreement on all columns implies $\ell(z_i)=x'_i$
+since $Y$ spans. Thus for each defining polynomial $f$ the
+composition $f\circ\ell$ vanishes on the test. It has degree at
+most $b$ in the observed bits, so vanishes on every $z_i$ by
+the choice of the evaluation basis. This places $\ell(z_i)$
+in $X$. Injectivity on $X$ forces $\ell(z_i)=x'_i$ everywhere.
+
+Test both orientations before stopping. The transposed prediction
+is the transpose of the same table. Any disagreement extends the
+minor, and agreement includes the promised orientation. The cost
+follows by binary elimination and at most $r+1$ stages.
+\end{proof}
+
+There is no assumed degree bound on the inverse projection. The
+ambient space does matter. With three-bit groups take
+\[
+ u\cdot v+a\cdot c+g(u)g(c),\qquad g(u)=u_1u_2u_3.
+\]
+The table is Hadamard by summation over $a$ or $u$. In the row
+label $(u,a,g(u))$ adjoin an extra coordinate $w=u_1u_2$ with
+zero column coefficient. Now quadratic equations suffice, using
+$g(u)=wu_3$. In minimal coordinates they do not. At fixed $a$,
+a quadratic vanishing on the graph must vanish on the entire
+zero section, since at last coordinate zero it has even sum on
+the $u$-cube and vanishes at seven points. The column statement
+is the same. Six unit pivots and all observed labels of weight at
+most two on each side miss all 64 switched cells. These labels
+form a complete quadratic evaluation basis by triangularity.
+
+\subsection{Compiling a product}
+
+Dephasing a tensor product at any anchor adds the dephased bit
+functions of its factors. Choose minimal coordinates separately.
+The resulting sets $X,Y$ are Cartesian products in dual direct
+sums. Each contains zero and spans because each factor does.
+Hence the factorization is minimal. After ignoring factors of order
+one, $r\le B\log_2 d$. A factor set is defined by equations of
+degree at most $B$, using point indicators for missing points.
+These equations preserve their degree bound under linear substitution.
+Lemma~\ref{eqs} gives recovery in $\Oh_B(d)$ time.
+
+We must also recover a transform, since the factors and the hidden
+change of basis have not been supplied. Find $K(X),K(Y)$ by the
+sparse procedure in Section~\ref{sample}. They give the shifts of
+the full lines, because the opposite set spans. If $K(X)$ is
+nontrivial, split as in Section~\ref{gproof} into an outer Walsh
+transform and $|K(X)|$ inner tables of order $d/|K(X)|$.
+In hidden product coordinates the period is the product of the
+individual periods. The columns with a given response are the
+product of the corresponding groups. Choosing product representatives
+would make each child a product of factors of no larger orders.
+Arbitrary representatives only change permutations and row signs
+within a fixed response group. If only the other side has a
+period, compile the transpose and transpose its linear circuit
+back by reversing wires and accumulating all contributions.
+
+Recurse on the children. Access to entries uses the compact
+pairing already computed at the current node, so there is no
+recursive stack of simulated probes. At each depth the sum of
+orders is at most $d$ and there are at most $1+\log_2 d$ depths.
+Order one is immediate.
+
+\subsection{When neither axis has a period}
+
+Assume now that $d>1$ and both translation spaces are zero.
+All nontrivial hidden factors have this property as well.
+Choose a subset $T\subseteq X$ spanning evaluations of degree
+at most $2B$, just as in Lemma~\ref{eqs}. For every $v\in X$
+compute
+\[
+ b(v)=|\{x\in T:x+v\notin X\}|
+\]
+by a sorted dictionary. Inspect $X$ by increasing $b(v)$ with a
+fixed rule on ties and take a greedy binary basis.
+
+\begin{lemma}
+Every selected vector lies in a single hidden factor.
+\end{lemma}
+\begin{proof}
+A vector with several nonzero parts is the sum of its individual
+parts $v_i$, themselves in $X$ since zero is available in every
+coordinate. Every failure for $v_i$ is a failure for $v$.
+For strict inequality take a second nonzero part $v_j$. The
+$i$th coordinate of $x$ can be zero, so addition by $v_i$ there
+succeeds. Some value in the $j$th coordinate fails addition by
+$v_j$ since that factor has no period. The indicator specifying
+these two coordinates is a polynomial of degree at most $2B$
+in ambient coordinates. It is nonzero on the product, hence on
+$T$. Thus $b(v_i)<b(v)$ for each part. All parts are already in
+the span when $v$ is inspected.
+\end{proof}
+
+Do the same on $Y$. In the resulting two bases, group the coordinates
+on each axis separately. A uniform label is a product over some
+unknown blocks of at most $B$ coordinates. Begin with singleton
+parts. For each set $J$ of at most $B$ coordinates, test whether
+its marginal distribution factors over intersections with the current
+parts. Use exact counts. If there is a failure, take one of minimum
+cardinality, merge all parts it meets and restart. The parts continue
+to refine the true blocks. Indeed a test meeting several true
+blocks factors across them, and a smaller intersection would
+already fail. There are fewer than $r$ merges. At termination
+every true block itself passes the test. Thus the support is a
+Cartesian product over the parts.
+
+Make a bipartite graph of row and column parts, joining two
+whenever a pairing between their basis vectors is nonzero.
+No direction is left unpaired by nondegeneracy. Every component
+lies in one true factor. The product supports and additive
+pairing make the table the tensor of the component tables.
+Each component has orthogonal rows by fixing all other row
+coordinates in the global identity. Likewise it has orthogonal
+columns, so is square. Its order is at most $B$. All tests and
+restarts use $d\,\poly_B(\log(2d))$ operations. Apply one small
+table along each tensor coordinate to obtain a linear circuit
+of near-linear size. This proves the transform part of
+Theorem~\ref{products}.
+
+For example take the order-16 Walsh matrix with a switch on the
+rectangle where the last two row bits equal $01$ and the first two
+column bits equal $10$. This is of the form~\eqref{grid} and has
+rank five in dephased bits. The two switch indicators each extend
+the corresponding linear coordinate list by one dimension.
+The $s$-fold product has rank $5s$ at order $2^{4s}$, exceeding
+every fixed additive excess over the logarithm of the order.
+Other factors need the case without periods. The finite replay
+in~\cite{checks} includes a square of a period-free order-32
+factor at binary rank 24.
+
+\section{The first uncertain pivot at Walsh}\label{walshpivot}
+
+We turn to Theorem~\ref{two}. At $k$ pivots, if the labels are
+distinct on both sides, they exhaust two dual $k$-cubes. The
+prediction in Section~\ref{productproof} is Walsh, indexed in
+known order. The actual table is
+\[
+ (-1)^{x\cdot y+E(x,y)},\qquad x,y\in\F^k,\qquad \rk_{\F} E\le2 .
+\]
+It is Hadamard. To continue or stop it suffices to locate a
+nonzero error if one exists. We first construct a list of
+addresses independent of the error.
+
+\begin{lemma}[Paired addresses with a density test]\label{density}
+Fix $\ep=1/10$. In $2^n\poly(1+n)$ time one can generate a
+list of pairs of $n$-bit vectors with the following property.
+Let $r+s+h=n$. A row meets $r$ independent affine equations
+and is tested for membership in a set of density $\alpha$ in
+$h$ further linear coordinates, independent modulo those
+equations. Similarly a column meets $s$ equations and a test
+of density $\beta$ in $h$ further coordinates. For any such
+pair of tests, if the list misses the product of accepted sets,
+\begin{equation}\label{miss}
+ \alpha\beta\le\ep^2(1-\alpha)(1-\beta).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Enumerate all allocations of the dimensions. Use the transposed
+maps in Section~\ref{sample} to enumerate injections $S,T$ from
+$r+h$ and $s+h$ bits to $n$ bits. Some choices make the
+combined linear coordinates on each axis invertible on its
+parameter space. The unknown equations then cut out two
+$h$-flats in the parameters $u,v$. Enumerate full-row-rank
+maps $R,Q$ to $h$ bits from the two parameter spaces by the
+same rank construction. Some pair maps the two flats
+bijectively onto the same $h$-cube.
+
+For each choice of the four maps and each shift $t$ in the
+multiset below enumerate
+\[
+ (Su,Tv)\quad\text{subject to}\quad Ru+Qv=t.
+\]
+The known equation has rank $h$, so Gaussian elimination gives
+exactly $2^n$ addresses per choice. For the good maps the
+unknown constraints leave all pairs $z,z+t$ on $h$ bits. The
+remaining tests in these coordinates are fixed affine relabelings
+of the two original sets, independent of $t$.
+
+Take a multiset of shifts on which every nonconstant character
+has mean of magnitude at most $\ep$. For $h>0$ take the field of
+order $q$, the least power of two at least $10h$. For each $a,b$
+in the field use the bits $\ell(ba^i)$, $0\le i<h$, with
+$\ell$ a fixed nonzero binary linear functional. A nonconstant
+character corresponds to a nonzero polynomial of degree less
+than $h$ in $a$. The mean over $b$ vanishes off its roots.
+The bias is at most $(h-1)/q$. Construct the field by trial
+division of monic binary polynomials of degree $\log_2 q$ by
+all possible factors through half that degree, in polynomial
+time. Keep repetitions. For $h=0$ use the unique shift.
+
+Fourier expansion on the common cube, followed by Cauchy--Schwarz
+on the nonconstant coefficients and Parseval, bounds the success
+fraction below by
+\[
+ \alpha\beta-\ep\sqrt{\alpha(1-\alpha)\beta(1-\beta)} .
+\]
+A miss implies~\eqref{miss}, including the zero-density cases.
+\end{proof}
+
+\subsection{Rank one and period removal}
+
+Suppose first that $E(x,y)=R(x)C(y)$ is nonzero. For any frequency
+$t$ of the indicator $C$, the function $R$ is invariant under $t$.
+Otherwise comparing a switched and an unswitched row a distance
+$t$ apart in the two Hadamards gives a nonzero inner product.
+Let $V$ span these frequencies. Every changed entry lies in a
+product of cosets of $V,V^\perp$ on which the change is constant,
+by invariance and Fourier inversion. Lemma~\ref{density} with
+$h=0$ finds a witness. This also covers constant factors.
+
+For rank two choose any binary factorization
+\[
+ E(x,y)=\det(F(x),G(y)),\qquad F,G\text{ valued in }\F^2.
+\]
+The determinant is a nondegenerate pairing of two binary bits.
+Both ranges span. If $F$ has a nonzero period use dual bases
+$x=(x',b),y=(y',c)$ with $b,c$ single bits and $F$ independent
+of $b$. Fix a value of $c$ retaining some error, omit $b$ and
+take the smaller Walsh table with the restricted error. It is
+Hadamard by dividing inner products of distinct columns with
+this $c$ by two. The same reduction works for a period of $G$.
+Recompute a rank factorization if necessary, stopping at rank
+one or when neither factor has a period.
+
+These choices occur in the proof only. If the remaining dimension
+is $\ell$, the branch is described on the original cubes by
+$r,s$ independent affine equations on the respective axes with
+$r+s=k-\ell$. On their solution sets the two current labels are
+affine surjections to $\ell$ bits. This follows inductively since
+one side projects off a bit and the other fixes one. The error on
+the branch is the pullback of the reduced error. Further independent
+tests on the reduced labels therefore lift to admissible tests in
+Lemma~\ref{density}, absorbing offsets into the sets. In particular
+the list on the original cubes works on every such branch.
+
+\subsection{Density on a slice}
+
+Assume rank two with both factors period-free. Take uniform
+probabilities on the two remaining cubes of dimension $\ell$.
+For each nonzero symbol $i$ let $j,l$ be the other two nonzero
+symbols and write
+\[
+ \begin{array}{lll}
+ a_i=\Pr(F=i), & f_i=\det(i,F), & A_i=\E f_i=a_j+a_l,\\
+ b_i=\Pr(G=i), & g_i=\det(i,G), & B_i=\E g_i=b_j+b_l .
+ \end{array}
+\]
+Use $f_i,g_i$ as real zero-one functions for Fourier coefficients.
+Let $V_i$ be the period space of $f_i$ and $p_i=\dim V_i$.
+For any nonzero frequency $t$ with $\widehat g_u(t)\ne0$ one has
+\begin{equation}\label{exclude}
+ F(x+t)+F(x)\ne u \quad\text{for every }x .
+\end{equation}
+Indeed that difference would make the change in the normalized
+row inner product equal to $-2\widehat g_u(t)$, contradicting
+orthogonality in both tables.
+
+There are two consequences. On $V_i$ outside zero the coefficients
+of $g_i$ vanish. A translation in $V_i$ allows only changes $0,i$
+in $F$, and a nonzero translation gives a change somewhere by the
+absence of a common period. Conversely the Fourier supports of
+$g_j$ and $g_l$ overlap only in $V_i$. At a nonzero point of
+overlap,~\eqref{exclude} rules out both changes $j,l$, leaving
+just $0,i$.
+
+Partition the columns by their restrictions to $V_i$, into cosets
+of $V_i^\perp$. Let $W_u$ be the conditional probability of $G=u$
+under this partition. Conditional averaging keeps exactly the
+frequencies in $V_i$, so $W_j+W_l=B_i$ identically. Parseval and
+the support intersection show that replacing $g_j,g_l$ by their
+conditional averages preserves their product expectation. Their
+pointwise product indicates $G=i$. With $M_i=\max W_i$ this gives
+\begin{align*}
+ b_i&=\E[(W_i+W_l)(W_i+W_j)]\\
+    &=\E W_i^2+B_i b_i+\E[W_jW_l]
+      \le b_i M_i+B_i b_i+b_jb_l .
+\end{align*}
+Here the covariance in the last term is $-\operatorname{Var}(W_j)$.
+For $i$ maximizing $b_i$ among nonzero symbols, we have $b_i>0$
+and $b_j b_l/b_i\le B_i/2$. Hence
+\begin{equation}\label{slicemass}
+ M_i\ge 1-\tfrac32 B_i .
+\end{equation}
+
+Rows with $f_i=1$ and columns in the maximizing slice with $G=i$
+give a rectangle of errors. The row predicate depends on just
+$\ell-p_i$ coordinates, since it is invariant under $V_i$.
+The column test fixes $p_i$ equations and uses $\ell-p_i$
+remaining coordinates. Thus under a miss we have
+$A_i M_i\le\ep^2(1-A_i)(1-M_i)$. If $B_i\le1/3$, then
+$M_i\ge1/2$, giving
+\begin{equation}\label{boundA}
+ A_i\le 3\ep^2 B_i\qquad\text{at a maximizer of }b_i
+ \text{ with } B_i\le1/3 .
+\end{equation}
+The transposed statement holds too.
+
+Take $i$ maximizing $b_i$ and $u$ maximizing $a_u$. Thus $B_i,A_u$
+are minima over nonzero symbols. If $B_i>1/3$, two distinct
+nonzero column symbols have mass at least $1/6$. Every nonzero
+row symbol $v$ pairs to one with at least one such symbol.
+The test on the entire reduced cube, with $h=\ell$, forces
+$a_v\le6\ep^2$ under a miss. Hence $A_u\le12\ep^2<1/3$.
+The transposed~\eqref{boundA} yields $B_u<1/3$, contradicting
+minimality of $B_i$. Thus $B_i\le1/3$ and likewise $A_u\le1/3$.
+It follows that
+\[
+ 0<B_i\le B_u\le3\ep^2 A_u\le3\ep^2 A_i\le9\ep^4 B_i .
+\]
+Strict positivity follows from rank two. This contradiction proves
+that a nonzero residual at Walsh is detected.
+
+\section{The final pivot}\label{last}
+
+The next possible prediction has $k+1$ bits, with known distinct
+label sets $X,Y$ of size $2^k$. First check orthogonality by computing
+the Walsh transform of $\ind_Y$ and the pair-sum counts
+$\ind_X*\ind_X$ by Walsh convolution. A nonzero difference occurring
+in $X+X$ with nonzero coefficient gives two nonorthogonal predicted
+rows, found by a scan. Read them to find a mismatch with the actual
+table. Otherwise the prediction is a Hadamard and the remaining
+binary error has rank at most one.
+
+Find a nonzero frequency $h$ of $\ind_Y$, possible by inversion
+since $Y$ has density one half. Then $h\notin X+X$. Translation
+by $h$ cannot preserve $X$, so some frequency $t$ of $\ind_X$
+has $h\cdot t=1$, and $t\notin Y+Y$. Each set is a transversal of
+pairs along the indicated shift by cardinality. Project $X$ along
+$h$ to $t^\perp$ and $Y$ along $t$ to $h^\perp$. The complementary
+spaces pair nondegenerately. In dual bases the exponent is now
+Walsh with a binary product of the two omitted coordinates added.
+By the rank-one argument in Section~\ref{walshpivot}, a further
+choice of dual coordinates gives the predicted signs
+\begin{equation}\label{predict}
+ (-1)^{a\cdot c+b\cdot e+f(a)g(e)} ,
+ \qquad |a|_{\rm bits}=|c|_{\rm bits}=p,\quad
+ |b|_{\rm bits}=|e|_{\rm bits}=q,\quad p+q=k .
+\end{equation}
+Indeed put the span of the column factor's frequencies into the
+last $q$ row-coordinate directions. This also covers a zero product
+by using zero factors. All transforms and address changes so far
+take $d\,\poly(k+1)$ time.
+
+Write the unknown further switch as $A'(a,b)B'(c,e)$ and denote
+the sets in its $b$ and $c$ fibers by $A_a,B_e$ respectively.
+Let $H_0$ span the Walsh supports of the indicators of all $B_e$,
+and $K_0$ those of all $A_a$. Take a generator $z$ drawn from
+the indicated supports for $H_0$. For any $a$ the function
+\[
+ M_a(e)=(-1)^{(f(a)+f(a+z))g(e)}\sum_{c\in B_e}(-1)^{z\cdot c}
+\]
+is nonzero somewhere. For any frequency $w$ of this function the
+two predicted rows $(a,b),(a+z,b+w)$ have nonzero inner product
+restricted to the switched columns, for every $b$. Hence
+$A_a+w=A_{a+z}$. Otherwise orthogonality would be violated after
+switching. For equal rows the equality is automatic. Following
+generators shows that the fibers are translates along $a+H_0$,
+and likewise $B_e$ along $e+K_0$. Also $A_a$ is invariant under
+$K_0^\perp$ and $B_e$ under $H_0^\perp$ by inversion.
+
+Start with any active pair of fibers. It suffices to hit their
+cosets of $H_0,K_0$ on the $a,e$ axes. At any resulting coordinates
+the $b,c$ fibers still contain cosets of $K_0^\perp,H_0^\perp$.
+Use the Cartesian product of four address lists with ranks
+\[
+ p-\dim H_0,\quad q-\dim K_0,\quad \dim K_0,\quad \dim H_0 .
+\]
+They sum to $k$. Loop over all choices of both dimensions.
+The translates need not be known or vary affinely. This procedure
+detects any nonempty switch in $d\,\poly(k+1)$ time.
+
+At $k+2$ pivots the prediction is exact. Thus starting with the
+empty minor, handling all collisions first and using the two tests
+above gives recovery within the stated budget. Once a test at a
+valid prediction finds no mismatch, stop. The selection step is
+given in Section~\ref{codes}.
+
+\subsection{Examples and limits}\label{examples}
+
+For a sparse two-bit example write $x=(z,b)$ and $y=(w,c)$ with
+$b,c$ single bits. Put $A_0=\ind_{\{z=\mathbf 1\}}$ and
+$g_0=\ind_{\{w=\mathbf 1\}}$. Use
+\[
+ F=(b,A_0),\qquad G=(c+g_0,g_0).
+\]
+The changed exponent is $z\cdot w+(b+A_0)(c+g_0)$, still permuted
+Walsh. At order 256 take $i=(1,0)$. The row predicate has density
+$1/128$, but on the column slice $c=1$ the color $i$ occurs with
+density $127/128$. The left side of~\eqref{miss} is one hundred
+times the right. A whole-cube density estimate at fixed bias
+eventually misses the point of this sequence.
+
+This example alone cannot be a nonzero residual after $k$ pivots,
+since the changed rank is $k$. The following lift makes it one.
+For any anchored error $E$ at Walsh preserving the Hadamard property,
+add two new bits per axis and use
+\[
+ x\cdot y+ac+be+aeE(x,y).
+\]
+Rows differing in $a$ cancel on $c$. With equal $a$ and distinct $x$,
+sum on $y$ at each $e$ using one of the two given Hadamards.
+Rows differing only in $b$ cancel on $e$. All unit pivot lines
+remain unchanged by anchoring. The identity minor leaves precisely
+the old error rank, since the block with $a=e=1$ repeats $E$
+and other blocks have zero error. At the lifted order 1,024 this
+gives rank 12 and 2,040 changed cells.
+
+\paragraph{A last pivot at order 64.}
+Use three bits per group in~\eqref{predict}, numbered from zero,
+and set
+\[
+ \begin{aligned}
+ f(a)&=a_0a_1, & g(e)&=e_0e_1e_2,\\
+ A'(a,b)&=a_0(b_2+a_2), & B'(c,e)&=e_0(c_2+e_2).
+ \end{aligned}
+\]
+The ranks before and after the final switch are seven and eight.
+Indeed on either side the two nonlinear coordinates are independent
+modulo the six linear ones, by their distinct monomials.
+For orthogonality in the switched table put $b'_2=b_2+a_2$ and
+$c'_2=c_2+e_2$, preserving the bilinear pairing. A difference
+in $a_0,a_1$ cancels on $c_0,c_1$. For equal $a_0,a_1$ the $f$
+term cancels. A difference in $b'_2$ then cancels on $e_2$ in
+the new coordinates. With equal $b'_2$ the switch also cancels,
+so ordinary character orthogonality applies. With $a,c$ in the
+low bits, extend the six unit rows by row 3 and the six unit
+columns by column 60. The indicated lines are unchanged by
+the final switch, and the extra coordinates give an invertible
+seven-dimensional minor.
+
+\begin{proposition}
+For every power of two $d\ge64$ there is a table as in
+Theorem~\ref{two} at rank $k+2$ differing in at least $d^2/1024$
+cells from every signed, permuted Walsh table.
+\end{proposition}
+\begin{proof}
+The product of rows $59,63,0$ of the switched table has exponent
+$c_2+e_0(c_2+e_2)$. It differs from row 4 in 16 cells. By
+orthogonality its distance from every signed row is at least 16.
+Tensor with Walsh of order $s=d/64$. Ranks add in dephased
+coordinates. Every triple over those three base rows has product
+at distance at least $d/4$ from every signed row, by fixing the
+Walsh column in turn and summing.
+
+In a signed permuted Walsh table every triple product is a signed
+row, and fixing two indices gives a permutation of the third index
+as partner. Draw three indices independently and uniformly in the
+three specified blocks of size $s$. Each of the four row indices
+including the partner has atom probabilities at most $1/s$.
+If the edit count is $L'$, the sum of edits in these four rows
+has expectation at most $4L'/s$. The sum is always at least
+$d/4$ by the triangle inequality for the triple product. This
+proves the claim.
+\end{proof}
+
+\paragraph{A boundary at three bits.}
+Use the dot pairing for the error at order eight and, listing
+labels by their binary integers, take
+\[
+ F=(0,1,0,1,0,2,4,6),\qquad G=(0,6,2,4,0,6,7,1).
+\]
+Direct substitution gives the Walsh table with row and column maps
+\[
+ (0,1,2,3,4,6,7,5)\qquad\text{and}\qquad(0,1,2,3,4,5,7,6)
+\]
+respectively. Neither factor has a period.
+At frequency 5 the unnormalized coefficients of the zero-one
+functions $3\cdot G$ and $4\cdot G$ are $2,-2$. Yet the differences
+of $F$ along 5 are $\{1,2,5,6\}$ and span three bits. Hence no
+nonzero linear component has that period. The lift gives a genuine
+residual of rank three. The support-intersection inference used in
+Section~\ref{walshpivot} therefore needs replacement for higher rank.
+
+\section{From descriptions to signs}\label{codes}
+
+We detail two ways the recovered descriptions are used. The first
+returns all actual transforms and needs no packed integer arithmetic.
+The second uses a general signing theorem from the accompanying scan
+argument. It only needs the residues of each column in a common
+arithmetic query.
+
+\subsection{Weighted Walsh composition}
+
+For an unnormalized sign table $B$ consider a bank $u_i$, a
+temperature $\lambda>0$, and arbitrary nonnegative cell weights
+$W_{it}$. The stronger recursive target is to produce one mask
+and the actual signed outputs $z_{it}$ with
+\begin{equation}\label{weighted}
+ \sum_{i,t} W_{it}\cosh(\lambda z_{it})
+ \le \sum_{i,t} W_{it}\prod_j\cosh(\lambda u_{ij}).
+\end{equation}
+The one-point case is equality. At order two try both relative
+signs and take the smaller weighted sum. Their average attains
+the right side by the addition formula. Row signs have no effect
+on the potential, column signs can be absorbed into the mask,
+and permutations reindex the lists.
+
+Suppose the parent has entries $F_{b,c}B_c(a,j)$ on row $(a,b)$
+and column $(c,j)$, with $F$ of order $C$ and each $B_c$ of order
+$R$. Suppose~\eqref{weighted} is available for all these factors.
+Process inner blocks in turn. Put
+$D_{ic}=\prod_j\cosh(\lambda u_{icj})$ for their original inputs.
+With completed inner outputs $y_{iap}$ use for block $c$ the weights
+\[
+ V_{ia}=\Big(\sum_b W_{iab}\Big)
+      \prod_{p<c}\cosh(\lambda y_{iap})\prod_{p>c}D_{ip}.
+\]
+Each step replaces one $D$ factor by the corresponding output cosh
+without increasing the weighted sum. Apply the outer selector to
+the bank of $mR$ vectors indexed by $(i,a)$ with coordinates
+$y_{iac}$ and weights $W_{iab}$. Its single sign for $c$
+multiplies every inner sign of that block. Thus the composed
+mask is legal and~\eqref{weighted} follows. Running and suffix
+products give $O(mRC)$ overhead. Iteration from the two-point case
+costs $O(md(1+\log d))$ for Walsh or two Walsh stages, since the
+logarithms of the two factor widths add.
+
+In Theorem~\ref{two}, embed the recovered factorization at width
+$2^r\le4d$ by placing inputs at the distinct column labels and
+padding with zero. Put weight one just on actual output labels.
+In the forward case of Theorem~\ref{stages} use all cells.
+Normalize nonzero bank rows to unit length, keeping zero rows zero.
+For $\lambda=\sqrt{2\ln(2md)}$ the right side is at most
+$md\,e^{\lambda^2/2}$ by $\cosh x\le e^{x^2/2}$. Any active
+output of magnitude exceeding $\lambda$ would contribute more
+than $e^{\lambda^2}/2=md\,e^{\lambda^2/2}$. Restore the input norms,
+matrix decorations and normalization by $\sqrt d$, using the
+\emph{physical} order. This proves the stronger peak and the
+claimed cost.
+
+\subsection{A common arithmetic query}
+
+We specify the input from the scan result~\cite{scan} so that the
+dependence on representation is explicit. The result for an
+arbitrary sign table uses $\operatorname{polylog}(4md)$ queries
+of the following sort and $\Oh(md)$ other operations. There are
+$2m$ bank labels, integer coefficients $X^0_{ij},X^1_{ij}$ of
+magnitude at most $J=(4md)^{O(1)}$, and common signed lists
+$e_{sfj}\in\{0,1,-1\}$ of total length $\Oh(d)$. Return
+\begin{equation}\label{query}
+ z_{ip}=\sum_{s=1}^n\prod_{f=1}^b
+ \sum_{j=1}^d e_{sfj}\big(X^0_{ij}+X^1_{ij} A_{pj}\big),
+ \quad n\le 2d,\quad 1\le b\le\operatorname{polylog}(4md).
+\end{equation}
+These are integer answers. The same answers give the same mask,
+with ties settled by the same rule. For a nonzero row normalized
+to $u_i$, the scan proof gives
+\begin{equation}\label{slack}
+ \left|\sum_j A_{pj}s_ju_{ij}\right|
+ < \lambda-\frac{\ln(4/3)}{\lambda},
+ \qquad \lambda=\sqrt{2\ln(4md)} .
+\end{equation}
+We use the scan theorem only through this query bound and guarantee.
+
+\begin{lemma}[Column residues]\label{crt}
+For a nonempty query put $B_*=n(2dJ)^b$ with $J\ge1$.
+One can construct pairwise coprime moduli $q_p>2B_*$ of
+polylogarithmic bit length and selectors $0<E_p<Q_*=\prod_p q_p$
+satisfying $E_p\equiv\ind_{\{p=t\}}\pmod{q_t}$ in $\Oh(d)$
+operations. Given integers $C_j$ of $\Oh(d)$ bits satisfying
+$C_j\equiv A_{pj}\pmod{q_p}$ for every $p,j$, one can return
+\eqref{query} in $\Oh(md)$ operations.
+\end{lemma}
+\begin{proof}
+For the construction in~\cite{crt}, sieve the first $d$ primes
+and take their least powers exceeding $2B_*$. The sieve through
+$O(d\log(2d))$ suffices. For example
+$4^h/(2h+1)\le\binom{2h}h\le(2h)^{\pi(2h)}$ where $\pi$ counts
+primes, since each prime power contributes at most one to the
+corresponding factorial valuation difference. Take a balanced
+product tree. At a node of product $N$ retain the complement
+$c=Q_*/N$ and $w=c\bmod N$, starting both at one. Pass to the
+child of product $F$ with sibling product $G$ the values
+$cG,(wG)\bmod F$. At each leaf multiply the complement by the
+positive inverse of its residue modulo $q_p$, using extended
+Euclid on short integers. This gives $E_p$.
+
+For each bank label substitute $C_j$ for $A_{pj}$ in~\eqref{query}
+and evaluate just one integer. Reduce it once modulo $Q_*$,
+then pass residues down the tree modulo each child product.
+Every leaf value represents the correct answer modulo $q_p$.
+Return the centered residue, which is unambiguous since
+$|z_{ip}|\le B_*$. Empty sums of products can return zero directly.
+
+For a nonnegative integer numerator, double the divisor until
+it exceeds the numerator and subtract the stored multiples
+backwards when they fit, tracking quotient powers the same way.
+Handle a negative numerator by negation and complementary residue.
+At a product-tree node the numerators for the downward passes
+are below $N^2$. Thus local work is $O(\log(2N))$, and the sum
+per level is $\Oh(d)$. The unreduced list result has $\Oh(d)$
+bits by the bounds on $n,b,J,C_j$, so its one root division fits
+this budget. This charges all decoding without any instruction
+for extracting digits.
+\end{proof}
+
+\paragraph{Short binary labels.}
+If $A_{pj}=\alpha_p\beta_j(-1)^{\langle x'_p,y'_j\rangle}$
+with polylogarithmic label length, form
+\[
+ D=\sum_p E_p\alpha_p,\qquad U_l=\sum_p E_p x'_{pl},\qquad
+ C_j=\beta_j D\prod_{l:y'_{jl}=1}(1-2U_l).
+\]
+Each factor becomes $(-1)^{x'_{pl}}$ in the $p$th modulus.
+Constructing these representatives costs $\Oh(d)$. There is no
+division per column. Their magnitudes are at most
+$(1+2dQ_*)^{1+r}$, so the bit condition holds. Together with
+Lemma~\ref{eqs} this gives the first part of Theorem~\ref{products}.
+
+For~\eqref{rectangle}, the three terms after $B$ are a single
+inner product of at most $2\log_2 d$ bits, using labels
+$(a,x_i)$ and $(y_j+Tb,b)$. Replace $D$ by the value
+\[
+ D_j=\sum_i(-1)^{B_{ij}}\sum_a E_{(i,a)}\alpha_{(i,a)}
+\]
+shared by physical columns $(j,b)$. First compute all inner
+sums, then multiply by the representative signs. This costs
+$O(d+d^2/(PQ))$ operations and $|D_j|\le dQ_*$. Thus
+Lemma~\ref{crt} gives the selection cost in Theorem~\ref{groups}.
+
+\paragraph{Certificate on the original bank.}
+Round each normalized input towards zero to a multiple of
+$1/L$ with $L=\lceil32d(1+\lambda)\rceil$, by binary search.
+Use one more query with $b=n=1$ on the signed integer numerators.
+Divide by $L$ and check that the absolute values plus $d/L$
+are at most $\lambda$. The triangle inequality certifies the
+original sums, and the check succeeds by~\eqref{slack} since
+$2d/L<\ln(4/3)/\lambda$. Zero inputs pass directly.
+The enclosures suffice for certification even if exact transforms
+on the original unrounded inputs would cost more.
+
+\paragraph{Circuits and orientation.}
+For a linear circuit giving the sign transform, construct the
+transpose by visiting gates in reverse order, passing each output
+coefficient back along every wire multiplied by its scalar weight.
+Charge both wires and gates. Substitution in the output dot product
+proves exactness. A single application $A\tr E$ supplies all
+$C_j$ with magnitude at most $dQ_*$. This proves the signing claim
+for the circuit in Section~\ref{productproof}. Executing the forward
+circuit on all signed inputs gives the actual transformed rows too.
+
+When either orientation is promised in Theorem~\ref{stages},
+run both discoveries with their caps. Require syntactically valid
+Walsh descriptions with the right sizes, explicit permutations
+and sign decorations. These checks use $\Oh(d)$ operations. At
+least one candidate is correct and each defines a sign table,
+even on a failed structural guess. To compare two candidates
+apply their transposes to $(1,3,\ldots,3^{d-1})$. Integer
+outputs match exactly on identical columns since the highest
+differing power outweighs all lower ones. At a disagreement read
+one true column and discard the false candidate. This takes
+$\Oh(d)$ exact-real operations including generating the powers.
+Use the circuit method on the retained description, completing
+Theorem~\ref{stages}. A transposed circuit by itself gives no
+reason why an internal sign choice should correspond to a single
+input mask. This is why we used the general selector in that case.
+
+\section{What remains}
+
+All recovery costs include locating the probes. The constructions
+can have high polynomial dependence on the logarithm of the order.
+Small replays~\cite{checks} test reconstruction identities, pivot
+decisions and examples. They use direct small hitting sets in place
+of the uniform asymptotic construction. One practical warning is
+visible even there. With $d=512$, $P=4$, $Q=128$, a sample can
+contain 384 rows and 32 columns. Start the replay with all sampled
+rows in one cell. In Lemma~\ref{panel} the relevant
+number of column parts is $d/Q=4$. Using $Q$ in its place permits
+only seven columns, which cannot label 384 rows injectively. The
+corrected search uses nine on that example. Reusing earlier labels
+would change the starting partition and this count.
+
+The one-orbit argument needs an affine image in the dual of a
+candidate translation group. Allowing arbitrary inner Hadamards
+removes that implication. A direct question is whether the
+spanning test can be replaced by an equally cheap test on
+recursively permuted Walsh blocks. More generally one may seek
+only the sign mask. None of our arguments shows that learning
+a transform is necessary for~\eqref{peak}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{rank}
+\emph{Lossless rank dispersers over every field and deterministic
+Hadamard signing}. Companion working draft, in the same directory
+as this manuscript.
+
+\bibitem{sao}
+P. Sao, N. Miniskar, P. Valero-Lara, K. Teranishi and S. Seal.
+\href{https://arxiv.org/abs/2609.05641v1}{A nuclear-norm lower bound
+for dithered scalar quantization of matrix products}.
+arXiv:2609.05641v1.
+
+\bibitem{scan}
+\emph{A full matrix scan plus near-linear work on the bank}.
+Research record \texttt{1f80562e-1a18-446e-b1c0-4a3eb017d276}.
+See \texttt{scan.md}, \texttt{walk\_all.md} and \texttt{powers.md}
+in the accompanying evidence directory. The strict bound is
+also spelled out in \texttt{circuit.md} under \emph{Checking the result}.
+
+\bibitem{crt}
+\emph{One-axis integer codes by the Chinese remainder theorem}.
+Research record \texttt{b760f672-9349-4c8c-ab30-7b4506ea28a8},
+file \texttt{crt.md}.
+
+\bibitem{checks}
+The accompanying evidence is in
+\texttt{artifacts/kh-sprint-2026-12-19/h1/}.
+The index \texttt{README.md} gives the individual records and
+checks. The small entry-access replays use
+\texttt{group\_recovery\_check.py}, \texttt{tensor\_check.py},
+\texttt{tensor\_power\_check.py}, \texttt{polynomial\_grid\_check.py},
+\texttt{rank2\_check.py} and \texttt{rank2\_boundary\_check.py}.
+The residue check is \texttt{factor\_codes\_check.py}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,17 @@
+# K and H research handoff
+
+Base `4808d79ab987e3a0b5bb4c2d07a90c15a832b96b` on srvmini3. No reset time is exposed. The local research files and input digests are the checkpoint. No change to a question's editorial status is proposed here.
+
+## K timing decision
+
+**Go** for a layer-level test. The [resolved K reader](../../records/04fcad04-44b9-4fc5-b286-ea1ddb577b51.md) uses integer halfspace sums. The [Qwen3 eight-bit cap](../kv-cache-reuse/paid-comparisons/qwen.md) spent 353,874,944 versus 392,280,448 lifetime bytes for the RMS request against the appendable full-key scan on one history. That 9.79% is a byte difference. The [SmolLM3 staged Metal pilot](../../records/370a7f72-f73b-49d0-b1e3-022c424a7c84.md) included staging and did not give a consistent latency win.
+
+A separate [growing ReKV reader](../rekv-engineering/serving/README.md) and [tuned raw split-K control](../rekv-engineering/controls/README.md) can both use the [same pinned Qwen2.5-1.5B-Instruct operands](../rekv-engineering/panel/pins/manifest.json) on Spark without loading the model. The [paired runner](../rekv-engineering/serving/paired_gqa.py) consumes all 64 successive rows for layers 0 and 27 separately on four PG-19 and four RULER histories, one request, two KV groups and twelve query heads. Both paths accept and return BF16. The compact path's 5% error gate uses the largest visible value norm. That is a different scale from attention-weighted RMS.
+
+Frozen comparison before panel timing, after a first-layer smoke test. Use eight alternating measured pairs per case after one priming pair. Primary observation is the compact/raw ratio of synchronized wall times per complete 64-step walk, summarized first by paired median within case, then across the 16 cases. Report both orders and installation plus capture plus walk separately. Include device staging, appends, promotions, the guard, repairs, dense completion, assembly and the output sink. Verify timed words and fallback decisions across repetitions. Audit each emitted head against dense attention on the correct prefix with a separate integer-dot spot per case and arm. Exclude copying the archive to host and offline audits. No model projections, free-running feedback or serving scheduler. The long-term question remains [ReKV3a](../../investigation/bb26c2ab-372c-4e78-87b8-03d29d1822b7.md).
+
+## H research tracks
+
+[H1](../../records/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md) charges setup and access to any supplied matrix. Three approaches under review are reconstruction from hidden affine blocks, reducing dense work using quadratic upper bounds, and a hidden permutation obstruction for nonadaptive entry access. None alone gives a general near-linear selector. [H2](../../records/4a6fa615-aab3-48ae-97f3-97ba5c9ebda7.md) concerns actual four-bit layer output and severe tails on disjoint data at matched cost. The [prior comparison](../../records/69b284f3-5c28-4c29-8aeb-db3b8af891ce.md) motivates separating MLP down and attention output projections. A smaller peak can increase rounding loss.
+
+The app identifies the host thread as GPT-6.3 Astra Persistent. Research coordination and the arbitrary-matrix argument were assigned to GPT-6.3 Astra Max. The other initial assignments were Astra Extra High for structured proofs, Medium for alternative formulations and replay triage, and High for the paired implementation. Assignment metadata was checked in the app. Independent review uses fresh Astra contexts.

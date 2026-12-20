@@ -5,6 +5,7 @@ The proofs use one pinned Lake project. Each formalized manuscript listed below 
 | Manuscript | Lake target | Proof guide |
 | --- | --- | --- |
 | Fast deterministic Walsh sign selection | `WalshSigns` | [Walsh sign selection](#walsh-sign-selection-in-lean) |
+| [Shared signs for Hadamard transforms from a table or a linear circuit](../drafts/shared-signs-from-a-table-or-circuit-v3.pdf) | `WalshSigns.Scan.Product` | [Selection, costs, certificate and exact fixtures](WalshSigns/Scan/README.md) · [Editions and proof scope](Manuscripts.md) |
 | Certifying Attention While Refining Keys and Values | `KVReads.AttentionRefinement` | [Attention refinement](KVReads/AttentionRefinement/README.md) |
 | Certified value refinement for growing KV caches | `KVReads.RollingValue` | [Rolling certificate](KVReads/RollingValue/README.md) · [Directed scan and issued vectors](KVReads/RollingValue/DirectedSnapshotOverview.md) |
 | Incremental re-scoring and read-budget bounds for RefineKV | `KVReads.RefineKV` | [RefineKV certificate](KVReads/RefineKV/README.md) |
@@ -18,6 +19,8 @@ The proofs use one pinned Lake project. Each formalized manuscript listed below 
 | [Certified candidate generation for Li’s sparse attention sample](../drafts/certified-candidate-generation-for-li.pdf) | [`KVReads.Li`](KVReads/Li.lean) | [Exact sample IDs, skipped rows, paid work and simultaneous FP32 error](KVReads/Li.md) |
 
 ## Research proofs
+
+The [capped direction](WalshSigns/Research/README.md) is still available as a separate target, `WalshSigns.Research.CappedEnergy`. Its rough-signing hypothesis is discharged in the [complete selection proof](WalshSigns/Scan/README.md).
 
 The separate `KVReads.Research.ScoreFeatures` target retains a finite-duality proof for studying alternatives to polynomial moments. [Score-feature proof guide](KVReads/Research/README.md)
 

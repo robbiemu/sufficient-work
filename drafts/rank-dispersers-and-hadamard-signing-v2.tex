@@ -1,0 +1,1029 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Lossless rank dispersers over every field and deterministic Hadamard signing}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\im}{im}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\eps}{\varepsilon}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1em}
+\title{Lossless rank dispersers over every field\\and deterministic Hadamard signing}
+\author{}
+\date{Working draft, second edition}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Given $1\le r\le n$, we construct in deterministic polynomial time a
+polynomial-size list of integer $r\times n$ matrices. Over every field,
+each $r$-dimensional subspace admits an injection from the list.
+Starting with dimension expanders, we approximate full rank by averaging
+short sums of maps. To reach full rank we correct the kernel and the
+annihilator of the image together. A weighted sum of errors allows a
+single constant-length choice to refresh all the auxiliary maps in a step.
+Over the binary field the construction hits every consistent system of
+rank at most $k$ in $n$ variables in $2^k\poly(n)$ time. We use these
+points to locate changes to a Walsh table under hidden permutations.
+For a raw Hadamard of order $d=2^k$ whose dephased binary rank is at
+most $k+1$, we recover a factorization and sign a bank of $m$ vectors
+in $d\,\poly(k+1)+O(md(k+1))$ operations, including setup.
+The argument also applies under a fixed linear bound on the total
+number of changes from an unknown signed, permuted Walsh table.
+The constants are large. The case of arbitrary supplied Hadamards at
+small bank sizes remains open.
+\end{abstract}
+
+\section{Two requirements on the construction}
+
+Suppose a calculation needs a point in each of a collection of unknown
+affine flats. The cost of preparing the addresses matters as much as
+their number. A useful way to generate them is to preserve the rank of
+the equations on one of a list of low-dimensional spaces. We first
+give a construction independent of the field.
+
+\begin{theorem}[Lossless rank dispersers]\label{thm:main}
+There is a deterministic algorithm taking $n,r$ with $1\le r\le n$
+and listing $(n+1)^{O(1)}$ matrices in $\Z^{r\times n}$ in
+$(n+1)^{O(1)}$ bit operations. For every field $F$ and every
+$r$-dimensional subspace $U\le F^n$, at least one listed matrix $A$
+has $\rk(A|_U)=r$ over $F$. The list is the same for all fields.
+\end{theorem}
+
+The quantifiers allow the successful index to depend on $U$ and $F$.
+The input to the algorithm consists only of the dimensions. In
+particular there is no preprocessing depending arbitrarily on $r$.
+The polynomial degree is absolute, and we make no claim of a small
+exponent or of a near-optimal number of maps.
+
+\begin{corollary}[Affine addresses]\label{cor:hit}
+For $0\le b\le n$ one can list $2^b\poly(n+1)$ points of $\F_2^n$
+in deterministic $2^b\poly(n+1)$ time that hit every consistent
+binary linear system of rank at most $b$.
+\end{corollary}
+\begin{proof}
+For $b=0$ return zero. Otherwise take independent equations and
+extend their rows to a matrix $B$ of row rank $b$, assigning arbitrary
+right sides to the extra equations. Take $U=\im B\T$ in
+Theorem~\ref{thm:main}. For some $A$, the matrix $AB\T$ is invertible.
+Consequently the points $A\T w$ for $w\in\F_2^b$ realize every
+syndrome of $B$. List them for every $A$, reducing entries modulo two.
+\end{proof}
+
+Our application concerns a normalized matrix $H=D/\sqrt d$, where
+$D$ has signs as entries and $DD\T=dI$. A probe returns one sign of
+$D$. Convert each minus sign to a one and each plus sign to a zero.
+\emph{Dephasing} adds to each bit the bit at its row anchor, the bit
+at its column anchor and the common corner, over $\F_2$. Equivalently
+we flip whole rows and columns to make the first row and column positive.
+
+\begin{theorem}[Signing from entry access]\label{thm:sign}
+Let $d=2^k$ and $m\ge1$. Given a table as above and real vectors
+$x_1,\ldots,x_m$ of length $d$, suppose either
+\begin{enumerate}
+\item the dephased bit matrix has binary rank at most $k+1$, or
+\item for fixed $a$, at most $ad$ entries differ from some signed
+row and column permutation of the order-$d$ Walsh matrix of signs.
+\end{enumerate}
+For each promise there is a deterministic algorithm finding a single
+$s\in\{-1,1\}^d$ and returning the transforms with
+\begin{equation}\label{eq:peak}
+ \|H\operatorname{diag}(s)x_i\|_\infty
+ \le \|x_i\|_2\sqrt{2\log(2md)/d}\qquad(1\le i\le m).
+\end{equation}
+Its cost is $d\,\poly(k+1)+O(md(k+1))$, including all probes and
+setup. In the second case both the constants and the degree of the
+setup polynomial may depend on $a$.
+\end{theorem}
+
+The two algorithms use the promise appropriate to the input. Neither
+is given the hidden labels, signs, changed positions or a fast transform.
+We charge word-indexed access and exact real arithmetic, comparisons,
+exponentials, logarithms and square roots. The discrete construction in
+Theorem~\ref{thm:main} has the separate bit bound stated there. We use
+natural logarithms unless marked otherwise. The factor in
+\eqref{eq:peak} meets the $\log(4md)$ target of
+Sao et al.~\cite[Theorem 7.1 and Open Problem 2]{sao} on these classes.
+That target controls peaks on the supplied bank. No statement about
+the error of rounding a layer follows from the comparison of peaks.
+
+\paragraph{Context.}
+Goyal and Guruswami~\cite[Table 1, Theorems 16, 18, 20 and 21]{gg}
+give small lists, including $O(nr^2)$ maps over fixed finite fields with
+rank-dependent preprocessing. The bounds over general finite fields
+permit exhaustive inner searches. Their fully polynomial construction
+for large primes requires the field size to grow with the rank.
+The function-field construction of
+Guo et al.~\cite[Theorem 5.8]{grsz} has a size bound exponential
+in the rank at fixed small field size. For the related affine hitting
+problem, Hoza and Lv~\cite[Theorem 6]{hl} give enumeration time
+$2^{b+O((b\log b\log n)^{2/3}+\log n)}$.
+Our cost requirement already matters over $\F_2$ for $n=2r$.
+Polynomial list size by itself gives no bound on the cost of producing
+that list. We use dimension expanders in the reverse direction from
+constructions of expanders via rank condensers~\cite{fg}.
+
+\paragraph{Outline.}
+A dimension expander spreads a subspace across the images of several
+maps. First we turn joint expansion into high expected rank for one map.
+Next we construct an $r$-row matrix by small additive changes. An update
+can introduce new kernel directions even while reducing nullity. To
+retain information about the new directions we save the rows of the
+update and compress larger observations of both defects. A geometric
+weighting bounds the damage simultaneously at all scales. Finally we
+use the resulting affine addresses only after learning the appropriate
+coordinates of the sign table.
+
+\section{From joint expansion to average rank}\label{sec:avg}
+
+All uses of perpendicular spaces below are for the ordinary perfect
+bilinear pairing. They require neither positivity nor a direct sum with
+the perpendicular space. To prove rank statements over $F$ we may
+extend scalars to its algebraic closure, which we denote by $E$.
+Ranks of matrices over $F$ are unchanged.
+
+\paragraph{Input from dimension expanders.}
+We use Bourgain and Yehudayoff's monotone expansion theorem
+\cite[Theorem 0 and Section 1]{by} in the dimension expander form
+of Forbes and Guruswami~\cite[Section 7.1]{fg}. For each $m>1$
+there is a deterministically polynomial-time constructible list of
+an absolute constant number of $m\times m$ zero-one matrices such
+that over every field, for every $Z$ of dimension at most $m/2$,
+\[
+ \dim\sum_{G} GZ\ \ge (1+\rho)\dim Z
+\]
+for an absolute $\rho>0$. Adjoin the identity and the transposes.
+For $m=1$ use the identity. A power of this list consists of all words
+of a specified length. The identity allows a shorter word to be padded.
+
+Two consequences will be useful. Given a constant $\Gamma\ge1$,
+a constant power achieves joint dimension at least
+$\min\{\Gamma\dim Z,m/2\}$ by iteration. Given constants
+$\alpha,\beta>0$, a constant power achieves joint dimension
+$>m-\beta m$ whenever $\dim Z\ge\alpha m$. Indeed, the first part of
+the word can bring the joint dimension strictly above $m/2$, taking
+an extra step in case of equality. If the final annihilator had dimension
+at least $\beta m$, the transposes of the remaining words would bring
+it above $m/2$ as well. The two resulting spaces annihilate one another,
+a contradiction. These powers and the list sizes depend only on the
+fixed constants.
+
+\subsection{A short average over the prime subring}
+
+Here the maps $G_i$ may be rectangular and need not have integral
+entries. We will apply the lemma to restrictions and projections of
+integral maps. By a binary combination we mean
+$B=\sum_i b_iG_i$ with independent fair $b_i\in\{0,1\}$.
+For a power of two $T$, let $A$ be the sum of $\ell$ independent
+binary combinations, where $\ell$ is chosen uniformly in
+$\{0,\ldots,T-1\}$. All these choices can be made with a fixed number
+of bits by ignoring unused ones.
+
+\begin{lemma}[Averaging]\label{lem:avg}
+Let $G_i:V\to W$ be linear maps over $E$ with $\dim V=k>0$.
+Fix $0<\delta<1$, $L=\lceil 10/\delta\rceil$ and $T$ the least
+power of two at least $64/\delta$. Suppose
+\begin{equation}\label{eq:joint}
+ \dim\sum_i G_i Z>(L+1)k
+ \qquad\text{for each }Z\le V\text{ of dimension at least }\delta k/4 .
+\end{equation}
+Then $\E\rk A\ge(1-\delta)k$.
+\end{lemma}
+
+\begin{proof}
+Let $M_j$ be the sum of the images of $j$ independent copies of $A$,
+starting at zero. Write $a_j,r_j$ for the expected ranks of a fresh
+$A,B$, respectively, into $W/M_j$. The expectation includes the
+choice of $M_j$. Both sequences are nonincreasing. Fix a realized
+$M_j=M$ with $j<L$ and use $A,B$ for fresh independent maps
+\emph{in this quotient}.
+
+\paragraph{An upper bound from two images.}
+As $B\ker(A+B)$ is contained in $\im A\cap\im B$ and the restricted
+kernel is $\ker A\cap\ker B$, we have
+\begin{align*}
+ \rk(B|_{\ker A})
+ &=\dim\ker A-\dim(\ker A\cap\ker B)\\
+ &\le \dim(\im A\cap\im B)+\rk(A+B)-\rk A .
+\end{align*}
+Let $R_i$ denote the expected rank of a sum of $i$ binary combinations
+modulo this fixed $M$. The expectation of the last difference is
+$(R_T-R_0)/T\le k/T$ by telescoping. This is the reason to average
+over lengths. Addition of a fresh binary combination need not preserve
+the distribution of a single binary combination in odd characteristic.
+Averaging also over $M$, the expected intersection is $r_j-r_{j+1}$
+because adjoining $\im A$ to $M$ has exactly the law used at step $j+1$.
+Thus
+\begin{equation}\label{eq:upper}
+ \E\rk(B|_{\ker A})\le r_j-r_{j+1}+k/T .
+\end{equation}
+
+\paragraph{A lower bound from joint expansion.}
+Still conditioning on $M$, fix $A$ and put $h=\dim\ker A$.
+Suppose $h\ge\delta k/2$. The largest rank $R$ on $\ker A$ among
+all $E$-linear combinations of the quotient maps is at least $h/2$.
+Indeed, if $R<h/2$, take a maximizing combination $C$ and its kernel
+$Z$ on $\ker A$. Each generator sends $Z$ into $\im(C|_{\ker A})$
+modulo $M$. To see this, put the restricted $C$ in block form with
+an identity of size $R$ and zeros elsewhere. In $C+tG_i$ on this
+domain, append any one row and column outside that identity to the
+leading block. The determinant vanishes identically since $E$ is
+infinite and $R$ is maximal. Its linear coefficient is the corresponding
+entry of the lower right block of the restricted $G_i$. This proves
+the assertion, including $R=0$. Lifting out of the quotient gives
+joint dimension at most $jk+R$ on $Z$, contradicting
+\eqref{eq:joint} since $\dim Z>h/2$.
+
+Choose a nonzero $R$-minor polynomial of the restricted symbolic
+combination. Its degree is at most $R$. At each coefficient vector
+the multiplicity of vanishing is at least the corank of that minor. Indeed,
+constant invertible row operations leave this many rows zero at the
+point, so each determinant term vanishes to at least that order.
+The average multiplicity of a nonzero polynomial of total degree
+$D$ on a binary grid is at most $D/2$~\cite[Lemma 8]{dvir}.
+For completeness, induct on the number of variables. With last-variable
+degree $a$, expand about any prefix of the grid in the first variables.
+At the order of vanishing of the leading coefficient at this prefix,
+some coefficient in the expansion has last-variable degree $a$.
+The full multiplicity is bounded by the prefix order plus the
+multiplicity of this univariate polynomial. Their averages are at
+most $(D-a)/2$ by induction and $a/2$ by the two-root bound.
+This argument uses polynomial shifts and works in every characteristic.
+
+Consequently the conditional expected rank of $B$ on $\ker A$ is at
+least $R/2\ge h/4$. Discarding the cases $h<\delta k/2$ gives
+\[
+ \E\rk(B|_{\ker A})\ge (k-a_j-\delta k/2)/4 .
+\]
+If $a_0<(1-\delta)k$, this exceeds $\delta k/8$ at each $j<L$.
+By \eqref{eq:upper}, each drop in $r_j$ then exceeds
+$k(\delta/8-1/T)$. But $L(\delta/8-1/T)\ge70/64>1$ and
+$0\le r_L\le r_0\le k$. This contradiction proves the lemma.
+\end{proof}
+
+The use of average rank matters even over $\F_2$. For example
+$\operatorname{diag}(u,v,u+v)$ has generic rank three, yet the four
+binary choices have ranks $0,2,2,2$. A nonzero symbolic determinant
+need not yield an invertible binary evaluation.
+
+\subsection{Two lists of constant size}\label{sec:lists}
+
+In the remainder of the construction fix
+\[
+ \eps=10^{-6},\qquad L_0=10^7,\qquad C=10^{10}.
+\]
+Every list in this subsection is indexed by a constant number of fair
+bits, with repetitions allowed. In particular a shorter index may
+ignore trailing bits. The constructions use integer matrices, and
+their guarantees hold after mapping entries into any field.
+
+\begin{lemma}[Compression]\label{lem:comp}
+For $p\ge m/6$ there is such a list of $p\times m$ maps whose
+expected rank loss on every $k$-space in $F^m$ with
+$k\le p/[8(L_0+1)]$ is at most $\eps k$.
+\end{lemma}
+\begin{proof}
+Use the padded identity for $p\ge m$. Otherwise take the powered
+expander with $\Gamma=48(L_0+1)/\eps$. For each word include all
+projections of its output to successive chunks of $p$ coordinates,
+padding the last one with zeros. Suppose $k>0$. On any subspace $Z$
+of the prescribed space with $\dim Z\ge\eps k/4$, over the algebraic
+closure, the joint dimension after projection is at least
+\[
+ \frac{\min\{\Gamma\dim Z,m/2\}}{\lceil m/p\rceil}
+ \ \ge\ \min\{2(L_0+1)k,p/4\}>(L_0+1)k .
+\]
+Indeed the original joint image lies in the product of its chunk
+projections, $\lceil m/p\rceil\le6$ and $\lceil m/p\rceil\le2m/p$.
+Use the distribution of $A$ in Lemma~\ref{lem:avg} on these projected
+words, with $\delta=\eps$, to form the list. Restricting to the prescribed
+space occurs only in the proof. Rank zero is immediate.
+\end{proof}
+
+\begin{lemma}[Choosing rows]\label{lem:rows}
+Suppose $S\ge2000$, $t=\lfloor S/1000\rfloor$ and
+$0.6 S\le m\le\lceil CS\rceil$.
+There is such a list of $t\times m$ maps containing, for each $H\le F^m$
+of dimension at least $0.6S$, a map of rank at least $0.9t$ on $H$.
+\end{lemma}
+\begin{proof}
+Start the expander on the inclusion of the first $t$ coordinates
+into $F^m$. A space in these coordinates of dimension at least
+$0.1t/4$ has dimension at least $m/(80000(C+1))$, since
+$t\ge S/2000$. The second amplification property with
+$\beta=0.4/(C+1)$ gives joint dimension $>m-0.4S$ over the algebraic
+closure. Evaluate the resulting vectors as functionals on $H$ by the
+bilinear pairing, losing at most $m-\dim H$ dimensions. The remaining
+joint dimension exceeds $0.2S>101t$. Lemma~\ref{lem:avg} with
+$k=t,\delta=0.1,L=100$ gives average rank at least $0.9t$.
+Transpose the combinations of the maps from $F^t$ to $F^m$
+\emph{before} evaluation. These are the desired maps and can be
+generated without $H$.
+\end{proof}
+
+\section{Repairing both defects}\label{sec:repair}
+
+We prove Theorem~\ref{thm:main}. Build an $r\times n$ matrix $A$
+from zero. Fix an $r$-space $U\le F^n$ for the proof only. Define
+\[
+ X=\ker(A|_U),\qquad Y=(AU)^\perp\le F^r,\qquad
+ s=\dim X=\dim Y .
+\]
+The construction branches on small lists of possible updates. For each
+$U$ we show that a path to full rank exists. No branch tests membership
+in $U$ or even uses the field $F$.
+
+\begin{lemma}[Update]\label{lem:update}
+For $Q\in F^{t\times n}$ and $P\in F^{t\times r}$ set
+$A'=A+P\T Q$, $a=\rk(Q|_X)$ and $b=\rk(P|_Y)$. With primes denoting
+the new defects,
+\begin{equation}\label{eq:update}
+ s'\le s+t-a-b,\qquad
+ X'\cap\ker Q\subseteq X,\qquad Y'\cap\ker P\subseteq Y .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $u=\dim QU$. On $U\cap\ker Q$, the image under $A'$ agrees with
+that under $A$ and has dimension $r-u-(s-a)$. Modulo $AU$, the image
+of $A'U$ contributes at least $u-(t-b)$ further dimensions. Indeed
+$P\T$ modulo $AU$ has rank $b$ by duality, so on $QU$ it loses at
+most $t-b$ dimensions. Adding proves the rank inequality. For the
+inclusions use $A'x=Ax$ when $Qx=0$ and $(A')\T y=A\T y$ when
+$Py=0$, with the latter evaluated on $U$.
+\end{proof}
+
+\paragraph{Why retain the update rows?}
+In characteristic two take $U=F^{14}$,
+$A=\operatorname{diag}(0^5,1^9)$ with superscripts denoting repetitions,
+and let $P=Q$ read coordinates $0,1,5$, starting at zero. Nullity falls
+from five to four but both defects acquire the new vector $e_5$.
+A map reading just the first five coordinates was injective on the old
+defect and misses this vector on the new one. The inclusions in
+\eqref{eq:update} show exactly what keeping the update rows recovers.
+
+\subsection{A weighted bound at all widths}
+
+Use a rational scale $S$ initially equal to $n$. On the two ambient
+spaces, of dimensions $N=n$ and $N=r$, maintain auxiliary maps
+$R_j^X,R_j^Y$ with respective row counts given by
+\[
+ w_j(N,S)=\min\{N,\lceil C\,2^j S\rceil\},\qquad j=0,1,\ldots .
+\]
+A map of width $N$ is the identity. There are only $O(\log(n+1))$
+levels to store. The maps need not be nested. Write
+\[
+ f_j^X=\dim(X\cap\ker R_j^X),\qquad f_j^Y=\dim(Y\cap\ker R_j^Y),
+ \qquad \Phi=\sum_{j\ge0}4^j(f_j^X+f_j^Y).
+\]
+At the start $s=r$ and all the auxiliary maps are identities. We
+maintain, along at least one path for the particular $U$,
+\begin{equation}\label{eq:inv}
+ s+\Phi\le S.
+\end{equation}
+
+\paragraph{Step 1. Change the matrix.}
+While $S\ge2000$, put $S'=0.9999S$ and $t=\lfloor S/1000\rfloor$.
+Branch over the skip $P=Q=0$ with $t$ rows and all pairs of choices
+obtained by composing $R_0^X,R_0^Y$ with the row lists of
+Lemma~\ref{lem:rows}, giving $Q,P$ respectively. If either width
+is below $0.6 S$ just include the skip. In each branch form
+$A'=A+P\T Q$.
+
+For $s\le0.8S$ take the skip. Otherwise both old level-zero images
+of the defects have dimension at least $s-\Phi>0.6S$ by
+\eqref{eq:inv}. Lemma~\ref{lem:rows} supplies a pair with $a,b\ge0.9t$.
+For this pair Lemma~\ref{lem:update} gives
+\[
+ s'\le s-0.8t\le s-0.0004S .
+\]
+Thus in both cases $s'\le s\le S$ for the branch being analyzed.
+
+\paragraph{Step 2. Refresh the auxiliary maps.}
+Use only the old maps and the update rows to produce all new maps.
+For the $X$ side write $R_j=R_j^X$, $w_j=w_j(n,S)$ and
+$w'_j=w_j(n,S')$. Use the identity whenever $w'_j=n$. For the
+remaining levels use the following rule. Stacking means concatenation
+of rows.
+\begin{itemize}
+\item At $j=0$, compress the stack of $R_1$ and $Q$ to $p=w'_0$ rows.
+\item At $j\ge1$, retain $R_{j-1}$ and $Q$ and fill the remaining
+$p=w'_j-w_{j-1}-t$ rows with a compression of $R_{j+1}$.
+\end{itemize}
+Use the same rule on the $Y$ side with $r$ in place of $n$ and $P$
+in place of $Q$. In either case put $v=C\,2^j S$. For a nonidentity
+target the output of the compression has at least $0.4v$ rows,
+since $w'_j\ge0.9999v$, the retained old width, if any, is at most
+$v/2+1$, and $t\le0.001S$. Its input length is at most $2v+1+t$.
+Hence $p$ is at least one sixth of that length and
+$p/[8(L_0+1)]\ge S$. This verifies the dimensions required in
+Lemma~\ref{lem:comp}.
+
+Branch on \emph{one} further bit string. It indexes every compression
+on both sides, padding the indices with unused bits to the maximum
+length. This length is bounded by an absolute constant. Each individual
+choice has the required distribution under uniform bits, even though
+the choices at different levels may be perfectly correlated.
+
+\paragraph{Analysis of the refresh.}
+Fix the chosen update. At level zero on $X'$, the kernel of the stack
+has dimension at most $f_1^X$ by \eqref{eq:update}. The compression
+therefore gives
+\[
+ \E (f_0^X)'\le f_1^X+\eps s'.
+\]
+For $j\ge1$ first restrict to $X'\cap\ker Q\cap\ker R_{j-1}^X$.
+This space is contained in $X$ and has dimension at most $f_{j-1}^X$.
+On it $R_{j+1}^X$ loses at most $f_{j+1}^X$ dimensions. Its image
+has dimension at most $s'\le S$, so
+\[
+ \E (f_j^X)'\le f_{j+1}^X+\eps f_{j-1}^X .
+\]
+Both estimates hold trivially for identity targets, and the inclusions
+in \eqref{eq:update} give the same estimates for $Y$. Summing with
+the geometric weights gives
+\begin{equation}\label{eq:weighted}
+ \E(s'+\Phi')\le(1+2\eps)s'+(1/4+4\eps)\Phi .
+\end{equation}
+Under the skip this is at most $0.8500024S$ using $s\le0.8S$ and
+$\Phi\le S-s$. In the active case use $s'\le s-0.0004S$ and
+$\Phi\le S-s$ to obtain at most $0.9996019992S$. Both bounds are
+below $S'$. Thus at least one choice of the common bits preserves
+\eqref{eq:inv}. In particular the construction never needs to find
+the good choice for any prescribed $U$.
+
+\subsection{Completion and bit cost}
+
+Once $S<2000$, enumerate all pairs of coordinate projections $Q,P$
+with $h$ rows for $0\le h\le\min\{1999,r\}$, and output $A+P\T Q$
+for each. Along a path satisfying \eqref{eq:inv}, choose $h=s$.
+Each defect admits $s$ independent coordinates, so
+Lemma~\ref{lem:update} gives $s'\le s+s-s-s=0$. This also treats
+the case $n<2000$.
+
+There are $O(\log(n+1))$ steps, with constant branching at each,
+and the terminal enumeration is polynomial. The rational scale and
+width calculations need $O(\log(n+1))$ bits up to absolute constants.
+All local lists are computed by taking constant powers of polynomial-time
+constructible zero-one matrices, taking chunks or transposes, and
+adding a constant number of terms. Each entry of a local map is
+therefore bounded by $(n+1)^{O(1)}$. If $H_i$ bounds the absolute
+entries of the old auxiliary maps and is at least one, the new ones
+are bounded by $(n+1)^{O(1)}H_i$. Each update factor multiplies an
+old map once and the refresh has at most one further multiplication.
+The accumulator $A$ never enters the auxiliary maps and is a sum of
+$O(\log(n+1))$ products $P\T Q$. Thus $O(\log^2(n+1))$ bits per
+entry suffice throughout. Computing all these matrices over the
+integers and listing every output costs polynomially many bit
+operations. This proves Theorem~\ref{thm:main}.
+
+\begin{corollary}[Linear dependence on the ambient dimension]\label{cor:linear}
+For each fixed finite field $\F_q$ one can construct a lossless rank
+disperser of size $n\,\poly_q(r)$ in time $\poly_q(n)$.
+\end{corollary}
+\begin{proof}
+Let $Q=q^e$ be the least positive power of $q$ greater than $r$, so
+$Q\le qr$. Use Cohen, Doron and Goldgraber~\cite[Corollary 4.9]{cdg}
+over $\F_Q$, giving $O(r^5 n Q^8)$ maps of $r$ rows in time polynomial
+in $n,r,Q$. For each map expand the outputs on a basis of $\F_Q$
+over $\F_q$, restricting inputs to $\F_q^n$. These $er$ rows over
+$\F_q$ preserve the rank on a given $r$-space whenever the original
+map is injective on its extension of scalars. Compose with
+Theorem~\ref{thm:main} at ambient dimension $er$ and rank $r$.
+Since $e=O_q(\log(2r))$, the list size follows. Field construction
+and conversion also fit the bound, for instance by trial division
+to find an irreducible polynomial of degree $e$ over the fixed field.
+This shorter list depends on the field.
+\end{proof}
+
+\section{Signing after learning the coordinates}\label{sec:sign}
+
+Write $W_j[u,v]=(-1)^{u\cdot v}$ on $j$ bits, without normalization.
+The two recovery arguments below both express the supplied table,
+up to row and column signs, as a submatrix of $W_j$ on $d$ distinct
+row labels and $d$ distinct column labels, with $j\le k+O(1)$.
+The following weighted form of Walsh selection prevents padding
+from increasing the logarithm in \eqref{eq:peak}.
+
+\begin{lemma}[Weighted selection]\label{lem:weighted}
+For $m$ input vectors $u_i$ of length $N=2^j$, nonnegative output
+weights $w_{it}$ and $\lambda>0$, one can choose common signs and
+compute $z_i=W_j\operatorname{diag}(s)u_i$ in $O(mN(j+1))$ operations
+with
+\begin{equation}\label{eq:weightedcosh}
+ \sum_{i,t}w_{it}\cosh(\lambda z_{it})
+ \le \sum_{i,t}w_{it}\prod_l\cosh(\lambda u_{il}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At length one choose the positive sign. For the induction split the
+input into halves $c=0,1$, and pair the outputs with common lower
+index $a$ and upper bit $b$. Put
+$D_{ic}=\prod_{l\text{ in half }c}\cosh(\lambda u_{il})$.
+First apply the induction to half zero with weights
+$(\sum_b w_{iab})D_{i1}$, obtaining outputs $y_{ia0}$.
+Then use weights $(\sum_b w_{iab})\cosh(\lambda y_{ia0})$ on half
+one, obtaining $y_{ia1}$. The two inequalities in sequence bound
+\[
+ \sum_{i,a,b}w_{iab}\cosh(\lambda y_{ia0})\cosh(\lambda y_{ia1})
+ \le \sum_{i,a,b}w_{iab}D_{i0}D_{i1}.
+\]
+Choose one relative sign $\sigma$ for the whole second half, evaluating
+both totals on $y_{ia0}+(-1)^b\sigma y_{ia1}$. Their average equals
+the left side by the addition formula. Take the smaller, breaking ties
+positively, and multiply all signs of that half by $\sigma$. The work
+outside the two calls is $O(mN)$, proving the bound.
+\end{proof}
+
+Normalize each nonzero $x_i$ to unit Euclidean norm, keep zero inputs
+zero, and scatter into the column labels with zeros elsewhere. Put
+unit weights on just the actual row labels. For
+$\lambda=\sqrt{2\log(2md)}$, the right side of \eqref{eq:weightedcosh}
+is at most $md\exp(\lambda^2/2)$ by $\cosh v\le\exp(v^2/2)$.
+Any actual output exceeding $\lambda$ in magnitude contributes more
+than $\exp(\lambda^2)/2=md\exp(\lambda^2/2)$. Absorb the removed
+column signs into the returned mask, restore row signs and scale by
+$\|x_i\|_2/\sqrt d$. The normalization uses the original order $d$.
+This proves \eqref{eq:peak} once the labels are known. Computing and
+checking the actual peaks fits the same cost.
+
+\subsection{One extra binary rank}\label{sec:one}
+
+Read the anchors and write $M$ for the dephased bits. The rows of $M$
+are distinct by orthogonality, and so are the columns. Maintain a
+nonsingular binary minor $P=M[I,J]$ of size $s$ and read every pivot
+row and column in full. Start with the empty minor. Put
+\[
+ X=M[:,J]P^{-1},\qquad Y=M[I,:],\qquad E=M-XY .
+\]
+The empty prediction is zero. Here and below the colon in a matrix
+index selects the whole axis. Elimination gives
+$\rk M=s+\rk E$, and any nonzero entry of $E$ extends the minor.
+If two rows of $X$ agree, the corresponding physical rows differ
+somewhere. Read both to find a pivot. The same holds for equal columns
+of $Y$. While $s<k$ a collision is unavoidable. At $s=k+1$ the
+promise makes the prediction exact.
+
+In the remaining case $s=k$ and both label sets enumerate $\F_2^k$.
+The prediction in these coordinates is Walsh. If $E\ne0$ then
+$E(x,y)=f(x)g(y)$ over $\F_2$. Let $R=\{x:f(x)=1\}$ and let $V$
+be the span of the Fourier support of $\phi(y)=(-1)^{g(y)}$.
+For $x\in R$, $z\notin R$, row orthogonality gives
+\[
+ \sum_y (-1)^{(x+z)\cdot y}\phi(y)=0.
+\]
+Thus each frequency in the support translates $R$ into itself.
+The set $R$ is a union of $V$-cosets, while Fourier inversion makes
+$\phi$ constant on $V^\perp$-cosets. For any changed entry $(x,y)$
+the whole rectangle
+\[
+ (x+V)\times (y+V^\perp)
+\]
+is changed. Its codimension is $k$ in $2k$ variables.
+Use Corollary~\ref{cor:hit} in the learned coordinates, with inverse
+tables returning physical addresses. A mismatched bit supplies the
+final pivot. If none is found then $E=0$ under the promise.
+
+There are at most $k+1$ pivots. Sorting labels, finding collisions,
+eliminating, generating addresses and comparing all requested signs
+cost $d\,\poly(k+1)$ in total. With distinct labels in the final
+factorization, Lemma~\ref{lem:weighted} finishes the first case of
+Theorem~\ref{thm:sign}. The case $k=0$ can also be handled directly.
+
+\paragraph{A switch at order 16.}
+Split each label into two pairs of bits. Let $V$ be the subspace with
+last pair zero. Select the four rows with last pair $01$ and the four
+columns with first pair $10$. Negate their sixteen intersections.
+Two rows on the same side retain their inner product. For rows on
+opposite sides, the last pair of their difference is nonzero, so
+their product sums to zero on the four selected columns. This is a
+Hadamard with a change of binary rank one. The anchors stay fixed.
+Every changed address meets four independent equations. After the
+axes are known, the affine list finds one of those addresses without
+knowing the equations. With several independent residual products the
+cross-row equality above involves different functions $\phi$ for
+different pairs of rows. The common translation argument then needs
+a further hypothesis.
+
+\section{A linear number of changes in hidden coordinates}\label{sec:area}
+
+In this section $G=\F_2^k$, $W=W_k$, and $K\ge1$ is fixed
+independently of $k$. A center is any Walsh table with permuted axes
+and arbitrary signs on the axes. Let $B$ be a sign Hadamard after
+undoing the decorations of a center at distance at most $Kd$.
+Write $\Delta=(W-B)/2$. Its entries belong to $\{0,1,-1\}$ and
+$\|\Delta\|_1\le Kd$, where this norm sums absolute values over all cells.
+
+\begin{lemma}[Structure]\label{lem:structure}
+There are constants $L_K,\rho_K$ independent of $k$ such that
+$\Delta$ is a signed sum of at most $L_K$ affine flat indicators on
+$G\times G$ and has real rank at most $\rho_K$.
+\end{lemma}
+
+Orthogonality is essential. Negating the diagonal of $W$ gives $d$
+changes with rank $d$. For $k\ge2$ this breaks orthogonality between
+row zero and a row indexed by a word of weight two.
+We prove the rank assertion in Appendix~\ref{app:rank}. For the flat
+assertion, $\Delta W\T=-B\Delta\T$ by orthogonality, so each row of
+$\Delta W\T$ has absolute sum at most $Kd$. The same holds for
+$\Delta\T W$ by transposition of the problem. From
+\[
+ W\Delta\T W=-d\Delta+2\Delta\Delta\T W
+\]
+the absolute sum of the two-axis Fourier transform, normalized by
+$d^2$, is at most $K+2K^2$. The integer-valued spectral norm theorem
+of Sanders~\cite[Theorem 1.1]{sanders} gives the stated expansion.
+We allow repetitions. Only the dimension-independent bound is used.
+
+For any family of $L$ flats, a nonempty pattern of membership lies in
+the intersection $A$ of the required flats, taking the whole space
+for the empty intersection. At a point of the pattern, retain one
+violated equation of each excluded flat with its right side flipped.
+This produces a flat inside the pattern of size at least $2^{-L}|A|$.
+Thus a nonempty pattern where $\Delta\ne0$ has $|A|\le2^L Kd$.
+The observation also applies on a fixed row or column.
+
+\subsection{Recovering a center}\label{sec:center}
+
+\begin{lemma}[Alignment]\label{lem:align}
+Given just the table and the promise of a center at distance at most
+$Kd$, one can find a center at distance at most $K'd$ for a constant
+$K'$ depending only on $K$, in $d\,\poly_K(k+1)$ work.
+\end{lemma}
+\begin{proof}
+Use bits $M_{ij}$ for the table and write the unknown center as
+$M^*_{ij}=a_i+c_j+x_i\cdot y_j$, where $x,y$ are permutations of $G$.
+By Lemma~\ref{lem:structure} and the membership observation, for a fixed
+integer $C_1\ge1$ depending only on $K$ we have the following facts.
+On a line with $u$ changes the changed labels lie in a union of at most
+$C_1$ flats of size at most $C_1u$ each. On any $b$ rows there are at
+most $(b+1)^{C_1}$ different error columns when restricted to those rows.
+Indeed each original flat is given by $P x+Q y=v$, so a column selects
+a single fiber of $P x$ on those rows, possibly empty. Combine the
+membership vectors. These facts hold with the axes exchanged.
+
+Set
+\[
+ q=\lceil4(C_1+1)\log_2(k+2)\rceil,\quad n=2^q,\quad t=6q,\quad
+ \tau=d/n^4,\quad R=2\lceil Kn^4\rceil+1 .
+\]
+Call a row light if it has at most $\tau$ errors. Build $R$ panels
+before decoding. Reserve disjoint rows for panel construction,
+including each anchor and all candidates, even discarded ones.
+Column reads and subsequent decoding do not reserve panel rows.
+Each attempt reserves at most $1+kt$ rows. For sufficiently large
+$k$ this uses fewer than $d/4$ rows in total. At most $Kn^4$ rows
+are heavy, so a strict majority of attempts use only light rows
+in panel construction. All the estimates below are for
+sufficiently large $k$ depending only on $K$. Bounded sizes can be
+handled by a scan and exhaustive search for a closest center.
+
+\paragraph{A sample for large prefixes.}
+Let $Q=2^h$ be the smallest power of two at least $n(k+1)$.
+For $k-q\le p\le k$ we have $2h\le p$. With $\ell$ a nonzero binary
+linear functional on $\F_Q$, use the $Q^2$ distinct labels
+\[
+ S_p=\{(\operatorname{bits}(u),\operatorname{bits}(v),
+           \ell(vu),\ldots,\ell(vu^{p-2h})):u,v\in\F_Q\}.
+\]
+Each nonconstant character has average of magnitude at most $p/Q$.
+Summing in $v$ gives zero unless a polynomial in $u$ of degree at most
+$p-2h$ vanishes, using that every functional on $v$ has the form
+$\ell(v\beta)$. If that polynomial vanishes identically, the remaining
+nonconstant character of $u$ sums to zero. Expanding a flat indicator
+in characters shows that every translate of $S_p$ meets any flat in
+a fraction at most its density plus $1/n$. Construct $\F_Q$ by testing
+monic degree-$h$ binary polynomials for irreducibility by trial division,
+which costs only $\poly_K(k+1)$.
+
+\paragraph{Building a panel.}
+Begin with a fresh anchor row $a$. At width $p$ let $L_j$ contain the
+bits in $p$ selected rows in column $j$, each added to $M_{aj}$.
+For an all-light attempt suppose the $p$ differences $x_i+x_a$ are
+independent with span $U$. Then the ideal labels $L_j^*$ are a
+surjective affine map of $y_j$. To test a fresh candidate $i$ compute
+the unnormalized Walsh transform of
+\[
+ h(z)=\sum_{j:L_j=z}(-1)^{M_{ij}+M_{aj}}.
+\]
+Accept when the maximum magnitude is below $d/2$. Ideally it is zero
+for independence and $d$ for dependence, and the errors in these
+rows move each coefficient by at most $2(p+2)\tau<d/2$. The work is
+$O(d+p2^p)$ apart from label manipulation. Stop at $p=k$. The next
+two rules find an independent candidate for $p<k$ in an all-light
+attempt. An arbitrary attempt aborts if it cannot make the next choice.
+
+When $d/2^p\ge n$, choose $n$ columns with a common observed label
+and read them. Repeatedly select a fresh row separating as many still
+unseparated pairs as possible by $M_{ij}+M_{aj}$. For each pair,
+column orthogonality gives exactly half of all rows separating it,
+so at least a third of the available rows do. At most $t$ choices
+suffice since $n^2(2/3)^t<1$. If all their differences lay in $U$,
+the ideal bits relative to the anchor would be affine functions of
+$L_j^*$. On this bucket there are at most $(p+2)^{C_1}$ ideal labels
+by the error-pattern bound, and at most $(t+2)^{C_1}$ error patterns
+on the separating rows with the anchor. Their product is less than
+$n$, contrary to separation. Test these candidates and take the first
+independent one.
+
+When $d/2^p<n$, take a pair of representatives for each label of $S_p$
+with at least two and choose a fresh row maximizing the number of pairs
+it separates relative to the anchor. Call a label spoiled if it is the
+ideal or observed label of a column containing a panel error, including
+the anchor. The ideal images of the errors of each panel row are covered
+by $C_1$ flats of density at most $C_1\tau/2^p\le C_1/n^3$.
+For the observed images include the translates by the at most
+$(p+2)^{C_1}$ relative error vectors. The spoiled fraction on any
+translate of the sample is at most
+\[
+ C_1(p+1)(1+(p+2)^{C_1})(C_1/n^3+1/n).
+\]
+For any extra light row the fraction of ideal labels of its own errors
+is at most $C_1(C_1/n^3+1/n)$. Together these are below $1/12$.
+Every unspoiled label has its whole ideal fiber, of size at least two.
+The maximizing row separates at least one third of the supplied pairs,
+by the same averaging as before. A dependent light row can separate
+only pairs in the exceptional fraction. Thus the test succeeds.
+
+\paragraph{Decoding and comparing.}
+At $p=k$ the ideal labels are bijective and
+$M^*_{ij}=b_i+u_i\cdot L_j^*+t_j^*$ with $t_j^*=M^*_{aj}$ and $u$
+a permutation. For label $z$ use the first observed representative
+$j$ with $L_j=z$ and take $M_{ij}+M_{aj}$, using zero if missing.
+Fit each bit of $u_i$ by majority of differences between $z$ and
+$z+e_l$ for $z\in S_k$, then fit $b_i$ by majority after removing
+the fitted linear part. Read the required columns in full. On each
+translate the spoiled-label estimate still holds. Any row with at
+most $d/(100 C_1^2)$ changes costs at most another $1/100+C_1/n$
+fraction by the line covering bound. The total is below $1/5$, so
+even paired tests have fewer than half their votes corrupted. At
+most $e=\lceil100 K C_1^2\rceil$ rows can fail. Complete duplicates
+to a permutation, changing at most $e$ more labels. Decode the columns
+by the same procedure using these signed row labels as addresses.
+Now at most $2e/Q^2$ of each translate has a faulty address, by
+distinctness. Complete the columns to a permutation as well. Each
+all-light attempt is correct up to $2e$ signed labels per axis in its
+own coordinates. Each attempt charges up to $(k+1)Q^2$ full lines
+per axis for decoding, covering the sample and its $k$ unit translates.
+
+Compare completed candidates $(u,b,L,t)$ and $(u',b',L',t')$.
+Seek an invertible $T$, vectors $v,w$ and a bit $c$ with
+\begin{align*}
+ u'_i&=Tu_i+w, & b'_i&=b_i+v\cdot u_i+c,\\
+ L_j&=T\T L'_j+v, & t_j&=t'_j+c+w\cdot L'_j .
+\end{align*}
+Require the row equations on all but $4e$ rows and the column equations
+on all but $4e$ columns. Interpolate the row equations on $8e+1$
+disjoint affine bases of the first labels. Greedy search suffices
+since the remaining set has more than half the space. Require a common
+invertible answer on more than $4e$ bases and check both equations
+on both axes. Choices and ties throughout can use index order.
+
+All pairs of all-light attempts pass. Their ideal labels are related
+by an invertible affine map by construction, with the displayed signs
+and dual equations obtained by expanding the two dot products.
+At most $4e$ bases can be spoiled. Conversely a passing comparison
+makes the two candidate formulas equal off the exceptional lines.
+Take a candidate passing against more than half of all attempts,
+counting itself and keeping aborted attempts in the denominator.
+It passes against an all-light one, hence agrees with the original
+center off at most $6e$ lines per axis. Its distance from the input
+is at most $(K+12e)d$. The number of attempts, candidate rows, sampled
+columns, pairs and interpolations is polynomial in $k+1$ for fixed
+$K$. The full-line reads, sorting, transforms and comparisons therefore
+fit the claimed bound.
+\end{proof}
+
+\subsection{Testing an evolving prediction}\label{sec:pivot}
+
+Undo the signs and permutations of the recovered center. Work with
+$B,\Delta$ as in Lemma~\ref{lem:structure}, using $K'$ from alignment.
+We need to hit errors in a prediction that changes with the pivot set.
+An address list that meets just the original changes need not do this.
+
+\begin{lemma}[Inverse estimate]\label{lem:inverse}
+If $Z$ has real rank at most $s$ and
+$\|\Delta-Z\|_1\le\epsilon d$ with $\epsilon<1/2$, there is a real
+matrix $P$ of rank at most $s$ with
+$\|P-\Delta\|_{\max}\le\epsilon/(1-2\epsilon)$.
+\end{lemma}
+\begin{proof}
+Put $C=W-2Z$, $M=2(\Delta-Z)\T B/d$. Then $C\T=(I+M)B\T$
+and the induced maximum column-sum norm of $M$ is at most
+$2\epsilon$. Thus $Y=d(C\T)^{-1}=B(I+M)^{-1}$ differs entrywise
+from $B$ by at most $2\epsilon/(1-2\epsilon)$ by the inverse series.
+Take $P=(W-Y)/2$. The inverse-difference identity and
+$W=d(W\T)^{-1}$ give the rank bound.
+\end{proof}
+
+For a real nonsingular minor $M=\Delta[I,J]$ of size $s$ let
+$Z=\Delta[:,J]M^{-1}\Delta[I,:]$ with zero prediction at size zero.
+All its entries have magnitude at most $b_s=1+s^2s!$ by the integer
+cofactor formula. A discrepancy extends the minor. Suppose the
+prediction is wrong, so $\rk\Delta>s$. With $u=s+1$ put
+$\beta_s=1/(8u!u2^u)$. If $\|\Delta-Z\|_1\le\beta_s d$,
+Lemma~\ref{lem:inverse} supplies a matrix $P$ of rank at most $s$
+within $2\beta_s$ entrywise. Compare a nonzero $u$-minor of $\Delta$
+with the corresponding zero minor of $P$. The former has absolute
+value at least one. Telescoping each product in the determinants
+bounds the difference by $u!u2^u\beta_s<1$, since entries have
+magnitude at most two. This contradiction gives more than
+$\beta_s d/(1+b_s)$ discrepant cells.
+
+A discrepancy is determined by membership in at most
+$N=(2s+1)L_{K'}$ flats. Use the original flats for $\Delta$ and
+their restrictions to each pivot line, lifted back to both axes.
+Some discrepancy pattern has more than $\beta_s d/((1+b_s)2^N)$
+cells. The membership observation gives a flat inside it of size
+greater than $\beta_s d/((1+b_s)4^N)$. Its codimension is at most
+\[
+ k+c_s,\qquad c_s=\left\lceil\log_2((1+b_s)4^N/\beta_s)\right\rceil.
+\]
+Use Corollary~\ref{cor:hit} at rank $\min(2k,k+c_s)$ and compare
+the prediction at every returned address until the first discrepancy.
+Read its row and column in full and continue. If no discrepancy is
+found the prediction is exact. There are at most $\rho_{K'}+1$ lists,
+each generated and used in $d\,\poly_{K'}(k+1)$ work. Constant-size
+integer minors suffice for all rational comparisons.
+
+Finally group rows by their tuples $\Delta[i,J]$ and columns by
+$\Delta[I,j]$. Evaluate the exact prediction once per pair of types,
+at most $3^s$ types on each axis. Reduce the resulting integers
+modulo two. The rational inverse itself need not reduce modulo two.
+The binary rank of this small table is at most $s$, by minors.
+Append its binary factorization to the Walsh labels. The first $k$
+bits keep each axis injective, and the new dot products represent
+exactly the signs of $B$. This completes the second case of
+Theorem~\ref{thm:sign} by Lemma~\ref{lem:weighted}.
+
+\section{Limits and open questions}
+
+The two uses of the address list have different witnesses. At one
+extra binary rank a single nonzero residual supplies a pair of
+complementary cosets. With a fixed linear distance promise it takes
+a lower bound on the size of the discrepancy set, a description by
+a bounded number of flat tests, and a way to learn coordinates before
+probing. The latter argument allows changes on every line. It loses
+uniformity in the distance constant.
+
+The companion paper~\cite[Theorem~4]{hidden} recovers and signs
+a Hadamard of dephased binary rank at most $k+2$ without a distance
+promise. The next open case along this route is $k+3$. Consider
+dephased binary rank $k+c$ for fixed $c\ge3$.
+Even when provisional labels on both
+axes are distinct, they may occupy only part of their ambient space.
+If their predicted sign table is not orthogonal, two predicted rows
+with nonzero inner product yield a pivot by reading both. Such a pair
+can be found in $O(2^{k+c}(k+c+1))$ work. Take the Walsh transform
+of the indicator of the column labels and the XOR convolution of the
+row indicator with itself. A nonzero frequency with nonzero transform
+and positive convolution count supplies the required difference.
+Scan the row labels once to find a pair. When the prediction itself is
+Hadamard, finding a further change or certifying its absence is harder.
+Theorem~\ref{thm:main} supplies addresses for affine witnesses, with
+no assertion that those witnesses always exist. Unrestricted signing
+may also exploit the freedom to return a mask without recovering the
+table.
+
+\appendix
+\section{Bounded real rank of a bounded-area change}\label{app:rank}
+
+We finish Lemma~\ref{lem:structure}. First trim the flat expansion.
+For each membership pattern on which $\Delta$ is nonzero, expand
+its indicator by inclusion-exclusion over the excluded flats.
+By the observation following Lemma~\ref{lem:structure} every term
+is contained in a flat of size at most $2^{L_K}Kd$. This expresses
+$\Delta$ as a sum of at most $4^{L_K}$ signed nonempty flat indicators,
+each of size $O_K(d)$.
+
+For a nonempty flat $A\subseteq G\times G$ let $F=1_A$ have real
+rank $b$. All nonempty row fibers are cosets of one subspace, so they
+are equal or disjoint. The column fibers have the same property with
+a possibly different subspace. After permutations the nonzero blocks
+are $b$ disjoint all-ones rectangles of equal size. In particular
+$\|F\|_{\rm op}=\sqrt{|A|/b}$. Character orthogonality gives exactly
+$d^2/|A|$ nonzero entries in $WF\T W$. Two such flats of size
+$O_K(d)$, one of bounded rank and the other of rank tending to infinity,
+intersect in $o(d)$ cells. Indeed their intersection size is the
+Frobenius inner product, bounded by the sum of singular values of
+the first, $O(\sqrt d)$, times the operator norm of the second,
+$o(\sqrt d)$.
+
+Suppose for a contradiction that $\rk\Delta$ tends to infinity along
+a sequence. Pass to a subsequence with a fixed number of trimmed terms.
+For each term assume its size divided by $d$ converges and its rank
+is bounded or tends to infinity, taking further subsequences as needed.
+Let $M$ sum the terms of size $o(d)$. Among the remaining terms,
+let $Z$ sum those of bounded rank and $H_0$ those whose ranks tend to
+infinity. Thus
+\[
+ \Delta=M+Z+H_0,\qquad \|M\|_1=o(d),\qquad \rk Z=O(1).
+\]
+Write $m_0,z,h$ for these three matrices multiplied on the right
+by $W\T/d$ and $Q=\Delta W\T/d$. Then
+$\|m_0\|_F=o(1)$, $\|h\|_{\rm op}=o(1)$ and
+$\|Q\|_F+\|z\|_F=O(1)$. The orthogonality of $I-2Q=BW\T/d$ gives
+$Q+Q\T=2QQ\T$. Since $Q-z$ has vanishing operator norm, it follows
+that
+\[
+ \|z+z\T-2zz\T+h+h\T\|_F=o(1).
+\]
+Project off the sum of the column spaces of $z,z\T$ on the left.
+This removes the terms in $z$. The complementary projection of
+$h+h\T$ has vanishing Frobenius norm too, since its rank is bounded
+and its operator norm tends to zero. Hence $\|h+h\T\|_F=o(1)$.
+
+To control a trace, use the support after undoing the transform.
+The matrix $T=(h+h\T)W=H_0+WH_0\T W/d$ has $O(d)$ nonzero entries
+by the flat transform formula, since every term of $H_0$ has size
+$\Omega(d)$. Therefore
+\[
+ 2|\langle W,H_0\rangle|=|\langle W,T\rangle|
+ \le O(\sqrt d)\,\|T\|_F=o(d).
+\]
+Off the supports of $Z$ and $M$ we have $H_0=\Delta$, so there
+$W_{ij}(H_0)_{ij}=|(H_0)_{ij}|$. The intersection of the support
+of $H_0$ with those two supports has size $o(d)$ by the intersection
+estimate and the size of $M$. All entries are bounded by the number
+of terms. Thus $\|H_0\|_1=o(d)$ and $\|\Delta-Z\|_1=o(d)$.
+
+Lemma~\ref{lem:inverse} gives approximants $P$ of bounded rank
+within $1/4$ entrywise of $\Delta$ for all sufficiently large terms
+of the sequence. Distinct integer rows of $\Delta$ have representatives
+in the row space of $P$ at pairwise sup distance at least $1/2$ and
+of sup norm at most $5/4$. Open balls of radius $1/4$ are disjoint
+inside the ball of radius $6/4$ in that space. Volume scaling gives
+at most $6^{\rk P}$ distinct rows, also valid in dimension zero.
+This contradicts unbounded rank. The recovery algorithm uses the
+flat count to set each address budget. It needs no numerical rank
+limit to stop.
+
+\begin{thebibliography}{99}
+
+\bibitem{hidden}
+Sufficient Work.
+\href{learning-hidden-hadamard-structure.pdf}{Learning hidden
+Hadamard structure from individual signs}. Working draft.
+
+\bibitem{by}
+J. Bourgain and A. Yehudayoff.
+\href{https://arxiv.org/abs/1108.2555}{Monotone expansion}.
+arXiv:1108.2555.
+
+\bibitem{cdg}
+G. Cohen, D. Doron and N. Goldgraber.
+\href{https://arxiv.org/abs/2609.32834v2}{Algebraic-geometric
+Parvaresh--Vardy subspace designs and rank condensers}.
+arXiv:2609.32834v2.
+
+\bibitem{dvir}
+Z. Dvir, S. Kopparty, S. Saraf and M. Sudan.
+\href{https://arxiv.org/abs/0901.2529}{Extensions to the method of
+multiplicities, with applications to Kakeya sets and mergers}.
+arXiv:0901.2529.
+
+\bibitem{fg}
+M. A. Forbes and V. Guruswami.
+\href{https://arxiv.org/abs/1411.7455}{Dimension expanders via rank
+condensers}. arXiv:1411.7455.
+
+\bibitem{gg}
+R. Goyal and V. Guruswami.
+\href{https://doi.org/10.4230/LIPIcs.FSTTCS.2026.34}{Exponentially
+improved explicit lossless rank dispersers over small fields}.
+FSTTCS 2026, LIPIcs 400, article 34.
+
+\bibitem{grsz}
+Z. Guo, R. Raj, C. Shangguan and Z. Zhang.
+\href{https://arxiv.org/abs/2604.13431v2}{Explicit rank extractors
+and subspace designs via function fields, with applications to strong
+blocking sets}. arXiv:2604.13431v2.
+
+\bibitem{hl}
+W. M. Hoza and Z. Lv.
+\href{https://doi.org/10.4230/LIPIcs.APPROX-RANDOM.2025.35}{Fooling
+near-maximal decision trees}. APPROX/RANDOM 2025, LIPIcs 353,
+article 35.
+
+\bibitem{sanders}
+T. Sanders.
+\href{https://arxiv.org/abs/1804.04050}{Boolean functions with small
+spectral norm, revisited}. arXiv:1804.04050.
+
+\bibitem{sao}
+P. Sao, N. Miniskar, P. Valero-Lara, K. Teranishi and S. Seal.
+\href{https://arxiv.org/abs/2609.05641v1}{A nuclear-norm lower bound
+for dithered scalar quantization of matrix products}.
+arXiv:2609.05641v1.
+
+\end{thebibliography}
+\end{document}

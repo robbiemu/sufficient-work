@@ -1,0 +1,833 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Shared signs for Hadamard transforms from a table or a linear circuit}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\T}{^{\mathsf T}}
+\DeclareMathOperator{\diag}{diag}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1em}
+\title{Shared signs for Hadamard transforms\\from a table or a linear circuit}
+\author{}
+\date{Working draft}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given a table of $d^2$ signs and a bank of $m$ real vectors of length
+$d$, we deterministically choose one sign per input coordinate for the
+whole bank. After scaling the table by $1/\sqrt d$, each transformed
+vector has peak at most $\sqrt{2\log(4md)/d}$ times its original
+Euclidean norm. Selection takes $\softO(d^2+md)$ exact-real operations,
+including access and preparation. The proof works for every sign table.
+A walk chooses directions by controlling a weighted sum of squares and
+a polynomial in the partial sums of each row. Chinese remaindering
+evaluates the polynomial for all rows using large integer registers.
+Given a linear circuit of size $S$, one transposed application per
+power sum replaces the table scan, giving $\softO(S+md)$ operations after separately
+charged circuit preparation. The table bound leaves the near-linear
+time question open for small banks.
+\end{abstract}
+
+\section{One mask for the whole bank}
+
+Let $m,d\ge1$, let $A\in\{-1,1\}^{d\times d}$ and set $H=A/\sqrt d$.
+A normalized Hadamard matrix is the case $AA\T=dI$. We write the
+bank as column vectors $x_1,\ldots,x_m\in\R^d$ and seek one
+$s\in\{-1,1\}^d$ with
+\begin{equation}\label{eq:peak}
+ \|H\diag(s)x_i\|_\infty
+ \le \|x_i\|_2\sqrt{\frac{2\log(4md)}d}
+ \qquad (1\le i\le m).
+\end{equation}
+This is the peak threshold of Sao et al.\ as stated in the question
+on supplied Hadamard matrices~\cite{h1}. That question asks for deterministic
+selection in $\softO(md)$ time with all access costs included.
+Logarithms are natural unless marked otherwise. The notation
+$\softO$ suppresses powers of $\log(4md)$.
+
+\paragraph{Arithmetic model.}
+Each scalar addition, subtraction, multiplication, division,
+comparison, square root, exponential and logarithm costs one operation.
+We charge ordinary indexed reads and writes. Addresses index the
+arrays and circuit descriptions used by the algorithm. All integers
+can be held in exact real registers, including large integers used
+as data. We charge for constructing and decoding them. There is no
+unit-cost floor, digit extraction or table lookup by an encoded value.
+For example, to locate a nonnegative real among integer thresholds,
+double an upper bound, then try adding decreasing powers of two to
+a lower bound by comparisons. This uses logarithmic work in the
+upper bound and also gives ceilings. All choices use a fixed order,
+with the first alternative on ties and $+1$ first for signs.
+
+\begin{theorem}[Table access]\label{thm:table}
+Given the bank and the entries of $A$ or $H$, one can deterministically
+return a mask satisfying \eqref{eq:peak} in $\softO(d^2+md)$ operations.
+The bound includes reading all $d^2$ matrix entries and all $md$
+bank entries. Orthogonality and a power-of-two order are unnecessary.
+\end{theorem}
+
+Given entries of $H$ we take their signs. The theorem meets the
+$\softO(md)$ target whenever $d/m$ is at most polylogarithmic in
+$4md$, in particular for $m\ge d$. At $m=1$ the scan alone costs $d^2$.
+
+\begin{theorem}[Circuit access]\label{thm:circuit}
+Suppose the representation is an exact linear straight-line circuit
+for $A$ or $H$. Each gate forms a sum of real scalar multiples of
+earlier signals. Its size $S$ charges reading the description,
+the input and output lists, gates, constants and all wire incidences.
+Let $P$ charge any work to obtain the representation, including
+matrix-dependent constants. A mask satisfying \eqref{eq:peak} can be
+selected deterministically in
+\[
+ O\bigl(P+(S+md)\poly(\log(4md))\bigr)
+\]
+operations. Returning and checking the exact transformed vectors
+as well takes another $O(m(S+d))$ operations.
+\end{theorem}
+
+The selection bounds permit long integer registers. In the main
+arithmetic subroutine a degree $k$ calculation uses
+$O(\min(m,d)\,k^2\log(4md))$ bits per generated integer for the table
+and $O(d\,k^2\log(4md))$ for the circuit, outside its internal signals.
+Here $k$ can be a large fixed power of $\log(4md)$. The bounds concern
+the integer encoding only. Real data and weights remain exact.
+
+\paragraph{Why move many coordinates together?}
+Put
+\[
+ u_i=\begin{cases}x_i/\|x_i\|_2&x_i\ne0,\\0&x_i=0,\end{cases}
+ \qquad
+ z_{ip}(s)=\sum_{j=1}^d A_{pj}u_{ij}s_j,\qquad
+ \lambda=\sqrt{2\log(4md)} .
+\]
+Index the $M=2md$ constraints by $r=(i,p,\sigma)$ with
+$\sigma=\pm1$. For independent random signs,
+\[
+ \E\exp(\lambda\sigma z_{ip}(s))
+  =\prod_j\cosh(\lambda u_{ij})\le e^{\lambda^2/2}.
+\]
+Indeed $(\log\cosh t)'=\tanh t\le t$ for $t\ge0$ and $\cosh$ is even.
+The sum over constraints starts in expectation at most
+$M e^{\lambda^2/2}=e^{\lambda^2}/2$. Fixing one coordinate at a time
+by the smaller conditional sum proves existence and gives a direct
+$O(md^2)$ algorithm, updating one factor per constraint at each choice.
+
+Following the gradual walk in the construction notes~\cite{walk},
+we use the slack in this estimate to take small simultaneous steps
+in all unfinished coordinates. The central issue is to find a common
+direction whose weighted quadratic term has the right sign and whose
+individual row sums allow a uniform Taylor bound. We first reduce
+the problem to such directions, then construct them by merging
+blocks. The merges require only sums of polynomials over blocks
+chosen in common across the constraints. The last part of the proof
+implements these sums without expanding the $M$ constraints into
+$Md$ coefficients.
+
+\section{A walk at the stated peak threshold}\label{sec:walk}
+
+Use the parameters
+\[
+ L=\lceil\log(64M)\rceil\ge5,\qquad
+ \eta=\frac{1}{10^4L^4},\qquad D=\frac{16L}{\eta}.
+\]
+Write $\ell=(i,\sigma)$ for a bank label, so that $r$ is specified
+by $\ell$ and $p$. At each step we use the following lemma.
+
+\begin{lemma}[A common direction]\label{lem:direction}
+Suppose $a$ is given implicitly by
+\begin{equation}\label{eq:affine}
+ a_{rj}=\frac{U_{\ell j}+V_{\ell j}A_{pj}}{R},\qquad
+ \sum_j a_{rj}^2\le1\quad\text{for every }r,
+\end{equation}
+where $U,V$ are integer arrays of size $2m$ by $d$ and $R$ is a
+positive integer, all entries and $R$ bounded in magnitude by
+$(4md)^{O(1)}$. For weights $w_r\ge0$ of sum one we can find
+$\xi\in\{-1,1\}^d$ with
+\begin{equation}\label{eq:direction}
+ \sum_r w_r(a\xi)_r^2\le\sum_r w_r\sum_j a_{rj}^2,\qquad
+ |(a\xi)_r|\le D\quad\text{for every }r.
+\end{equation}
+We also obtain the values $(a\xi)_r$ and $\sum_j a_{rj}^2$ for
+each $r$. The cost is $\softO(d^2+md)$ with the table, or
+$\softO(S+md)$ with the prepared circuit.
+\end{lemma}
+
+Sections~\ref{sec:cap}--\ref{sec:powers} prove the lemma. The first
+inequality has no error term. This allows us to spend the slack on
+rounding and the terms of order three and higher.
+
+\subsection{An estimator with bounded derivatives}
+
+Set $t_{ij}=\tanh(\lambda u_{ij})$ when $|\lambda u_{ij}|<2$, and
+$t_{ij}=0$ otherwise. For either final sign $s_j$,
+\begin{equation}\label{eq:clip}
+ e^{\lambda\sigma A_{pj}u_{ij}s_j}
+ \le e^{\lambda^2u_{ij}^2/2}(1+\sigma A_{pj}t_{ij}s_j).
+\end{equation}
+For retained entries factor out $\cosh(\lambda u_{ij})$ and use the
+preceding bound on $\cosh$. For the others use $|t|\le t^2/2$ at
+$|t|\ge2$. Thus all entries of the original vector remain in the
+left side, including those at equality in the cutoff.
+
+Choose
+\[
+ \begin{aligned}
+ C&=\lceil\lambda e^4\rceil, & B&=2CD, &
+ K&=\lceil 10^6 L B^3\rceil,\\
+ h&=1/K, & T&=128LK^2, & Q&=dK^2.
+ \end{aligned}
+\]
+In particular $hB\le1/10$. Both $K$ and $T$ are polynomial in $L$.
+We will use $\log K\le32L$, which follows from $C\le80\sqrt L$,
+$B\le3\cdot10^7 L^{11/2}$ and $K\le10^{29}L^{35/2}$ for $L\ge5$.
+
+Start at $s=0$ on the grid of spacing $h$ in $[-1,1]^d$. Freeze
+a coordinate when it reaches either endpoint and call it live until
+then. Maintain positive weights $W_r$, initially $1/M$, satisfying
+\begin{equation}\label{eq:invariant}
+ W_r\ge \frac1M\prod_j(1+\sigma A_{pj}t_{ij}s_j).
+\end{equation}
+For live $j$ let
+\[
+ c_{rj}=\frac{\sigma A_{pj}t_{ij}}{1+\sigma A_{pj}t_{ij}s_j}
+\]
+and set $c_{rj}=0$ for frozen $j$. Since
+$1-\tanh 2\ge e^{-4}$ and $|t_{ij}|\le\lambda |u_{ij}|$, we have
+$|c_{rj}|\le C|u_{ij}|$ for either possible matrix sign.
+
+Round each $c_{rj}$ toward zero to a multiple of $1/Q$, obtaining
+$\widehat c_{rj}$. For each $\ell,j$ compute the signed integer
+numerators $k_+,k_-$ of these rounded values for $A_{pj}=+1,-1$
+respectively. This takes two searches on magnitudes up to $QC$.
+Use
+\[
+ U_{\ell j}=k_++k_-,\qquad V_{\ell j}=k_+-k_-,\qquad R=2QC .
+\]
+Now $a=\widehat c/C$ has form \eqref{eq:affine}, with squared row
+norms at most $\sum_j u_{ij}^2\le1$. The two tables cost
+$O(md\,\poly(L))$ to construct. This computation needs no individual
+matrix sign, a fact we will use for the circuit.
+
+\subsection{Choosing an orientation}
+
+Apply Lemma~\ref{lem:direction} with $w_r=W_r/\sum_{r'}W_{r'}$.
+For one row abbreviate
+\[
+ Z=\sum_j c_{rj}\xi_j,\qquad v=\sum_j c_{rj}^2
+\]
+and use $\widehat Z,\widehat v$ for their rounded-coefficient
+counterparts. The lemma gives the latter by scaling its outputs
+by $C,C^2$. In particular
+\begin{equation}\label{eq:bounds}
+ \begin{gathered}
+ |\widehat Z|\le B/2,\qquad |Z-\widehat Z|\le d/Q=h^2,\qquad |Z|\le B,\\
+ \widehat v\le v\le C^2,\qquad
+ \sum_r W_r(\widehat Z_r^2-\widehat v_r)\le0.
+ \end{gathered}
+\end{equation}
+
+For $b=\pm1$ move every live $s_j$ by $bh\xi_j$. The grid ensures
+that both moves remain in the cube. The product on the right of
+\eqref{eq:invariant} is multiplied by $g(bh)$, where
+$g(x)=\prod_j(1+x c_{rj}\xi_j)$. We claim
+\begin{equation}\label{eq:taylor}
+ \begin{aligned}
+ g(bh)&\le 1+bhZ+\tfrac12 h^2(Z^2-v)+10h^3 B^3\\
+ &\le 1+bh\widehat Z+\tfrac12 h^2(\widehat Z^2-\widehat v)
+        +12h^3 B^3
+   = G_r(b).
+ \end{aligned}
+\end{equation}
+To see this, put $f=\log g$ on $[-h,h]$, where each factor is
+positive. Writing $t_j=c_{rj}\xi_j$ gives
+$f'(x)=Z-x\sum_j t_j^2/(1+xt_j)$. Consequently
+\[
+ |f'|\le |Z|+\frac{hv}{1-hB}\le 2B,\qquad
+ |f''|\le \frac{v}{(1-hB)^2}\le 2B^2,\qquad
+ |f'''|\le\frac{2Bv}{(1-hB)^3}\le4B^3.
+\]
+Here $\sum_j |t_j|^3\le Bv$. Thus $g\le e^{1/5}$ and
+$|g'''|\le e^{1/5}(8+12+4)B^3$. Since $g(0)=1$, $g'(0)=Z$ and
+$g''(0)=Z^2-v$, Taylor's theorem gives the first inequality.
+For the second, \eqref{eq:bounds} bounds the increase needed for
+the linear and quadratic terms by $h^3+h^4 B\le2h^3B^3$.
+Both $G_r(b)$ are positive and can be computed from the rounded
+data alone.
+
+At step $t$ use the potential
+\[
+ \Psi_t=\sum_r W_r+\frac{(1-h^2)^{-t}}{10d}\sum_j(1-s_j^2).
+\]
+Choose the orientation giving the smaller new potential with
+$W_r$ replaced by $W_r G_r(b)$ and $s$ moved as above. Perform
+those updates. Equation~\eqref{eq:taylor} preserves
+\eqref{eq:invariant}. Averaging over the two orientations, a live
+coordinate's $1-s_j^2$ decreases by $h^2$, at least $h^2(1-s_j^2)$.
+Frozen terms stay zero. Thus the second term of $\Psi_t$ has
+nonincreasing average. In the first term the linear parts cancel,
+and the weighted quadratic part is nonpositive by \eqref{eq:bounds}.
+We obtain
+\[
+ \Psi_{t+1}\le (1+12h^3 B^3)\Psi_t
+ \le (1+12\cdot10^{-6}h^2/L)\Psi_t .
+\]
+After $T$ steps, $\Psi_T\le1.1\exp(128\cdot12\cdot10^{-6})<3/2$.
+A live coordinate would have $1-s_j^2\ge1/K$, contributing at least
+$e^{128L}/(10dK)>3/2$ by $\log K\le32L$ and $\log d\le L$.
+Every coordinate has therefore become a sign.
+
+Multiplying \eqref{eq:clip} and using \eqref{eq:invariant} now gives
+\[
+ e^{\lambda\sigma z_{ip}(s)}
+ \le e^{\lambda^2/2} M W_r
+ <\tfrac34 e^{\lambda^2}.
+\]
+Taking both orientations of the constraint yields the useful margin
+\begin{equation}\label{eq:margin}
+ |z_{ip}(s)|<\lambda-\frac{\log(4/3)}{\lambda}.
+\end{equation}
+Restoring the input norm and dividing by $\sqrt d$ proves
+\eqref{eq:peak} for each nonzero vector. Zero vectors satisfy it
+directly.
+
+\section{Keeping every partial sum in range}\label{sec:cap}
+
+We prove Lemma~\ref{lem:direction} using two operations. The first
+acts on the implicit matrix $a$. For a family $\mathcal B$ of
+disjoint blocks of input positions, signs $\rho_j$ on their union
+and a polynomial $P_0$ of degree $\poly(L)$, a \emph{block query}
+returns
+\begin{equation}\label{eq:blocks}
+ \sum_{B'\in\mathcal B}P_0(y_{rB'})
+ \quad\text{for all }r,\qquad
+ y_{rB'}=\sum_{j\in B'}a_{rj}\rho_j.
+\end{equation}
+The blocks and signs are common to all rows. They may depend on the
+answers to earlier queries. Section~\ref{sec:powers} gives the cost
+claimed in Lemma~\ref{lem:direction} for one such query.
+
+The second operation chooses signs on the columns of an auxiliary
+matrix using only sums of subsets of its columns.
+
+\begin{lemma}[Rough signing]\label{lem:rough}
+Let $c$ have $M$ rows and $n\le 2d$ columns, with
+$\sum_j |c_{rj}|\le2$ and $\sum_j c_{rj}^2\le8\eta$ in every row.
+Given a routine returning $\sum_{j\in I} c_{:j}$ for a specified
+subset $I$ of columns, we can deterministically choose
+$\tau\in\{-1,1\}^n$ with
+\[
+ |(c\tau)_r|\le 1/(2L)\qquad\text{for all }r.
+\]
+This uses $\poly(L)$ calls and $O((M+n)\poly(L))$ further operations.
+\end{lemma}
+
+Section~\ref{sec:rough} proves this lemma. Here each column will
+correspond to a pair of blocks. The key is to make the columns small
+enough for rough signing without losing the weighted inequality for
+the original squares.
+
+\subsection{A polynomial cap and an excess bound}
+
+Set
+\[
+ C_0=4D^2,\qquad N=C_0/\eta,\qquad
+ F(v)=\eta\bigl[1-(1-v/C_0)^N\bigr],\qquad f(x)=F(x^2).
+\]
+The positive integer $N$ is polynomial in $L$. The binomial
+recurrence generates all coefficients of $f$ in $\poly(L)$ work.
+On $[0,C_0]$ the function $F$ is increasing and concave, with
+$F(0)=0$ and $F'(0)=1$. Thus
+\[
+ 0\le F(v)\le\min(v,\eta),\qquad
+ F(v+w)\le F(v)+F(w)\quad (v,w\ge0,\ v+w\le C_0).
+\]
+For the latter inequality use concavity on the interval from $0$
+to $v+w$ at each of $v,w$. Also, if $\eta\le v\le C_0$, then
+$F(v)\ge\eta(1-e^{-1})>\eta/2$ since
+$(1-1/N)^N\le e^{-1}$.
+
+Pad with zero columns to the least power of two at least $d$.
+Start with singleton blocks and all $\rho_j=+1$. At each level
+merge consecutive siblings, multiplying all the signs of the right
+child by a single relative sign for that pair. There are at most
+$2L$ levels since $\lceil\log_2 d\rceil\le2L$. For each row let
+\[
+ E_r=\sum_{B'} y_{rB'}^2,\qquad
+ \Phi_r=\sum_{B'} f(y_{rB'}),\qquad
+ X_r=\sum_{B'} e(y_{rB'}),\qquad e(x)=\max(0,|x|-1).
+\]
+At level $j$ we will have
+\begin{equation}\label{eq:capinv}
+ \Phi_r\le1+\frac{j}{2L}\le2,\qquad
+ X_r\le\frac{4j}{\eta},\qquad
+ \sum_r w_r E_r\le\sum_r w_r\sum_{j'} a_{rj'}^2.
+\end{equation}
+Initially $\Phi_r\le E_r\le1$ and $X_r=0$. The excess $X_r$ appears
+only in the proof.
+
+Suppose the invariants hold at level $j$. Children have magnitude
+at most $1+X_r\le D$. For any sibling values $x,y$ and either sign
+$t$ we have
+\begin{equation}\label{eq:excess}
+ e(x+ty)\le e(x)+e(y)+\frac2\eta\bigl(f(x)+f(y)\bigr).
+\end{equation}
+Only values of $f$ on the children occur here. If $|x|,|y|\le1/2$, the left side is zero. Otherwise one square
+exceeds $1/4\ge\eta$, so the last term on the right is at least
+one. The triangle inequality gives $e(x+ty)\le1+e(x)+e(y)$.
+Summing \eqref{eq:excess} for arbitrary proposed signs shows that
+the next excess is at most $X_r+4/\eta$. Thus \emph{both} proposals
+at every pair have magnitude at most
+\[
+ 1+4(j+1)/\eta\le1+8L/\eta\le D .
+\]
+This proves the range needed to evaluate the cap before any new
+relative signs have been chosen.
+
+\subsection{One choice per pair and one reversal per level}
+
+For a pair $h$ at a given row write its two child values as $x,y$
+and set
+\[
+ \mu_{rh}=\tfrac12\bigl(f(x+y)+f(x-y)\bigr),\qquad
+ c_{rh}=\tfrac12\bigl(f(x+y)-f(x-y)\bigr).
+\]
+Concavity and subadditivity give
+\[
+ \mu_{rh}\le F(x^2+y^2)\le f(x)+f(y)
+\]
+because $x^2+y^2$ is the mean of $(x+y)^2$ and $(x-y)^2$.
+All arguments are in range. Nonnegativity gives
+$|c_{rh}|\le\mu_{rh}$, and the cap gives $|c_{rh}|\le\eta/2$.
+It follows that
+\[
+ \sum_h |c_{rh}|\le\Phi_r\le2,\qquad
+ \sum_h c_{rh}^2\le\eta.
+\]
+A subset of the pair columns can be summed by two block queries
+with $P_0=f$. Include each selected pair as one block, first
+keeping all its signs, then reversing the right child. Take half
+the difference of the two answers. Each call uses disjoint blocks
+and the same choices for every row.
+
+Use Lemma~\ref{lem:rough} on these columns to get $\tau$. The new
+capped sum for row $r$ is exactly $\sum_h\mu_{rh}+(c\tau)_r$.
+Both $\tau$ and $-\tau$ increase it by at most $1/(2L)$.
+To decide between them, compute both proposed weighted sums of
+squares by two more block queries with $P_0(x)=x^2$, followed by
+weighting the results. The two totals average to the old total
+because
+\[
+ \tfrac12\bigl((x+\tau_h y)^2+(x-\tau_h y)^2\bigr)=x^2+y^2.
+\]
+Choose the smaller total and multiply every right child's signs by
+its chosen relative sign. This proves \eqref{eq:capinv} by induction.
+
+At the root a single block remains. Its signs on the original
+coordinates give $\xi$, the excess bound gives
+$|(a\xi)_r|\le1+8L/\eta\le D$, and the energy bound is exactly
+the first inequality in \eqref{eq:direction}. A query on singletons
+with $P_0(x)=x^2$ and one on the root with $P_0(x)=x$ supply the
+two arrays promised in Lemma~\ref{lem:direction}. Zero padding
+can be omitted from every sum. The case $d=1$ has no merges.
+
+\paragraph{Why keep the cap?}
+Take $a$ to be the following four rows with uniform weights,
+\[
+ \frac12
+ \begin{pmatrix}
+ 1&1&1&1\\
+ 1&-1&1&-1\\
+ 1&1&-1&-1\\
+ 1&-1&-1&1
+ \end{pmatrix}.
+\]
+Under the rule that checks only the weighted energy and uses
+positive relative signs on ties, the row energies evolve as
+\[
+ (1,1,1,1)\ \longrightarrow\ (2,0,2,0)\
+ \longrightarrow\ (4,0,0,0).
+\]
+Their average stays one. In particular the weighted test can allow
+one row to concentrate all the energy. The cap controls the number
+of large children at each level. Equation~\eqref{eq:excess} turns
+that information into a bound on how much a large child can grow.
+A cap applied only at the root would give no such information.
+
+\section{Rough signing from sums of subsets}\label{sec:rough}
+
+\begin{proof}[Proof of Lemma~\ref{lem:rough}]
+The empty matrix of columns needs no signs. Otherwise we build a
+small collection of maps from columns to bins. Each map generates
+one step of a walk, and we repeat the collection in full cycles.
+
+\paragraph{A prime and a set of maps.}
+Here and in Section~\ref{sec:powers} we use an elementary prime count.
+Write $\pi(x)$ for the number of primes at most $x$. For integers
+$h\ge1$,
+\begin{equation}\label{eq:primes}
+ \frac{4^h}{2h+1}\le \binom{2h}{h}\le (2h)^{\pi(2h)}.
+\end{equation}
+The central coefficient is largest in its row. In the factorial
+formula, each prime power $p^j\le2h$ contributes either zero or one
+to the exponent of $p$, by counting multiples in $(2h)!$ and
+twice in $h!$. The entire power of each prime dividing the binomial
+coefficient is thus at most $2h$, proving the upper bound.
+
+Let $l=\lceil\log_2(8d+1)\rceil$ and $P_1=10^4 L^4 l$.
+Choose the least prime $q\ge P_1$. For $P_1\ge16$,
+$\log(2P_1^2+1)\le P_1/2$, so \eqref{eq:primes} with $h=P_1^2$
+gives more than $P_1$ primes up to $2P_1^2$. We can find $q$ by
+trial division in $\poly(L)$ operations. Since $l\le2L$,
+\[
+ q\le2P_1^2\le 8\cdot10^8 L^{10},\qquad \log q<11L
+ \quad(L\ge5).
+\]
+Encode each column index $j$ by a polynomial $p_j$ whose
+coefficients are its binary digits in the field of residues modulo
+$q$. Each $t$ in the field gives the map $j\mapsto p_j(t)$ into
+$q$ bins. Distinct columns collide for at most an $\eta$ fraction
+of the maps. Indeed their polynomial difference is nonzero of
+degree below $l$ and has at most $l$ roots, by factoring out a
+linear factor at each root. We have $l/q\le\eta$. Computing all
+assignments takes $O(n\,\poly(L))$ work. The digits here are those
+of ordinary indices and can be generated by repeated doubling and
+comparisons.
+
+\paragraph{The potential and the deterministic choices.}
+Start $y=0$ on the grid of spacing $1/q$ in $[-1,1]^n$, freezing
+coordinates at the endpoints. Run $T_0=12Lq^2$ steps, cycling through
+all $q$ maps in order. At a step let $z_{rh}$ be the sum of the
+entries $c_{rj}$ over live columns in bin $h$. Obtain the $q$
+vectors by subset calls. Define
+\[
+ v_r=q^{-2}\sum_h z_{rh}^2,\qquad
+ V_r(t)=\sum_{\text{steps up to }t}v_r,\qquad V_r(0)=0 .
+\]
+Here $v_r$ at each step is computed before the move. With
+$\theta=4L^2$ the potential after step $t$ is
+\[
+ \sum_{r,\,\epsilon=\pm1}
+  \exp\bigl(\epsilon\theta(cy)_r-\theta^2V_r(t)/2\bigr)
+  +(1-q^{-2})^{-t}\sum_j(1-y_j^2).
+\]
+
+For the conditional average take independent uniform signs
+$\delta_h$ on the bins and move every live coordinate in bin $h$
+by $\delta_h/q$. For a row and orientation the exponential term
+has expected multiplier
+\[
+ e^{-\theta^2v_r/2}\prod_h\cosh(\theta z_{rh}/q)\le1 .
+\]
+A live coordinate loses $q^{-2}$ from $1-y_j^2$ in expectation,
+at least $q^{-2}(1-y_j^2)$. Frozen coordinates contribute zero.
+Thus the conditional average of the full potential is at most its
+old value.
+
+Choose the bin signs successively by minimizing that conditional
+average. For a fixed bin sign, replace its $\cosh$ factor by
+$\exp(\epsilon\theta\delta_h z_{rh}/q)$ in each oriented term.
+For coordinates in fixed bins use the new $1-y_j^2$ exactly and
+use its expectation for the others. Each choice preserves the bound
+since its two conditional averages have the previous average as
+their mean. Update $cy$ by $\sum_h \delta_h z_{:h}/q$. Even
+recomputing each score over all bins, rows and coordinates takes
+$O((M+n)\poly(L))$ work over all steps, with $\poly(L)$ subset calls.
+
+\paragraph{Why adaptive freezing is harmless.}
+Expand each binned square in the definition of $V_r$. A diagonal
+term occurs at most $T_0$ times. An ordered pair of distinct columns
+can occur only at a collision and therefore at most $\eta T_0$
+times over the complete cycles, whatever the live sets. Bounding
+the off-diagonal contributions in absolute value gives
+\[
+ V_r(T_0)\le\frac{T_0}{q^2}
+  \left(\sum_j c_{rj}^2+\eta\Big(\sum_j|c_{rj}|\Big)^2\right)
+ \le144L\eta .
+\]
+The potential starts at $2M+n\le e^L$. At the last step any live
+coordinate would contribute at least $e^{12L}/q>e^L$, since its
+grid gap gives $1-y_j^2\ge1/q$. Thus $y$ is a sign vector.
+Each exponential term is at most $e^L$, so both orientations give
+\[
+ |(cy)_r|\le\frac L\theta+\frac{\theta V_r(T_0)}2
+ \le\frac{1/4+288/10^4}{L}<\frac1{2L}.
+\]
+Return $\tau=y$.
+\end{proof}
+
+\section{Exact block powers by Chinese remaindering}\label{sec:powers}
+
+We implement \eqref{eq:blocks} by encoding one index at a time
+as in the integer and circuit constructions~\cite{codes}.
+Write $X^0=U$, $X^1=V$, let $Y^0$ be the $d$ by $d$ all-ones matrix
+and let $Y^1=A$. Set $J$ to the maximum of one and the absolute
+entries of the two $X$ arrays. For each positive monomial degree
+$k$ in $P_0$ we need the integer sums
+\begin{equation}\label{eq:power}
+ \sum_{B'\in\mathcal B}
+ \left(\sum_{j\in B'}\rho_j
+  (X^0_{\ell j}Y^0_{pj}+X^1_{\ell j}Y^1_{pj})\right)^k
+ \quad\text{for all }\ell,p .
+\end{equation}
+Divide by $R^k$ and multiply by the polynomial coefficient only
+after recovering all integers. The constant term uses the number
+$n$ of blocks. An empty family returns zero. Omit empty blocks
+for positive degrees, so $1\le n\le d$ in what follows.
+
+\subsection{Encoding one index}
+
+Use $(\mathcal C,\mathcal D)=(X,Y)$ or $(Y,X)$, with respective
+row counts $a,b$ so $ab=2md$. We will encode all $a$ rows of
+$\mathcal C$ together and loop over the $b$ rows of $\mathcal D$.
+Denote the desired answer in this order by $z_{\alpha\beta}$,
+$1\le\alpha\le a$, $1\le\beta\le b$. Since one array in each
+product is bounded by $J$ and the other by one,
+\[
+ |z_{\alpha\beta}|\le\Lambda=n(2dJ)^k .
+\]
+Choose $a$ distinct small primes $p_\alpha$ and the least positive
+powers $q_\alpha$ of each with $q_\alpha>2\Lambda$. Put
+\[
+ Q_*=\prod_\alpha q_\alpha,\qquad b_\alpha=Q_*/q_\alpha,\qquad
+ E_\alpha=b_\alpha\bigl(b_\alpha^{-1}\bmod q_\alpha\bigr),
+\]
+taking each inverse in $[1,q_\alpha-1]$. The moduli are coprime
+in pairs, so $0<E_\alpha<Q_*$ and $E_\alpha$ reduces to one modulo
+$q_\alpha$ and zero modulo every other modulus. Form the two sets
+of column values
+\begin{equation}\label{eq:codes}
+ u_j^t=\sum_{\alpha=1}^a E_\alpha\mathcal C^t_{\alpha j}
+ \qquad (t=0,1).
+\end{equation}
+For each fixed $\beta$ form
+\[
+ v_j=u_j^0\mathcal D^0_{\beta j}+u_j^1\mathcal D^1_{\beta j},
+ \qquad I_\beta=\sum_{B'\in\mathcal B}
+       \left(\sum_{j\in B'}\rho_j v_j\right)^k .
+\]
+Reduction modulo $q_\alpha$ preserves sums and products. Hence
+$I_\beta\equiv z_{\alpha\beta}\pmod{q_\alpha}$ simultaneously for
+all $\alpha$. For the residue $r$ in $[0,q_\alpha-1]$ return $r$
+if $2r\le q_\alpha$ and $r-q_\alpha$ otherwise. This recovers
+the exact answer, since $2\Lambda<q_\alpha$. Equality at the
+modulus threshold could identify the two endpoints
+$-\Lambda,\Lambda$.
+
+\paragraph{A two-column example.}
+Let $d=2$, $m=1$, $k=2$ and take one block containing both columns
+with positive signs. Use $\mathcal C=Y$ and
+\[
+ A=\begin{pmatrix}1&1\\-1&1\end{pmatrix},\qquad
+ X^0_{\ell,:}=(0,0),\qquad X^1_{\ell,:}=(1,1)
+\]
+for both labels. Here $\Lambda=16$. The primes $2,3$ give
+$(q_1,q_2)=(64,81)$ and $(E_1,E_2)=(3969,1216)$. The two entries
+of $A\T E$ are $2753,5185$. Thus $I_\beta=7938^2$ has residues
+$4,0$, the two squared row sums. Using $AE$ would give $2432^2$
+and the reversed answers. This distinction matters even though
+the supplied matrix is Hadamard up to scaling.
+
+\subsection{Constructing the codes and recovering the answers}
+
+\paragraph{Primes and division.}
+Equation~\eqref{eq:primes} gives $\pi(x)=\Omega(x/\log x)$ for
+even $x$. Sieve up to successively doubled bounds until there are
+$a$ primes. The last bound is $O(a\log(2a))$. Marking multiples
+of all integers from two onward at bound $x$ takes
+$O(x\log(2x))$ operations by the harmonic sum. All trials together
+take $O(a\log^2(2a))$. Repeated multiplication constructs the
+$q_\alpha$, with $q_\alpha\le 2\Lambda p_\alpha$. Thus
+$\log q_\alpha=O(kL)$ and $\log Q_*=O(akL)$.
+
+To divide a nonnegative integer $x$ by an integer $y>0$, double
+the pair $(y,1)$ until the first entry exceeds $x$. Visit the
+stored pairs in reverse starting with remainder $x$ and quotient
+zero. Whenever the first entry fits, subtract it from the remainder
+and add the second entry to the quotient. The remainder after each
+pair is below its first entry by induction. This implements
+Euclidean division in $O(1+\log(1+x/y))$ arithmetic operations
+and comparisons. The doubled divisors are at most $\max(y,2x)$.
+For a negative dividend negate the residue of its absolute value,
+adding the modulus if the result is negative.
+
+\paragraph{Cofactors and inverses.}
+Build a tree of products of the $q_\alpha$ by pairing adjacent
+nodes and carrying any unpaired node unchanged. At a node with
+product $N_0$ maintain $c_0=Q_*/N_0$ and $w_0=c_0\bmod N_0$,
+both one at the root. For a child of product $F_0$ with sibling
+of product $G_0$, pass
+\[
+ c_0G_0,\qquad (w_0G_0)\bmod F_0.
+\]
+Indeed $F_0$ divides $N_0$. A carried node keeps both values.
+The leaves give $b_\alpha$ and its residue without a separate
+full-length reduction for each leaf.
+
+Compute each inverse by extended Euclidean division on $q_\alpha$
+and the residue of $b_\alpha$. The remainders fall by at least a
+factor of two every two divisions. For successive positive
+remainders $r,s$, let $u,v$ be their coefficients of the initial
+residue, starting at $0,1$. The recurrence replaces
+$(u,v)$ by $(v,u-tv)$ for quotient $t$. Their alternating signs
+give $r|v|+s|u|=q_\alpha$ by induction, so the coefficients have
+magnitude at most $q_\alpha$. The last nonzero remainder is one.
+Its coefficient reduced modulo $q_\alpha$ gives the inverse.
+The work per leaf is $O(\log^2 q_\alpha)$ by the division bound.
+
+\paragraph{Decoding and register lengths.}
+For each $\beta$ reduce $I_\beta$ once modulo $Q_*$, then pass the
+residue down the tree by reducing modulo each child product. At a
+node with product $N_0$ either downward pass takes $O(\log(2N_0))$
+work locally. In the cofactor pass $w_0G_0<N_0^2$, and in the
+decoding pass the parent residue is below $N_0$. At any one level
+the products are disjoint factors of $Q_*$. Since each is at least
+two, the total work over the level is $O(\log(2Q_*))$. Each pass
+therefore costs $O(\log(2Q_*)\log(2a))$ after the initial root
+reduction. For $a=1$ the sole code is $E_1=1$ and only the root
+reduction is needed.
+
+We have $|v_j|\le 2aQ_*J$. The partial block sums, powers and
+their accumulated total have magnitude at most
+\[
+ n(2daQ_*J)^k=\Lambda(aQ_*)^k .
+\]
+Hence the root reduction costs $O(ak^2L)$ and the generated
+integers use $O(ak^2L)$ bits each, also covering the intermediate
+products of size $O(Q_*^2)$ in preparation. No reduction occurs
+inside the sum over the individual columns.
+
+\subsection{The two representations}
+
+With a table, constructing \eqref{eq:codes} takes $O(da)$ work.
+For each $\beta$, the blocks are disjoint so all their signed sums
+and powers take $O(d+nk)$ work. Including preparation and recovery,
+the bound for degree $k\le\poly(L)$ is
+\[
+ O\bigl((da+b(d+nk+a))\poly(L)\bigr).
+\]
+Choose $a=\min(2m,d)$. Since $a+b=2m+d$, this is
+$\softO(d^2+md)$ with $O(\min(m,d)\,k^2L)$ bits per generated
+integer. The input can be read into ordinary storage once.
+
+With the circuit always take $\mathcal C=Y$, $a=d$, $b=2m$.
+Equation~\eqref{eq:codes} becomes
+\[
+ u_j^0=\sum_{p=1}^d E_p,\qquad u_j^1=(A\T E)_j.
+\]
+The first value is common to all columns. For the second, start
+all signal weights at zero and add the output weights $E_p$ to
+the corresponding signals. Visit the gates in reverse topological
+order. A gate of weight $w$ adds $tw$ to each predecessor whose
+edge coefficient is $t$. This substitutes its defining linear
+expression in the weighted output sum. After all substitutions,
+the input weights are the transpose product, including repeated
+uses of a signal and direct input-to-output connections. For a
+circuit for $H$, multiply the result by $\sqrt d$.
+
+Preparing and applying the reversal costs $O(S+d)$, so the
+degree-$k$ calculation costs $\softO(S+md)$. Each entry of $E$ and of the final integer output $A\T E$
+has magnitude at most $dQ_*$.
+The $O(dk^2L)$ bit estimate on the generated integers excludes
+internal circuit values, which may use arbitrary real constants.
+The same selection argument works with a supplied routine for
+exact transposed products on these inputs, charging its setup and
+each call. A forward evaluation oracle alone provides no circuit
+description to reverse.
+
+\section{Accounting and scope}\label{sec:scope}
+
+Each block query needs at most $\deg P_0$ positive power sums and
+$O(M(1+\deg P_0))$ further operations. Each level of the direction
+construction uses $\poly(L)$ block queries by
+Lemma~\ref{lem:rough}, with $O((M+d)\poly(L))$ other work,
+including maintaining the common signs. There are at most $2L$
+levels, completing the proof of Lemma~\ref{lem:direction}.
+The outer walk makes $T=\poly(L)$ direction choices. Rounding,
+scoring both moves, updating the weights and maintaining the grid
+take $O(md\,\poly(L))$ additional work in total. The time-dependent factors in the
+two potentials can be updated one step at a time. The initial
+normalization takes $O(md)$ operations and writing the mask takes
+$O(d)$. The circuit preparation cost $P$ is paid once. These
+counts and Section~\ref{sec:walk} prove both selection bounds.
+For the additional output claim in Theorem~\ref{thm:circuit}, apply
+the forward circuit to each signed original vector, scale as needed
+and check every output against \eqref{eq:peak}.
+
+\paragraph{A check within the selection bound.}
+The margin \eqref{eq:margin} also permits a separate verification
+without computing exact transforms. Round each $u_{ij}$ toward
+zero to a multiple of $1/Q'$, with $Q'=\lceil32d(1+\lambda)\rceil$.
+Call the degree-one routine on a single block with signs $s_j$,
+$X^0=0$ and $X^1$ the rounded integer numerators repeated across
+the two orientations. Divide by $Q'$ to obtain $z'_{ip}$.
+Check $|z'_{ip}|+d/Q'\le\lambda$ for all $i,p$. This certifies
+the bound on the original rows since $|z_{ip}(s)-z'_{ip}|\le d/Q'$.
+It succeeds by \eqref{eq:margin} and
+\[
+ 2d/Q'\le\frac{1}{16(1+\lambda)}<\frac{\log(4/3)}{\lambda}.
+\]
+
+\paragraph{Formal scope.}
+The theorem
+\href{../lean/WalshSigns/Research/CappedEnergy.lean}{\texttt{select\_spec}}
+in the Lean namespace \texttt{WalshSigns.CappedEnergy} proves the
+recursive direction guarantees \eqref{eq:direction} under a
+rough-signing hypothesis. For a padded tree of height $n\le2L$
+the parameters satisfy $D^2\le N\eta$, $1+4n/\eta\le D$ and
+$n/(2L)\le1$. At every smaller height the formal hypothesis asks for a signer
+on all rows satisfying both $\sum_h |c_{rh}|\le2$ and
+$\sum_h c_{rh}^2\le\eta$. Lemma~\ref{lem:rough} covers these inputs
+since minimal padding keeps the width at most $2d$. The
+construction of the rough signer, the outer walk, the arithmetic
+implementation, the costs and the final peak assertion are proved
+here on paper.
+
+\paragraph{Remaining question.}
+A supplied circuit with $S,P=\softO(md)$ gives near-linear
+selection in the bank size. Obtaining such a representation from
+arbitrary scalar entries within that budget remains open when
+$d/m$ is large. Can one choose a mask in that regime by learning
+just the information needed for signing? Even at $m=1$, where
+the table construction uses only polylogarithmic integer lengths,
+it still reads the entire table. The arithmetic bounds have large
+constants and give no corresponding bit-time or floating-point
+guarantee. The peak criterion alone gives no conclusion about
+low-bit layer error.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{h1}
+Sufficient Work.
+\emph{Can sign selection be near-linear for any supplied Hadamard?}
+Question H1, including the peak criterion and access models.
+\href{../records/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md}{Research record}.
+See also P. Sao, N. Miniskar, P. Valero-Lara, K. Teranishi and S. Seal,
+\href{https://arxiv.org/abs/2609.05641v1}{A nuclear-norm lower bound
+for dithered scalar quantization of matrix products}, Theorem 7.1
+and Open Problem 2.
+
+\bibitem{walk}
+Sufficient Work.
+\emph{A full matrix scan plus near-linear work on the bank}
+and the rough-signing lemma in Section 2 of \path{walk_all.md}.
+The notes credit the exponential estimator to Sao et al.\ and the
+gradual walk approach to
+\href{https://arxiv.org/abs/2311.13764}{Ghaffari, Grunau and Rozho\v{n}}.
+\path{artifacts/kh-sprint-2026-12-19/h1/scan.md}.
+
+\bibitem{codes}
+Sufficient Work.
+\emph{One-axis integer codes by the Chinese remainder theorem}
+and \emph{Selection from a supplied linear transform circuit}.
+\path{artifacts/kh-sprint-2026-12-19/h1/crt.md} and
+\path{artifacts/kh-sprint-2026-12-19/h1/circuit.md}.
+\end{thebibliography}
+\end{document}

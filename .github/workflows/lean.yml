@@ -3,6 +3,11 @@ name: Lean verification
   pull_request:
     paths:
       - 'lean/**'
+      - 'drafts/shared-signs-from-a-table-or-circuit-v2.tex'
+      - 'drafts/shared-signs-from-a-table-or-circuit-v2.pdf'
+      - 'drafts/shared-signs-from-a-table-or-circuit-v3.tex'
+      - 'drafts/shared-signs-from-a-table-or-circuit-v3.pdf'
+      - 'artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256'
       - 'drafts/certified-attention-from-integer-halfspace-sums-v2.tex'
       - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
       - 'drafts/certified-candidate-generation-for-li.tex'
@@ -17,6 +22,11 @@ name: Lean verification
     branches: [main]
     paths:
       - 'lean/**'
+      - 'drafts/shared-signs-from-a-table-or-circuit-v2.tex'
+      - 'drafts/shared-signs-from-a-table-or-circuit-v2.pdf'
+      - 'drafts/shared-signs-from-a-table-or-circuit-v3.tex'
+      - 'drafts/shared-signs-from-a-table-or-circuit-v3.pdf'
+      - 'artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256'
       - 'drafts/certified-attention-from-integer-halfspace-sums-v2.tex'
       - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
       - 'drafts/certified-candidate-generation-for-li.tex'
@@ -58,6 +68,16 @@ jobs:
         run: lake env lean -DwarningAsError=true WalshSigns/Prefix/Replay.lean
       - name: Compare exact replay with the Python reference
         run: lake env lean --run WalshSigns/ExactReplay/Main.lean | python3 WalshSigns/ExactReplay/reference.py --check
+      - name: Verify the shared signs from table and circuit access
+        run: |
+          (cd .. && sha256sum --check --quiet artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256 lean/SCAN-SHA256SUMS)
+          lake --wfail build WalshSigns.Scan.Product WalshSigns.Scan.Replay \
+            WalshSigns.Scan.Packing.Replay WalshSigns.Research.RectangularTrades KVReads.AxiomAudit
+          lake env lean -DwarningAsError=true CheckScanAxioms.lean
+          lake env lean -DwarningAsError=true CheckCappedEnergyAxioms.lean
+          lake env lean -DwarningAsError=true WalshSigns/Scan/Packing/Replay.lean
+          lake env lean -DwarningAsError=true --run WalshSigns/Scan/Replay.lean \
+            | python3 -B WalshSigns/Scan/Replay/reference.py --check
       - name: Build attention refinement and RefineKV targets
         run: >-
           lake --wfail build KVReads KVReads.AxiomAudit
