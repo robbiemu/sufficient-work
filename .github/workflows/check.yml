@@ -40,6 +40,10 @@ jobs:
         run: python -B scripts/check_manuscript_coverage.py
       - name: Install numerical audit dependency
         run: python -m pip install --only-binary=numpy numpy==2.5.5
+      - name: Verify warm GQA telemetry, H2 outcomes and H1 boundary cases
+        run: |
+          python -B artifacts/kh-sprint-2026-12-19/check.py --receipts-only --numpy
+          python -B artifacts/kh-sprint-2026-12-19/h1/scope_check.py
       - name: Audit ReKV re-scoring
         run: python scripts/audit_kv_refinekv_rescore.py
       - name: Check ReKV native selector against the frozen Python oracle

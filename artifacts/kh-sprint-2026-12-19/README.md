@@ -4,13 +4,22 @@
 
 This sprint started in the local checkout on srvmini3 at `4808d79ab987e3a0b5bb4c2d07a90c15a832b96b`. The [opening decision](start.md), [frozen H2 plan](h2/plan.md), [assignment log](assignments.md), [H1 proof index](h1/README.md) and [formalization](formalization.md) give the sequence of experiments, proofs and independent checks.
 
-The [continuation and its open directions](continuation.md#position-at-the-end-of-the-continuation) compares the live routes and links five working papers. The [table scan](../../drafts/shared-signs-from-a-table-or-circuit-v2.pdf) now has a [Lean proof and reproduction guide](../../lean/WalshSigns/Scan/README.md). The [structure theorem](../../drafts/learning-hidden-hadamard-structure.pdf) covers dephased binary rank at most $k+2$ at order $2^k$. The [reconstruction theorem](../../drafts/reconstructing-hadamards-near-walsh.pdf) covers $ad$ changes around a hidden Walsh table even for polylogarithmic $a$, including setup.
+The [continuation and its open directions](continuation.md#position-at-the-end-of-the-continuation) compares the live routes and links five working papers. The [table scan](../../drafts/shared-signs-from-a-table-or-circuit-v3.pdf) now has a [Lean proof and reproduction guide](../../lean/WalshSigns/Scan/README.md). The [structure theorem](../../drafts/learning-hidden-hadamard-structure.pdf) covers dephased binary rank at most $k+2$ at order $2^k$. The [reconstruction theorem](../../drafts/reconstructing-hadamards-near-walsh.pdf) covers sign Hadamards within $ad$ cells of a hidden Walsh table even for polylogarithmic $a$, including setup.
+
+## What the review changes
+
+The [review of the first PR revision](https://github.com/robbiemu/sufficient-work/pull/20#issuecomment-7887025306) raised two scope questions.
+
+* **H1 retains the full breadth of the scan.** It selects a mask for every scaled sign table and meets the H1 time target for every supplied Hadamard when $m\ge d$. The separate [near-Walsh rank and reconstruction claims](h1/scope.md) require the modified table to remain Hadamard. Preserving matrix products also requires orthonormal columns. The original summary omitted that condition. [Scope check](../../records/ba132516-c217-4936-91dc-d10bb5c9a1c9.md) · [Blind proof review](../../records/c7f03a22-5ca7-434b-a25c-574c456eafae.md)
+* **H2 supplies evidence on a larger checkpoint within a previously studied pool.** All 1,213 evaluation parents were held out from calibration. None was new to the studies. The [cohort replay](h2/exposure.md) preserves the four prespecified MLP passes and finds p99 failures in 7 of 20 smaller cells formed after the fact. [Independent check](../../records/9a42b82f-2e35-4741-9c36-a3b248c6f8f3.md)
+
+The [order split and stricter GQA checks](../../records/3b72e5b5-05b6-4fef-8af7-b54449c02bf8.md) use the original timing receipts. [Independent check](../../records/0d2449b0-04f3-428c-a5c2-da284d5543d3.md) · [Review assignments](assignments.md#review-follow-up)
 
 ## Results
 
 ### K went ahead
 
-The [warm comparison](k/README.md) used existing Qwen2.5-1.5B-Instruct operands, immediate ReKV and tuned raw split-K. The [paired driver](../rekv-engineering/serving/paired_gqa.py) ran both arms in alternating order on identical BF16 requests over 64 appends, layers 0 and 27 separately, eight histories near 32K, 12 heads and two KV groups. Every walk included staging, appends, promotions, guards, repairs, dense fallback and output assembly. [Result](../../records/03b0eece-a305-4405-968a-171cc4616ceb.md) · [Review](../../records/591cb0bf-ab7b-4260-aa78-34bcb7095fe6.md)
+The [warm comparison](k/README.md) used existing Qwen2.5-1.5B-Instruct operands, immediate ReKV and tuned raw split-K. The [archived paired driver](../rekv-engineering/serving/paired_gqa.py) ran both arms in alternating order on identical BF16 requests over 64 appends, layers 0 and 27 separately, eight histories near 32K, 12 heads and two KV groups. Every walk included staging, appends, promotions, guards, repairs, dense fallback and output assembly. [Result](../../records/03b0eece-a305-4405-968a-171cc4616ceb.md) · [Review](../../records/591cb0bf-ab7b-4260-aa78-34bcb7095fe6.md)
 
 | Accounting | Compact versus raw |
 | --- | --- |
@@ -21,6 +30,8 @@ The [warm comparison](k/README.md) used existing Qwen2.5-1.5B-Instruct operands,
 
 All 12,288 distinct head outputs per arm were checked against the correct causal prefixes. Maximum relative error upper bounds were 0.925% compact and 0.194% raw under the 5% request relative to the **largest visible value norm**. Compact used more live memory. The 89 dense head completions per panel pass were all on layer 0. The only warm loss had 27 completions.
 
+Layer 27 accounted for 96.6% of the net saving with setup. On layer 0 the median compact/dense ratio was 1.045 with dense first and 0.900 with compact first. The [engineering note](../../drafts/rekv-warm-gqa.note.md) gives both orders by layer. Use the [checked driver](../rekv-engineering/serving/checked_gqa.py) for new runs and audits. It preserves the measured kernels and rejects malformed repair and completion records before the numerical audit.
+
 This concerns a fixed-input warm layer on a shared GB10. The [K-closing reader](../../records/04fcad04-44b9-4fc5-b286-ea1ddb577b51.md), the 9.79% Qwen3 charged-byte difference on one history with a weighted RMS request, and the earlier staged Metal pilot have separate endpoints. The [setup and baseline check](start.md) explains why the layer test was viable. [ReKV3a](../../records/bb26c2ab-372c-4e78-87b8-03d29d1822b7.md) still requires a full decoder, fixed memory and changing cohorts. The unit of measurement here was the complete walk.
 
 ### H2 measured projection error
@@ -29,7 +40,8 @@ The [current criterion](../../records/4a6fa615-aab3-48ae-97f3-97ba5c9ebda7.md) a
 
 * **MLP down passed all four layer/domain cells**, including absolute, p99 and parent-tail gates against plain and 18 budgeted search winners. Dyadic took 3.178–3.182 s median, bracketed by plain plus two draws at 3.011 s and plain plus three at 3.936 s. Construction, scoring and verification counted. Plain alone took 1.173 s and had lower held-out SSE in every cell. All 15 distinct evaluated MLP masks passed. The gates demonstrate control for this class and give no evidence that paying for this search improves it.
 * **Attention output failed all four cells** on the parent regression criterion. Layer 4 code improved on every search in aggregate SSE and still failed that gate. A changed quantizer or selection objective needs its own frozen test.
-* The [plan](h2/plan.md) was informed by earlier work and has no independent timestamp. Removing the 192 previously studied evaluation parents preserved the MLP result. One MLP token still regressed 41.3% against a search winner. The gates allow individual regressions.
+* **All 1,213 evaluation parents had prior use in earlier Qwen studies.** The [exposure audit](h2/exposure.md) accounts for 383 from original validation and test, 192 fixed-clip, 192 additional and 446 expanded. A [public-text replay](h2/replay_schedule.py) matched the ordered IDs and window hashes. The 48 calibration parents remain disjoint from evaluation. Removing just the fixed-clip group kept the MLP pass on 1,021 other previously used parents. The larger checkpoint gives new evidence on this pool. Prior work informed the [plan](h2/plan.md), which has no independent timestamp.
+* **A post hoc subset failed the comparative p99 gate.** On the original 96 test articles, layer-12 MLP p99 squared relative error was 1.17001% for dyadic, 1.14605% for plain and 1.13315% for seed 308081. The 2.09% and 3.25% relative excesses exceed 2%. Across all five earlier cohorts, 7 of 20 layer/domain cells and 18 of 380 comparisons exceeded that limit. All other error gates passed in those subdivisions. This sensitivity result leaves the frozen full-panel verdict intact. [H2c](../../records/79813252-b561-485c-bcbb-273c83140b4a.md) needs genuinely fresh parents. On the full panel, one MLP token still regressed 41.3% against a search winner.
 * The [independent projection replay](h2/all_outputs.json) checked all 669,576 held-out scores, all candidate calibration scores and the 36 search winners on the same captured arrays. After the initial [spot check](h2/projection.json), the separate [calibration audit](h2/calibration.md) checked all 1,320,192 mask/group crests and all 240 dyadic prefix decisions under its arithmetic assumptions. These post-fit checks were outside measured selector time. [Calibration result](../../records/b19223f8-0dcc-4f74-ab74-5fd125df4013.md) · [Review](../../records/6d3c9c99-d1bf-4925-ae98-5c82c4dad583.md)
 
 The H2 measurements concern local activation quantization. They use different layers and inputs from K. Combining these numbers would give no end-to-end latency or error estimate.
@@ -43,6 +55,8 @@ The walk bounds a capped polynomial charge, then compares the true weighted ener
 The [proof index](h1/README.md) links the H1 results and their reviews. A non-Walsh fixed union of affine pieces, a polylogarithmic number of translation orbits on either axis, a known column hierarchy and an efficient supplied circuit each give narrower ways around the scan. None is promised for arbitrary raw entries. The [permutation lower bound](h1/permutations.md) shows even a mask alone needs $d\log_2 d-O(d)$ probes with probability $1-O(d^{-2})$ over a **uniform zero-fixing hidden column permutation**, for each deterministic selector correct on every such input with the given ramp. This fixes the leading read cost for that family. It is compatible with the requested near-linear time.
 
 ### What a nearby Walsh table buys
+
+The [scope note](h1/scope.md) compares two order-16 examples. Flipping the diagonal gives rank 16 and destroys orthogonality. A Hadamard-preserving change of the same size reaches rank eight. The rank bound and the hidden-center reconstruction both assume a sign Hadamard. The table scan above keeps its full scope.
 
 The [distance and access results](h1/README.md#how-much-can-change-around-a-hidden-walsh-table) distinguish three questions.
 
@@ -65,25 +79,26 @@ See the [current comparison](continuation.md#what-remains-worth-testing) for the
 
 ## Checks and restart
 
-From the checkout root, run the following lightweight checks. The Python driver uses only the standard library, with assertions enabled. It runs a fixed list sequentially and does not import the measurement stack.
+Use **Python 3.11 or later** from the checkout root for these lightweight checks. The Python driver uses only the standard library, with assertions enabled. It runs a fixed list sequentially and does not import the measurement stack.
 
 ```sh
 python3 -B artifacts/kh-sprint-2026-12-19/check.py
 python3 -B artifacts/kh-sprint-2026-12-19/formalization/certificate_boundary.py
 ruby scripts/build_map.rb --check
 python3 -B scripts/check_manuscript_coverage.py
-shasum -a 256 -c lean/SCAN-SHA256SUMS
+shasum -a 256 -c artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256 lean/SCAN-SHA256SUMS
 python3 -B scripts/test_research_coverings.py
 python3 -B scripts/render_research_coverings.py --check
 git diff --check
 ```
 
-* Python 3.15.2 and 3.11.15 each passed five receipt checks and 94 finite H1 checks. Use Python 3.11 or later. The system 3.9 interpreter lacks `int.bit_count`. The finite replays illustrate identities and edge cases. They do not run the full asymptotic walk, load weights or remeasure timing. An early two-axis Fourier cross-check on a larger fixture was stopped for excessive runtime. [The saved test](h1/slices_check.py) checks both one-axis orientations against direct answers on all six cases and the older two-axis method on four smaller ones.
+* Python 3.15.2 and 3.11.15 each passed six receipt checks and 95 finite H1 checks after review. Use `--receipts-only` for the K/H2 checks. Add `--numpy` for both GQA unpackers. The suite checks the H2 verdicts, comparator failures and independent all-mask counts. Python 3.9 lacks `int.bit_count`. The finite replays illustrate identities and edge cases. They do not run the full asymptotic walk, load weights or remeasure timing. An early two-axis Fourier cross-check on a larger fixture was stopped for excessive runtime. [The saved test](h1/slices_check.py) checks both one-axis orientations against direct answers on all six cases and the older two-axis method on four smaller ones.
 * Before formalization, `ruby scripts/build_map.rb` regenerated the map, diagram and five affected question pages. Its `--check` passed for 63 questions, 38 cross-links and 539 contribution records. That checkpoint included 45 new results, 45 new reviews and two new questions. No catalogue decision changed. The three graph tests and the covering render check passed. All 250 artifact references across the new records matched their digests. The [revision note](assignments.md#evidence-revisions) lists three Markdown spacing corrections.
 * Ruff 0.15.22 passed on H1 and `check.py`. The optional wider check reported nine E402 findings in the pinned measurement and replay sources, where imports follow module-path or runtime setup. These files retain the measured and reviewed revisions. No lint rule was disabled.
 * At the first checkpoint a clean Spark build with `lake --wfail build WalshSigns.Research.CappedEnergy` and `lake env lean -DwarningAsError=true CheckCappedEnergyAxioms.lean` from `lean/` passed under the pinned Lean 4.36.0 toolchain. The audit inspected 104 declarations and the seven named results used only `propext`, `Classical.choice` and `Quot.sound`. For that intermediate result see [formal scope](../../lean/WalshSigns/Research/README.md).
-* The [manuscript inventory](../../lean/Manuscripts.md) now includes the second edition and its [reproduction guide](../../lean/WalshSigns/Scan/README.md#reproduction). The coverage check uses tracked sources. Two historical rolling-value editions still lack adjacent PDFs, as documented in the inventory. The [formalization handoff](formalization.md) records the clean build, audits and limits of the verification. [Result](../../records/1bf3c7a8-fc85-4273-9b8c-4fd926918005.md) · [Blind review](../../records/f5ac818b-1940-4906-adf8-17d76708489a.md)
+* The [manuscript inventory](../../lean/Manuscripts.md) now includes the [third edition](../../drafts/shared-signs-from-a-table-or-circuit-v3.pdf) with its walk size example. The second edition and its [reproduction guide](../../lean/WalshSigns/Scan/README.md#reproduction) remain pinned. The coverage check uses tracked sources. Two historical rolling-value editions still lack adjacent PDFs, as documented in the inventory. The [formalization handoff](formalization.md) records the clean build, audits and limits of the verification. [Result](../../records/1bf3c7a8-fc85-4273-9b8c-4fd926918005.md) · [Blind review](../../records/f5ac818b-1940-4906-adf8-17d76708489a.md)
 * The [assignment log](assignments.md) and [continuation](continuation.md#coordination) record the actual models, efforts and substantive findings. The desktop environment reported GPT-6.3 Astra Persistent. A verified GPT-6.3 Astra Max agent coordinated the research. Reviews were in fresh Astra contexts. Project adoption still requires the [outside-author and maintainer process](../../CONTRIBUTING.md#map-and-editorial-review).
+* The review follow-up added three results and four reviews, bringing the map to 548 records. The original artifacts remain pinned. The updated H figure identifies the Hadamard promise and the reused evaluation pool. No progress score or editorial decision changed.
 
 **Initial experiments on Spark.** Heavy runs used `ssh robbie@spark-885a.local`, isolated caches and read-only source operands. We checked available memory, pressure, load, active compute processes and GPU utilization at launch. The initial guards used more than 20 GiB available, one-minute load below 4, memory PSI avg10 below 0.1 and GPU utilization below 5%. A capture was deferred until pressure cleared after the smoke test. Heavy jobs ran serially. No heavy step ran on srvmini3.
 

@@ -733,7 +733,7 @@
       "key": "H",
       "name": "Deterministic Hadamard signs",
       "question": "investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md",
-      "evidence_revision": "sha256:a2eaaec38d90ecb202f17d37011b4ac3dfa7b732fede847e053572270178fabb",
+      "evidence_revision": "sha256:a2c64b884f6e83fe07e995406dc762ff275ca8c2f9d09aa77ecb55ed485bc700",
       "poles": [
         {
           "id": "walsh",
@@ -876,7 +876,7 @@
             "walsh": 30,
             "general": 60
           },
-          "note": "Any sign table admits exact-real selection in near-linear time in the combined sizes of table and bank, with long registers. Scanning the table costs too much for small banks.",
+          "note": "Any sign table admits exact-real selection in near-linear time in the combined sizes of table and bank. This reaches the target for m ≥ d. The construction uses long registers and an enormous walk. Small banks remain open.",
           "sources": [
             {
               "label": "Scan and circuit manuscript",
@@ -893,17 +893,21 @@
             {
               "label": "Blind review of the formalization",
               "path": "records/f5ac818b-1940-4906-adf8-17d76708489a.md"
+            },
+            {
+              "label": "Third edition, scale and independent proof checks",
+              "path": "records/c7f03a22-5ca7-434b-a25c-574c456eafae.md"
             }
           ]
         },
         {
-          "label": "Hidden Walsh structure",
+          "label": "Structured Hadamards",
           "color": "#6751ad",
           "reach": {
             "walsh": 90,
             "general": 48
           },
-          "note": "Including discovery, the peak target holds for polylogarithmic multiples of d changes from a hidden Walsh table, and independently for dephased binary rank at most log₂ d + 2.",
+          "note": "For sign Hadamards the peak target includes discovery at dephased binary rank at most log₂ d + 2 or within d times a polylogarithmic factor of a hidden Walsh table in cell distance. Arbitrary sign edits can have full difference rank.",
           "sources": [
             {
               "label": "Hidden center",
@@ -916,6 +920,10 @@
             {
               "label": "Hidden stages and factors",
               "path": "records/6427aab8-1bcf-4860-b1b8-94a996bb444a.md"
+            },
+            {
+              "label": "Rank hypotheses and one-row probe boundary",
+              "path": "records/b7d2858b-1566-4529-871e-8215092a69b8.md"
             }
           ]
         },
@@ -928,11 +936,19 @@
             "layer": 80,
             "tails": 75
           },
-          "note": "Group-128 INT4 at 90% clipping on 1,213 held-out Qwen2.5 documents. At comparable calibration cost to seed search, a shared MLP mask passed all four cells. Plain Walsh had less squared error. The separate attention mask failed the document test in all four cells.",
+          "note": "All 1,213 evaluation parents were separate from calibration and previously studied. All four Qwen2.5 MLP cells passed. Plain Walsh had less squared error. Seven of 20 post hoc subgroups failed relative p99. Attention failed all four document gates.",
           "sources": [
             {
               "label": "Shared-mask replay",
               "path": "records/10aa31b6-e270-49f8-9b3c-c2dbc6232c8f.md"
+            },
+            {
+              "label": "Prior use and p99 sensitivity",
+              "path": "records/a4cd1891-845f-41b1-8b7f-ceadf8fc7665.md"
+            },
+            {
+              "label": "Independent cohort and gate checks",
+              "path": "records/9a42b82f-2e35-4741-9c36-a3b248c6f8f3.md"
             }
           ]
         }

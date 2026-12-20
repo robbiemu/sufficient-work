@@ -5,7 +5,7 @@ The proofs use one pinned Lake project. Each formalized manuscript listed below 
 | Manuscript | Lake target | Proof guide |
 | --- | --- | --- |
 | Fast deterministic Walsh sign selection | `WalshSigns` | [Walsh sign selection](#walsh-sign-selection-in-lean) |
-| [Shared signs for Hadamard transforms from a table or a linear circuit](../drafts/shared-signs-from-a-table-or-circuit-v2.pdf) | `WalshSigns.Scan.Product` | [Selection, costs, certificate and exact fixtures](WalshSigns/Scan/README.md) |
+| [Shared signs for Hadamard transforms from a table or a linear circuit](../drafts/shared-signs-from-a-table-or-circuit-v3.pdf) | `WalshSigns.Scan.Product` | [Selection, costs, certificate and exact fixtures](WalshSigns/Scan/README.md) · [Editions and proof scope](Manuscripts.md) |
 | Certifying Attention While Refining Keys and Values | `KVReads.AttentionRefinement` | [Attention refinement](KVReads/AttentionRefinement/README.md) |
 | Certified value refinement for growing KV caches | `KVReads.RollingValue` | [Rolling certificate](KVReads/RollingValue/README.md) · [Directed scan and issued vectors](KVReads/RollingValue/DirectedSnapshotOverview.md) |
 | Incremental re-scoring and read-budget bounds for RefineKV | `KVReads.RefineKV` | [RefineKV certificate](KVReads/RefineKV/README.md) |

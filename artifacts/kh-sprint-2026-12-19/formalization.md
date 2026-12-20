@@ -1,5 +1,7 @@
 # From the H1 scan to a checked shared mask
 
+[Third edition](../../drafts/shared-signs-from-a-table-or-circuit-v3.pdf) · [New blind review](../../records/c7f03a22-5ca7-434b-a25c-574c456eafae.md) · [Source digests](formalization/edition-3.sha256)
+
 [Second edition](../../drafts/shared-signs-from-a-table-or-circuit-v2.pdf) · [Proof guide](../../lean/WalshSigns/Scan/README.md) · [Result](../../records/1bf3c7a8-fc85-4273-9b8c-4fd926918005.md) · [Blind review](../../records/f5ac818b-1940-4906-adf8-17d76708489a.md) · [Build and replay output](formalization/verification.txt)
 
 **The full-scan milestone is proved.** For every supplied normalized Hadamard and $m\ge d$, the scan achieves the requested deterministic $\widetilde O(md)$ selection time, including preprocessing. The peak statement extends to any sign table scaled by $1/\sqrt d$. When $m$ is small the general bound is $\widetilde O(d^2+md)$. At $m=1$ the algorithm reads all $d^2$ entries. [H1](../../records/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md) and [H](../../investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md) stay open.
@@ -21,11 +23,12 @@ In [Sao et al., Section 7](https://arxiv.org/html/2609.05641v1#S7) the bank cont
 
 The source snapshot is the SHA-256 manifest `adbf634e98cdac20c1167496308c009e1d0515477b6137f275fecf45fcc67180`. It identifies [126 inputs](../../lean/SCAN-SHA256SUMS), including 119 local Lean files, the toolchain, project and dependency pins, reference, proof guide, TeX and PDF. The earlier written result and the first edition remain available at their original digests.
 
-From the repository root, the following checks use only saved data, hashes and the Python standard library.
+From the repository root, the following checks use only saved data, hashes and the standard library of **Python 3.11 or later**.
 
 ```bash
 set -eo pipefail
-shasum -a 256 -c lean/SCAN-SHA256SUMS
+shasum -a 256 -c artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256 lean/SCAN-SHA256SUMS
+python3 -B artifacts/kh-sprint-2026-12-19/h1/scope_check.py
 python3 -B artifacts/kh-sprint-2026-12-19/formalization/certificate_boundary.py
 awk '/^== integer ==/{run=1} run && /\t/' artifacts/kh-sprint-2026-12-19/formalization/verification.txt \
   | python3 -B lean/WalshSigns/Scan/Replay/reference.py --check
@@ -33,7 +36,7 @@ awk '/^== integer ==/{run=1} run && /\t/' artifacts/kh-sprint-2026-12-19/formali
 
 For a new Lean verification use the [clean build commands](../../lean/WalshSigns/Scan/README.md#reproduction) on a build host. The final pass used Lean 4.36.0 on Spark, a fresh project directory, cached dependencies, and warnings as errors. All nine dependency HEADs matched the pins. The log covers 117 project modules and the two audit entry points. The scan audit checked 2,320 scan and 138 research declarations, plus 51 named axiom reports. The capped-direction audit covered 104 declarations and seven named reports within this development. Neither audit found anything outside `propext`, `Classical.choice` and `Quot.sound`. All seven packing examples and 23 integer replay lines passed.
 
-Lean proves the selector and bounds the charges on the passes it invokes. Counting the elementary operations inside each allowance remains a written argument. The arithmetic model permits very long exact registers. The literal schedule in Section 2 has about $9.09\times10^{81}$ outer steps even at $m=d=1$. The executable fixtures test finite components. No elapsed-time or finite-precision result is claimed for the walk.
+Lean proves the selector and bounds the charges on the passes it invokes. Counting the elementary operations inside each allowance remains a written argument. The arithmetic model permits very long exact registers. The literal schedule in Section 2 has about $9.09\times10^{81}$ outer steps even at $m=d=1$. For the square example $m=128,d=64$, the [third edition](../../drafts/shared-signs-from-a-table-or-circuit-v3.pdf#page=4) gives $2.18\times10^{99}$ scheduled outer steps before inner work. The executable fixtures test finite components. No elapsed-time or finite-precision result is claimed for the walk.
 
 The build host also served production inference. Builds were serialized in private scratch after memory and load checks. During development a looping polynomial proof reached about 9 GiB resident memory. Only that experimental job was stopped. A direct algebraic proof replaced the problematic tactic. Subsequent checks used an additional 2 GiB anonymous-memory guard. The clean build peaked at 623,300 KiB of tracked anonymous memory with over 27 GiB of available memory throughout. The private build directory was removed after checking identity, ownership and use. Inference was active before and after cleanup. No service was reconfigured. A future run needs a fresh headroom check and isolated scratch on Spark. Defer if the host is busy.
 
@@ -57,8 +60,14 @@ The [first sprint](assignments.md) and [continuation](continuation.md#coordinati
 
 The first blind round led to the fixed-schedule clarification, regression for idle steps, shared grid argument and tighter question wording. The product identity was added before the final freeze. Three new reviewers received only the revised snapshot, reading material and verification logs. Each passed accuracy, correctness under the stated model and elegance. The reviewers used the build logs for Lean execution. The [review record](../../records/f5ac818b-1940-4906-adf8-17d76708489a.md) gives their evidence and limits.
 
+## Third edition and fresh blind review
+
+The label and the numerical scale example are the only changes to the manuscript. The 126 second-edition inputs and build logs remain unchanged. The [additional manifest](formalization/edition-3.sha256) links those inputs and logs to both third-edition files. All three fresh GPT-6.3 Astra Max contexts independently passed accuracy, correctness and elegance in a blind review. They examined the original clean build and axiom logs, reperformed the component comparisons and checked the new schedule size. They did not run Lake themselves. The [review record](../../records/c7f03a22-5ca7-434b-a25c-574c456eafae.md) gives the source hashes, individual checks and formal scope.
+
+The [scope note](h1/scope.md) separates selection on any sign table from results that require orthogonality. The rank bound and the hidden-center algorithm assume sign Hadamards. Arbitrary hidden sign edits in one row can already require quadratic reads. No input family was removed from the table theorem.
+
 ## Resuming the research
 
 * **H1.** The [four live routes](continuation.md#what-remains-worth-testing) still separate learning the table, selecting directly, finding an adaptive obstruction and extending a promised family. For a direct test, start at $m=1$ on raw Hadamard entries. Try to distinguish the two promise intervals of the [linear score](h1/score.md) under fully adaptive probes while charging the choice of addresses. The [quadratic reduction](h1/contrast.md) identifies the extra statistic a positive solution still needs. A fixed batch lower bound alone cannot exclude an adaptive selector.
-* **H2.** The [MLP pass and attention failure](h2/README.md) concern projected layer errors, a different criterion. Plain Walsh already passed the MLP gates at lower cost. [H2c](../../investigation/79813252-b561-485c-bcbb-273c83140b4a.md) records the deferred attention experiment.
+* **H2.** The [MLP pass and attention failure](h2/README.md) concern projected layer errors, a different criterion. The [reuse audit](h2/exposure.md) accounts for all 1,213 evaluation parents and shows sensitivity in the comparative p99. Plain Walsh already passed the MLP gates at lower cost. [H2c](../../investigation/79813252-b561-485c-bcbb-273c83140b4a.md) records the deferred attention experiment.
 * **K.** The [engineering note](../../drafts/rekv-warm-gqa.note.md) reproduces the warm walk and setup timings from the [matched replay](k/README.md). Almost all net time saved came from layer 27. Charging observed priming reverses the conclusion. [ReKV3a](../../investigation/bb26c2ab-372c-4e78-87b8-03d29d1822b7.md) still calls for the full decoder under a fixed memory budget.

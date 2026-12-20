@@ -123,3 +123,18 @@ The [H1 index](h1/README.md) and the individual records give the proof and test 
 | [structured.md](h1/structured.md) | `e1664c8cc7f28d0fcc4ad40c906911b8361e6eb3ba744ee4e560dc0c329de18d` | `0a42f9a88b0614349f02ebdd5fd2179f902da953e4eea3133079176360d76be5` |
 
 In the continuation, [panels.md](h1/panels.md) had an unmatched Markdown backtick before the citation to Section 1.3. The publication pass changed only that citation label. The reviewed digest was `056e198cb8af7969a1bb9a8016acfca94b6f764f874bf09f2262ab6e64698a19` and the published source digest is `15bfac4308ade131781ac1c4fed0783c5a4a82e395df6075c1b73e6b2fb642ee`.
+
+## Review follow-up
+
+For the [review of `e346149`](https://github.com/robbiemu/sufficient-work/pull/20#issuecomment-7887025306), the coordination thread verified GPT-6.3 Astra and each effort setting in the assignment metadata. A new review used a fresh context. The [blind proof review](../../records/c7f03a22-5ca7-434b-a25c-574c456eafae.md) used an isolated packet containing the new manuscript, the 126 original inputs and raw build evidence, with no prior verdicts or discussion.
+
+| Assignment | Effort | Work checked or supplied |
+| --- | --- | --- |
+| `p2_rank_scope`, `scope_proof_review`, `scope_final_review` | Max | Separated raw edits from the Hadamard promise. Checked the two rank witnesses, the one-row lower bounds, exact transcript optimum, circuit cost and the companion’s rank-$k+2$ result. [Scope](h1/scope.md) |
+| `p2_exposure` | High | Reconstructed the seeded parent order and the old 96-article p99 using the fixed fits. |
+| `exposure_audit`, `source_replay_review` | Max | Located the duplicate's rank, verified all three historical batch hashes and checked the token-only replay against the sampler. Independently checked the MLP gates in all 20 post hoc cells. [Exposure](h2/exposure.md) |
+| `p3_k_telemetry` | High | Implemented the successor to the frozen benchmark and linked payload mutations. |
+| `k_current_audit`, `wave_check`, `corrected_tests_review` | Max | Recomputed order splits, exercised the driver with synthetic and archived data, identified the missing-wave fixture, verified the admission exception, tested H2 verdict mutations and suggested adjacent FP32 guard tests. [Engineering note](../../drafts/rekv-warm-gqa.note.md) |
+| `fresh_formal_1`, `fresh_formal_2`, `fresh_formal_3` | Max | Each traced all three pillars from the paper through the proof, checked the audit output and ran the finite component checks. Their additional emphases were the walks, exact arithmetic and work accounting, and architecture and coverage. |
+
+The integration thread assembled the corrections, reconstructed both tokenizer schedules from public text, added the cohort-wide comparison and guard regressions, and reran the finite checks. The CPU-only source replay used one low-priority thread on Spark with 30,163,652 KiB available, zero measured GPU activity and no recent memory pressure. The run took 15.41 s and peaked at 338,452 KiB resident with no swap. Its private environment was removed and the two source file hashes rechecked. There was no weight load, inference change, dense Q/K/V recomputation or timing rerun.
