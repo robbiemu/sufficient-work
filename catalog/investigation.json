@@ -57,6 +57,7 @@
     "6dac2fa9-bbf1-4653-a1f9-b65ad102e9da": "H1",
     "068b1c63-d838-4d70-9789-ab8253dd52e7": "H1a",
     "d059178c-2f64-42ed-b2c8-b2a1e282de47": "H1b",
+    "2661f81e-190a-408f-9eec-c4645830b102": "H1c",
     "c75afd13-1451-47a0-9fdb-85c52ca1ef92": "H2",
     "cb9fc5ac-2045-4eef-9178-3a6cf8594631": "H2a",
     "ed8eaa41-5305-43aa-80b7-9de1b4adb832": "H2b",
@@ -603,6 +604,24 @@
         "source": "artifacts/rekv-followup/stability/README.md"
       }
     ],
+    "15d93018-1e73-431d-bac2-851c9bfe3fc3": [
+      {
+        "citation": "The Sylvester–Walsh case for every bank size (PDF)",
+        "source": "drafts/deterministic-walsh-sign-selection.pdf"
+      },
+      {
+        "citation": "Lean formalization of Walsh sign selection",
+        "source": "lean/README.md#walsh-sign-selection-in-lean"
+      },
+      {
+        "citation": "The fixed-bank condition on Sao et al.'s products and Qwen4",
+        "source": "artifacts/h1-qwen4/README.md"
+      },
+      {
+        "citation": "Where shared signs help and hurt four-bit layer error",
+        "source": "artifacts/h1-qwen4/layer-error.md"
+      }
+    ],
     "6dac2fa9-bbf1-4653-a1f9-b65ad102e9da": [
       {
         "citation": "Shared signs from a table or a linear circuit, third edition (PDF)",
@@ -613,6 +632,26 @@
         "source": "drafts/shared-signs-from-a-table-or-circuit-guide.md"
       },
       {
+        "citation": "Testing the bank-size condition on Sao et al.'s experiments and Qwen4",
+        "source": "artifacts/h1-qwen4/README.md"
+      },
+      {
+        "citation": "Lean proof of the scan, circuit and matrix-product bounds",
+        "source": "lean/WalshSigns/Scan/README.md"
+      },
+      {
+        "citation": "Reconstructing Hadamards near a hidden Walsh table (PDF)",
+        "source": "drafts/reconstructing-hadamards-near-walsh.pdf"
+      },
+      {
+        "citation": "Bounded rank for a linear number of changed entries",
+        "source": "artifacts/kh-sprint-2026-12-19/h1/trade_rank.md"
+      },
+      {
+        "citation": "The sharp rank-eight bound at distance d",
+        "source": "artifacts/kh-sprint-2026-12-19/h1/minimum.md"
+      },
+      {
         "citation": "When orthogonality matters for rank, reconstruction and selection",
         "source": "artifacts/kh-sprint-2026-12-19/h1/scope.md"
       },
@@ -621,15 +660,29 @@
         "source": "drafts/rank-dispersers-and-hadamard-signing-v2.pdf"
       },
       {
-        "citation": "Lean proof of the scan, circuit and matrix-product bounds",
-        "source": "lean/WalshSigns/Scan/README.md"
-      },
-      {
         "citation": "H1 results and open steps",
         "source": "artifacts/kh-sprint-2026-12-19/h1/README.md"
       }
     ],
+    "2661f81e-190a-408f-9eec-c4645830b102": [
+      {
+        "citation": "Sharp radius proof and order-256 example",
+        "source": "artifacts/kh-sprint-2026-12-19/h1/cube.md"
+      },
+      {
+        "citation": "Original H1 theorem and stronger panel restrictions",
+        "source": "records/9a540190-1a14-44c0-a6b3-27e12ae3c4d4.md"
+      },
+      {
+        "citation": "Independent checks of the two bounds and finite examples",
+        "source": "records/a1b1aa7e-5d63-4964-9f38-1ca2ab77b220.md"
+      }
+    ],
     "c75afd13-1451-47a0-9fdb-85c52ca1ef92": [
+      {
+        "citation": "Frozen four-bit masks on Qwen4 shared and routed expert projections",
+        "source": "artifacts/h1-qwen4/layer-error.md"
+      },
       {
         "citation": "Shared-mask evaluation history and layer-12 MLP p99 sensitivity",
         "source": "artifacts/kh-sprint-2026-12-19/h2/exposure.md"
@@ -717,7 +770,7 @@
       "branch_context": {
         "framing": "Can one shared sign mask reliably control actual low-bit layer-output error at a competitive calibration cost? Can deterministic selection attain the peak guarantee in near-linear time for an arbitrary supplied Hadamard matrix?",
         "label": "Related published open problem",
-        "summary": "Sao et al.'s Open Problem 2 asks for a near-linear deterministic algorithm attaining the finite-bank peak bound of Theorem 7.1. The verified algorithm covers Sylvester–Walsh, and the arbitrary supplied-matrix case remains open.",
+        "summary": "Sao et al.'s Open Problem 2 asks for a near-linear deterministic algorithm attaining the finite-bank peak bound of Theorem 7.1. The verified algorithms cover Sylvester–Walsh for every bank size and any supplied Hadamard for fixed banks of $m\\ge d$ vectors of width $d$, including setup. This meets our current goal for H1. Arbitrary supplied tables with much smaller banks remain open.",
         "sources": [
           {"citation": "Sao et al., Open Problem 2", "source": "https://arxiv.org/html/2609.05641v1#S10"}
         ]
