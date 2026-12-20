@@ -48,7 +48,9 @@
   - [H · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
     - [H1a · Can finite arithmetic preserve fast shared signs?](068b1c63-d838-4d70-9789-ab8253dd52e7.md) · Open
     - [H1 · Can sign selection be near-linear for any supplied Hadamard?](6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md) · Open
+      - [H1b · Can rectangular trades generate every real Hadamard trade?](d059178c-2f64-42ed-b2c8-b2a1e282de47.md) · Open
     - [H2 · Can one shared mask reliably control low-bit layer-output error?](c75afd13-1451-47a0-9fdb-85c52ca1ef92.md) · Open
+      - [H2c · Can fitting the worst document regressions protect INT4 attention outputs?](79813252-b561-485c-bcbb-273c83140b4a.md) · Open
     - [H2a · Can fast shared signs target clipped loss directly?](cb9fc5ac-2045-4eef-9178-3a6cf8594631.md) · Open
     - [H2b · How much can adaptive four-bit scaling limit rounding error?](ed8eaa41-5305-43aa-80b7-9de1b4adb832.md) · Open
   - [T · Deterministic training-data selection](b5b93d2d-6e5b-4679-92be-417d295592cf.md) · Exploratory · Open

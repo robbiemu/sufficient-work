@@ -1,0 +1,60 @@
+# Where certified reads saved time in a warm GQA layer
+
+*Engineering note · [Paired replay and exact setup](../artifacts/kh-sprint-2026-12-19/k/README.md) · [Driver](../artifacts/rekv-engineering/serving/paired_gqa.py) · [Result](../records/03b0eece-a305-4405-968a-171cc4616ceb.md) · [Independent check](../records/591cb0bf-ab7b-4260-aa78-34bcb7095fe6.md)*
+
+A compact attention reader took **59.0% of the tuned dense reader’s time** for the median paired 64-step walk on a warm NVIDIA GB10. It won 15 of 16 cases. Once each walk paid to install the cache and prepare a CUDA graph, the ratio rose to **84.0%** and 13 cases won. Charging the observed first uses as well made compact slower overall.
+
+Nearly the entire setup-inclusive saving came from layer 27. For a serving engineer, that is a reason to measure separately by layer before deciding which caches to encode.
+
+## What the device did
+
+Take a 32K prefix of a book. At each step in this replay of Qwen2.5-1.5B-Instruct, two groups of six query heads attend to the prefix including the incoming token. The [tuned dense control](../artifacts/rekv-engineering/controls/README.md) shares each group’s keys and values across the six heads, splits the scan across the GPU and reduces in FP32. Both arms append the same BF16 keys and values, use the same BF16 queries and positions and deliver BF16 outputs.
+
+The [compact reader](rekv-certified-compact-attention-guide.md) keeps the originals. It packs complete 128-row tiles into a second copy, scans that copy and reads the unfinished suffix at full precision. Bounds on the lost information let some heads finish immediately. If needed, the GPU reopens eight original tiles in a group, checks again and completes the remaining uncertain heads densely. The clock includes these decisions, the actual fallbacks, promotion of completed tiles and storage of the outputs. The host synchronizes at the ends of a walk.
+
+Four PG-19 and four RULER histories each supplied layers 0 and 27. Each case ran one priming pair and eight measured pairs, alternating which arm ran first. For each case take the median of the eight compact/dense ratios, then the median across cases. Splitting by order gave warm ratios of 0.590 and 0.604. Setup-inclusive ratios were more sensitive to order at 0.922 and 0.776.
+
+## Where the saving went
+
+The table adds elapsed milliseconds across **64 measured pairs per layer**. Positive numbers are extra time spent by compact. These totals answer a different question from the median ratios above.
+
+| Layer | Install | Warm, capture and restore | Walk | Net | Compact wins with setup |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0 | +84.112 | +39.740 | −129.957 | −6.105 | 38/64 |
+| 27 | +79.259 | +43.108 | −297.929 | −175.562 | 64/64 |
+
+Installing compact took longer in all 128 pairs. Across the measured panel the walks saved 428 ms, of which installation and graph preparation consumed 246 ms. The 16 priming pairs added **8.202 seconds** more for compact than dense. With those runs included, the totals were 9.856 s compact and 1.836 s dense. Priming followed a smoke test and includes several kinds of first-use work. It cannot supply a general compilation time or break-even request count. Live Torch allocation above the common starting point was about 55–57 MB for compact and 35 MB for dense. These are end-of-walk readings, with no measurement of peak serving capacity.
+
+**One loss illustrates the boundary.** In book 30752, layer 0, at 32,706 visible rows, head 0 still had a 7.52% bound after the eight repairs. The 5% guard sent it to dense completion. An independent integer-dot check bounded its final error by 0.097%. That 64-step case required 27 dense head completions and took 1.149 times the dense walk time. All 89 dense completions in one pass over the panel occurred in layer 0. The pairing does not isolate the cost of any single repair.
+
+## What the guarantee covers
+
+The tolerance is 5% of the **largest visible value-vector norm** for a head. Offline dense enclosures checked all 12,288 distinct head positions per arm on the original causal inputs. Maximum error upper bounds on that scale were 0.925% compact and 0.194% dense. Repeated runs reproduced each arm’s output words and the compact guard decisions. The [audit](../artifacts/kh-sprint-2026-12-19/k/audit.jsonl.gz) checks this panel only.
+
+The [earlier Qwen3 comparison](../artifacts/kv-cache-reuse/paid-comparisons/qwen.md) saved about 9.8% of charged bytes on one history with a different reader and an attention-weighted RMS tolerance. Its byte ratio does not predict this timing. The [reader that settled K](../records/04fcad04-44b9-4fc5-b286-ea1ddb577b51.md) has its own read bound. Neither that reader nor the [earlier staged Metal pilot](../records/370a7f72-f73b-49d0-b1e3-022c424a7c84.md) was timed here.
+
+The operands were already resident. Model execution, prefill, the generation of future queries from prior outputs, the scheduler and offline verification are outside both timers. This leaves [ReKV3a](../investigation/bb26c2ab-372c-4e78-87b8-03d29d1822b7.md) open. A useful next comparison would freeze a layer policy on separate calibration traces, then measure dense, all-compact and that policy in a full decoder at the same memory budget. Vary request arrival and departure, and account for setup, prompt latency, boundary stalls and useful throughput.
+
+## Check the numbers
+
+From the repository root, run `python3 -B artifacts/kh-sprint-2026-12-19/k/check_pairs.py` to check the [receipts](../artifacts/kh-sprint-2026-12-19/k/walks.jsonl.gz), pair ordering, output and guard records and pooled times. The following standard-library calculation reproduces the layer totals and pair counts. It accounts for the priming pairs separately.
+
+```python
+import gzip, json
+with gzip.open("artifacts/kh-sprint-2026-12-19/k/walks.jsonl.gz", "rt") as src:
+    next(src)
+    panel = [json.loads(line) for line in src]
+priming = {arm: sum(s["total_ns"] for case in panel for s in case["samples"][:2]
+                    if s["arm"] == arm) for arm in ("compact", "raw_split")}
+print("Extra priming seconds", round((priming["compact"] - priming["raw_split"]) / 1e9, 3))
+for layer in (0, 27):
+    for field in ("install_ns", "capture_warm_ns", "walk_ns", "total_ns"):
+        delta = []
+        for case in panel:
+            if case["layer"] == layer:
+                for j in range(2, 18, 2):
+                    pair = {s["arm"]: s[field] for s in case["samples"][j:j+2]}
+                    delta.append(pair["compact"] - pair["raw_split"])
+        assert len(delta) == 64
+        print(layer, field, round(sum(delta)/1e6, 3), sum(x < 0 for x in delta))
+```

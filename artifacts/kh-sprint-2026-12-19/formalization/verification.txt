@@ -1,0 +1,267 @@
+Shared signs from a table or circuit, second edition
+Clean project target build and component checks on 2026-12-20 UTC
+
+Each section gives the preflight, SHA-256 of the checked manifest,
+Lake invocation and output, including the resource monitor on stderr.
+All six commands exited with status 0. The pipeline used pipefail.
+The project build directory was absent at launch. Dependencies were cached.
+Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+Python 3.12.3 (reference)
+
+== build ==
+Spark RAM available 30146048 KiB | load 0.21 | memory PSI 0.00 | GPU 0%
+adbf634e98cdac20c1167496308c009e1d0515477b6137f275fecf45fcc67180  lean/SCAN-SHA256SUMS
+Lean (version 4.36.0, aarch64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+lake --wfail build WalshSigns.Scan.Product WalshSigns.Scan.Replay WalshSigns.Scan.Packing.Replay WalshSigns.Research.RectangularTrades KVReads.AxiomAudit
+✔ [2791/2805] Built WalshSigns.Scan.Packing.Basic (583ms)
+✔ [2792/2813] Built WalshSigns.Research.Cap (722ms)
+✔ [2796/2837] Built WalshSigns.Scan.Packing.Polynomial (634ms)
+✔ [2801/2837] Built WalshSigns.Scan.Packing.Division (1.1s)
+✔ [2803/2837] Built WalshSigns.Research.Pair (772ms)
+✔ [2804/2837] Built WalshSigns.Scan.Packing.Moduli (605ms)
+✔ [2805/2837] Built WalshSigns.Scan.Packing.Inverse (577ms)
+✔ [2809/2837] Built WalshSigns.Scan.Packing.Tree (576ms)
+✔ [2810/2837] Built WalshSigns.Research.Level (595ms)
+✔ [2812/2837] Built WalshSigns.Scan.Packing.Scatter (525ms)
+✔ [2814/2837] Built WalshSigns.Scan.Packing.Pass (648ms)
+✔ [2817/2837] Built WalshSigns.Research.Direction (715ms)
+✔ [2818/2837] Built WalshSigns.Scan.Packing.Columns (512ms)
+✔ [2821/2837] Built WalshSigns.Scan.Packing.Selectors (523ms)
+✔ [2823/2839] Built WalshSigns.Scan.Packing.Recovery (550ms)
+✔ [2825/3181] Built WalshSigns.Research.CappedEnergy (755ms)
+✔ [4056/4087] Built WalshSigns.Scan.Packing.Width (791ms)
+✔ [4063/4087] Built WalshSigns.Scan.Setup.Double (400ms)
+✔ [4065/4091] Built WalshSigns.Scan.Outer.Interface (651ms)
+✔ [4067/4091] Built WalshSigns.Scan.Blocks.Basic (566ms)
+✔ [4069/4091] Built WalshSigns.Scan.Blocks.Layout (524ms)
+✔ [4071/4091] Built WalshSigns.Scan.Grid (667ms)
+✔ [4073/4091] Built WalshSigns.Scan.Packing.Power (1.9s)
+✔ [4075/4091] Built WalshSigns.Scan.Padding.Index (613ms)
+✔ [4077/4095] Built WalshSigns.Scan.Blocks.Merge (574ms)
+✔ [4078/4095] Built WalshSigns.Scan.Rough.Maps (565ms)
+✔ [4080/4095] Built WalshSigns.Scan.Packing.Layout (555ms)
+✔ [4083/4095] Built WalshSigns.Scan.Padding.Tables (789ms)
+✔ [4085/4095] Built WalshSigns.Scan.Rough.Greedy (584ms)
+✔ [4086/4095] Built WalshSigns.Scan.Padding.Setup (612ms)
+✔ [4089/4316] Built WalshSigns.Scan.Rough.Conditional (536ms)
+✔ [4407/4439] Built WalshSigns.Scan.Rough.Gap (761ms)
+✔ [4409/4439] Built WalshSigns.Scan.Packing.Query (2.6s)
+✔ [4411/4439] Built WalshSigns.Scan.Rough.Schedule (557ms)
+✔ [4413/4441] Built WalshSigns.Scan.Packing (445ms)
+✔ [4415/4441] Built WalshSigns.Scan.Rough.Rows (736ms)
+✔ [4417/4441] Built WalshSigns.Scan.Rough.Potential (800ms)
+✔ [4419/4689] Built WalshSigns.Scan.Outer.Parameters (856ms)
+✔ [4661/4689] Built WalshSigns.Scan.Hash.Bins (541ms)
+✔ [4665/4693] Built WalshSigns.Scan.Rough.Batch (753ms)
+✔ [4667/4695] Built WalshSigns.Scan.Rough.Run (730ms)
+✔ [4669/4695] Built WalshSigns.Scan.Parameters.Basic (852ms)
+✔ [4673/4695] Built WalshSigns.Scan.Blocks.Pair (714ms)
+✔ [4674/4695] Built WalshSigns.Scan.Rough.Trace (674ms)
+✔ [4677/4793] Built WalshSigns.Scan.Problem (638ms)
+✔ [4766/4793] Built WalshSigns.Scan.Rough.Walk (773ms)
+✔ [4779/4815] Built WalshSigns.Scan.Parameters.Bounds (842ms)
+✔ [4789/4815] Built WalshSigns.Scan.Rough.Endpoint (790ms)
+✔ [4793/4827] Built WalshSigns.Scan.Rough (686ms)
+✔ [4795/4827] Built WalshSigns.Scan.Hash (637ms)
+✔ [4809/4827] Built WalshSigns.Scan.Primes.Count (575ms)
+✔ [4813/4831] Built WalshSigns.Scan.Blocks.Run (637ms)
+✔ [4817/4837] Built WalshSigns.Scan.Primes.Sieve (671ms)
+✔ [4821/4837] Built WalshSigns.Scan.Padding.Transport (626ms)
+✔ [4823/4843] Built WalshSigns.Scan.Primes.Flags (499ms)
+✔ [4829/4877] Built WalshSigns.Scan.Primes.Work (531ms)
+✔ [4861/4877] Built WalshSigns.Scan.Padding (634ms)
+✔ [4865/4889] Built WalshSigns.Scan.Blocks.Correct (683ms)
+✔ [4869/4889] Built WalshSigns.Scan.Blocks.Trace (717ms)
+✔ [4871/4889] Built WalshSigns.Scan.Blocks.Work (760ms)
+✔ [4873/4889] Built WalshSigns.Scan.Primes (629ms)
+✔ [4875/4917] Built WalshSigns.Scan.Blocks (714ms)
+✔ [4880/4923] Built WalshSigns.Scan.Setup.Field (802ms)
+✔ [4884/4927] Built WalshSigns.Scan.Outer.Rounding (690ms)
+✔ [4886/4929] Built WalshSigns.Scan.Setup.Cap (789ms)
+✔ [4889/4929] Built WalshSigns.Scan.Taylor (1.2s)
+✔ [4891/4929] Built WalshSigns.Scan.Outer.Search (793ms)
+✔ [4892/4929] Built WalshSigns.Scan.Outer.Clip (788ms)
+✔ [4895/4933] Built WalshSigns.Scan.Normalize (746ms)
+✔ [4897/4933] Built WalshSigns.Scan.Setup (668ms)
+✔ [4899/4933] Built WalshSigns.Scan.Parameters.Compute (703ms)
+✔ [4901/4933] Built WalshSigns.Scan.Outer.Coefficients (897ms)
+✔ [4902/4959] Built WalshSigns.Scan.Evaluate.Axes (685ms)
+✔ [4905/4959] Built WalshSigns.Scan.Hash.Cache (750ms)
+✔ [4907/4959] Built WalshSigns.Scan.Outer.Direction (813ms)
+✔ [4909/4959] Built WalshSigns.Scan.Certificate.Grid (813ms)
+✔ [4911/4959] Built WalshSigns.Scan.Evaluate.Contract (698ms)
+✔ [4913/4959] Built WalshSigns.Scan.Outer.Estimator (952ms)
+✔ [4915/4959] Built WalshSigns.Scan.Certificate.Request (816ms)
+✔ [4917/4959] Built WalshSigns.Scan.Evaluate (687ms)
+✔ [4919/4967] Built WalshSigns.Scan.Outer.Walk (712ms)
+✔ [4921/4967] Built WalshSigns.Scan.Certificate.Check (741ms)
+✔ [4922/4967] Built WalshSigns.Scan.Outer.Work (697ms)
+✔ [4923/4983] Built WalshSigns.Scan.Outer.Potential (793ms)
+✔ [4927/4983] Built WalshSigns.Scan.Circuit.Program (538ms)
+✔ [4928/4983] Built WalshSigns.Scan.Certificate.Work (799ms)
+✔ [4929/4989] Built WalshSigns.Scan.Parameters (668ms)
+✔ [4933/4989] Built WalshSigns.Scan.Circuit.Run (538ms)
+✔ [4934/4989] Built WalshSigns.Scan.Outer.Invariant (719ms)
+✔ [4937/4993] Built WalshSigns.Scan.Certificate (691ms)
+✔ [4940/4993] Built WalshSigns.Scan.Replay.Boundaries (775ms)
+✔ [4942/4993] Built WalshSigns.Scan.Circuit.Work (665ms)
+ℹ [4943/4993] Built WalshSigns.Scan.Packing.Replay (709ms)
+info: WalshSigns/Scan/Packing/Replay.lean:109:0: selectors and packed columns [64, 81, 3969, 1216, 2753, 5185]
+transpose product [4, 0, 4, 0]
+reversed matrix [0, 4, 0, 4]
+odd tree and signed cubes [8192, 19683, 15625, 1, 2519424000000, 28, -26, 0]
+singleton and omission [-2, 2, 0]
+thresholds [3, 3, 3, -3]
+fixed inverse schedules [(1, 109), (1, 141)]
+✔ [4944/4993] Built WalshSigns.Scan.Circuit.Replay (492ms)
+✔ [4945/4993] Built WalshSigns.Scan.Circuit.Correct (617ms)
+✔ [4946/4993] Built WalshSigns.Scan.Outer.Peak (812ms)
+✔ [4952/4993] Built KVReads.AxiomAudit (252ms)
+ℹ [4953/4993] Built WalshSigns.Research.RectangularTrades (1.4s)
+info: WalshSigns/Research/RectangularTrades.lean:120:0: 'WalshSigns.RectangularTrades.counterexample' depends on axioms: [propext, Quot.sound]
+✔ [4956/4993] Built WalshSigns.Scan.Circuit (384ms)
+✔ [4958/4993] Built WalshSigns.Scan.Replay (856ms)
+✔ [4960/4993] Built WalshSigns.Scan.Outer (637ms)
+✔ [4962/4993] Built WalshSigns.Scan.Circuit.Encode (803ms)
+✔ [4964/4993] Built WalshSigns.Scan.Outer.Meter (725ms)
+✔ [4966/4993] Built WalshSigns.Scan.Direction (877ms)
+✔ [4968/4993] Built WalshSigns.Scan.Access (705ms)
+✔ [4970/4993] Built WalshSigns.Scan.Access.Correct (1000ms)
+✔ [4972/4993] Built WalshSigns.Scan.Access.Table (819ms)
+✔ [4974/4993] Built WalshSigns.Scan.Access.Circuit (811ms)
+✔ [4976/4993] Built WalshSigns.Scan.Accounting.Setup (796ms)
+✔ [4978/4993] Built WalshSigns.Scan.Circuit.Output (777ms)
+✔ [4980/4993] Built WalshSigns.Scan.Accounting.Direction (794ms)
+✔ [4982/4993] Built WalshSigns.Scan.Accounting.Total (731ms)
+✔ [4984/4993] Built WalshSigns.Scan.Accounting.Polynomial (708ms)
+✔ [4986/4993] Built WalshSigns.Scan.Accounting (764ms)
+✔ [4988/4993] Built WalshSigns.Scan.Selection (726ms)
+✔ [4990/4993] Built WalshSigns.Scan (766ms)
+✔ [4992/4993] Built WalshSigns.Scan.Product (887ms)
+Build completed successfully (4993 jobs).
+Tracked experiment anonymous peak 623300 KiB; min headroom 29217880 KiB
+
+== audit ==
+Spark RAM available 30070692 KiB | load 1.45 | memory PSI 0.00 | GPU 0%
+adbf634e98cdac20c1167496308c009e1d0515477b6137f275fecf45fcc67180  lean/SCAN-SHA256SUMS
+lake env lean -DwarningAsError=true CheckScanAxioms.lean
+Found 109 source modules under WalshSigns/Scan
+Found 6 source modules under WalshSigns/Research
+Audited 2320 declarations in WalshSigns.Scan for dependencies outside [propext, Classical.choice, Quot.sound]
+Audited 138 declarations in WalshSigns.Research for dependencies outside [propext, Classical.choice, Quot.sound]
+'WalshSigns.CappedEnergy.select_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.RectangularTrades.counterexample' depends on axioms: [propext, Quot.sound]
+'WalshSigns.Scan.Taylor.product_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Grid.gap_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.table_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.large_bank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.product_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.product_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.circuit_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.circuit_outputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.table_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.circuit_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.table_registers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.circuit_registers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Accounting.signedWidth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Margin.meets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Access.check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Access.run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Accounting.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Accounting.register_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Direction.good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Direction.within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Outer.run_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Outer.Meter.run_within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Parameters.compute_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Outer.Search.threshold_examples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Setup.direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Hash.scattered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Primes.emit_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Primes.first_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Primes.nextPrime_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Primes.work_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Rough.solve_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Blocks.run_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Padding.transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Padding.parentTable_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Blocks.mask_request' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Evaluate.bank_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Evaluate.matrix_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Packing.power_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Packing.ask_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Packing.divide_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Packing.inverse_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Packing.Replay.inverse_schedule' does not depend on any axioms
+'WalshSigns.Scan.Packing.prepare_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Circuit.transpose_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Circuit.encoder_registers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Circuit.encoder_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Circuit.report_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Certificate.meets_of_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.Scan.Certificate.run_of_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tracked experiment anonymous peak 208272 KiB; min headroom 29722920 KiB
+
+== energy ==
+Spark RAM available 30061624 KiB | load 1.42 | memory PSI 0.00 | GPU 0%
+adbf634e98cdac20c1167496308c009e1d0515477b6137f275fecf45fcc67180  lean/SCAN-SHA256SUMS
+lake env lean -DwarningAsError=true CheckCappedEnergyAxioms.lean
+Audited 104 declarations for dependencies outside [propext, Classical.choice, Quot.sound]
+'WalshSigns.CappedEnergy.Cap.pair_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.CappedEnergy.Cap.half_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.CappedEnergy.Cap.excess_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.CappedEnergy.Cap.column_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.CappedEnergy.orient_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.CappedEnergy.step_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WalshSigns.CappedEnergy.select_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tracked experiment anonymous peak 180988 KiB; min headroom 29794088 KiB
+
+== packing ==
+Spark RAM available 30098672 KiB | load 1.30 | memory PSI 0.00 | GPU 0%
+adbf634e98cdac20c1167496308c009e1d0515477b6137f275fecf45fcc67180  lean/SCAN-SHA256SUMS
+lake env lean -DwarningAsError=true WalshSigns/Scan/Packing/Replay.lean
+selectors and packed columns [64, 81, 3969, 1216, 2753, 5185]
+transpose product [4, 0, 4, 0]
+reversed matrix [0, 4, 0, 4]
+odd tree and signed cubes [8192, 19683, 15625, 1, 2519424000000, 28, -26, 0]
+singleton and omission [-2, 2, 0]
+thresholds [3, 3, 3, -3]
+fixed inverse schedules [(1, 109), (1, 141)]
+Tracked experiment anonymous peak 199260 KiB; min headroom 29816564 KiB
+
+== crosscheck ==
+Spark RAM available 30104392 KiB | load 1.20 | memory PSI 0.00 | GPU 0%
+adbf634e98cdac20c1167496308c009e1d0515477b6137f275fecf45fcc67180  lean/SCAN-SHA256SUMS
+lake env lean -DwarningAsError=true --run WalshSigns/Scan/Replay.lean | python3 -B WalshSigns/Scan/Replay/reference.py --check
+Tracked experiment anonymous peak 206108 KiB; min headroom 29746508 KiB
+All 23 Lean output lines agree with the direct integer replay.
+
+== integer ==
+Spark RAM available 30052780 KiB | load 1.18 | memory PSI 0.00 | GPU 0%
+adbf634e98cdac20c1167496308c009e1d0515477b6137f275fecf45fcc67180  lean/SCAN-SHA256SUMS
+lake env lean -DwarningAsError=true --run WalshSigns/Scan/Replay.lean
+prime-flags	[0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1]
+primes	[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+prefix	[2, 3, 5]
+thresholds	[2, 2, 5, 11, 29]
+heights	[0, 1, 2, 2, 3]
+padded	[1, 2, 3, 0]
+labels	[[0, 1], [0, 0], [1, 1], [1, 0]]
+slots	[[1, 1, 1], [0, 1, 1], [1, 0, 1], [0, 0, 1], [1, 1, 0], [0, 1, 0], [1, 0, 0], [0, 0, 0]]
+bins	[[0, 1, 0, 1, 0, 1, 0, 1], [0, 1, 1, 2, 1, 2, 2, 3], [0, 1, 2, 3, 4, 0, 1, 2], [0, 1, 3, 4, 4, 0, 2, 3], [0, 1, 4, 0, 1, 2, 0, 1]]
+forward	[10, 6, 10]
+transpose	[10, -4, 4]
+root/bank	[[0, 6, 0], [0, -6, 0]]
+root/matrix	[[0, 6, 0], [0, -6, 0], [8, 4, 8], [-4, 0, -4]]
+root/circuit	[[0, 6, 0], [0, -6, 0]]
+singletons/bank	[[8, 20, 8], [24, 12, 24]]
+singletons/matrix	[[8, 20, 8], [24, 12, 24], [24, 24, 24], [8, 8, 8]]
+singletons/circuit	[[8, 20, 8], [24, 12, 24]]
+pairs/bank	[[0, 216, 0], [0, -72, 0]]
+pairs/matrix	[[0, 216, 0], [0, -72, 0], [128, 64, 128], [-16, 0, -16]]
+pairs/circuit	[[0, 216, 0], [0, -72, 0]]
+empty/bank	[[0, 0, 0], [0, 0, 0]]
+empty/matrix	[[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]]
+empty/circuit	[[0, 0, 0], [0, 0, 0]]
+Tracked experiment anonymous peak 210200 KiB; min headroom 29758768 KiB

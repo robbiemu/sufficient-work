@@ -1,0 +1,528 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Rectangular trades in real Hadamard matrices}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\wt}{\operatorname{wt}}
+\setlength{\emergencystretch}{1em}
+\title{Rectangular trades in real Hadamard matrices}
+\author{}
+\date{Working draft}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Can every trade in a real Hadamard matrix be expressed as a binary
+sum of rectangular trades? We give a six-cell parity obstruction at
+order four. For every starting matrix of order at least four a suitable
+three-cycle of columns escapes the span. We characterize membership
+for all column permutations, and for all trades when the order is
+four modulo eight. At the Walsh matrix we determine exactly which
+minimum trades belong to the span. Allowing each successive rectangle
+to be chosen on the current matrix gives a different question.
+This too has a negative answer. At order twenty every such step
+preserves equivalence, and two explicit examples lie in distinct
+components.
+\end{abstract}
+
+\section{The two questions}
+
+A real Hadamard matrix $A$ of order $n$ has entries in $\{1,-1\}$
+and $AA\tr=nI$. A trade is a set of entries whose simultaneous
+negation gives a Hadamard matrix. We identify a support with its
+binary indicator. A rectangle is a product of a row set and a column
+set, without a contiguity requirement.
+
+\'O Cath\'ain and Wanless ask about generation by rectangular trades
+over $\mathbb Z_2$ \cite[Question 3]{OW}. The question also appears
+as Question 6.3 in the workshop problems in the same volume. Their
+example using a symmetric difference and their discussion of iteration
+suggest two precise tests.
+\begin{enumerate}
+\item For the given $A$, let $\R(A)$ be the binary span of the
+rectangles that are trades in $A$. Does it contain every trade in $A$?
+No legality condition is imposed on partial sums.
+\item Starting at $A$, can we reach any other Hadamard matrix of this
+order by changing one rectangle at a time, each step giving a Hadamard
+matrix? The available rectangles can change after each step.
+\end{enumerate}
+We include whole lines and trades implementing permutations.
+For example, interchanging two rows is the rectangular switch on
+those rows and the columns on which they disagree. An equivalence
+is a sequence of row and column permutations and sign changes.
+Every equivalence is therefore achievable in the second test. In
+particular the first obstruction below is easy to bypass in the
+second test. Our order-twenty example fails both tests.
+
+\section{A parity obstruction}
+
+Write $M_{ij}=(1-A_{ij})/2$ in $\F$. Put
+$U=\{u\in\F^n:\ind\tr u=0\}$. We will use $n\ge4$ throughout,
+unless specified.
+
+\begin{lemma}\label{parity}
+For every $X\in\R(A)$ the form
+\[
+        (u,v)\longmapsto u\tr X M\tr v \qquad (u,v\in U)
+\]
+is symmetric.
+\end{lemma}
+\begin{proof}
+For a legal rectangle $X=rs\tr$ with supports $R,S$, each row
+in $R$ and each row outside it have dot product zero on $S$.
+Indeed negating the rectangle reverses that part of their dot
+product, and both totals must vanish. Conversely, these equalities
+suffice. For nonempty proper $R$ the two rows therefore differ
+on exactly $|S|/2$ columns in $S$. The entries of $Ms$ are the
+parities of the row weights on $S$. Their difference across the cut
+is $|S|/2\bmod 2$, so $Ms$ is a constant vector plus
+$(|S|/2\bmod 2)r$. The displayed form is then
+$(|S|/2\bmod 2)(u\tr r)(v\tr r)$. For $R$ empty or full the form
+vanishes. Linearity proves the result.
+\end{proof}
+
+\begin{theorem}\label{all}
+For every real Hadamard matrix of order at least four, some
+three-cycle of columns gives a trade outside $\R(A)$.
+\end{theorem}
+\begin{proof}
+Signing rows or columns leaves all legal supports unchanged, so
+first make row and column zero positive. For two different noninitial
+rows $i,h$, the column labels $(M_{ij},M_{hj})$ take all four values
+equally often by orthogonality of these rows and row zero. Choose
+one each of $00,10,01$ and rotate the columns at these positions.
+The support $X$ of the change is the sum of the new and old bit
+tables. On $e_0+e_i,e_0+e_h$ the two orders of the form in
+Lemma~\ref{parity} differ by one. Indeed the original table gives a
+symmetric contribution and the cyclic list has exactly one directed
+adjacency between $10$ and $01$. Undoing the normalization yields
+the same change support, possibly with column sign changes accompanying
+the cycle. For a pure column cycle on the original matrix, those
+extra column signs are themselves in $\R(A)$.
+\end{proof}
+
+\paragraph{A small certificate.}
+At order four the following two bit tables differ by a row cycle.
+\[
+ M=\begin{pmatrix}0&0&0&0\\0&1&0&1\\0&0&1&1\\0&1&1&0\end{pmatrix},
+ \qquad
+ N=\begin{pmatrix}0&0&0&0\\0&0&1&1\\0&1&1&0\\0&1&0&1\end{pmatrix}.
+\]
+For $u=e_0+e_1,v=e_0+e_2$, the difference between the two orders is
+\[
+ X_{01}+X_{02}+X_{12}+X_{13}+X_{21}+X_{23}.
+\]
+It is one for $X=M+N$. This is the certificate checked by the Lean
+theorem in Section~\ref{checks}. Orders one and two have no such
+obstruction. At order two all changes have even total size and are
+generated by whole lines.
+
+\section{Two exact descriptions}
+
+\subsection{Column permutations}
+
+In this section normalize row and column zero to be positive.
+Let $c_j$ be column $j$ of $M$ and $C$ their binary span. In
+particular $c_0=0$. For a permutation $\pi$ the change matrix
+has columns $f_j=c_{\pi(j)}+c_j$.
+
+\newpage
+\begin{theorem}\label{perms}
+The next three conditions are equivalent.\nopagebreak
+\begin{enumerate}
+\item The change of columns by $\pi$ belongs to $\R(A)$.
+\item $\sum_j c_{\pi(j)}c_j\tr$ is symmetric over $\F$.
+\item The change is a sum of supports of individual column swaps
+legal at the starting matrix.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For the first implication test Lemma~\ref{parity} on $e_0+e_i$.
+Row zero vanishes in both bit tables, and $MM\tr$ is symmetric.
+
+The swap at $i,j$ places $c_i+c_j$ in both positions and zero
+elsewhere in $C^n$. A tuple $g\in(C^*)^n$ annihilates all swaps
+exactly when $(g_i+g_j)(c_i+c_j)=0$ for every pair. Subtract the
+common covector $g_0$ and denote the differences by $h_i$.
+Taking $j=0$ gives $h_i(c_i)=0$. Thus
+$h_i(c_j)=h_j(c_i)$. The assignment $c_i\mapsto h_i$ is linear on
+their span. Indeed every linear dependence of the $c_i$ gives the
+same dependence of the $h_i$ on testing against each $c_j$.
+The resulting bilinear form on $C$ is alternating by symmetry and
+vanishing on the generator diagonals.
+
+Conversely every alternating form and common covector give such
+an annihilator. Hence a tuple $f$ lies in the swap span precisely
+when $\sum_j f_j=0$ and $\sum_j f_jc_j\tr$ is symmetric. The latter
+equivalence follows by pairing with the elementary alternating forms
+in a basis of $C$, extended to the ambient space. For the specified
+$f$ the first condition is automatic and the second is condition 2.
+This proves the second implication. The third is immediate.
+\end{proof}
+
+\begin{corollary}\label{rare}
+For any base of order $n$ sufficiently large, the fraction of
+column permutations giving changes in $\R(A)$ is at most
+\[
+   2^{-\binom{t}{2}}+(63/64)^{\lfloor n/16\rfloor},
+   \qquad t=\lfloor\log_2 n\rfloor-3.
+\]
+For Walsh of order $n=2^k$ that fraction differs from
+$2^{-\binom{k}{2}}$ by at most $(63/64)^{\lfloor n/16\rfloor}$.
+\end{corollary}
+\begin{proof}
+Normalization does not affect membership, as in Theorem~\ref{all}.
+Choose $t$ independent uniform row indices with replacement. Let
+$x_j$ be the restriction of $c_j$ to these rows. For any fixed
+nonzero $a\in\F^t$, the mean of $(-1)^{a\cdot x_j}$ over $j$ has
+expected square $1/n$. In the expansion on $j,l$ each unequal pair
+has expectation zero by column orthogonality on any one of the
+selected indices used by $a$. Since $4(2^t-1)/n<1$, fix indices for
+which every such bias has magnitude at most $1/2$. Each nonzero
+linear functional takes each bit on at least $n/4$ labels.
+
+For uniform $\pi$ put $Z=\sum_j x_{\pi(j)}x_j\tr$. Every nontrivial
+character of $Z$ has exponent $\sum_j x_{\pi(j)}\tr T x_j$ for a
+nonzero binary $T$. Reveal $\lfloor n/16\rfloor$ disjoint random
+pairs of positions and independently disjoint random pairs of
+images. Match the pairs, leaving an independent orientation coin for
+each, and use a uniform bijection on the rest. This gives a uniform
+permutation. On a pair $j,l$ with images $b,c$ the exponent flips
+with the coin if
+\[
+       (x_b+x_c)\tr T(x_j+x_l)=1.
+\]
+Given previous pairs, at most $n/8$ labels per side are unavailable.
+By a nonzero row of $T$ the probability that $T(x_j+x_l)\ne0$ is
+at least $1/8$, even given $j$. Conditional on this event the image
+difference has probability at least $1/8$ of giving one by the same
+argument. Thus the chance no coin cancels the character is at most
+$(63/64)^{\lfloor n/16\rfloor}$.
+
+The indicator that $Z$ is symmetric is the average over all characters
+generated by its $\binom t2$ independent symmetry equations. Only
+the trivial character contributes a main term. This symmetry is
+necessary by Theorem~\ref{perms}. At Walsh we can instead take the
+$k$ coordinate rows, so the labels range over the entire cube.
+Every full column is a fixed linear image of its label. The symmetry
+test on these labels is therefore sufficient as well.
+\end{proof}
+
+\subsection{Orders four modulo eight}
+
+\begin{theorem}\label{four}
+Suppose $n\equiv4\pmod8$. The span $\R(A)$ has dimension $n(n+1)/2$.
+A binary table $X$ belongs to it precisely when its row parities are
+constant, its column parities are constant and the form in
+Lemma~\ref{parity} is symmetric. In particular a trade taking $M$
+to a bit table $N$ belongs to it if and only if the operator induced
+by $NM\tr$ on $V=U/\langle\ind\rangle$ squares to the identity.
+\end{theorem}
+\begin{proof}
+Every trade has the two parity properties because row distances
+and column distances are $n/2$ before and after switching.
+Every table with these properties induces an endomorphism of $V$.
+The kernel of this representation consists of sums of whole lines.
+Indeed vanishing on the quotient says $u\tr Xv=0$ for even $u,v$.
+Testing with $e_0+e_i,e_0+e_j$ expresses every entry by its anchor
+row, column and corner. This kernel has dimension $2n-1$.
+
+The dot product on $V$ is alternating and nondegenerate since the
+radical on $U$ consists of constants. Row zero of $M$ is zero.
+Other row weights are $n/2$ and their pairwise intersections have
+size $n/4$. Thus $MM\tr$ has zero initial row and column, with the
+remaining block $I+\ind\ind\tr$ in bits. It induces the identity on
+$V$. Consequently $M$ induces an isometry with inverse induced by
+$M\tr$. Any $N$ arising from a Hadamard also induces an isometry,
+since normalization changes it only by whole lines.
+
+Modulo the kernel, $X$ is therefore determined by the form of
+Lemma~\ref{parity} on $V$. For $w=e_i+e_j$ the row swap
+$X=ww\tr M$ gives the form $(u\tr w)(w\tr v)$. These squares span
+all symmetric bilinear forms. Choose a basis among the images of
+$e_0+e_i$ and observe that each two-element sum also has a
+weight-two representative. Expanding its square supplies the mixed
+symmetric term. This proves sufficiency and gives dimension
+$2n-1+(n-2)(n-1)/2$. Finally $X=N+M$ gives the symmetry condition
+that $NM\tr$ be self-adjoint on $V$. Its adjoint is its inverse.
+\end{proof}
+
+\section{Which minimum Walsh trades lie in the span?}
+
+Write $W[x,y]=(-1)^{x\cdot y}$ for dual $k$-bit labels and $n=2^k$.
+A nonempty trade has size at least $n$ \cite{OW,CES}. We include
+the equality argument because it explains the link to rectangular
+generation.
+
+\begin{theorem}\label{minimum}
+Let $B$ differ from $W$ in exactly $n$ positions and be Hadamard.
+The real rank of $D=(W-B)/2$ is one of $1,2,4,8$ and its maximum is
+$\min(n,8)$. The change support belongs to $\R(W)$ if and only if
+this rank is at most two.
+\end{theorem}
+
+\begin{proof}
+Write $E$ for the change support. The identity $nD=-BD\tr W$
+follows by multiplication. At any changed position $(x,y)$ a sum
+of $|E|$ signs has magnitude $n$. This also proves the lower bound.
+In the equality case all terms have the same sign. Thus for every
+$(x,y),(u,v)\in E$,
+\[
+ (x+u)\cdot(y+v)=
+ \begin{cases}0&(x,v)\in E,\\1&(x,v)\notin E.\end{cases}
+\]
+The same holds with $(u,y)$ in place of $(x,v)$. Two rows sharing
+an affected column therefore have identical affected sets. So $E$
+is a union of rectangles disjoint on each axis. The pairing above
+is zero within one rectangle and one across distinct rectangles.
+
+Let $L$ be spanned by differences of rows within rectangles and
+$K$ by differences of columns within rectangles. Varying one row
+in a fixed rectangle shows that $L$ annihilates every difference
+of affected columns. The dual statement holds for $K$. Translate
+the axes to anchor at an affected cell. Such translations of Walsh
+change only whole-line signs. Choose dual coordinates
+\[
+    x=(a,b,z),\qquad y=(c,d,w),\qquad x\cdot y=a\cdot c+b\cdot d+z\cdot w
+\]
+so that $L$ is the $a$-space and $K$ is the $d$-space.
+The last coordinates have dimension $r=k-\dim L-\dim K$.
+All affected rows have $b=0$, and all affected columns have $c=0$.
+Each rectangle uses a single value of $z$ and one of $w$. Distinct
+rectangles need distinct values on each side. Each has area at most
+$n/2^r$, forcing all $2^r$ rectangles and all their entries. Thus
+\[
+ E=\{b=c=0,\ w=p(z)\},\qquad
+ (z+z')\cdot(p(z)+p(z'))=1\quad(z\ne z'),                 \tag{1}
+\]
+where $p$ is a permutation fixing zero. The signs factor on each
+rectangle, giving rank $2^r$ over the reals and also binary rank
+$2^r$ for the indicator.
+
+For $r>0$ the vectors $(z,p(z))$, $z\ne0$, have quadratic value
+one under $q(z,w)=z\cdot w$, and so do all their pairwise sums.
+Their Gram matrix for the polar form consequently has zeros on the
+diagonal and ones elsewhere. Its rank is $2^r-2$ over $\F$, at
+most $2r$, giving $r\le3$. Conversely (1) suffices for a trade.
+Rows with different $b$, only one of which is zero, still cancel
+on a changed block by summation on $d$. For two affected rows with
+different $z$ the two changed blocks cancel each other by (1).
+Equal supports require no check. Examples for $r=0,1,2,3$, listing
+values in integer bit order, are
+\[
+ (0),\quad(0,1),\quad(0,1,3,2),\quad(0,1,3,6,7,4,5,2).
+\]
+
+To test span membership, first note that $\R(W)$ is generated by
+products of cosets of $F$ and $F^\perp$ for subspaces $F$.
+Such products are legal by character orthogonality. Conversely,
+for a legal rectangle $R\times S$ let $F$ be spanned by all
+frequencies with nonzero Walsh coefficient of $\ind_S$.
+The restricted inner-product test makes $R$ invariant under those
+translations, and inversion makes $S$ invariant under $F^\perp$.
+This gives the required partition.
+
+Restrict to $a=d=0$, then sum modulo two over $b,c$. A paired
+coset product maps either to zero or to another paired coset product
+on $z,w$. Indeed the row intersection at $a=0$ projects onto a
+coset in $z$ with equal fiber sizes. For a nonzero image each
+fiber must be a singleton since its size is a power of two.
+The row image then has dimension at least $\dim F-\dim L$ and
+the column image at least $\dim F^\perp-\dim K$. Their directions
+are orthogonal by the restricted pairing, so the dimensions sum
+to exactly $r$ and the directions are dual annihilators.
+
+The image of (1) is the graph of $p$. Permute the $w$ columns by
+$p$ and sign the rows to make the diagonal positive. By (1) the
+new sign matrix $A'$ satisfies $A'+(A')\tr=2I$, and the graph becomes
+its diagonal. In bits $M'+(M')\tr=\ind\ind\tr+I$. For $r\ge2$ the
+diagonal indicator fails Lemma~\ref{parity}, since the discrepancy
+of the two orders on $e_0+e_1,e_0+e_2$ equals one. Thus the
+original support cannot lie in the span. For $r=0$ the support
+is a paired product. For $r=1$ the graph is the binary sum of
+$z=0$ and $w=1$ on the two-bit square. Retaining $b=c=0$ lifts
+both to paired products. This proves the characterization.
+\end{proof}
+
+\section{Changing the base after each switch}
+
+\begin{theorem}\label{twenty}
+Every rectangular trade in a real Hadamard matrix of order twenty
+preserves its equivalence class. At that order the components under
+successive legal rectangular switches are exactly the equivalence
+classes.
+\end{theorem}
+\begin{proof}
+A whole-line change is an equivalence. Complementing one side of
+a proper rectangle amounts to additionally signing whole lines.
+We can therefore assume $0<r=|R|\le10$ and $0<s=|S|\le10$.
+Both sizes are even by the cross-row and cross-column tests.
+Let $B=A[R,S]$. The matrix $A[:,S]A[:,S]\tr/20$ is an orthogonal
+projection, block diagonal across $R,R^c$. Its first block
+$BB\tr/20$ is a projection too, so its trace $rs/20$ is integral.
+One side must have size ten. Transpose if needed to take $s=10$.
+
+Put $G=BB\tr$. Its diagonal is ten and $G^2=20G$. Thus on each
+row of $G$ the sum of the squares off the diagonal is $100$.
+Two rows inside $R$ each disagree on five positions of $S$ with
+any fixed row outside. Their mutual distance on $S$ is even, so
+all off-diagonal products are $2$ modulo four. After dividing
+each square by four and reducing modulo eight we get
+$r-1\equiv25\equiv1\pmod8$. This leaves $r=2$ or $10$.
+
+In the second case the nine squares have bases of absolute value
+$2,6$ or $10$. A ten would exhaust the budget and nine twos
+are insufficient. Two rows thus have product of magnitude six.
+After a possible row signing they differ on exactly two columns
+of $S$. Every outside row is orthogonal on $S$ to both rows and
+hence to their difference. Those two columns must be proportional
+on $R^c$. Apply the same squared-product calculation to the columns
+of $A[R^c,S]$. Their budget of $100$ must be shared by nine nonzero
+terms, impossible with a proportional pair.
+
+For $r=2$ the two rows are identical on one half up to a common
+relative sign and opposite on the other half. This follows also
+from the column test, which forces their products to have opposite
+values across $S,S^c$. Negating the rectangle just interchanges
+them, possibly signing both. All equivalences are attainable by
+the elementary switches in Section 1.
+\end{proof}
+
+\subsection{An explicit pair in different components}
+
+Here are two inputs and a small invariant, to make the failure
+independent of a classification database. Let $P$ have a positive
+row and column zero. Its remaining indices run from $1$ through
+$19$. In the core put $P_{ij}=1$ exactly when $j-i$ is a nonzero
+square modulo $19$, and $-1$ otherwise. Let $A,B,C,D$ now be
+order-five circulants, with successive rows shifted right by one,
+and initial words
+\[
+       +----,\quad +----,\quad +-++-,\quad ++--+
+\]
+respectively. Put
+\[
+ W_*=\begin{pmatrix}
+ A&B&C&D\\-B&A&-D&C\\-C&D&A&-B\\-D&-C&B&A
+ \end{pmatrix}.
+\]
+The residue set has size nine and each nonzero translate meets
+it in four places, so $P$ is Hadamard. The symmetric circulants
+commute and their squares sum to $20I$ by the four words, proving
+the assertion for $W_*$.
+
+For a table $H$ mark the unordered row quadruples $Q$ with
+$|\sum_j\prod_{i\in Q}H_{ij}|=12$. Count pairs of distinct marked
+quadruples whose symmetric difference is marked too. Both numbers
+are invariant under signed permutations on the two axes.
+The following finite calculation uses zero-based row indices.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Table & Marked quadruples & Unordered pairs\\
+\midrule
+$P$ &285&1,710\\
+$W_*$&285&3,960\\
+\bottomrule
+\end{tabular}
+\end{center}
+To reproduce, form the set of four-element subsets by the displayed
+test and loop over its two-element subsets, incrementing the count
+when the exclusive-or of the two set masks is in the set. The
+companion script also verifies all row inner products directly.
+Thus the matrices are inequivalent. By Theorem~\ref{twenty} their
+difference cannot be implemented by successive rectangle switches.
+It even fails the fixed test. For $X$ the change indicator and $M$
+the bits of $P$, the two products in Lemma~\ref{parity} on
+$e_0+e_1,e_0+e_4$ count six and five common positions, before
+reduction modulo two.
+
+Order twenty is the first failure of the sequential test, using the
+known small-order classifications. Through twelve there is one
+class per admissible order \cite[Appendix]{AP}. At sixteen all five
+classes are connected using closed-quadruple switches and
+equivalences \cite[Sections 5--6]{Orrick}. Each such switch changes
+one rectangle. Hall-set switching at twenty allows a more general
+step \cite{Orrick}.
+
+\section{Scope and reproducibility}\label{checks}
+
+If rectangular supports can be pooled indiscriminately across all
+labelings, without legal intermediate steps, the answer changes.
+At any admissible order $n\ge4$ a swap of two rows uses the two
+rows and half the columns. By relabeling, any half is available.
+Exchanging one member of that half for a new one and summing
+the two masks gives any desired two-by-two rectangle. Every
+trade has constant parity on each axis. A whole column and a
+whole row, each used if needed, reduce both parities to zero.
+The resulting mask is a sum of two-by-two rectangles, by clearing
+the cells outside a chosen anchor row and column. The last lines
+vanish by parity. This calculation permits unrelated bases.
+
+The problem arose here in testing which hidden differences a
+deterministic sign selector must anticipate. Even exact knowledge of
+the fixed rectangular span can omit very simple changes. The
+counterexamples are about representation of trades. They give no
+lower bound for arbitrary sign selectors and make no assertion
+about priority.
+
+The repository file \texttt{RectangularTrades.lean} in
+\texttt{lean/WalshSigns/Research} proves the fixed counterexample
+at order four. The theorem \texttt{counterexample} checks the two
+Hadamard conditions, every rectangle, and arbitrary binary sums by
+induction on lists. The other mathematical results use the written
+proofs. In the same checkout run the following with Python 3.11 or
+newer.
+\begin{verbatim}
+cd artifacts/kh-sprint-2026-12-19/h1
+python3 -B rectangular_check.py
+python3 -B trade_check.py
+\end{verbatim}
+At orders four and eight the first script tests every nonempty pair
+of subsets. Adjoining the example to the rectangle span raises the
+rank from ten to eleven and from 36 to 37, respectively. At twenty
+it also scans the $92{,}378$ half-column sets containing column zero,
+then repeats on the transpose. For each set the opposite row
+classes must have different weight parities there. Testing their
+restricted products finds 190 splits in each orientation, all with
+one side a pair. This is an independent check on $P$ of the
+structural theorem. The second script tests the minimum-trade
+permutations and their lifts.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{AP}
+A. Abiad and L. Peters.
+\emph{Switching graphs and Hadamard matrices}.
+\href{https://arxiv.org/abs/2410.10638}{arXiv:2410.10638}, 2024.
+
+\bibitem{CES}
+D. Crnkovi\'c, R. Egan and A. \v Svob.
+\emph{A universal theory of switching for combinatorial objects,
+and applications to complex Hadamard matrices}.
+\href{https://doi.org/10.1007/s10801-026-01548-1}{Journal of Algebraic
+Combinatorics}, 2026, Section 6.
+
+\bibitem{OW}
+P. \'O Cath\'ain and I. M. Wanless.
+\emph{Trades in complex Hadamard matrices}.
+In C. J. Colbourn (ed.), \emph{Algebraic Design Theory and Hadamard
+Matrices}, Springer Proceedings in Mathematics \& Statistics 133,
+2015, \href{https://doi.org/10.1007/978-3-319-17729-8_18}{213--221}.
+See \href{https://arxiv.org/pdf/1502.02353\#page=8}{Question 3}.
+
+\bibitem{Orrick}
+W. P. Orrick.
+\emph{Switching operations for Hadamard matrices}.
+SIAM Journal on Discrete Mathematics 22 (2008), 31--50.
+\href{https://arxiv.org/abs/math/0507515}{arXiv:math/0507515}.
+\end{thebibliography}
+\end{document}

@@ -733,6 +733,7 @@
       "key": "H",
       "name": "Deterministic Hadamard signs",
       "question": "investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md",
+      "evidence_revision": "sha256:a2eaaec38d90ecb202f17d37011b4ac3dfa7b732fede847e053572270178fabb",
       "poles": [
         {
           "id": "walsh",
@@ -865,6 +866,73 @@
             {
               "label": "Replay",
               "path": "records/dcaca273-bf13-491c-a2a6-650424afe98c.md"
+            }
+          ]
+        },
+        {
+          "label": "Full-table scan",
+          "color": "#008571",
+          "reach": {
+            "walsh": 30,
+            "general": 60
+          },
+          "note": "Any sign table admits exact-real selection in near-linear time in the combined sizes of table and bank, with long registers. Scanning the table costs too much for small banks.",
+          "sources": [
+            {
+              "label": "Scan and circuit manuscript",
+              "path": "records/bc91459b-5638-4ea9-9b58-2353278538ba.md"
+            },
+            {
+              "label": "Proof review",
+              "path": "records/9681d6cb-c855-4d86-957a-3add561a2cdc.md"
+            },
+            {
+              "label": "Verified selector and product application",
+              "path": "records/1bf3c7a8-fc85-4273-9b8c-4fd926918005.md"
+            },
+            {
+              "label": "Blind review of the formalization",
+              "path": "records/f5ac818b-1940-4906-adf8-17d76708489a.md"
+            }
+          ]
+        },
+        {
+          "label": "Hidden Walsh structure",
+          "color": "#6751ad",
+          "reach": {
+            "walsh": 90,
+            "general": 48
+          },
+          "note": "Including discovery, the peak target holds for polylogarithmic multiples of d changes from a hidden Walsh table, and independently for dephased binary rank at most log₂ d + 2.",
+          "sources": [
+            {
+              "label": "Hidden center",
+              "path": "records/14a5cd49-a488-48df-900f-202c9559d6f1.md"
+            },
+            {
+              "label": "Two extra bits",
+              "path": "records/52fb9e24-533f-47d0-afd7-db68f2392ddc.md"
+            },
+            {
+              "label": "Hidden stages and factors",
+              "path": "records/6427aab8-1bcf-4860-b1b8-94a996bb444a.md"
+            }
+          ]
+        },
+        {
+          "label": "Shared INT4 masks",
+          "color": "#d6464f",
+          "reach": {
+            "walsh": 20,
+            "arithmetic": 30,
+            "layer": 80,
+            "tails": 75
+          },
+          "note": "Group-128 INT4 at 90% clipping on 1,213 held-out Qwen2.5 documents. At comparable calibration cost to seed search, a shared MLP mask passed all four cells. Plain Walsh had less squared error. The separate attention mask failed the document test in all four cells.",
+          "sources": [
+            {
+              "label": "Shared-mask replay",
+              "path": "records/10aa31b6-e270-49f8-9b3c-c2dbc6232c8f.md"
             }
           ]
         }

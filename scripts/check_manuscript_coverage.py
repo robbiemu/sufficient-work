@@ -35,9 +35,9 @@ def reachable(linked, files, modules):
     return seen
 
 
-def manifest_paths(roots, extras, files, modules):
+def manifest_paths(roots, extras, files, modules, subdir="KVReads"):
     """Return a verifier's complete local import closure and its declared non-Lean inputs."""
-    checked = reachable({ROOT / "lean/KVReads" / name for name in roots}, files, modules)
+    checked = reachable({ROOT / "lean" / subdir / name for name in roots}, files, modules)
     expected = {str(p.relative_to(ROOT)) for p in checked} | set(extras) | {
         "lean/lake-manifest.json", "lean/lakefile.toml", "lean/lean-toolchain",
     }
@@ -81,6 +81,16 @@ def li_paths(files, modules):
     )
 
 
+def scan_paths(files, modules):
+    return manifest_paths(
+        ("CheckScanAxioms.lean", "CheckCappedEnergyAxioms.lean"),
+        ("drafts/shared-signs-from-a-table-or-circuit-v2.tex",
+         "drafts/shared-signs-from-a-table-or-circuit-v2.pdf",
+         "lean/WalshSigns/Scan/README.md", "lean/WalshSigns/Scan/Replay/reference.py"),
+        files, modules, subdir="",
+    )
+
+
 def inventory():
     files = tracked_sources()
     links = re.findall(r"\]\(([^)]+[.](?:tex|lean))\)", INDEX.read_text())
@@ -110,6 +120,7 @@ def inventory():
             print("No adjacent PDF:", path.relative_to(ROOT))
     verify_manifest("HALFSPACE", halfspace_paths(files, modules))
     verify_manifest("LI", li_paths(files, modules))
+    verify_manifest("SCAN", scan_paths(files, modules))
 
 
 def charged_manifest():
