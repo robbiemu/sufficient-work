@@ -1,0 +1,315 @@
+{
+  "checker": "edee1deef2f673c0cedbbda56dc626d2e56459a716fde6e29b6fdb1200a57bd0",
+  "check_banks": "6d91a201b7ec609bec45b1c1474cbd2d81a30a26cce4b7213338bcd145b89a4e",
+  "torch": "2.9.1+cpu",
+  "numpy": "2.3.5",
+  "inputs": {
+    "capture.json": "1e66f35a3a84d89cc07dfbbd42cc558990f150887de14329a36f3b7d2bab94d8",
+    "fp8.json": "ca2046670cfc056dafee228f4f592967f68e3fa32d8e5eefcc17c0698f8ae414",
+    "routed_tensors.json": "cc76a28797fa2b15e5684536fc70847acd4e2736dc84ffbdb11e6c3add4779fe"
+  },
+  "receipts": {
+    "expert0.json": "5d912e053865d6baa229379778632890203ba295b2741ff67caa2e275ad3ee7f",
+    "expert32.json": "d27ca1c65a7f3ae2137faf9ac80fa8a25d19d961ae2a6ecd9fb290fbb4a56d97",
+    "expert64.json": "b76a6143927643db8c6420ebde807082bfb73e4074b891731b0ab69dd97601bd",
+    "expert96.json": "84c946499ae2308469d6f78fd1d8bede6c1e0ff71d63ad7fadbb23e026ecdf5a",
+    "expert128.json": "9eb357c9d4eebfc5b153e7087b71f62d6b411e38917cf8a17c1b1be2d1bb2acd",
+    "expert160.json": "6a45a2202f2602a9ede4bc0a28082be70445e8fd9b1b5560a71a6ae3030b4504",
+    "expert192.json": "755eb0a016cc05dd7ab8b521cbf615c8fd4047e9df6eee23cb55884e84e436af",
+    "expert224.json": "f211a6e3bf04af704e35c729f16b6d9e7b6a4b0dd03a50b5aec89c03e2764cd4"
+  },
+  "normalized_routing": true,
+  "weight_only": [
+    6,
+    10,
+    14,
+    27,
+    54,
+    82,
+    106,
+    108,
+    112,
+    126,
+    150,
+    152,
+    153,
+    213
+  ],
+  "tolerance": 1e-11,
+  "results": {
+    "bf16": {
+      "mixed": {
+        "counts": {
+          "banks": 256,
+          "attempts": 260,
+          "initial_rejected_banks": 4,
+          "initial_rejected": 4,
+          "initial_raw_misses": 3,
+          "repairs": 4,
+          "fallbacks": 0,
+          "final_rejected": 0,
+          "later": 41472,
+          "later_raw_misses": 0,
+          "later_rejected": 0
+        },
+        "events": [
+          {
+            "expert": 29,
+            "initial_rows": [
+              1430
+            ],
+            "initial_raw_rows": [
+              1430
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 109,
+            "initial_rows": [
+              652
+            ],
+            "initial_raw_rows": [],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 149,
+            "initial_rows": [
+              1304
+            ],
+            "initial_raw_rows": [
+              1304
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 177,
+            "initial_rows": [
+              1124
+            ],
+            "initial_raw_rows": [
+              1124
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          }
+        ]
+      },
+      "walsh": {
+        "counts": {
+          "banks": 256,
+          "attempts": 261,
+          "initial_rejected_banks": 5,
+          "initial_rejected": 5,
+          "initial_raw_misses": 5,
+          "repairs": 5,
+          "fallbacks": 0,
+          "final_rejected": 0,
+          "later": 41472,
+          "later_raw_misses": 0,
+          "later_rejected": 0
+        },
+        "events": [
+          {
+            "expert": 62,
+            "initial_rows": [
+              519
+            ],
+            "initial_raw_rows": [
+              519
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 133,
+            "initial_rows": [
+              423
+            ],
+            "initial_raw_rows": [
+              423
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 143,
+            "initial_rows": [
+              345
+            ],
+            "initial_raw_rows": [
+              345
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 196,
+            "initial_rows": [
+              1369
+            ],
+            "initial_raw_rows": [
+              1369
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 244,
+            "initial_rows": [
+              194
+            ],
+            "initial_raw_rows": [
+              194
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          }
+        ]
+      }
+    },
+    "fp8": {
+      "mixed": {
+        "counts": {
+          "banks": 256,
+          "attempts": 260,
+          "initial_rejected_banks": 4,
+          "initial_rejected": 4,
+          "initial_raw_misses": 4,
+          "repairs": 4,
+          "fallbacks": 0,
+          "final_rejected": 0,
+          "later": 41472,
+          "later_raw_misses": 0,
+          "later_rejected": 0
+        },
+        "events": [
+          {
+            "expert": 29,
+            "initial_rows": [
+              1430
+            ],
+            "initial_raw_rows": [
+              1430
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 109,
+            "initial_rows": [
+              652
+            ],
+            "initial_raw_rows": [
+              652
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 149,
+            "initial_rows": [
+              1304
+            ],
+            "initial_raw_rows": [
+              1304
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 177,
+            "initial_rows": [
+              1124
+            ],
+            "initial_raw_rows": [
+              1124
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          }
+        ]
+      },
+      "walsh": {
+        "counts": {
+          "banks": 256,
+          "attempts": 261,
+          "initial_rejected_banks": 5,
+          "initial_rejected": 5,
+          "initial_raw_misses": 5,
+          "repairs": 5,
+          "fallbacks": 0,
+          "final_rejected": 0,
+          "later": 41472,
+          "later_raw_misses": 0,
+          "later_rejected": 0
+        },
+        "events": [
+          {
+            "expert": 62,
+            "initial_rows": [
+              519
+            ],
+            "initial_raw_rows": [
+              519
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 133,
+            "initial_rows": [
+              423
+            ],
+            "initial_raw_rows": [
+              423
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 143,
+            "initial_rows": [
+              345
+            ],
+            "initial_raw_rows": [
+              345
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 196,
+            "initial_rows": [
+              1369
+            ],
+            "initial_raw_rows": [
+              1369
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          },
+          {
+            "expert": 244,
+            "initial_rows": [
+              194
+            ],
+            "initial_raw_rows": [
+              194
+            ],
+            "later_raw_tokens": [],
+            "later_rejected_tokens": []
+          }
+        ]
+      }
+    }
+  },
+  "token_counts": [
+    4608,
+    13824,
+    13824,
+    13824
+  ]
+}

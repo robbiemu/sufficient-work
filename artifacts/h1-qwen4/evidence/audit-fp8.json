@@ -1,0 +1,70 @@
+{
+  "checker": "a32fe8795792b09e968b33abd8d2fd9532fbeebd0fb33fca239116d76ead6533",
+  "helpers": {
+    "check_routed.py": "edee1deef2f673c0cedbbda56dc626d2e56459a716fde6e29b6fdb1200a57bd0",
+    "check_banks.py": "6d91a201b7ec609bec45b1c1474cbd2d81a30a26cce4b7213338bcd145b89a4e",
+    "check_outputs.py": "d9618e9979cc623286d974cb7822a9c3b3df96b3df1a2f923aa0c091c09268ed",
+    "heldout_check.py": "8e740eb982c2faac32125912b34ed23a0c6a7cc494c480fd881dd77de2a4a5de"
+  },
+  "torch": "2.9.1+cpu",
+  "numpy": "2.3.5",
+  "kind": "fp8",
+  "fit": "2d8ac8110a184b677d5c1da78d529557293bf0e5861875d2475aeb50db1c1d7f",
+  "scores": "d3051e5605a9a3624e479038d163b8be2b1f8cdc008ed4562b8e5a5877e94b69",
+  "relative_tolerance": 1e-11,
+  "inputs": {
+    "parents": "3e9ec07ba3773999faa0b466cc2324d23fa33f9c3e2fb0af7c06c8ab49e7561f",
+    "routes": [
+      4608,
+      13824,
+      13824,
+      13824
+    ],
+    "zero_count_cells": [
+      14,
+      17,
+      14,
+      8
+    ],
+    "normalized_routing": true,
+    "changed": {
+      "walsh": [
+        62,
+        133,
+        143,
+        196,
+        244
+      ],
+      "mixed": [
+        29,
+        109,
+        149,
+        177
+      ]
+    }
+  },
+  "calibration": {
+    "dyadic": {
+      "bits_checked": 120,
+      "min_relative_score_gap": 2.8020377848722762e-05
+    },
+    "runs": 48,
+    "scores_checked": 77,
+    "distinct_candidates": 20,
+    "max_relative_sse_difference": 9.521914602762714e-16,
+    "crest_limit": 31,
+    "crest_groups_per_mask": 18432,
+    "distinct_winners": 3,
+    "failed_crest_groups": 0
+  },
+  "evaluation": {
+    "distinct_a4_masks": 3,
+    "w4_arms": 6,
+    "weighted_token_scores": 51840,
+    "unweighted_expert_domain_scores": 7680,
+    "max_relative_difference": {
+      "tokens": 6.476438304387591e-14,
+      "local": 6.857464707877688e-15
+    }
+  }
+}
