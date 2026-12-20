@@ -74,6 +74,20 @@ All absolute gates passed. The maxima below are taken separately across the six 
 
 The [first W4A4 audit](evidence/seedaudit.json) and [prediction audit](evidence/shiftaudit.json) each checked 179,712 token and mask scores across the three tables. Rerun [the aggregator](full_product_check.py) with and without `--shift` to see the individual failures, absolute scores, frozen-mask accounting and the two different verdicts.
 
+### How widely did the gains extend?
+
+In a [post hoc check suggested in review](https://github.com/robbiemu/sufficient-work/pull/21#issuecomment-7892361455), we summed the squared output errors over the 12 scored positions of each news item or file. **Walsh and Paley each beat plain rotation on all 768 parents.** Even the smallest parent savings were 19.36% for Walsh and 9.85% for Paley. Some individual positions still got worse.
+
+| Frozen mask | Parents beating plain | Positions beating plain | Domain SSE savings vs plain | Domain SSE savings vs best matched search |
+| --- | ---: | ---: | ---: | ---: |
+| Walsh | 768 / 768 | 9,202 / 9,216 | 27.39–30.69% | 1.52–5.84% |
+| Paley | 768 / 768 | 9,064 / 9,216 | 18.08–21.47% | 1.53–3.18% |
+| Mixed | 694 / 768 | 6,407 / 9,216 | 2.91–5.57% | −7.71% to −4.00% |
+
+Each win requires strictly lower SSE. Savings are $100(1-\mathrm{SSE}_{\rm frozen}/\mathrm{SSE}_{\rm comparison})$ percent. The ranges span the six domain totals. For the last column, take the **lowest held-out SSE** among the 18 calibration winners for that table and domain (nine seeds at seven and eight draws). This gives search the benefit of hindsight. A new deployment would have to choose without those held-out scores. The separate single draw is excluded.
+
+The advantage over competitive search is much smaller than the advantage over plain rotation. Mixed reverses direction against that stronger comparison in all six domains. The tables share the same 768 parents, with 12 correlated positions per parent. The [replay](verify.py) checks these summaries separately from the original pass criteria. The masks, budgets and verdicts are unchanged.
+
 ## What failed on the original activation-only task?
 
 The [original policy](heldout.py) fits one dyadic Walsh mask across 2,304 groups of width 128. It beat plain SSE on all three shared-expert domains. NMSE was 0.2911% on news, 0.2875% on documentation and 0.2838% on C. The worst token was below 0.44%. Warm median cost was 75.6 ms versus 27.68 ms for plain, 52.50 ms for search with one draw and 77.20 ms with two.

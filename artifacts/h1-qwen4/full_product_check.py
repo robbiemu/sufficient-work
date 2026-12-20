@@ -108,10 +108,21 @@ def cell(row, labels):
     pairs = {k: compare(a, raw[s]) for k, s in labels.items() if k != "seeded"}
     passed = all(a[0]["gates"].values()) and all(all(x["gates"].values()) for x in pairs.values())
     better = a[0]["sse"] < absdata["plain"]["sse"]
+
+    # Post hoc only. The 18 budgeted winners exclude the separate single-draw control.
+    ours, plain = (row["sse"][labels[k]] for k in ("seeded", "plain"))
+    best = min(absdata[k]["sse"] for k in labels if k not in ("seeded", "plain"))
+    require(best > 0, "zero search SSE")
+    post_hoc = dict(
+        parent_wins=sum(x < y for x, y in zip(a[1], raw[labels["plain"]][1], strict=True)),
+        token_wins=sum(x < y for x, y in zip(ours, plain, strict=True)),
+        savings_vs_best=100 * (1 - a[0]["sse"] / best),
+    )
     return printable(
         dict(
             absolute=absdata,
             paired=pairs,
+            post_hoc=post_hoc,
             passed=passed,
             improved=better,
             peak=row["peak"],

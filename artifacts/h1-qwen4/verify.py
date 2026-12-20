@@ -64,6 +64,7 @@ def inputs():
 
 
 def peak():
+    pairs = []
     controls = read("controls")
     require(controls["forced"]["fallback"] and controls["forced"]["passed"], "forced fallback")
     require([r["failures"] for r in controls["boundary"]["attempts"]] == [1, 0], "boundary")
@@ -83,6 +84,7 @@ def peak():
             require(run["m"] == expected and run["d"] == 512, "bank size")
             last = run["attempts"][-1]
             require(not run["fallback"] and run["passed"] and not last["failures"], "peak pass")
+            pairs.append(("shared", name, key, len(run["attempts"]) - 1))
             require(last["peak"] + 512 <= run["limit"], "rounded bound")
             unrounded = b["products"]["selected"]
             v = max(unrounded["peak_x"], unrounded["peak_w"])
@@ -106,10 +108,12 @@ def peak():
         require(medians["packed"] < medians["greedy"] or key == "aligned", "first plan")
         print(key, "warm ms", {k: round(ns / 1e6, 3) for k, ns in medians.items()})
     require(counts == dict(plain=15, repaired=5, draws_passing=20), "known banks")
-    print("Shared 512-wide banks", dict(counts))
+    print("Shared 512-wide table–bank pairs", dict(counts))
+    return pairs
 
 
 def route():
+    pairs = []
     check = read("routeaudit")
     wide = read("wideaudit")
     binding({key + ".py": wide[key] for key in ("check_routed", "check_banks")}, HERE)
@@ -141,6 +145,8 @@ def route():
                 rec = r[kind]["tests"][name]
                 attempts = rec["attempts"]
                 m = 2048 + r["token_counts"][0]
+                group = "weight-only" if m == 2048 else "routed joint"
+                pairs.append((group, r[kind]["bank"], name, len(attempts) - 1))
                 require(rec["peak"] <= math.sqrt(2 * math.log(4 * m * 512)), "routed limit")
                 require(attempts[-1]["peak"] + 512 <= rec["limit"], "routed certificate")
                 require(len(attempts) <= 2 and not rec["fallback"], "routed repair")
@@ -164,6 +170,7 @@ def route():
             binding(run["inputs"])
             require(run["shape"] == [8193, 2048] and len(set(run["ids"])) == 8, "gate/up geometry")
             require(run["packed"]["attempts"] == run["dense"]["attempts"], "wide checks")
+            pairs.append(("wide", run["bank"], name, len(run["packed"]["attempts"]) - 1))
             require(
                 run["packed"]["passed"] and run["peak2"] <= run["limit2"] and run["relative_l2"] < 1e-11,
                 "gate/up",
@@ -173,7 +180,26 @@ def route():
         "route counts",
     )
     require(not total["later_raw_misses"] and not total["final_rejected"], "route misses")
-    print("Routed down projections passed 1024/1024 with 18 repairs. Wide input products passed 4/4.")
+    return pairs
+
+
+def qwen_counts():
+    # Shared banks are identified by input panel. Routed and wide runs store bank digests.
+    pairs = peak() + route()
+    require(len({(g, b, t) for g, b, t, _ in pairs}) == len(pairs), "duplicate table–bank pair")
+    expected = {
+        "shared": (5, 20, 5),
+        "routed joint": (484, 968, 18),
+        "weight-only": (28, 56, 0),
+        "wide": (2, 4, 0),
+    }
+    require({g for g, *_ in pairs} == set(expected), "projection groups")
+    for group, counts in expected.items():
+        subset = [(b, repairs) for g, b, _, repairs in pairs if g == group]
+        actual = len({b for b, _ in subset}), len(subset), sum(n for _, n in subset)
+        require(actual == counts, f"{group} banks, pairs and repairs")
+    joint = sum(g != "weight-only" for g, *_ in pairs)
+    print(f"Qwen4 passed {len(pairs)} table–bank pairs, {joint} joint and {len(pairs) - joint} weight-only.")
 
 
 def benchmark():
@@ -278,9 +304,17 @@ def transfer():
         require(len(rows) == len({r[k] for r in rows}) == 1248, "repeated document or window")
     require(audit["prefix"]["exact_shared_tokens"] == 4608, "shift prefix")
     require(audit["prediction_passed"], "two-table prediction")
+    # Strict wins over plain, minimum parent saving, and domain range vs best matched search.
+    post_hoc = {
+        "walsh": (768, 9202, 19.36, 1.52, 5.84),
+        "paley": (768, 9064, 9.85, 1.53, 3.18),
+        "mixed": (694, 6407, -4.93, -7.71, -4.00),
+    }
     for name in both.TABLES:
         good = name != "mixed"
         reduced, failures, wins = [], [], 0
+        parents = tokens = 0
+        least_parent, vs_best = [], []
         for shift, report in [(False, original[name]), (True, audit[name])]:
             log = both.report(DATA, name, shift=shift)
             require(log["fit"] == report["fit"] and log["archive"] == report["scores"], "W4A4 archive")
@@ -304,12 +338,19 @@ def transfer():
                     "plain ratio",
                 )
                 reduced.append(100 * (1 - ratios["plain"]["sse_ratio"]))
+                parents += v["post_hoc"]["parent_wins"]
+                tokens += v["post_hoc"]["token_wins"]
+                least_parent.append(100 * (1 - ratios["plain"]["worst_parent_ratio"]))
+                vs_best.append(v["post_hoc"]["savings_vs_best"])
                 bad = {k for k, r in ratios.items() if not all(r["gates"].values())}
                 require(bad == {label.split()[0] for label in test["failed"]}, "failed comparisons")
                 failures.append(len(bad))
                 wins += sum(r["sse_ratio"] < 1 for k, r in ratios.items() if k != "plain")
         require(failures == ([0] * 6 if good else [11, 8, 6, 8, 7, 3]), "search failures")
         require(wins == (108 if good else 56), "strict SSE wins")
+        low, high = round(min(vs_best), 2), round(max(vs_best), 2)
+        worst = round(min(least_parent), 2)
+        require((parents, tokens, worst, low, high) == post_hoc[name], "post hoc W4A4 summary")
         print(
             "Frozen W4A4",
             name,
@@ -321,6 +362,10 @@ def transfer():
             "lower SSE than",
             wins,
             "/ 108 search labels",
+        )
+        print(
+            f"  {parents}/768 parents and {tokens}/9216 positions beat plain, "
+            f"minimum parent saving {worst:.2f}%, vs best search by domain {low:.2f}% to {high:.2f}%."
         )
 
 
@@ -339,7 +384,7 @@ def main():
     }
     for receipt, code in checks.items():
         binding({f"check_{code}.py": read(receipt)["checker"]}, HERE)
-    for check in (inputs, peak, route, benchmark, layers, transfer):
+    for check in (inputs, qwen_counts, benchmark, layers, transfer):
         check()
     print("Archived results verified, including the negative outcomes.")
 

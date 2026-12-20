@@ -2,16 +2,18 @@
 
 **Yes for the products tested.** The [third-edition theorem](../../drafts/shared-signs-from-a-table-or-circuit-v3.pdf) solves [Sao et al.'s Open Problem 2](https://arxiv.org/html/2609.05641v1#S10) for a fixed bank of $m\ge d$ vectors given a full table. This is a **constrained solution** with an application in the authors' experiments and in Qwen4. [H1 as written](../../records/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md) remains partially answered. [H](../../records/d336fd98-12cb-4c76-bc4c-04066172c4a8.md) also asks about low-bit output error. The [error measurements](layer-error.md) give positive and negative results even when the peak tests all pass.
 
-The practical evidence concerns **a certified early exit**. It succeeded on every reported joint bank below. Most already passed with all positive signs. The experiment includes genuine initial violations, a slow fallback forced on purpose, and easier ways to get a fast answer on this hardware.
+The practical evidence concerns **a certified early exit**. It passed every table–bank pair below. Most passed with all positive signs. Here $T$ counts the calibration or test tokens the expert actually received. The experiment includes genuine initial violations, a slow fallback forced on purpose, and easier ways to get a fast answer on this hardware.
 
-| Fixed input | Why the condition holds | Table and bank pairs passing | Needed one repair |
-| --- | --- | ---: | ---: |
-| [Sao et al.'s generators](#the-authors-experiments) | $m=2d$ or $11d/4$ | 398 / 398 | 2 |
-| [Qwen4 shared down projection](#one-token-is-enough) | $d=512$, $m=2048+T$ | 20 / 20 | 5, all stress cases |
-| [Routed down projections](#where-real-weights-needed-new-signs) | Same weight count, $T=0$ to $67$ | 1,024 / 1,024 | 18 |
-| [Eight selected experts together](#changing-the-direction-of-the-product) | $d=2048$, $m=8193$ | 4 / 4 | 0 |
+| Fixed input | Bank size | Bank configurations | Table–bank pairs passing | Needed one repair |
+| --- | --- | ---: | ---: | ---: |
+| [Sao et al.'s generators](#the-authors-experiments) | $m=2d$ or $11d/4$ | 199 | 398 / 398 | 2 |
+| [Qwen4 shared down projection](#one-token-is-enough) | $d=512$, $m=2048+T$ | 5 | 20 / 20 | 5, all stress cases |
+| [Routed down, both operands](#where-real-weights-needed-new-signs) | $d=512$, $1\le T\le67$, $m=2048+T$ | 484 | 968 / 968 | 18 |
+| [Routed down, weights only](#where-real-weights-needed-new-signs) | $d=512$, $T=0$, $m=2048$ | 28 | 56 / 56 | 0 |
+| [Eight selected experts together](#changing-the-direction-of-the-product) | $d=2048$, $m=8193$ | 2 | 4 / 4 | 0 |
+| **Qwen4 total** | | **519** | **1,048 / 1,048** | **23** |
 
-Counts describe related computations on the same sources. They are not independent draws. No general frequency of such workloads is inferred.
+We tested each shared bank on four tables and each routed or wide bank on two. Of the 1,048 pairs, **992 contained both operands**. Fourteen routed experts received no calibration tokens. Two weight settings and two tables per expert gave **56 weight-only pairs**. All 18 routed repairs occurred in pairs with both operands. We count each pair once, excluding retries, control runs and separate activation-only probes. These tests reuse inputs and do not estimate how often the condition holds in other workloads.
 
 ## What this demonstrates
 
@@ -45,7 +47,7 @@ python3 -B artifacts/h1-qwen4/verify.py
 
 [The demonstration](demo.py) uses the balanced binary64 factors from the authors' general-gauge trial 21 and our non-Walsh table of order 64. Right column 35 is vector 99 after the 64 left rows, counting from zero. With all positive signs its peak is **4.578173** against **4.560089** allowed. The integer test rejects it too, 52,119 against 51,866.
 
-Recompute the signs using that single column. Its peak drops to 1.777362. A different column now sets the maximum at **3.664209**. The whole-bank integer maximum is 41,715. The script uses the exact binary fractions, encloses the logarithm between rationals, reconstructs both masks and checks all **4,096** product entries by integer equality after canceling the shared denominators. Protecting one column suggested a mask. Rechecking the other 127 vectors established that it worked.
+Recompute the signs using that single column. Its peak drops to 1.777362. The [worked example and plot](../../drafts/shared-signs-from-a-table-or-circuit-guide.md#9-what-ran-in-practice) show why the remaining checks matter. The peak rose for 55 vectors. Column 41 now sets the maximum at **3.664209**. The whole-bank integer maximum is 41,715. The script uses the exact binary fractions, encloses the logarithm between rationals, reconstructs both masks and checks all **4,096** product entries by integer equality after canceling the shared denominators. Protecting one column suggested a mask. Rechecking the other 127 vectors established that it worked.
 
 The [second command](verify.py) verifies the archived inputs, results and failure decisions. For the sources, full replay and independent checks see [reproduction](reproduce.md).
 
@@ -76,7 +78,7 @@ The first shared expert in [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B
 
 The [first plan](plan.md) uses five known banks per table. Select separately for one token, 576 calibration tokens and 1,728 tokens in each of news, documentation and C. The tables are [Walsh](evidence/walsh.json), [Paley-128 × Walsh-4](evidence/paley.json), [mixed recursive doubling](evidence/mixed.json) and [a stress case](evidence/aligned.json) aligned to the signs of the first calibration vector. Their dephased binary ranks are 9, 65, 197 and 197. Selection sees only the entries. Orthogonality is checked separately. See [the table definitions](tables.py) and [independent check](evidence/bankcheck.json).
 
-All 15 ordinary joint banks passed with all positive signs. On the aligned table **all 576 calibration activations** failed the initial rounded test. Protecting just the first six and rechecking all 2,624 vectors reduced the actual peak from 10.3121 to 5.1349 against 5.5672. Each of the other four aligned banks also needed a single repair. One fixed random draw (seed 104729) passed all 20 joint banks. The 12 activation-only probes at 1, 512 and 576 vectors passed as well.
+All 15 ordinary table–bank pairs passed with all positive signs. On the aligned table **all 576 calibration activations** failed the initial rounded test. Protecting just the first six and rechecking all 2,624 vectors reduced the actual peak from 10.3121 to 5.1349 against 5.5672. Each of the other four aligned banks also needed a single repair. One fixed random draw (seed 104729) passed all 20 pairs. The 12 separate activation-only probes at 1, 512 and 576 vectors passed as well.
 
 **Calibration time in milliseconds.** One pinned CPU core, first packed call after common setup, then warm medians of five rotating rounds. Every timed selector reads the supplied table, normalizes the bank and checks the candidate. The packed methods build their columns on every call. The full coordinate selector uses the cheaper dense check.
 

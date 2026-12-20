@@ -112,6 +112,7 @@ def main():
     print(f"Limit for peak divided by RMS = {sqrt(lo):.6f}. Integer cutoff = {limit - D}.")
     s = [1] * D
     history = []
+    readings = []
     active = []
     for name in ("Starting mask", "One repair"):
         peaks = query(h, r, s)
@@ -123,6 +124,7 @@ def main():
         )
         z = transform(h, x, s)
         ratios = [Fraction(max(map(abs, v)) ** 2, n) for v, n in zip(z, norms)]
+        readings.append(ratios)
         require(all(v < lo or v > hi for v in ratios), "uncertain threshold")
         violations = [i for i, v in enumerate(ratios) if v > hi]
         require(violations == bad, "raw and certificate decisions differ on the fixture")
@@ -133,6 +135,12 @@ def main():
             active = bad[:2]
             s = greedy(h, [r[i] for i in active], q, beta, 4096)
     require(not bad and history == ref["attempts"] and active == [99], "unexpected repair history")
+    before, after = readings
+    rises = sum(b > a for a, b in zip(before, after, strict=True))
+    require(after.index(max(after)) == 105 and rises == 55, "peak movement after repair")
+    for j in (35, 41):
+        print(f"Right column {j}: {sqrt(before[D + j]):.6f} -> {sqrt(after[D + j]):.6f} times RMS")
+    print(f"{rises} peaks rose. The largest moved to right column 41.")
     require(
         all(dot(z[i], z[j]) == D * dot(x[i], x[j]) for i in range(D) for j in range(D, 2 * D)),
         "product entry changed",

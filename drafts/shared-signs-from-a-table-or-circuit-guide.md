@@ -6,7 +6,7 @@ A row of activations and a column of weights have a dot product of **4**. I can 
 
 What went wrong? We'll fix that example, then see how to choose signs for a whole matrix product, even if the transform arrives as a table we have never seen before. Keep the number 4 in mind. At the end we'll see what four-bit rounding does to that 4.
 
-**For a short talk**, show Figures [1](shared-signs-from-a-table-or-circuit-figures/01-two-peaks.svg) and [2](shared-signs-from-a-table-or-circuit-figures/02-bank.svg), draw the two moves in [3](shared-signs-from-a-table-or-circuit-figures/03-grid.svg), point out the hidden peak in [4](shared-signs-from-a-table-or-circuit-figures/04-energy.svg), then show the arithmetic trick in [5](shared-signs-from-a-table-or-circuit-figures/05-residues.svg). Ask the audience to predict [the last plot](shared-signs-from-a-table-or-circuit-figures/06-rounding.svg) before revealing it. The [speaker notes](#speaker-notes) give the transitions. The five questions have [worked answers](#worked-answers).
+**For a short talk**, show Figures [1](shared-signs-from-a-table-or-circuit-figures/01-two-peaks.svg) and [2](shared-signs-from-a-table-or-circuit-figures/02-bank.svg), draw the two moves in [3](shared-signs-from-a-table-or-circuit-figures/03-grid.svg), point out the hidden peak in [4](shared-signs-from-a-table-or-circuit-figures/04-energy.svg), then show the arithmetic trick in [5](shared-signs-from-a-table-or-circuit-figures/05-residues.svg). Ask the audience to predict [the rounding result](shared-signs-from-a-table-or-circuit-figures/06-rounding.svg) before revealing it. Close with [Figure 7](shared-signs-from-a-table-or-circuit-figures/07-repair.svg) and ask why a repair to just one column still requires checking the other 127 vectors. The [speaker notes](#speaker-notes) give the transitions. The six questions have [worked answers](#worked-answers).
 
 ## 1. A row and a column
 
@@ -294,11 +294,47 @@ For the last row, 32 tokens give 128 groups. Only the activation groups are in t
 
 **The guarantee is for the vectors supplied when the mask is chosen.** For example, fix a Walsh mask $s$. A future input equal to $s$ would turn into all plus signs before mixing and reach peak $\sqrt{512}\approx22.63$, far above $5.52$ for this unit-RMS input. A new token might pass a direct check with the existing mask. Choosing a fresh mask would cost another selection. Standard Walsh mixing already satisfies orthogonality and has a [simpler selector][walsh].
 
-The [Qwen2.5-1.5B test][trial] used 128-wide activation groups and a practical dyadic selector. Plain Walsh was cheaper to calibrate and had lower total squared error in all four MLP cells (layers 4 and 12, each on prose and code). The selected mask passed those four cells and a separate attention mask failed all four of its cells. All [1,213 evaluation documents][exposure] had appeared in prior work, though none overlapped calibration. In a later split by prior cohort, the 99th percentile of token error (p99) exceeded a comparator’s by more than 2% in 7 of 20 smaller MLP cells. This tells us where to try the idea next, without predicting an error rate for Qwen4.
+The [FP8 configuration][fp8] excludes the shared down projection from conversion. The [tensor index][index] lists inverse scales for 10,240 routed down projections. We used the same first-block BF16 routing for both sets of routed weights, reconstructing the FP8 weights in FP32. This comparison isolates the effect of changing the expert weights on fixed inputs. Native FP8 routing could differ.
 
-**The first test I'd run** would keep the BF16 weights fixed and compare plain Walsh with the practical shared mask on the shared expert's down projection. Freeze the split, clipping rule and comparator budgets first. Use fresh articles and files. Measure local projection error before the output gate or routing sum. Report token p99, document regressions and calibration cost. Then repeat on routed experts, reporting how many examples actually reached each one.
+## 9. What ran in practice?
 
-The [FP8 configuration][fp8] excludes the shared expert's down projection from conversion in all 40 text layers. The [tensor index][index] lists inverse weight scale tensors for 10,240 routed down projections and none for the shared down projections. To test the effect of FP8 weights, include the routed experts. These are proposed tests. This example uses public Qwen4 shapes. We ran no Qwen4 inference.
+Section 6 left us with a useful verifier and a walk far too long to run. **Try a cheap mask first.** Start with all plus signs and check every vector. If any fail, use the [coordinate rule][coordinate] to choose new signs for up to $\lceil m/d\rceil$ failing vectors. Apply those signs to **both** factors and check the entire bank again. Each repair keeps the earlier protected vectors and adds a batch. Stop as soon as the certificate passes.
+
+### One failing column
+
+Take [general-gauge trial 21][demo] from the experiments of Sao et al. Both factors are $64\times64$. Their 64 rows and 64 columns give $m=128$ at $d=64$. The allowed peak in units of each vector’s root mean square is
+
+$$
+\lambda=\sqrt{2\ln(4\cdot128\cdot64)}\approx4.560.
+$$
+
+On the supplied Paley × Walsh table, just one vector failed with all plus signs. Right column 35, counting from zero, reached **4.578**. Choosing new signs from that column alone, with the original bank’s limit, brought it down to **1.777**.
+
+> **Predict 6.** The only failing column now passes. Can we stop?
+
+![Across 128 vectors, column 35 falls from 4.578 to 1.777 times RMS and column 41 rises from 2.785 to 3.664. All final peaks are below 4.560.](shared-signs-from-a-table-or-circuit-figures/07-repair.svg)
+
+*Figure 7. Each line follows one vector through the change of mask. The peak rose for 55 vectors. Column 41 now sets the maximum. The [executable example][demo] checks all 4,096 product entries exactly.*
+
+We regenerated [199 products][sao-runs] and supplied two tables for each. The starting mask passed 396 times. A single repair sufficed in the other two cases. Meeting the peak bound leaves room to improve other objectives. On the authors’ leading error objective, each table beat their deterministic routine in only one of 100 dense square cases.
+
+### A repair on Qwen4 weights
+
+We ran the Qwen4-35B-A3B prefix through the first text block’s expert projections. [Expert 29][routes] received seven calibration tokens, so the down projection supplied $7+2048=2055$ vectors of width 512. A **weight** for output channel 1,423 triggered a repair. On the mixed table with BF16 weights, the largest peak fell from **5.799 to 5.495** against a limit of **5.523**.
+
+Across [519 bank configurations][study], all 1,048 table–bank pairs passed. Of these, 992 included both operands. Fourteen routed experts received no calibration tokens. Their two weight settings and two tables account for the other 56 pairs. Weights triggered all 18 routed repairs, each in a bank that also contained activations. One repair came from a conservative rejection by the rounded check. The five shared-projection repairs occurred on a deliberately aligned stress table.
+
+**What did it cost?** On one Spark CPU core, the [shared calibration bank][times] had 576 activations and 2,048 weights. Warm median selection on Walsh took **347 ms** with packed verification, **27 ms** with the same decisions checked densely and **945 ms** with full coordinate selection. On this bank, all plus signs passed immediately. A random draw with a dense check also took about 27 ms. These are calibration times after common setup. We did not time a decoder.
+
+The [short path][algorithm] allows three repairs. The proof can then fall back to the expensive walk. Our implementation for widths up to 512 uses a slower full coordinate selector at that point. A [constructed bank at width 128][stress] forced all four checks to fail and reached that fallback. The wider test harness reports exhaustion after four failures. Every application pair in this experiment passed within two checks. A practical worst-case near-linear implementation remains open.
+
+### Does a passing mask help after rounding?
+
+Figure 6 warns us to measure the output. On the ordinary shared tables all plus signs already passed. We tried spending the repair budget **before** a rejection. With $m=2624$ and $d=512$ we can protect $\lceil2624/512\rceil=6$ rows. We picked activation rows 0, 96, 192, 288, 384 and 480, checked the resulting mask on all 2,624 vectors, then froze it. We coded both operands at four bits, one group of 512 per vector with clipping at 90% of its peak. We measured the shared down projection before the output gate.
+
+[All three tables passed the peak check][layer]. We scored 12 positions per document. In a [post hoc comparison][parents], the frozen Walsh and Paley masks each beat their all-plus rotation on **all 768 held-out documents** by total squared output error. The two tables used the same documents. Across six domains the reduction in total squared error was **18.1–30.7%** versus plain rotation and **1.52–5.84%** versus the best of the cost-matched search winners in each domain. The latter comparison gives search the benefit of hindsight.
+
+Mixed also beat plain in every domain, yet lost to the best matched search in all six. A separate [activation-only test][routed-errors] missed the target for the 99th percentile of error on routed documentation inputs. In [earlier Qwen2.5 tests][trial], four full MLP groups passed and [seven of 20 post hoc subgroups][exposure] missed a tail limit. The positive Qwen4 error result concerns one shared projection with both operands coded. The next experiment is to freeze the six-row rule before inspecting other layers.
 
 ## Speaker notes
 
@@ -310,6 +346,8 @@ The [FP8 configuration][fp8] excludes the shared expert's down projection from c
 | 4 · Four rows | “The squares survive. We choose the cheaper reversal for their weighted total. The cap keeps track of rows that the average could hide.” |
 | 5 · Remainders | “The walks only ask for sums of powers. These two remainders let one square answer two questions. This is where exact arithmetic matters.” |
 | 6 · Rounding | “The guarantee ends at the peak. Ask where the rounding error goes when the weights multiply it.” |
+| 7 · Repair | “Column 35 suggested a new mask. Watch column 41 take the lead. Checking all 128 vectors is what lets us stop.” |
+| Qwen4 · Six rows | “Six activations proposed the signs. We checked all 2,624 vectors. Then we froze the signs and measured four-bit error on other documents. Which comparison would you choose?” |
 
 **Where to stop the claim.** For a raw arbitrary Hadamard and a very small bank, even reading the whole table can exceed the target. A fast circuit helps only if it is supplied or cheap enough to obtain. [Unrestricted H1 remains open][h1].
 
@@ -320,9 +358,13 @@ From the repository root, with Python 3.11 or newer and no extra packages, run
 ```sh
 python3 -B scripts/replay_shared_signs_guide.py
 python3 -B artifacts/kh-sprint-2026-12-19/formalization/certificate_boundary.py
+python3 -B artifacts/h1-qwen4/demo.py
+python3 -B artifacts/h1-qwen4/verify.py
 ```
 
 The [first script][replay] checks the displayed masks, the permutation of outputs and every entry of the square product under all five shared masks. Look for $18/5,\ 144/35,\ 18/5$ in the last three rounding cases. It checks both scale rules, the three steps to the illustrated grid point, the gap identity, the energy totals and the remainders. The [second script][boundary] checks the conservative certificate. Neither runs the enormous walk schedule. For the proof and independent integer replay, see the [formalization guide][lean] and [third-edition review][review].
+
+The [third script][demo] replays Figure 7 from the stored binary64 factors. It prints both columns’ peaks and checks the product exactly. The [fourth][verify] counts table–bank pairs, checks the archived timings and recomputes the held-out comparisons, including failures. These commands require no model files. The [full replay][reproduce] explains how the activations and timings were obtained.
 
 ## Worked answers
 
@@ -331,6 +373,7 @@ The [first script][replay] checks the displayed masks, the permutation of output
 3. **Two live positions.** Each loses $h^2=1/4$ of gap on average. The gap goes from $3/2$ to either zero or two, giving mean one. The third position was frozen.
 4. **All four units.** Nonnegative energies of mean one sum to four. In the top Walsh row the four halves become two ones and then a two. Its final square is four. Every other row ends at zero.
 5. **A transpose matters.** The forward product gives $(5185,-2753)^\top$. Its entries sum to 2432. Squaring gives residues $(0,4)$, the right answers assigned to the wrong rows. The matrix in this example is nonsymmetric.
+6. **The maximum moved.** Keep checking. The same new signs affect all 128 vectors. Column 41 rose from 2.785 to 3.664 times RMS. Only after checking every vector do we know that this new maximum is below 4.560.
 
 [sao]: https://arxiv.org/html/2609.05641v1#S7
 [h1]: ../records/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md
@@ -346,6 +389,19 @@ The [first script][replay] checks the displayed masks, the permutation of output
 [trial]: ../artifacts/kh-sprint-2026-12-19/h2/README.md
 [exposure]: ../artifacts/kh-sprint-2026-12-19/h2/exposure.md
 [review]: ../records/c7f03a22-5ca7-434b-a25c-574c456eafae.md
+[study]: ../artifacts/h1-qwen4/README.md
+[sao-runs]: ../artifacts/h1-qwen4/README.md#the-authors-experiments
+[routes]: ../artifacts/h1-qwen4/README.md#where-real-weights-needed-new-signs
+[times]: ../artifacts/h1-qwen4/README.md#one-token-is-enough
+[coordinate]: ../artifacts/h1-qwen4/fallback.md#input-and-rule
+[algorithm]: ../artifacts/h1-qwen4/algorithm.md#pay-for-the-failing-rows
+[stress]: ../artifacts/h1-qwen4/algorithm.md#an-exit-that-cannot-be-guaranteed
+[layer]: ../artifacts/h1-qwen4/layer-error.md
+[parents]: ../artifacts/h1-qwen4/layer-error.md#how-widely-did-the-gains-extend
+[routed-errors]: ../artifacts/h1-qwen4/layer-error.md#what-happened-after-routing
+[demo]: ../artifacts/h1-qwen4/demo.py
+[verify]: ../artifacts/h1-qwen4/verify.py
+[reproduce]: ../artifacts/h1-qwen4/reproduce.md
 [qcard]: https://huggingface.co/Qwen/Qwen4-35B-A3B#model-overview
 [bf16]: https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/config.json
 [fp8]: https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/blob/96ea0a8503cae69ab63ba4710bce595e50d2998e/config.json
