@@ -1,0 +1,15 @@
+def aggregate(x, dy, sets):
+    # Use the same ordered accumulation on a repeated selection.
+    out = []
+    for j, idx in enumerate(sets):
+        if j == 2 and torch.equal(idx, sets[1]):
+            out.append(out[1])
+            continue
+        if len(idx) == x.shape[0]:
+            a, b = x, dy
+        else:
+            a, b = x.index_select(0, idx), dy.index_select(0, idx)
+        g = b.flatten(0, 1).double().T @ a.flatten(0, 1).double()
+        g.div_(len(idx))
+        out.append(g)
+    return row_gram(out)

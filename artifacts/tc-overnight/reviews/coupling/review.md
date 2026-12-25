@@ -1,0 +1,56 @@
+# Independent check of the shared-factor budget laws
+
+Checked on 2026-12-23 UTC by an OpenAI Codex review agent, using Python 3.11.15 and standard-library arithmetic. The evidence is the three notes and six replay files in `artifacts/tc-overnight/shared/theory`, identified by `pinned-sha256.txt`. This is an internal review of those revisions.
+
+**Verdict.** I support the budget characterizations, the obstruction size and frontier-size estimates under the precise encoder assumptions in these notes. All three supplied replays reproduced the recorded output byte for byte. My independent checks below give matching full-law primal and dual certificates on small instances. I found one ambiguity in describing how the column formulation relates to the whole-block formulation. The worked example below separates them.
+
+The GaugeFloors criterion in `records/0585605a-3177-413b-bb21-54c7ccb3eab2.md` asks for broader coverage of [Sao et al., Open Problem 4](https://arxiv.org/html/2609.05641v1#S10). The results reviewed here answer the two-product question for known data, fixed decoder words, the stated local laws and an encoder that may couple every draw. The sufficient instance data are the marginal or feature constraints together with the decoded costs against the exact transformed products. The overload example uses a public finite residue grid. General quantizer design, unrestricted optimization of transforms, online weight selection and other code families remain outside this review. I see no basis here to close the entire GaugeFloors criterion.
+
+## What is fixed and what may vary
+
+One realization of the quantized weights serves both products. A prescribed law per weight row leaves the joint row law free. If the full weight-matrix law were fixed, both optimal task couplings to that law could be sampled conditionally on the matrix. That case always attains its own separate minima together. A requirement to choose the matrix law before seeing the inputs would also change the question.
+
+Count the declared index spaces even when the source selects only two adjacent letters. In particular, the five ternary triples in the clipping example cost $5\lceil\log_2 27\rceil=25$ bits. The state probabilities and optimal coupling are encoder-side choices. The decoder only needs the predeclared grids and indices. This accounting assumes that any scales or transforms are public, supplied or charged. In a fixed-length comparison of a finite menu with different payload lengths one can pad to the maximum allowed length and charge the mode index.
+
+**Scope clarification for `many-columns.md`.** Local column constraints permit freely chosen dependence across columns. A fixed law of the whole block may forbid that dependence. For a two-level decoder let $A=1/2$, $B_1=(1/2,1/2)$ and $B_2=(1/2)$. Declare all four binary words for block 1 in both versions. Every coefficient has a fair decoded bit. For the prescribed law uniform on $(0,1),(1,0)$ the squared error in block 1 is $1/8+X/2$, where $X$ is the weight bit. Thus $D_1=3/8$. Under only scalar or per-column constraints, take both first-block bits equal to $1-X$ to attain the entrywise minimum $D_1=1/8$. In both cases the second input bit can equal $1-X$, giving $D_2=1/16$. The four transmitted bits and all scalar marginals agree. This is a boundary of the column theorem. Its explicit hypotheses already exclude the restrictive joint law.
+
+## Proof checks
+
+* **Full law and feasibility.** Projecting to $(U_i,V_1,V_2)$ retains the whole pair of losses. A common input coupling $\gamma$ lets the rows be drawn independently conditional on every positive-mass state. Zero-mass states contribute nothing. Glue the separately optimal second-task row plans on $V_2$ and draw $V_1$ independently to obtain $\beta_2$. Summed ordinary transport dual potentials give the matching infeasibility certificate below $\beta_2$. For every feasible budget $b$ the dual price is $\lambda\ge0$ with term $-\lambda b$. Pointwise minimization over the row tuple separates, and finite LP duality gives attained certificates even at $b=\beta_2$. Conditional mode mixing gives a convex hull only where randomizing the mode is allowed.
+* **Binary events.** Filling the intersection, then the two exclusive events, then the complement maximizes total overlap at $\min(2p,p+H,r_1+r_2)$. Either exclusive event can come first. Hence the minimum total shortfall is $[m_1+m_2-p-H]_+$ and every split is achievable. Zero penalties can absorb the full shortfall. In the binary-input case, each support value is piecewise affine in the single coupling parameter. Its minimum occurs at a knot or an interval endpoint. Knapsack vertices there suffice because their attainable convex hull agrees in every nonnegative supporting direction.
+* **Conflict size.** The dimension $(a-1)(b'-1)$ uses positive supports. Each row's feasible coupling set is compact, convex and nonempty by conditioning on its own weight word. The affine-dependence argument proves the claimed witness size. In the sharp family the interior deficits plus the last signed deficit equal $\varepsilon/2$. The margin corrections preserve all entries because the largest required border decrease is at most $d\varepsilon\le\alpha\eta/4$. Any row can absorb the entire deficit. Positive penalties and mixing the two cheapest endpoints give exactly the stated segment. The vector laws are essential.
+* **Fixed input support sizes.** A strict improvement in a transport plan supplies a sign-compatible improving simple cycle, whose negative edges had positive mass. This remains true for zero columns in $\gamma$. Affine cycle signs are constant on each open direction interval, and optimality extends to the endpoints. In the price arrangement, fixing $y_1=0$ and comparing every pair removes lineality. The finite attained maximum of the affine objective on a closed cell occurs at some vertex even for an unbounded cell. For $J=1$ there is a single price. Refining the coupling polytope by endpoint equalities for each row makes the interpolated cost affine in $\gamma$ throughout every cell. Vertex candidates and midpoint plans therefore recover all supporting values. The polynomial count is in total active row support for fixed input support sizes. Its exponent depends on those sizes.
+* **Quadratic binary family.** Clipping $h+\operatorname{sgn}h$ subtracts exactly $h$ from the raw value and the prescribed weights are in $(0,1]$. In each interval $(r,r+1)$ the slope of $S$ has magnitude two. Every indicated level is interior, including zero. The two endpoint policies have different $D_2$ values separated by $\tau/(P+1)$. Balancing the positive and negative preference sums subtracts exactly $H Y_1$ in the pointwise inequality. The probe rows fit their leftover mass into state $01$ because $a_l\le 1/2$. Distinct positive support directions with nonzero spans certify the segment lower bound.
+* **Overload and nuclear component.** The exact entry target precedes clipping. For $\delta>1/4$, the combined shortfall coefficient of rows 2 and 3 is at most $2\delta\min(1,\lambda)$. This is strictly smaller than the coefficient of row 1 for positive $\lambda$, so $q=1/2$ suffices. At equality $\delta=1/4$ a zero penalty permits simultaneous minima. The separate bases at $s=2$ are $23/16$ and $247/16$ under the stated two decoding rules. The energy bound follows by two Cauchy–Schwarz inequalities. Projection onto the nuclear ball leaves two nonnegative residual terms. Equality requires and suffices for $UV=P$ almost surely, tested by deleting unsuitable entries from each shared-state transport table. For unbiased factor means the radius already contains the target, so this component alone can vanish.
+* **Many columns.** The cross term is $-2v^\top U^\top A b_j$. Both state components add by row, and label-specific edges preserve arbitrary row feature constraints when histories merge. Conditioning columns on the terminal state preserves each column law and each expected cost. Minimizing the pointwise adjusted cost by backward induction gives the full finite-law dual. The state bound follows after scaling by $d_U^2$ and $d_Ud_A$. State counts may reach the number of weight words for real data. For the one-channel example the high and low groups have total certificate weight $H$ apiece and the expected deduction is $3H/4$, leaving $H/4=a$. The endpoint laws attain the two intercepts in each parameter regime. At the separate second-task minimum, high bits equal $Y_2$ and low bits equal $1-Y_2$ almost surely. The resulting constant $G$ when $g=l=1$, or constant $H$ when $g=1,l=3$, cannot by itself support this conditional sampling. This tests dropping either named block, without a claim of minimal state dimension.
+
+## Independent exact checks
+
+`audit.py` uses no code from the supplied replay scripts. It verifies probability masses, all prescribed marginals, the dual inequality on every original atom and equality of the objectives with fractions. The script checks four cases.
+
+1. A clipped four-channel example has active row sizes $3,2,2$ and two fair inputs. The full decoder uses seven bits per ternary four-vector. Enumerating cycle roots and price-tree intersections yielded nine direction intervals and five distinct coupling knots including endpoints. Each midpoint law glued to a feasible full law and matched both endpoint costs. On all 48 joint atoms, the two axial directions and every efficient edge normal matched the full LP. The five vertices in $(D_2,D_1)$ order are $(313,555),(317,547),(345,498),(373,456),(380,449)$ divided by 512.
+2. For the $2\times3$ obstruction at $\varepsilon=1/48$, all seven proper subfamilies attain the separate minima. The full family has one-task excesses $67/9216$ and $1/128$ and the predicted supporting line.
+3. The identical-rate block-law example above gives $3/8$ versus $1/8$ at $D_2=1/16$.
+4. With three distinct input columns and two channels, 256 atoms yield 20 reachable terminal states. Direct costs match the state formula on all atoms. The full LP and backward dual give $\min(D_1+3D_2/2)=273/256$. A second law has full support. Prefix merging and independent conditional column sampling change that law while preserving both errors and every scalar marginal.
+
+The supplied `check_shared.py` reproduced 5,862 integer event cases, four conflict-size examples and ten overload cases. Its separate angle check uses floating point. `check_segments.py` reproduced 2, 6, 12 and 15 certified segments for its four inputs. `check_columns.py` reproduced seven tests through the $32+32$ row example with 1,089 terminal states. I did not review the separate axes manuscript, run a hosted prover or evaluate speed.
+
+## Reproduction
+
+From the checkout root, set `review` to the directory containing this file and use a new directory for the outputs.
+
+```sh
+set -eu
+review=/private/tmp/sw-night-couplingreview.0MGGfxKQ
+run=$(mktemp -d /private/tmp/sw-coupling-replay.XXXXXXXX)
+cd artifacts/tc-overnight/shared/theory
+shasum -a 256 -c "$review/pinned-sha256.txt"
+for name in shared segments columns
+do
+    python3.11 -B "check_$name.py" > "$run/check_$name.txt"
+    cmp "check_$name.txt" "$run/check_$name.txt"
+done
+python3.11 -B "$review/audit.py" > "$run/audit.txt"
+cmp "$review/audit.txt" "$run/audit.txt"
+```
+
