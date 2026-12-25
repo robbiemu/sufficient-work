@@ -41,4 +41,3 @@ python3.11 -B "$R/check.py" "$A" | diff -u "$R/stdout" -
 ```
 
 Both replays passed. The independent check uses seed 20261224, enumerates both widths for 60 sparse tables, rebuilds hulls and probes by exact chords, and checks masks and digests. It uses synthetic safetensors and activation files with mocked staging, preparation and guard calls. Real capture provenance and every issued table still need separate verification.
-

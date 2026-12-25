@@ -427,4 +427,3 @@ if __name__ == "__main__":
     boundaries()
     interior()
     trace_checks()
-

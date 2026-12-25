@@ -1,4 +1,4 @@
-"""Make a local, new, offline review directory from the three checked manifests.
+"""Make a local, new, offline review directory from the checked manifests.
 
 No Git, network, worker or model operations. No overwrite or overlay. This is a
 subset for the overnight replay, not a complete checkout or a source of weights.
@@ -11,7 +11,7 @@ import shutil
 from replay import ROOT, PROJECT, hashes
 
 EARLIER = PROJECT/"artifacts"/"tc-decision-sprint"
-PREVIOUS = "06d1da33aa3233f5d08d3bb6d26451ff2543aa64094c9ef011af01ee3bf10ce7"
+PREVIOUS = "4d9ad1b4a1c926d3d7971728112e97290d99ac9654527cdeefd24ab82b748c9b"
 
 
 def entries():
@@ -20,7 +20,8 @@ def entries():
         raise ValueError("prior evidence revision changed")
     files = {}
     for index, base in ((ROOT/"SHA256SUMS", ROOT), (manifest, PROJECT),
-                        (ROOT/"checks/base-files.sha256", PROJECT)):
+                        (ROOT/"checks/base-files.sha256", PROJECT),
+                        (ROOT/"checks/publication.sha256", PROJECT)):
         hashes(index, base, complete=base == ROOT)
         for line in index.read_text().splitlines():
             expected, name = line.split("  ", 1)

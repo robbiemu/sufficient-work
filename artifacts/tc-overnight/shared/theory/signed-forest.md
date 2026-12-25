@@ -232,4 +232,3 @@ python3.11 -B check_signed_forest.py | diff -u check_signed_forest.txt -
 ```
 
 The [exact replay](check_signed_forest.py) checks the example products and local source encodings, compares the floor recursion on small diagonal cases to enumeration by supports of lines and plane normals, and exercises the trace tests. The [expected transcript](check_signed_forest.txt) includes 96 diagonal instances. The pruned tree computation agrees with enumeration on 29 attained optima, 35 unattained infima and 32 infeasible floors. Zero propagation agrees on feasibility. The all-budget and density statements rely on the arguments above.
-

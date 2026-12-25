@@ -162,6 +162,7 @@ def suite(name):
     if name == "hashes":
         hashes(ROOT/"SHA256SUMS", ROOT, True)
         hashes(ROOT/"checks/base-files.sha256", PROJECT)
+        hashes(ROOT/"checks/publication.sha256", PROJECT)
     elif name == "lean":
         for part in LEAN:
             here = ROOT/part

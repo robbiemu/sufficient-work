@@ -1,10 +1,10 @@
 # Replaying the overnight work
 
-Use the native Sufficient Work checkout at base `40977a929f31b931c4372f2c9e1d462c6d3c5b1b` together with the uncommitted additions in this handoff. The base alone does not contain the research. The [overnight file manifest](SHA256SUMS) uses this directory as its root. The [previous continuation manifest](../tc-decision-sprint/SHA256SUMS) uses the project root. Keep both directories in place alongside the local drafts, records, scripts and Lean sources. Several review pins refer to the previous work or the project records.
+Use a checkout of the draft branch at the revision under review. See [publication notes](verification.md#publication-on-25-december) for the preserved research snapshot and index changes. The [overnight file manifest](SHA256SUMS) uses this directory as its root. The [previous continuation manifest](../tc-decision-sprint/SHA256SUMS) uses the project root. Keep both directories in place alongside the local drafts, records, scripts and Lean sources. Several review pins refer to the previous work or the project records.
 
 ## Fast local checks
 
-Start from the **project root**. These commands do not load a model. Use an environment with CPython 3.11 and assertions enabled. The first five checks need the standard library only, assuming a complete checkout. The last command invokes the system hash utility.
+Start from the **project root**. These commands do not load a model. Use an environment with CPython 3.11 and assertions enabled. The Python checks use only the standard library and assume a complete checkout. The last command invokes the system hash utility.
 
 ~~~sh
 set -euo pipefail
@@ -22,7 +22,7 @@ The [original 18-file CLI intake](../tc-decision-sprint/intake.sha256) belongs t
 
 ## Reconstruct the local review copy
 
-To avoid dependencies on the rest of the worktree, [copy_for_review.py](checks/copy_for_review.py) checks both research manifests plus [28 original base files](checks/base-files.sha256), then copies just those files and their manifests to a **new** directory outside the checkout. Supply a destination under an existing private parent. For example, with Bash at the project root use
+To avoid dependencies on the rest of the worktree, [copy_for_review.py](checks/copy_for_review.py) checks both research manifests plus [28 original base files](checks/base-files.sha256) and [four result records](checks/publication.sha256), then copies just those files and their manifests to a **new** directory outside the checkout. Supply a destination under an existing private parent. For example, with Bash at the project root use
 
 ~~~sh
 set -euo pipefail
@@ -73,7 +73,7 @@ python3.11 -B artifacts/tc-overnight/checks/replay.py all
 | `studies` | Recompute the listed study JSON files byte for byte from retained receipts | Includes reprocessing recorded clocks, not retiming a worker |
 | `reviews` | [Evidence verifier](checks/evidence.py) checks internal input and package manifests, then the listed reviewer and C4 programs and expected transcripts | Review prose, mathematical judgment and outside review cannot be executed by this harness |
 
-The runner validates variable clocks, journal digest formats and cache-advice metadata on the relevant synthetic controls before comparing deterministic output. The underlying tests check the saved contents and reject corruption. The first line of each Lean transcript contains architecture information. The runner checks the version and compiler revision separately. Earlier gradient code is recovered for a historical hash by inserting the saved original aggregate fragment without overwriting the current program. Reviews are frozen at their stated inputs. The original solver review pinned three inputs. Its archived plan now has an adjacent navigation note linking to [the main training plan](plans/training.md). The original files and their review digests are unchanged.
+The runner validates variable clocks, journal digest formats and cache-advice metadata on the relevant synthetic controls before comparing deterministic output. The underlying tests check the saved contents and reject corruption. The first line of each Lean transcript contains architecture information. The runner checks the version and compiler revision separately. Earlier gradient code is recovered for a historical hash by inserting the saved original aggregate fragment without overwriting the current program. Reviews are frozen at their stated inputs. The original solver review pinned three inputs. Its archived plan now has an adjacent navigation note linking to [the main training plan](plans/training.md). The three solver inputs retain their original digests. The [packaging notes](verification.md#publication-on-25-december) explain changes to other manifests.
 
 ### What was checked in Lean
 

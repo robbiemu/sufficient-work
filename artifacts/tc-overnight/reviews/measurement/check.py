@@ -243,4 +243,3 @@ small()
 budgets()
 with TemporaryDirectory() as t:
     receipt(Path(t))
-

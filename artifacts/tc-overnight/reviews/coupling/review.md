@@ -41,8 +41,8 @@ From the checkout root, set `review` to the directory containing this file and u
 
 ```sh
 set -eu
-review=/private/tmp/sw-night-couplingreview.0MGGfxKQ
-run=$(mktemp -d /private/tmp/sw-coupling-replay.XXXXXXXX)
+review="$PWD/artifacts/tc-overnight/reviews/coupling"
+run=$(mktemp -d)
 cd artifacts/tc-overnight/shared/theory
 shasum -a 256 -c "$review/pinned-sha256.txt"
 for name in shared segments columns
@@ -53,4 +53,3 @@ done
 python3.11 -B "$review/audit.py" > "$run/audit.txt"
 cmp "$review/audit.txt" "$run/audit.txt"
 ```
-

@@ -428,4 +428,3 @@ print("Omitting (second, first) = (2, 7) changes the restricted staircase only")
 if query_counts:
     assert query_counts == dict(infeasible=36, optimal=91, unresolved=17)
     print("Additional production query comparisons", dict(query_counts))
-

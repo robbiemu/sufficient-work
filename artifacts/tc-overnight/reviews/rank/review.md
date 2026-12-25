@@ -70,4 +70,3 @@ do
     python3.11 -B "$review/$name.py" | cmp - "$review/$name.txt"
 done
 ```
-

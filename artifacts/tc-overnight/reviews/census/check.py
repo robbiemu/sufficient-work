@@ -291,4 +291,3 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("assertions required")
     print(json.dumps(check(), sort_keys=True, indent=2))
-

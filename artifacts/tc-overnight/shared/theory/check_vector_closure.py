@@ -345,4 +345,3 @@ if __name__ == "__main__":
     check_side()
     check_transition(table)
     check_hidden_pair()
-

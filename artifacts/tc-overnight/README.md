@@ -1,12 +1,25 @@
 # Sufficient Work · T and C overnight handoff
 
-23–24 December 2026 · Native worktree on srvmini3 · Base `40977a929f31b931c4372f2c9e1d462c6d3c5b1b` plus local files
+23–24 December 2026 · [Evidence before publication](https://github.com/robbiemu/sufficient-work/tree/d9efc247d2493408c8025318381a8fe67c86255a/artifacts/tc-overnight) · [Packaging notes](verification.md#publication-on-25-december)
 
 **The strongest result is a limit on whole classes of proposed solutions to the shared-factor problem.** Even with one transmitted bit, a fixed ternary grid and true minima, no fixed order of ordinary joint moments plus the listed marginal laws and singular spectra determines the optimum on every source. With real decoder books, one can instead prescribe exactly which feasible budgets have no minimizer, even when a joint sender can randomize and optimize all bit splits. [Worked examples and proofs](reports/counterexamples.md)
 
 **On the measured tasks, one prospective ranking check saved work.** A different audit predicted centered update agreement but took longer than direct scoring. The shared-weight experiment gave a sharp answer at every budget for all 168 tiled W4A8 projections. Neither full published question is closed.
 
 [Verification record](verification.md) · [How to replay](replay.md) · [T, C, C4 and GaugeFloors](reports/closure.md) · [Synthesis audit](reviews/synthesis/review.md) · [Review guide](reviews/README.md) · [Charges and safeguards](reports/resources.md) · [Chronology](plans/ledger.md) · [Earlier T and C work](../tc-decision-sprint/README.md) · [File digests](SHA256SUMS)
+
+## Targets for outside review
+
+The four result records below identify the exact claims and evidence. Use the indicated criterion revision for a review. The [assessment](reports/closure.md) and earlier logs describe the research cutoff on 24 December. The records were added on 25 December. All four questions remain open on the map.
+
+| Question | Result | Criterion revision |
+| --- | --- | --- |
+| T | [Affine cutoff decisions](../../records/61acb62a-c45b-49d2-89b0-60123d6ac48a.md) | [b5b93d2d](../../records/b5b93d2d-6e5b-4679-92be-417d295592cf.md) |
+| C | [Two-loss calibration sketch](../../records/631be862-18a4-407e-aa31-545b3c886c56.md) | [6a4393e6](../../records/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) |
+| C4 | [Finite scalar books](../../records/07691b9e-45c7-4d84-a774-78454dcf3d62.md) | [c6996cc8](../../records/c6996cc8-c36b-422c-881b-dab42beecb1e.md) |
+| GF | [Limits of universal formulas](../../records/1a48d32c-1c2b-4bf6-a09b-3b5f8c299911.md) | [0585605a](../../records/0585605a-3177-413b-bb21-54c7ccb3eab2.md) |
+
+The [earlier T and C package](../tc-decision-sprint/README.md) contains six additional result records. The new C4 statement extends the earlier book assumptions. GaugeFloors remains partial.
 
 ## 1. Selection before expensive scoring
 
@@ -51,4 +64,4 @@ For positive results see the [matrix thresholds](reports/matrix.md), [routing an
 
 The [closure packet](reports/closure.md) distinguishes the three conditional project results from the still-open broader GaugeFloors criterion. Outside-author review and a maintainer decision remain required. These local audits do not supply either. For T the decisive next test is a new preregistered task and checkpoint bank containing real failures, with a prospective centered-direction test priced against direct scoring. For the shared factor, test which *conditional* alignment statistics suffice with several interacting columns at fixed rate. A separate engineering goal is to close the seven row staircases without relaxing the original memory budget.
 
-All model work ended before the user cutoff. The isolated overnight Spark scratch was removed after verification. The CLI checkout, earlier results and inference services were preserved. Nothing was committed, pushed or merged.
+All model work ended before the user cutoff. The isolated overnight Spark scratch was removed after verification. The CLI checkout, earlier results and inference services were preserved. The research sprint ended before publication. No outside review or editorial adoption is claimed.

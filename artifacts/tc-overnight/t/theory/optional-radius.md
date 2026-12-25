@@ -9,8 +9,7 @@ Take 64 fixed candidates, arbitrary already specified pairs of total orders on t
 Use any fixed nested chain $\mathcal A$ of request sets, possibly uncountable. For example include every validation weight on all four rays from the equal-weight center out to radius $r$, using the same $r$ for all rays. For $32\le m\le64$ use
 $$
  h_m=\max\left\{
- \left\lfloor48\binom m2/496\right\rfloor,\ 
- \binom m2-1512,\
+ \left\lfloor48\binom m2/496\right\rfloor,\ \binom m2-1512,\
  \left\lfloor183\binom m2/1540\right\rfloor\ \text{when }m\ge56
  \right\}.
 $$

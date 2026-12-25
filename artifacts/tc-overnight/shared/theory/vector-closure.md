@@ -347,4 +347,3 @@ The range of $P$ is closed. Take a linear right inverse $R$ on this range. From 
 ### Checks and scope
 
 Run `python3.11 -B check_vector_closure.py` here and compare the [transcript](check_vector_closure.txt). The checks use integer and rational arithmetic for the examples, the comparison of all ordered triples, the finite assignment cases and ten splits and caps in the construction for (3). The existence and limiting arguments are mathematical proofs. For a fixed encoding these tests concern posterior predictions, so the variance terms remain even for a perfect posterior fit. The results concern [the finite-rate question](../../../../records/0585605a-3177-413b-bb21-54c7ccb3eab2.md) under the stated multiplication and information rules. A remaining question is whether the best possible cap exponent can be read from the orders after accounting for cancellations in the inverse pair maps.
-
