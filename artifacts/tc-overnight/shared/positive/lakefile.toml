@@ -1,0 +1,10 @@
+name = "positive"
+defaultTargets = ["Positive"]
+moreLeanArgs = ["-j1", "-M512"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "Positive"
+globs = ["Positive.+"]

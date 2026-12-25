@@ -1,0 +1,36 @@
+C · 10 trained banks, 143,360 codes, integer audit 66.185 s
+C · 29,632 synthetic codes, 35 changes from uncorrected rounding
+C · four new banks, 57,344 codes, 9 methods × 9 returns per bank, integer audit 27.199 s
+C · 286,720 codes including the earlier four banks, 6 treatments × 6 returns per panel, audit 35.445 s
+T · 19,424 comparisons, 5 false accepts and 4 false rejects repaired
+T · four panels, no feature pair could share the stated anchor
+T · public_code, 18,432 comparisons, four two-request controls, 184,240,256 compact head products
+T · public_prose, 18,432 comparisons, four two-request controls, 184,696,064 compact head products
+T · strict decisions, retained state, probe and shared fallback ledgers checked
+check_tc_sprint.py passed
+c-tail-receipts.py passed
+contracted-receipts.py passed
+t-mean-receipts.py passed
+t-floor-receipts.py passed
+t-extrema-receipts.py passed
+t-bounded-receipts.py passed
+t-adaptive-receipts.py passed
+t-distance-receipts.py passed
+t-span-receipts.py passed
+t-span-receipts.py passed
+t-distance-review.py passed
+code shift witnesses and minimum additional products (lower bounds) [(4016, 482), (131, 82)]
+prose shift witnesses and minimum additional products (lower bounds) [(3698, 537), (539, 323)]
+Offline consistency and small rank controls passed. Wide traces were not opened.
+Syntax passed for 9 shell blocks. Simulated guard allowed 3 cases and deferred 16.
+T Counter({'?': 1079, 'N': 378, 'Y': 283}) additional nonfinite reports 60 nonfinite cutoffs 3
+C Counter({'checks': 4440, 'saturated': 3190, 'passes': 2367, 'positive boundary contact': 945, 'singleton tie': 180}) distinct triples 3574
+T rational fallback -0.0009765625 [(False, 'rational'), (False, 'rational'), (False, 'rational')]
+T rational fallback 0.0 [(True, 'rational'), (False, 'rational'), (False, 'rational')]
+T rational fallback 0.0009765625 [(True, 'rational'), (True, 'rational'), (True, 'rational')]
+Counter({'solves': 1365, 'restart cuts': 1251, 'prefix codes': 962, 'visits': 756, 'rows': 289, 'packet records': 229, 'complete': 97, 'banks': 73, 'restart from earlier cut': 64, 'reused above shared cut': 34, 'first tie': 33, 'later tie': 32, 'clipping beyond 3.5': 9, 'zero row': 6, 'truncated storage': 1})
+T sign Counter({'rows': 600, 'flag hits': 264, 'zero': 200})
+Lean verifier, solves, packed reads and all earlier restarts match for 289 rows
+Lean normalized scores and both flag tests match for 600 cases
+Counter({'coordinate_products': 92304, 'restart_checks': 977, 'examined': 760, 'masses': 244, 'one_row': 233, 'integer_readouts': 231, 'complete': 192, 'gain_pairs': 85, 'bf16': 78, 'fp32': 78, 'fp64': 78, 'matrix_rejected': 31, 'margin_stop': 16, 'span_over_rejected': 1})
+Lean arithmetic and one-row comparisons passed for 796 records

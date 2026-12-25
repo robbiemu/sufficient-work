@@ -1,0 +1,39 @@
+Pinned inputs 550
+linear-rank 9 entries setup=0.674875s read=0.023609s encode=2.003835s check=0.076833s linear=15.810739s wall=19.004966s peak=937816KiB
+fixed-loss 18 entries setup=0.671230s read=0.067192s encode=4.482482s check=0.237417s linear=20.512105s force=0.301260s reduced=0.449011s wall=27.472792s peak=1041328KiB
+tile ranks {'1': 168} sources {'original': 167, 'basis': 1}
+Dense 39 rank 6 det 2365 wider blockers [4413]
+Dense 47 rank 6 det 7880 wider blockers [2325]
+Dense 53 rank 6 det 8469 wider blockers [3115]
+Dense 54 rank 6 det 29307 wider blockers [1602, 3441]
+Dense 88 rank 6 det 32452 wider blockers [4282]
+Dense 89 rank 6 det 37213 wider blockers [1606]
+Dense 145 rank 6 det 11746 wider blockers [1237]
+thin ranks {'2': 48, '1': 72, '6': 48} sources {'short': 2, 'original': 147, 'wider': 11, 'dense': 7, 'basis': 1}
+ 27 fixed 62=1 worse [] best [62] trade [] det 49195
+ 39 fixed 4413=1 worse [4413] best [] trade [] det 45856
+ 47 fixed 2325=1 worse [2325] best [] trade [] det 8951
+ 48 fixed 624=0 worse [624] best [] trade [] det 21353
+ 53 fixed 3115=0 worse [3115] best [] trade [] det 13609
+ 54 fixed 1602=1 3441=1 worse [1602] best [3441] trade [] det 7717
+ 55 fixed 624=1 worse [624] best [] trade [] det 14317
+ 66 fixed 96=1 354=1 468=1 606=1 669=1 745=1 836=1 838=1 worse [354, 745, 836] best [96, 468, 606, 669, 838] trade [] det 42531
+ 75 fixed 1208=0 worse [1208] best [] trade [] det 47962
+ 83 fixed 156=1 218=1 291=1 541=1 547=1 555=1 620=1 781=1 784=1 worse [156, 218, 291, 541, 781, 784] best [547, 555] trade [620] det 6942
+83 held, hull, two copies, recovered, recovered hull, recorded expansions 4563 110 9126 4565 111 505114
+83 free deterministic 59271632a66a3286d8c6504c7cba08ef3212610f265bcb397f41c7edf8565aea
+83 free expected e74d591f1fb731f8ce5e43f9f71b7bd6046fac857f49b20e8d66f9b3076c9057
+83 alternative saves first ticks 4201016425252424204038883508224 spends second ticks 36024839240223842505797327126528
+ 88 fixed 4282=0 worse [4282] best [] trade [] det 8554
+ 89 fixed 1606=0 worse [1606] best [] trade [] det 22210
+ 90 fixed 547=1 worse [] best [547] trade [] det 38202
+111 fixed 825=1 worse [] best [825] trade [] det 57932
+137 fixed 3714=0 worse [] best [3714] trade [] det 43934
+145 fixed 1237=1 worse [1237] best [] trade [] det 63332
+146 fixed 173=1 worse [173] best [] trade [] det 35331
+164 fixed 490=1 worse [490] best [] trade [] det 62759
+First blocked strictly worse [39, 47, 48, 53, 54, 55, 75, 83, 88, 89, 145, 146, 164]
+All affected [39, 47, 48, 53, 54, 55, 66, 75, 83, 88, 89, 145, 146, 164] remaining [27, 90, 111, 137]
+Blocked rows {'worse': 21, 'best': 12, 'trade': 1}
+Boundary with H in span(B) yields fixed/free product errors 2/1 in units of 127^2
+Omitting (second, first) = (2, 7) changes the restricted staircase only

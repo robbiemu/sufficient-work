@@ -1,0 +1,20 @@
+Rounded logit-span boundary, 256 plus 2^-45
+16 fp32 increment 1/35184372088832 measured 256.0 pass True
+16 fp64 increment 1/35184372088832 measured 256.0 pass True
+16 fp32 increment 8388609/295147905179352825856 measured 256.00000000000006 pass False
+16 fp64 increment 8388609/295147905179352825856 measured 256.00000000000006 pass False
+1024 fp32 increment 1/35184372088832 measured 256.0 pass True
+1024 fp64 increment 1/35184372088832 measured 256.0 pass True
+1024 fp32 increment 8388609/295147905179352825856 measured 256.00000000000006 pass False
+1024 fp64 increment 8388609/295147905179352825856 measured 256.00000000000006 pass False
+Exact radius 16 at D=32, all classes have a common huge offset
+candidate 2047.9998779296875 radius 15.999999046325684 initial pending [[[True, True, True, True]]] compact ok
+candidate 2048.0 radius 16.0 initial pending [[[True, True, True, True]]] compact stops
+candidate 2048.000244140625 radius 16.000001907348633 initial pending [[[True, True, True, True]]] compact stops
+Zero score, single class, signed zeros
+fp32 -5e-324 5e-324 [[[True, False, False, False]]]
+fp64 -5e-324 5e-324 [[[True, False, False, False]]]
+bf16 -5e-324 5e-324 [[[True, False, False, False]]]
+Single positive reduction at 200,000 classes
+minimum normalized product surrogate 1.0943727592632752e-233 minimum double normal 2.2250738585072014e-308
+passed
