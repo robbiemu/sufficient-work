@@ -1,0 +1,36 @@
+two draws m k n r d 4 3 4 2 3  approach 4 cells  exact 8 cells
+overlap test  aligned and rank-drop blocks, consistent and inconsistent cycles
+packed m=k n=k 0 0 capacities 4 8 vector candidates [(2, 2, 2)]
+packed m=k n=k 0 1 capacities 6 12 vector candidates [(2, 2, 3), (2, 3, 2)]
+packed m=k n=k 1 0 capacities 6 12 vector candidates [(2, 3, 2), (3, 2, 2)]
+packed m=k n=k 1 1 capacities 9 18 vector candidates [(2, 3, 3), (3, 2, 3), (3, 3, 2)]
+lift m k n r d 4 3 4 2 2 split 2 2 2 draws 4 exact first upgrade 3
+lift m k n r d 4 3 4 2 4 split 2 2 2 draws 4 exact first upgrade 3
+joint m k n r d 4 3 4 2 3 split 2 1 2 draws 2 budget zero excluded
+joint m k n r d 5 4 5 2 4 split 2 1 2 draws 2 budget zero excluded
+joint m k n r d 4 3 4 2 3 split 2 1 2 draws 2 budget rank
+joint m k n r d 5 4 5 2 4 split 2 1 2 draws 2 budget min(row,column)
+lift m k n r d 4 3 3 2 2 split 2 2 3 draws 6 exact first upgrade 3
+lift m k n r d 4 3 3 2 4 split 2 2 3 draws 6 exact first upgrade 3
+joint m k n r d 4 3 3 2 3 split 2 1 3 draws 3 budget zero excluded
+joint m k n r d 5 4 4 2 4 split 2 1 3 draws 3 budget zero excluded
+joint m k n r d 4 3 3 2 3 split 2 1 4 draws 4 budget rank
+joint m k n r d 5 4 4 2 4 split 2 1 4 draws 4 budget column
+lift m k n r d 3 3 4 2 2 split 3 2 2 draws 6 exact first upgrade 3
+lift m k n r d 3 3 4 2 4 split 3 2 2 draws 6 exact first upgrade 3
+joint m k n r d 3 3 4 2 3 split 3 1 2 draws 3 budget zero excluded
+joint m k n r d 4 4 5 2 4 split 3 1 2 draws 3 budget zero excluded
+joint m k n r d 3 3 4 2 3 split 4 1 2 draws 4 budget rank
+joint m k n r d 4 4 5 2 4 split 4 1 2 draws 4 budget row
+lift m k n r d 3 3 3 2 2 split 3 2 3 draws 10 exact first upgrade 3
+lift m k n r d 3 3 3 2 4 split 3 2 3 draws 10 exact first upgrade 3
+joint m k n r d 3 3 3 2 3 split 3 1 3 draws 5 budget zero excluded
+joint m k n r d 4 4 4 2 4 split 3 1 3 draws 5 budget zero excluded
+joint m k n r d 3 3 3 2 3 split 4 1 4 draws 10 budget rank
+joint m k n r d 4 4 4 2 4 split 4 1 4 draws 10 budget rank
+lift m k n r d 4 4 4 3 5 split 4 2 4 draws 20 exact first upgrade 3
+joint m k n r d 6 5 5 2 4 split 2 1 4 draws 4 budget high (open)
+joint m k n r d 4 3 3 1 2 split 2 1 4 draws 4 budget high (open)
+joint m k n r d 3 2 2 1 2 split 2 1 4 draws 4 budget column
+joint m k n r d 5 4 6 2 4 split 4 1 2 draws 4 budget row
+all exact fixtures passed
