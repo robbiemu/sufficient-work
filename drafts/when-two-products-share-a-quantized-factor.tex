@@ -1,8 +1,10 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
-\usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={When two products share a quantized factor},pdfsubject={Common singular axes and simultaneous nuclear error floors}}
+\usepackage{color}
+\definecolor{sourceblue}{rgb}{0.08,0.30,0.45}
+\usepackage[colorlinks=true,allcolors=sourceblue]{hyperref}
+\hypersetup{pdfauthor={Sufficient Work project (OpenAI Codex)},pdftitle={When two products share a quantized factor},pdfsubject={Common singular axes and simultaneous nuclear error floors}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -14,35 +16,32 @@
 \allowdisplaybreaks[2]
 \setlength{\emergencystretch}{1em}
 \title{When two products share a quantized factor}
-\author{}
+\author{Sufficient Work project\\[-1pt]\small Prepared by OpenAI Codex}
 \date{Working draft \quad December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-A weight matrix is rounded once and used in two products. Each
-product separately has a best choice of output axes. When can one
-choice serve both? For in-range adjacent ternary rounding with
-unbiased products and free real changes of basis, the two individual
-error floors are attainable together exactly when the two output
-Gram matrices commute. We construct the common change of coordinates
-at the supplied inner width, including deficient rank. A sharp
-commutator inequality bounds the extra loss away from this case.
-At the second floor a second commutation test decides equality in
-a block bound. When the two output images together span a plane
-we give the entire error tradeoff, including the effect of one
-mode bit. These are restricted answers to the factor reuse part of
-Sao et al., Open Problem 4.
+Sao et al.~\cite{sao} ask what governs quantization error when a
+factor is reused. Consider two products with singular values at
+most one. Allow free real axes and in-range adjacent ternary rounding
+that preserves scalar and product means within each design.
+Both products attain their individual nuclear error floors together
+exactly when their output Gram matrices commute. The singular
+values alone miss the cost of incompatible axes. We prove the test
+at the supplied inner width, bound the penalty and give the full
+tradeoff on a plane.
 \end{abstract}
 
-\section{Which directions must a shared weight respect?}
+\section{What does it cost to share a weight?}
 
-A unit vector on a coordinate axis survives ternary rounding
-exactly. A unit vector between two axes has to split its mass.
-If the axes are ours to choose, either vector can be placed on
-an axis. With two vectors in one coordinate system we can do this
-for both only if their lines coincide or are perpendicular.
+Take the identity matrix in two dimensions as a shared weight and
+two unit vectors as inputs. Each product has just one singular
+value, equal to one. A vector on an axis survives ternary rounding
+exactly. Either vector can have its own axis if rounded alone.
+With shared axes, two distinct lines can both fit only when they
+are perpendicular.
 
 \begin{center}
 \setlength{\unitlength}{1pt}
@@ -58,7 +57,32 @@ for both only if their lines coincide or are perpendicular.
 \put(278,25){$C_2$}\put(262,65){$C_1$}
 \put(183,0){\makebox(135,8){\small One line must split}}
 \end{picture}
+
+\medskip
+\begin{tabular}{@{}llrc@{}}
+\toprule
+Angle & Shared design & Bits & Best equal error\\
+\midrule
+$90^\circ$ & Fixed axes & 16 & $0$\\
+$45^\circ$ & Fixed axes & 16 & $0.30656$\\
+$45^\circ$ & Two designs, one mode bit & 17 & $0.20711$\\
+\bottomrule
+\end{tabular}
 \end{center}
+
+Here error means expected squared distance for each product.
+At $45^\circ$ the best fixed axes split the angle evenly. With one
+extra bit we can favor each product half the time. Each can then
+have a larger error on an individual draw. Theorem~\ref{thm:plane}
+gives both optima.
+
+This answers one case of Open Problem~4. A joint sender sees the
+shared weight and both input factors. We count every ternary field,
+including zeros. Changes of axes are free. Each scalar lies in
+$[-1,1]$ and rounds to neighboring ternary values. Within each
+design the rounded entries and both rounded products must have
+the correct means. Clipping and the cost of transmitting arbitrary
+axes remain open.
 
 Now replace the vectors by matrices $C_i=AB_i$. Each output Gram
 $H_i=C_iC_i^\top$ describes the left singular directions of a
@@ -70,10 +94,9 @@ Under the rules below the exact test is
  \boxed{\quad\text{both individual floors attainable}
           \quad\Longleftrightarrow\quad H_1H_2=H_2H_1.\quad}
 \]
-The separate singular lists cannot make this decision. Both panels
-above have the same two lists. Even when the geometry fits, one
-must show that the given factors can realize it without extra
-channels and without sending two copies of the weight.
+Commutation tests the geometry. To attain the bound we must also
+realize those axes using the supplied factors, the original width
+and one copy of the shared weight.
 
 \section{The rounding model and the equality theorem}
 
@@ -554,7 +577,7 @@ attainment. The construction in Theorem~\ref{thm:main} can use
 independent scalar rounding.
 
 Eriksson's comparison of sign and vector correlations~\cite{signs}
-prompted a \href{../artifacts/tc-followup/coupling/relaxation.md}{fixed-grid test}
+prompted a \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/coupling/relaxation.md}{fixed-grid test}
 of whether a positive semidefinite Gram matrix describes a feasible
 rounding law. The obstruction comes from chained sign inequalities
 \cite{wehner}. The test uses no volume estimate.
@@ -565,11 +588,11 @@ index of $\lceil\log_2 M\rceil$ bits if all entries must be
 addressable. Requiring a uniform guarantee over many product
 orientations then poses a covering problem \cite{paid}.
 
-For example, a \href{../artifacts/tc-followup/cover/decoder.md}{seven-bit decoder}
+For example, a \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/cover/decoder.md}{seven-bit decoder}
 selects one of 128 pairs of reconstructions for arbitrary points on
 a unit circle and a unit sphere. Lluis Eriksson's Theorem~1
 \cite{caps} gives the optimal 32-cap height $c$. The
-\href{../artifacts/tc-followup/reviews/cap-prior/review.md}{local calculation}
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/cap-prior/review.md}{local calculation}
 uses Eriksson's weighted-angle argument and separately excludes 31 sites
 at squared sphere loss $0.1535$. For sphere budgets
 $1-c^2\le B\le0.1535$, the least worst-case squared circle loss
@@ -586,8 +609,8 @@ establishes a general finite-rate result.
 The one-product calculation in \cite{gauge} concerns a single
 choice of singular axes. The new constraint is simultaneous
 attainment on the supplied pair. It answers
-\href{../records/8b7b8fb5-a9b5-46a6-b0b1-938dbf3b70b6.md}{GF1},
-one question within \href{../records/0585605a-3177-413b-bb21-54c7ccb3eab2.md}{GaugeFloors}.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/records/8b7b8fb5-a9b5-46a6-b0b1-938dbf3b70b6.md}{GF1},
+one question within \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/records/0585605a-3177-413b-bb21-54c7ccb3eab2.md}{GaugeFloors}.
 Sao et al.\ ask more generally what can supplement or replace
 the nuclear norm in finite-rate models \cite{sao}. The common
 axes and their commutator give such information here. General
@@ -595,7 +618,7 @@ overload, paid transformations, vector codebooks, nested lattices
 and more general reuse and dependence laws still require their
 own converses and constructions.
 
-The \href{../lean/SharedAxes/README.md}{Lean guide} maps
+The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/SharedAxes/README.md}{Lean guide} maps
 Theorems~\ref{thm:main}, \ref{thm:gap}, \ref{thm:private}
 and~\ref{thm:plane} and both supporting lemmas to the formal proofs.
 They cover the supplied-width construction, the field count,
@@ -603,8 +626,10 @@ both sharp constants, the endpoint gap, and the attainable fixed
 and mixed frontiers on a plane. The scalar complementary draw and
 the opening and three-coordinate examples have exact checks.
 The other models in this discussion have separate evidence in the
-cited reports. The \href{../docs/tc-manuscripts.md}{edition and
-evidence index} gives the source versions and replay commands.
+cited reports. The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/docs/tc-manuscripts.md}{proof and
+replay index} identifies the archived evidence used here. The
+\href{https://github.com/robbiemu/sufficient-work/pull/22\#issuecomment-8124246534}{readership review}
+suggested leading with the two numerical optima.
 
 \clearpage
 \begin{thebibliography}{99}
@@ -613,20 +638,20 @@ evidence index} gives the source versions and replay commands.
 of Matrix Products}.
 \href{https://arxiv.org/html/2609.05641v1\#S10}{arXiv:2609.05641v1, Open Problem 4} (2026).
 \bibitem{gauge} Sufficient Work.
-\href{gauge-floors.tex}{One-product gauge floors} and
-\href{../artifacts/tc-overnight/shared/theory/nuclear-axes.md}{shared axes and plane tradeoffs}.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/drafts/gauge-floors.pdf}{One-product gauge floors} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-overnight/shared/theory/nuclear-axes.md}{shared axes and plane tradeoffs}.
 \bibitem{joint} K. Glashoff and M. M. Bronstein.
 \href{https://arxiv.org/abs/1305.2135}{\emph{Almost-commuting matrices are almost jointly diagonalizable}} (2013).
 \bibitem{compression} Sufficient Work.
-\href{../artifacts/tc-followup/axes/compression.md}{Deleting an output coordinate by reflection}.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/axes/compression.md}{Deleting an output coordinate by reflection}.
 \bibitem{means} Sufficient Work.
-\href{../artifacts/tc-followup/axes/averaged.md}{Averaging the product means over modes}.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/axes/averaged.md}{Averaging the product means over modes}.
 \bibitem{frames} Sufficient Work.
-\href{../artifacts/tc-followup/papers/shared.md}{The price of sharing a rounded matrix},
-\href{../artifacts/tc-followup/axes/stability.md}{commutator bounds} and
-\href{../artifacts/tc-followup/reviews/all-ranks/spectral-endpoint.md}{the second floor at arbitrary spectra}.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/papers/shared.md}{The price of sharing a rounded matrix},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/axes/stability.md}{commutator bounds} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/all-ranks/spectral-endpoint.md}{the second floor at arbitrary spectra}.
 \bibitem{dependence} Sufficient Work.
-\href{../artifacts/tc-followup/papers/dependence.md}{How many channels does independence cost?}
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/papers/dependence.md}{How many channels does independence cost?}
 \bibitem{signs} L. Eriksson.
 \href{https://airr.science/papers/ARR-2026-2FE1G6SMGE8G9A1J/ARR-2026-2FE1G6SMGE8G9A1J-v1.pdf}{\emph{Exponential volume separation of local and quantum correlation matrices}}.
 AIRR, v1, 24 December 2026.
@@ -634,11 +659,11 @@ AIRR, v1, 24 December 2026.
 \href{https://arxiv.org/abs/quant-ph/0510076}{\emph{Tsirelson bounds for generalized Clauser--Horne--Shimony--Holt inequalities}}.
 Phys.\ Rev.\ A 73, 022110 (2006).
 \bibitem{paid} Sufficient Work.
-\href{../artifacts/tc-followup/axes/paid.md}{Pricing a menu of shared and private axes}.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/axes/paid.md}{Pricing a menu of shared and private axes}.
 \bibitem{caps} L. Eriksson.
 \href{https://airr.science/papers/ARR-2026-18YK5FEZFS9CXAM0/ARR-2026-18YK5FEZFS9CXAM0-v1.pdf}{\emph{The unique optimal covering of the sphere by 32 equal caps}}.
 AIRR, v1, 24 December 2026, Theorem~1 and Sections~2--7.
 \bibitem{calibration} Sufficient Work.
-\href{information-cost-of-tiled-calibration.tex}{What must an exact calibration service remember?}
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/drafts/information-cost-of-tiled-calibration.pdf}{What must an exact calibration service remember?}
 \end{thebibliography}
 \end{document}

@@ -1,8 +1,10 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
-\usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={How many gradients does a selection diagnostic need?},pdfsubject={Sharp probe limits for ranking, membership and centered updates}}
+\usepackage{color}
+\definecolor{sourceblue}{rgb}{0.08,0.30,0.45}
+\usepackage[colorlinks=true,allcolors=sourceblue]{hyperref}
+\hypersetup{pdfauthor={Sufficient Work project (OpenAI Codex)},pdftitle={How many gradients does a selection diagnostic need?},pdfsubject={Sharp probe limits for ranking, membership and centered updates}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -14,45 +16,85 @@
 \allowdisplaybreaks[2]
 \setlength{\emergencystretch}{1em}
 \title{How many gradients does a selection diagnostic need?}
-\author{}
+\author{Sufficient Work project\\[-1pt]\small Prepared by OpenAI Codex}
 \date{Working draft \quad December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Two rankings can disagree on just one of 2,016 pairs and induce
-opposite centered updates. We ask how many complete candidate gradients
-a diagnostic must read before it can safely approve an inexpensive
-selection. On a fixed pool of 64, require at most 5\% approval on each
-failing pool and certain approval on perfect inputs. The optimal caps
-are 14 probes for Kendall correlation at least one half, 31 to recover
-at least 12 of 16 winners, and 62 for either exact membership or
-centered update cosine at least 0.8. The converse allows adaptive
-probes and numerical replies. The promises of perfect agreement differ
-between the ranking and set problems. Requiring just 10\% approval
-on every panel with centered cosine above 0.999 raises the direction
-cap to all 64, even with both orders known. On archived readout scores the
-14-probe rule almost always abstains. A separate 32-probe pilot with
-query-selected depth approved seven of eight new ranking requests.
-All eight rankings met the target. On one request the centered update
-failed its target, yet 47.33\% of possible samples would approve the
-ranking.
+LESSER found that two selectors could choose largely different
+training examples and still produce aligned batch gradients.
+We show how the reverse can happen. Exchange two neighbors at
+the cutoff in a ranking of 64 examples. The two selections share
+15 of 16 winners and the rankings agree on 2,015 of 2,016 pairs,
+yet the centered updates can point in opposite directions.
+
+How many full gradients must a diagnostic read to approve a cheaper
+selection? Allow at most 5\% approval on each failing pool. Require
+certain approval for identical rankings on the order test and identical
+winner sets on the other tests. The sharp caps are 14 probes for Kendall
+correlation at least $1/2$, 31 for at least 12 shared winners and
+62 for either exact membership or centered cosine at least $0.8$.
+Even a 10\% approval requirement on every pool with centered
+cosine above $0.999$ forces 64 probes, even given both orders.
 \end{abstract}
 
 \section{What an approval says}
 
-An output layer is relatively cheap to differentiate. A training-data
-selector might use those derivatives to rank candidate losses by their
-alignment with a validation loss. Before trusting the ranking, the
-selector can inspect some full gradients. Should it ask about the
-whole order, the winners, or the update they will produce?
-Section 6 of LESSER~\cite{lesser} motivates this distinction.
-We study a single checkpoint at a time. The
-\href{../records/7328b7a0-341f-4db8-b2e8-e821f0497d46.md}{T1c2 question}
-concerns assurances on these gradients. Downstream training utility
-is a different endpoint.
+A selector can score training examples using only the output layer,
+or pay for more layers. LESSER~\cite[Section~6]{lesser} asks when we
+can predict, before selection, which rankings or updates this will
+preserve. Consider the same eight requests under two choices of depth.
+The second choice uses the validation gradient to decide how far back
+to differentiate each candidate.
 
+\begin{center}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+On eight Pythia requests & Readout alone & Query-selected depth\\
+\midrule
+Kendall $\tau\ge 1/2$ & 3 & 8\\
+At least 12 of 16 winners shared & 1 & 8\\
+Identical winning sets & 0 & 5\\
+Centered update cosine $\ge 0.8$ & 1 & 7\\
+Ranking pilot approved & 0 & 7\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each of four panels was used at 70M and 160M. The first four rows
+score the proxies before fallback. The last pairs the same 32 sampled
+candidates in a replay for the readout and a timed test for the chosen
+depth. All eight chosen rankings passed the quality target. On 70M
+GSM8K, $47.33\%$ of possible samples would approve a good ranking
+whose centered cosine was only $0.766$ (Section~\ref{sec:data}).
+A ranking approval cannot authorize that update.
+
+\paragraph{How the comparisons fit together.}
+In supervised fine-tuning, Zhang et al.~\cite[Section~5 and Appendix~F]{lesser}
+used Spearman correlation to compare per-example rankings. Their
+batch experiment sampled from the LESSER and LESS selections,
+centered token-averaged full gradients with split estimates of the
+random-batch mean, and compared average inner products to root mean
+squares. We count discordant pairs in a fixed order (Kendall's
+$\tau$), then compare two complete 16-example selections. Each
+example receives equal weight and we subtract the exact mean of
+the 64 candidates. The one-exchange example in
+Section~\ref{sec:exchange} is a possibility result for that test.
+It gives neither a conversion between the two statistics nor an
+estimate of how often a reversal occurs in training.
+
+Our earlier work~\cite{partial} asks what a given set of partial
+observations guarantees over all compatible gradients. Here the
+diagnostic may choose whom to inspect next and may risk a false
+approval on a fixed pool. The
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/records/7328b7a0-341f-4db8-b2e8-e821f0497d46.md}{T1c2 question}
+asks for the least worst-case number of probes. We work at one
+checkpoint. Predicting the eventual training loss requires more.
+
+\paragraph{The probe model.}
 Give the diagnostic the nonzero validation gradient $q$, all readout
 gradients $Pg_i$ and the 64 candidate IDs. The projection $P$ selects
 readout parameters. Rank candidates by decreasing cosine with the
@@ -582,14 +624,18 @@ Qwen final, readout &26&26&25&9&26&19\\
 Pythia-70M primary, readout &64&1&9&0&7&0\\
 Transfer 70M, fixed suffix &16&15&14&8&14&13\\
 Transfer 160M, fixed suffix &16&15&15&1&11&9\\
+\midrule
+Fresh 70M, readout &4&1&0&0&0&0\\
 Fresh 70M, query choice &4&4&4&2&3&3\\
+Fresh 160M, readout &4&2&1&0&1&0\\
 Fresh 160M, query choice &4&4&4&3&4&4\\
 \bottomrule
 \end{tabular}
 \caption{First-query counts. The four middle outcomes score the proxy
 before fallback. Only Kendall agreement is tested for release.
-Undefined empirical cosines count as misses. There were no wrong
-ranking releases in these rows.}
+The fresh rows pair the two proxies on the same requests and
+draws. The readout approvals there are a replay~\cite{paired}.
+Undefined cosines count as misses. Every ranking release was correct.}
 \label{tab:trials}
 \end{table}
 
@@ -602,7 +648,7 @@ had identical capped prompts.
 
 All 52 audit and final Qwen rankings met the first-query target. A
 review~\cite{review} suggested changing the model and testing
-multi-token losses. The \href{../artifacts/tc-followup/plans/heldout.md}{primary Pythia-70M test}
+multi-token losses. The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/plans/heldout.md}{primary Pythia-70M test}
 uses eight panels on each of ARC Easy, ARC
 Challenge, OpenBookQA and HellaSwag, with separate letter and text
 losses. The pilot refused all 63 bad readout rankings and the one good
@@ -650,7 +696,7 @@ with ties by position. They exclude invalid norms and give no
 uniform floating-point error bound or total verification cost.
 
 The timed driver assumed positive norms. A
-\href{../artifacts/pr22-review/selection/README.md}{subsequent correction}
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/pr22-review/selection/README.md}{subsequent correction}
 keeps completed rows and scores every missing row in full if a proxy
 norm vanishes, even after a provisional pass. An undefined full
 cosine needs separate handling. Synthetic tests check this path.
@@ -681,7 +727,7 @@ to $60.96\%$. It would accept the saved draw. These probabilities
 vary only the sample. They say nothing about the prevalence of weak
 updates on new tasks.
 
-We \href{../artifacts/pr22-review/pilot/README.md}{reconstructed the
+We \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/pr22-review/pilot/README.md}{reconstructed the
 fixed orders} from the archived inner products, including the proxy
 scores skipped after the refusal. Connect each inverted pair by an
 edge. Scan IDs, keeping the selected IDs that still have a neighbor
@@ -840,7 +886,7 @@ coefficient and divide by $e_7(W)$. This bounds avoidance at that
 score. Maximize the product of the two bounds over score pairs
 satisfying the necessary inequality. If there is no such pair, the
 event is impossible. This scan follows the
-\href{../artifacts/tc-followup/reviews/known-order/review.md}{independent recurrence check}.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/known-order/review.md}{independent recurrence check}.
 It works because the two halves factor once $i,j$ are fixed.
 
 \paragraph{Final recursion.}
@@ -871,80 +917,88 @@ the joint bounds on a $2^{-48}$ grid. The resulting bound is
  <0.0496927925 .
 \]
 
-\clearpage
 \section{What the verification covers}
-The \href{../lean/ProbeLimits/Limits.lean}{Lean proof of
+The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/ProbeLimits/Limits.lean}{Lean proof of
 Theorem~\ref{thm:limits}} establishes each minimum in the stated
 gradient game. It constructs the approval rules and proves that
 any smaller cap fails on a fixed panel. It includes the padding
 argument, the gradient calculations for both classifiers, and the
 direction bound for every single exchange in the moving family.
-The \href{../lean/ProbeLimits/Accounting.lean}{cost proof}
+The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/ProbeLimits/Accounting.lean}{cost proof}
 derives the expected counts from the rules' actual probe lists.
 It checks the candidate block counts for both ways of completing
 a row. These counts do not measure elapsed time.
 
 For Theorem~\ref{thm:coverage}, the
-\href{../lean/ProbeLimits/Coverage.lean}{uniform coverage proof}
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/ProbeLimits/Coverage.lean}{uniform coverage proof}
 builds the five-coordinate panels, checks both orders and angles,
 and injects approved balanced signings into approved neighbors.
-The \href{../artifacts/pr22-review/direction/README.md}{exact replay}
+The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/pr22-review/direction/README.md}{exact replay}
 checks the angle bounds independently. The
-\href{../artifacts/pr22-review/pilot/README.md}{pilot counts and ablation}
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/pr22-review/pilot/README.md}{pilot counts and ablation}
 use saved data and separate integer calculations outside Lean.
 
 For ranking, the kernel checks the
-\href{../lean/ProbeLimits/Rank/LowerProof/Minimum.lean}{histogram minimum}
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/ProbeLimits/Rank/LowerProof/Minimum.lean}{histogram minimum}
 and the
-\href{../lean/ProbeLimits/Rank/Bound/Assembly.lean}{upper recurrence}
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/ProbeLimits/Rank/Bound/Assembly.lean}{upper recurrence}
 including the conditional sampling inequalities and the marked
 position scan. For the separate
-\href{../lean/ProbeLimits/Pilot.lean}{32-row pilot}, Lean proves the
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/ProbeLimits/Pilot.lean}{32-row pilot}, Lean proves the
 shift inequality, both deletion branches and the risk bound for a
 fixed pair of total orders. It checks the exact integer recurrence.
 Code that proposes table entries need not be trusted.
-The \href{../lean/ProbeLimits/README.md}{proof guide} gives the
+The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/ProbeLimits/README.md}{proof guide} gives the
 correspondence and replay commands.
 
-The \href{../lean/ProbeLimits/Replay.lean}{Lean fixtures} and
-\href{../lean/ProbeLimits/replay.py}{Python reference} compare
+The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/ProbeLimits/Replay.lean}{Lean fixtures} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/ProbeLimits/replay.py}{Python reference} compare
 21 splits, four centered vectors, all five mark classes and selected
 recurrence values including both risk bounds. The
-\href{../artifacts/tc-followup/reviews/fresh/review.md}{fresh-panel audit}
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/fresh/review.md}{fresh-panel audit}
 checks the decisions and clocks of the 32-row pilot separately.
-The \href{../docs/tc-manuscripts.md}{edition and evidence index}
-gives the source versions and reproduction commands.
+The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/docs/tc-manuscripts.md}{proof and replay index}
+identifies the archived evidence used here.
 
 \paragraph{A separate direction question.}
 Lluis Eriksson's work on sums of independent variables~\cite{rosenthal}
-prompted a \href{../artifacts/tc-followup/probes/sharp.md}{simplex example}
-and a \href{../artifacts/tc-followup/probes/tail-correction.md}{fourth-moment analysis}
+prompted a \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/probes/sharp.md}{simplex example}
+and a \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/probes/tail-correction.md}{fourth-moment analysis}
 for a separate conditional model of residual directions. Pair products
 sharing a residual can be dependent, so the analysis counts their
 interactions directly. The probe bounds above require no such model.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.25em}
 \bibitem{lesser} L. D. Zhang, E. Wong, S. Goel and A. Xue.
 \emph{LESSER: Post-Training Data Selection with Output-Layer Gradients}.
 \href{https://arxiv.org/html/2610.03702v1\#S6}{arXiv:2610.03702v1, Section 6} (2026).
+\bibitem{partial} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/drafts/certifying-gradient-selection.pdf}{\emph{Certifying Gradient Top-$k$ and Update Alignment from Partial Observations}} (2026).
+\bibitem{paired} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reports/measurements.md}{Paired readout and depth results},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/fresh/check.py}{replay} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/fresh/check.txt}{output}.
+The \href{https://github.com/robbiemu/sufficient-work/pull/22\#issuecomment-8124246534}{readership review of PR~22}
+called attention to this comparison.
 \bibitem{rank} Sufficient Work. \emph{Known-order certificates}.
-\href{../artifacts/tc-followup/probes/known-order/README.md}{Upper certificate},
-\href{../artifacts/tc-followup/probes/known-order/check.py}{upper calculation},
-\href{../artifacts/tc-followup/probes/known-lower/README.md}{13-probe lower bound},
-\href{../artifacts/tc-followup/probes/known-lower/check.py}{integer census} and
-\href{../artifacts/tc-followup/reviews/rank-policy/review.md}{ticket dependence check}.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/probes/known-order/README.md}{Upper certificate},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/probes/known-order/check.py}{upper calculation},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/probes/known-lower/README.md}{13-probe lower bound},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/probes/known-lower/check.py}{integer census} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/rank-policy/review.md}{ticket dependence check}.
 \bibitem{pilot} Sufficient Work.
-\href{../artifacts/tc-overnight/t/theory/pilot_kendall.md}{Graph compression},
-\href{../artifacts/tc-overnight/t/night_extra.py}{32-row computation} and
-\href{../artifacts/tc-overnight/t/theory/uniform32.txt}{integer output}.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-overnight/t/theory/pilot_kendall.md}{Graph compression},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-overnight/t/night_extra.py}{32-row computation} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-overnight/t/theory/uniform32.txt}{integer output}.
 \bibitem{zhao} Y. Zhao.
 \href{https://ocw.mit.edu/courses/18-225-graph-theory-and-additive-combinatorics-fall-2023/mit18_225_f23_lec17-18.pdf\#page=7}{\emph{Graph Homomorphism Inequalities}}.
 MIT 18.225, Lectures 17--18 (2023), Remark~5.1.6.
 \bibitem{ledger} Sufficient Work.
 \emph{When the pilot helps and what it buys}.
-\href{../artifacts/tc-followup/reports/measurements.md}{Splits, archived clocks and exclusions},
-\href{../artifacts/tc-followup/probes/known-coverage/README.md}{exact coverage} and
-\href{../artifacts/tc-followup/papers/selection.md}{gradient constructions}.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reports/measurements.md}{Splits, archived clocks and exclusions},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/probes/known-coverage/README.md}{exact coverage} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/papers/selection.md}{gradient constructions}.
 \bibitem{review} \href{https://github.com/robbiemu/sufficient-work/pull/22\#issuecomment-8076557428}{Review of Sufficient Work PR~22},
 posted by robbiemu, attributed there to ChatGPT 6.3 Pro,
 25 December 2026.
