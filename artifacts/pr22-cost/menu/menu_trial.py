@@ -17,7 +17,7 @@ from menu_rules import Menu, DEN, OPTIONS, EXTRA, schedule, box, d
 from norm_split import CheckedEngine
 from oracle import layers, hashes, write, read, path_for, validate_reference
 from sources import info, Census, MODELS
-from study import Guard, Journal, Kernels, check_cells, validate, undo
+from study import Guard, Journal as BaseJournal, Kernels, check_cells, validate, undo, pin
 from wide_trial import raw_owners, watch
 
 
@@ -38,58 +38,96 @@ def audit_answers(gold, output, bits):
     return answers, wrong
 
 
+class Terminal(Exception):
+    """A checked failure is final even if the input cache was never created."""
+
+
+class Journal(BaseJournal):
+    def row(self, pos, r, method, group, xs, cache, engine, bounded, guard, make):
+        # A terminal record needs no restorable cache. Save it before any
+        # subsequent visit, including when construction itself failed.
+        stop = self.folder / f"{pos}-{r}-{method}.terminal.json.gz"
+        key = [self.seed, pos, r, method]
+        if stop.exists():
+            record, _ = read(stop)
+            assert record["key"] == key and "terminal" in record["result"]
+            assert record["digest"] == pin([record["result"], record["bounded"]])
+            bounded.update(record["bounded"])
+            return record["result"]
+
+        def checked():
+            answer = make()
+            if "terminal" in answer:
+                write(stop, dict(key=key, result=answer, bounded=bounded,
+                                 digest=pin([answer, bounded])))
+                raise Terminal(answer)
+            return answer
+
+        try:
+            return super().row(pos, r, method, group, xs, cache, engine, bounded, guard, checked)
+        except Terminal as err:
+            return err.args[0]
+
+
 def visit(key, engines, w, x, cache, bank, big, gold, saved):
     guard = Guard()
+    miss = bank not in cache
+    choices = data = None
     t = now()
     engine = engines[key == "compact"]
-    service = Menu(key, engine, w, x, cache, bank, guard, big)
+    service = Menu.__new__(Menu)
+    terminal = None
     try:
+        service.__init__(key, engine, w, x, cache, bank, guard, big)
         choices = service.initial()
         emit = now()
         data = service.encode(choices)
         end = now()
     except (box.Limit, d.frontier.ResourceLimit) as err:
-        return dict(method=key, cache_miss=service.miss, terminal="limit",
-                    elapsed_ns=now()-t, expanded=service.meter["expanded"],
-                    calls=service.calls, ordinary=len(service.calls),
-                    partial=err.args[0] if err.args else {})
-    except (AssertionError, ValueError, OverflowError, ArithmeticError) as err:
-        return dict(method=key, cache_miss=service.miss, terminal="construction",
-                    elapsed_ns=now()-t, error=type(err).__name__,
-                    calls=service.calls, ordinary=len(service.calls))
+        end = now()
+        terminal = dict(terminal="limit", partial=err.args[0] if err.args else {})
+    except (AssertionError, ValueError, TypeError, IndexError, ArithmeticError) as err:
+        end = now()
+        terminal = dict(terminal="construction", error=type(err).__name__)
+
     audit = now()
-    try:
-        answers, wrong = audit_answers(gold, data, service.g)
-    except (AssertionError, TypeError, ValueError, IndexError) as err:
-        return dict(method=key, cache_miss=service.miss, terminal="answers",
-                    elapsed_ns=end-t, error=type(err).__name__,
-                    calls=service.calls, ordinary=len(service.calls))
-    result = dict(method=key, cache_miss=service.miss, route=service.route,
-                  elapsed_ns=end-t, poll_ns=guard.ns, emit_ns=end-emit,
-                  ordinary=len(service.calls), calls=service.calls,
-                  expanded=service.meter["expanded"], work=service.stats,
-                  packed_bytes=len(service.frame or b""), peak_w=service.peak_w,
-                  answers=answers, wrong=wrong, wire_bytes=len(data), digest=sha256(data).hexdigest())
-    if wrong and key != "float":
-        result["terminal"] = "answers"
-    if service.frame is not None and sha256(service.frame).hexdigest() != gold["packet"]:
-        result["terminal"] = "packet"
+    calls = getattr(service, "calls", [])
+    result = dict(method=key, cache_miss=miss, elapsed_ns=end-t, poll_ns=guard.ns,
+                  ordinary=len(calls), calls=calls, route=getattr(service, "route", ""),
+                  expanded=getattr(service, "meter", Counter())["expanded"],
+                  work=getattr(service, "stats", {}))
+    if terminal is None:
+        try:
+            answers, wrong = audit_answers(gold, data, service.g)
+            result.update(emit_ns=end-emit, packed_bytes=len(service.frame or b""),
+                          peak_w=service.peak_w, answers=answers, wrong=wrong,
+                          wire_bytes=len(data), digest=sha256(data).hexdigest())
+            if wrong and key != "float":
+                result["terminal"] = "answers"
+            if service.frame is not None and sha256(service.frame).hexdigest() != gold["packet"]:
+                result["terminal"] = "packet"
+        except (AssertionError, TypeError, ValueError, IndexError) as err:
+            result.update(terminal="answers", error=type(err).__name__)
+    else:
+        result.update(terminal)
     # Preserve numerical audit fields without keeping the original list live.
     detached = {}
     try:
-        result["cells"] = check_cells(service.archive, gold["table"], detached)
+        result["cells"] = check_cells(getattr(service, "archive", []), gold["table"], detached)
     except (AssertionError, ValueError, TypeError, IndexError):
         result["terminal"] = "cells"
         result["observed"] = service.archive
     for code in detached.keys() - saved.keys():
         saved[code] = json.loads(json.dumps(detached[code]))
     del detached
-    refs = [weakref.ref(service), *watch(service.w)]
+    refs = [weakref.ref(service), *watch(getattr(service, "w", []))]
     result["audit_ns"] = now() - audit
     t = now()
     del service, choices
     result["release_ns"] = now()-t
-    assert all(z() is None for z in refs)
+    if any(z() is not None for z in refs):
+        result["retained"] = True
+        result.setdefault("terminal", "release")
     return result
 
 

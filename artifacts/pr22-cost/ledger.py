@@ -32,6 +32,9 @@ def category(name):
         return "qwen7","width_check","",""
     if re.fullmatch(r"lwrun[0-9]+",name):
         return "qwen7","width","refresh","hold"
+    row = re.fullmatch(r"([qpl])menu[0-9]+", name)
+    if row:
+        return TAGS[row.group(1)], "menu", "refresh", "hold"
     if name.startswith("fbuild"):
         return "common","paired_build","",""
     if name.startswith(("fdevq","fdevp","lfdev")):
@@ -90,6 +93,14 @@ class Ledger:
         assert self.small <= 7200*10**9 and self.large <= 34200*10**9
         self.width = self.get("qwen7","width_check")+self.get("qwen7","width")
         assert self.width <= 7800*10**9
+        self.menu = self.get(role="menu")
+        assert self.get("qwen7", "menu") <= 7800*10**9
+        assert self.menu - self.get("qwen7", "menu") <= 2400*10**9
+        if self.menu:
+            roles = [category(r["name"])[1] for r in self.rows]
+            assert "width" in roles
+            last_width = max(j for j, k in enumerate(roles) if k == "width")
+            assert last_width < roles.index("menu") and self.rows[last_width]["code"] == 0
         if self.width:
             events = [category(row["name"])[1] for row in self.rows]
             assert "trial" in events and max(i for i,v in enumerate(events) if v=="trial") < events.index("width_check")
@@ -104,7 +115,7 @@ class Ledger:
     def completions(self,root,expected,kind="trial"):
         """Match each completed comparison layer to one wrapper, including retries."""
         from replay import path
-        assert kind in ("trial","width")
+        assert kind in ("trial","width","menu")
         remaining = set(expected)
         before, used = Counter(), 0
         for job in self.rows:

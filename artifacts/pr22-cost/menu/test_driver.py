@@ -7,15 +7,21 @@ import sys
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(HERE), str(HERE/"wide")]
+import numpy as np
 from test_study import Tiny, pin
 from test_width import Inputs, _table
 from test_menu import brute
+from replay_menu import replay
 import menu_trial as trial
 from menu_rules import OPTIONS, DEN, Menu, schedule, d
 
 
 def check(lib):
     data = Inputs()
+    # Match the real down-projection width checked by the cut replay.
+    data.layout = dict(data.layout, down=("b", "down", 64, 18944))
+    for matrices in (data.x, data.w):
+        matrices["down"] = np.pad(matrices["down"], ((0, 0), (0, 18944-8208)))
     ref = dict(maps={})
     for name, (_, group, m, k) in data.layout.items():
         cells = _table(data.w[name][:,:16].copy(), data.x[group][:,:16].copy())
@@ -58,6 +64,9 @@ def check(lib):
             assert tuple(item["method"] for item in seq) == schedule(row["pos"], r)
             for item in seq:
                 total += 1
+                used, counts = replay(item, row["bounded"], ref["maps"][name],
+                                      *data.w[name].shape, True, truth)
+                assert used <= row["bounded"].keys() and counts["maps"] == 1
                 assert item["cache_miss"] == (name != "v")
                 assert item["elapsed_ns"] >= item["emit_ns"] > 0 and item["release_ns"] >= 0
                 assert len(item["answers"]) == DEN+1
@@ -65,7 +74,18 @@ def check(lib):
                     assert item["answers"] == truth
                 if name == "down" and item["method"] == "compact":
                     assert item["calls"][0]["pieces"][0]["recuts"][0]["success"]
-    for failure in ("limit", "answers", "empty", "construction", "cells", "packet"):
+    sample = a["rows"]["q"]
+    ref_q = ref["maps"]["q"]
+    base = sample["passes"][0][0]
+    for key, value in (("digest", "corrupt"), ("elapsed_ns", 0), ("route", "incorrect"),
+                       ("answers", []), ("expanded", -1), ("terminal", "answers")):
+        try:
+            replay({**base, key: value}, sample["bounded"], ref_q, *data.w["q"].shape,
+                   True, brute(ref_q["table"]))
+        except AssertionError:
+            continue
+        raise AssertionError("accepted damaged receipt: " + key)
+    for failure in ("limit", "answers", "empty", "construction", "constructor", "cells", "packet"):
         with TemporaryDirectory() as root, patch.object(trial, "Guard", Tiny):
             if failure == "limit":
                 target = patch.object(d, "WORK", 0)
@@ -73,6 +93,10 @@ def check(lib):
                 target = patch.object(trial, "audit_answers", lambda *_: ([0]*(DEN+1), [0]))
             elif failure == "empty":
                 target = patch.object(Menu, "encode", return_value=b"")
+            elif failure == "constructor":
+                def failed(*args, **kwargs):
+                    raise AssertionError("initialization")
+                target = patch.object(Menu, "__init__", failed)
             elif failure == "construction":
                 target = patch.object(Menu, "initial", side_effect=AssertionError)
             elif failure == "cells":
@@ -81,7 +105,9 @@ def check(lib):
                 target = patch.dict(ref["maps"]["q"], packet="invalid")
             with target:
                 first = simulate()
-            expected = "answers" if failure == "empty" else failure
+            expected = {"empty": "answers", "constructor": "construction"}.get(failure, failure)
+            rec = list(first["rows"].values())[-1]["passes"][-1][-1]
+            assert rec["release_ns"] >= 0 and rec["expanded"] >= 0
             assert first["terminal"] == expected, (first.get("terminal"), expected)
             assert pin(first["rows"]) == pin(simulate()["rows"])
     print(total, "menu visits, restart, release and terminal cases passed")
