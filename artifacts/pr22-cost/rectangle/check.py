@@ -85,6 +85,8 @@ def before(box, floor):
                      visits=stats["visits"], terms=stats["terms"], differences=stats["differences"],
                      requests=len(ceilings), abstain=sum(v is UNDECIDED for v in replies),
                      refused=sum(v is None for v in replies))
+    counts["first_cells"] += 2 * len(box)
+    counts["variable_prices"] += sum(lo < hi for row in box for (lo, hi), _ in row)
     counts["maps_abstain"] += int(counts["abstain"] > 0)
     return loaded, rows, ceilings, replies, counts, stats["largest_batch"]
 
@@ -187,6 +189,8 @@ def report(root):
     print("whole sample", *(totals[k] for k in fields))
     print("comparison refresh", *(held[k] for k in fields))
     assert totals["maps"] == 824 and held["maps"] == 376
+    assert held["variable_prices"] == held["first_cells"]
+    print("comparison refresh first cells with positive width", held["variable_prices"])
     for stat in ("extensions", "visits", "comparisons", "differences", "terms"):
         print(stat, totals[stat])
     print("largest candidate batch", peak)
