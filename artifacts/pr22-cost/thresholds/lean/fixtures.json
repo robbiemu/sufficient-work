@@ -1,0 +1,51 @@
+[
+  {
+    "name": "opposite-shifts",
+    "rows": [
+      {"label": 42, "reference": 5, "control": 2},
+      {"label": 7, "reference": 10, "control": 13},
+      {"label": 99, "reference": 18, "control": 18}
+    ],
+    "through": 19, "marks": [0, 1], "ordered": true,
+    "expectedFlags": [[true, false, false], [false, true, true], [false, false, false]]
+  },
+  {
+    "name": "overlapping-delays",
+    "rows": [
+      {"label": 50, "reference": 2, "control": 5},
+      {"label": 10, "reference": 3, "control": 7}
+    ],
+    "through": 8, "marks": [], "ordered": true,
+    "expectedFlags": [[false, true, true], [true, true, true]]
+  },
+  {
+    "name": "one-tick-delay",
+    "rows": [{"label": 8, "reference": 3, "control": 4}],
+    "through": 5, "marks": [], "ordered": true, "expectedFlags": [[false, true, false]]
+  },
+  {
+    "name": "one-tick-advance",
+    "rows": [{"label": 8, "reference": 4, "control": 3}],
+    "through": 5, "marks": [0], "ordered": true, "expectedFlags": [[true, false, false]]
+  },
+  {
+    "name": "zero-reference",
+    "rows": [{"label": 0, "reference": 0, "control": 2}],
+    "through": 3, "marks": [], "ordered": true, "expectedFlags": [[true, true, true]]
+  },
+  {
+    "name": "empty",
+    "rows": [],
+    "through": 3, "marks": [], "ordered": true, "expectedFlags": []
+  },
+  {
+    "name": "repeated-label",
+    "rows": [
+      {"label": 9, "reference": 0, "control": 0},
+      {"label": 9, "reference": 2, "control": 4}
+    ],
+    "through": 5, "marks": [], "ordered": false,
+    "expectedExceptions": [2, 3],
+    "expectedFlags": [[false, false, false], [false, false, false]]
+  }
+]

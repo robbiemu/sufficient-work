@@ -1,0 +1,28 @@
+model input set maps common overlap actual possible spans payload requests refused maps_abstain abstain boundary boundary_abstain
+qwen prior dev 14 14 0 29 29 29 5683 896 336 14 112 87 87
+qwen prior hold 154 154 0 511 511 511 90256 9856 3696 154 1232 1533 1533
+qwen refresh dev 14 14 0 40 40 40 7282 896 360 3 24 120 120
+qwen refresh hold 154 154 0 493 493 493 87551 9856 3736 0 0 1479 1479
+pythia prior dev 8 8 0 24 24 24 4263 512 192 8 64 72 72
+pythia prior hold 40 40 0 143 143 143 24587 2560 960 40 320 429 429
+pythia refresh dev 8 8 0 19 19 19 3553 512 160 3 24 57 57
+pythia refresh hold 40 40 0 145 145 145 24890 2560 976 0 0 435 435
+qwen7 prior dev 14 14 2 495 495 491 86482 896 336 14 112 1485 1485
+qwen7 prior hold 182 181 7 4931 4932 4874 851883 11648 4368 182 1456 14793 14793
+qwen7 refresh dev 14 14 0 254 254 254 44427 896 368 3 24 762 762
+qwen7 refresh hold 182 182 10 4867 4867 4828 843028 11648 4336 1 8 14601 14601
+whole sample 824 823 19 11951 11952 11851 2073885 52736 19824 422 3376 35853 35853
+comparison refresh 376 376 10 5505 5505 5466 955469 24064 9048 1 8 16515 16515
+extensions 2354720
+visits 1166388
+comparisons 1166388
+differences 1193298
+terms 5766058
+largest candidate batch 1084
+('qwen7', 'prior', 'hold', 6, 'up_proj') actual/possible/extra index/neighbor changes 95 96 55 [[169, 186, 206, 212, 248], [186, 206, 212, 248]]
+('qwen7', 'refresh', 'hold', 9, 'gate_proj') request numbers, low/high/true indices [1, 9, 17, 25, 33, 41, 49, 57] [71, 69] 70
+7B global weights after 1 maps and bytes 178 81056522240
+7B global weights after 2 maps and bytes 178 81056522240
+7B global weights after 3 maps and bytes 177 80105902080
+7B global weights after 64 maps and bytes 177 80105902080
+all four input pins agree, one box counted per map
