@@ -628,8 +628,10 @@ A stopped attempt includes telemetry vetoes, memory failures and failed checks. 
 | Qwen2.5-7B | previous | 3 | 1 | 47.9091 | 122.1922 |
 | Qwen2.5-7B | replication | 4 | 1 | 405.7410 | 836.9314 |
 | Qwen2.5-7B | trial | 9 | 5 | 4282.5170 | 10989.2826 |
+| Qwen2.5-7B | width | 3 | 2 | 1239.1639 | 3690.5501 |
+| Qwen2.5-7B | width_check | 1 | 0 | 0.0000 | 0.7978 |
 
-Across 83 wrappers, 1,316 of 1,329 telemetry checks passed. The smallest passing available-memory reading was 25,790,172 KiB. The two smaller models and common preparation used 769.5619 of 7,200 s. The 7B work used 15714.1609 of 34,200 s. The 12,600 s mark fell in `lsph02`. All worker calls together cost **16483.7229 s**, including 5419.1161 s stopped.
+Across 87 wrappers, 1,502 of 1,517 telemetry checks passed. The smallest passing available-memory reading was 25,790,172 KiB. The two smaller models and common preparation used 769.5619 of 7,200 s. The 7B work used 19405.5089 of 34,200 s. The 12,600 s mark fell in `lsph02`. All worker calls together cost **20175.0708 s**, including 6658.2800 s stopped.
 
 The [ledger check](ledger.py) matches all 128 comparison layer files to their wrapper times, sizes, memory readings and recovered visits. Within the first 12,600 seconds of 7B jobs, the completed 7B layer counts were prior dev 2/2, prior hold 7/26, refresh dev 2/2, refresh hold 26/26. Each completion uses its process start plus the elapsed clock reported after writing the layer. Interrupted work consumes time even when the layer finishes in a later attempt.
 
