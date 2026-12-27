@@ -16,7 +16,7 @@ All entries are seconds. Each column includes the one to its left. The products 
 | Pythia-160M | 0.5811 | 1.0923 | 1.9748 | 2.2335 |
 | Qwen2.5-7B | 74.1462 | 102.6600 | 104.9448 | 111.3954 |
 
-**Paired difference = eager direct minus screen.** Positive means the screen costs less. The first two columns of differences use the original full charge on both jobs at the indicated prefix. The last three take the range across all 64 prefixes and four orders. The screen pays the [conservative preparation charge](RESULTS.md#preparation-shared-between-projections). Eager direct pays its raw time. Give only eager direct a credit of zero, just the separate product calls, or the entire previous-minimum job. All other charges stay fixed. This is a one-sided sensitivity, not a measured policy. The separate job is the only term removed. No prior forward pass is waived.
+**Paired difference = eager direct minus screen.** Positive means the screen costs less. The first two columns of differences use the original full charge on both jobs at the indicated prefix. The last three take the range across all 64 prefixes and four orders. The screen pays the [conservative preparation charge](RESULTS.md#preparation-shared-between-projections). Eager direct pays its raw time. Give only eager direct a credit of zero, just the separate product calls, or the entire previous-minimum job. All other charges stay fixed. This one-sided sensitivity uses the recorded component clocks. The separate job is the only term removed. No prior forward pass is waived.
 
 | Model | Screen | At 1 | At 64 | All, no credit | All, product credit | All, job credit |
 | --- | --- | --- | --- | --- | --- | --- |

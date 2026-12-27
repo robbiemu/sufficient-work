@@ -138,6 +138,26 @@ The [two rules](wide_rules.py) were fixed before this timing and chosen after th
 Times are seconds. Ranges cover all four orders. The first two columns cover method work through delivery. Disposal is the service and activation cache release at 64. The resident total adds local operand reads and raw-array release. The cold total also includes captures, earlier budget acquisition, startup and outer polling. Each includes disposal. Fallback counts maps that upgraded a provisional answer to a complete solve during the ordinary calls. An early direct solve need not register such a switch."""
     yield table(("Method","Call 1","Call 64","Disposal","Resident total","Cold total","Cold mean","Fallback"),
                 summaries(x))
+    def comparison(arms, closed):
+        direct, screen = (mean(service(arms[k], closed=closed)) for k in ("direct", "bounded_cost"))
+        return seconds(direct - screen)
+
+    yield """## Does the stopping point matter?
+
+Here **direct minus exact first** is the mean difference in seconds at call 64. Each pair uses one run and one stopping point. The first experiment went on to test boundary budgets. Its eventual teardown cannot be used as the release time after call 64."""
+    yield table(("Experiment", "Through delivery", "Including disposal"), [
+        ("Original", comparison(p.total.arms, False), "unmeasured"),
+        ("Stronger control", comparison(x.arms, False), comparison(x.arms, True)),
+    ])
+
+    yield """**The width rules at call 64.** Seconds saved against the fastest other eligible method, chosen afresh in each order, with its polling and reply encoding free. A negative value means that rival was faster. The price comparison can change sign in one order when the service is released. The shared read and raw disposal terms cancel in paired differences."""
+    differences = []
+    for key, pool in (("bank_price", ALL_PRICED), ("bank_mask", ALL_MASK)):
+        for closed in (False, True):
+            values = margins(x.arms, key, pool, closed=closed)
+            differences.append((key, "With disposal" if closed else "Delivery", *map(seconds, values)))
+    yield table(("Rule", "Through", "Order 1", "Order 2", "Order 3", "Order 4"), differences)
+
     for title,pool in (("Exact mask and first price",ALL_PRICED),("Exact mask alone",ALL_MASK)):
         yield f"""## {title}
 

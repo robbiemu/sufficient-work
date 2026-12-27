@@ -43,6 +43,19 @@ class Certificates(unittest.TestCase):
         self.assertIs(d.mask_gate(d.mask_plan(t), 1), d.WAIT)
         self.assertEqual(d.mask_gate(d.mask_plan(t), 0), (0, None))
 
+    def test_two_best_by_center_can_miss_the_true_winner(self):
+        # Every cost is zero. The competing prices at either tile are
+        # 1 ± 1 and 2 ± 1, so reversing both preferences is admissible.
+        centers = [[(1, 0), (2, 0)]] * 2
+        realized = [[(2, 0), (1, 0)]] * 2
+        plan = d.global_plan(around(centers, lo=1))
+        bits, _, _, states = plan
+        self.assertEqual([key % (1 << bits) for _, key in states], [0, 1])
+        self.assertEqual(exhaustive(centers, 0), (0, 2))
+        self.assertEqual(exhaustive(realized, 0), (3, 2))
+        self.assertIs(d.global_gate(plan, 0), d.WAIT)
+        self.assertEqual(d.exact_reply(d.exact_curve(realized), 0), (3, 2))
+
     def test_caps_and_saturation(self):
         pair = [((1, 0), (0, 0)), ((0, 0), (1, 0))]
         self.assertEqual(len(d.mask_plan([pair]*12)), d.LIMIT)

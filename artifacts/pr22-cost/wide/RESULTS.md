@@ -41,6 +41,24 @@ Times are seconds. Ranges cover all four orders. The first two columns cover met
 | `bank_price` | 68.2150–69.3385 | 69.8321–70.9554 | 0.1192–0.2320 | 98.5610–99.7970 | 1019.4350–1020.6711 | 1019.9977 | 1 |
 | `bank_mask` | 49.0428–49.4427 | 49.0514–49.4514 | 0.1596–0.2450 | 77.8206–78.2521 | 998.6946–999.1261 | 998.9109 | 3 |
 
+## Does the stopping point matter?
+
+Here **direct minus exact first** is the mean difference in seconds at call 64. Each pair uses one run and one stopping point. The first experiment went on to test boundary budgets. Its eventual teardown cannot be used as the release time after call 64.
+
+| Experiment | Through delivery | Including disposal |
+| --- | --- | --- |
+| Original | 16.2969 | unmeasured |
+| Stronger control | 2.7699 | 2.2710 |
+
+**The width rules at call 64.** Seconds saved against the fastest other eligible method, chosen afresh in each order, with its polling and reply encoding free. A negative value means that rival was faster. The price comparison can change sign in one order when the service is released. The shared read and raw disposal terms cancel in paired differences.
+
+| Rule | Through | Order 1 | Order 2 | Order 3 | Order 4 |
+| --- | --- | --- | --- | --- | --- |
+| bank_price | Delivery | 0.5498 | 1.3277 | 1.6610 | -0.3500 |
+| bank_price | With disposal | 0.9228 | 1.6869 | 2.0202 | 0.0275 |
+| bank_mask | Delivery | 1.2688 | 1.9229 | 2.3896 | 1.3193 |
+| bank_mask | With disposal | 1.2583 | 1.9165 | 2.3848 | 1.3186 |
+
 ## Exact mask and first price
 
 At 64 with release, each entry is the fastest other eligible method's time minus the candidate's, in seconds. A positive minimum wins in all four orders. Poll and encoding discounts help only the rivals. The deep sensitivity also waives their recorded searches, gate checks, packet conversion and, for eager direct and signed arms, setup outside the initial product. The latter discount can overlap with polling. Every rival still pays the measured release. The order and layer counts use the polling and encoding discount. The last column restricts rivals to the [five direct methods](../README.md#the-comparison), excluding the candidate.
