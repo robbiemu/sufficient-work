@@ -43,7 +43,8 @@ class Dimensions:
 
 
 class Logged(Service):
-    def __init__(self, saved, cells, table, m, k, big):
+    def __init__(self, saved, cells, table, m, k, big, paired):
+        self.paired = paired
         self.saved, self.cells, self.table = saved, cells, table
         def stub(dim):
             return SimpleNamespace(raw=dim, nbytes=0)
@@ -63,7 +64,21 @@ class Logged(Service):
             assert (piece["mode"],piece["side"]) == (mode,side)
             assert piece["n"] == (64 if side == "both" else 32)
             assert piece["choices"] == (2 if mask is None else 1)
-            assert piece["route"] in (("compact","repair","dyadic") if mode == "exact" else ("fp64",))
+            if self.paired:
+                assert self.name in ("bounded_cost","price_first")
+                assert piece["physical_n"] == (64 if side=="first" else 0)
+                if side == "first":
+                    assert j == 0 and mode == "exact" and piece["stage"] == "joint"
+                    assert piece["route"] in ("compact","repair","dyadic")
+                elif mode == "bounds":
+                    assert j==1 and piece["stage"] == "handoff"
+                    assert piece["route"] in ("leading","exact_copy")
+                else:
+                    assert piece["stage"] in ("reuse","finish")
+                    assert piece["route"] in ("exact_copy","compact","repair","dyadic")
+            else:
+                assert "physical_n" not in piece
+                assert piece["route"] in (("compact","repair","dyadic") if mode == "exact" else ("fp64",))
             assert piece["fallback"] == (piece["route"] == "dyadic")
         exact = row_values(self.table, side, mask)
         values = exact if mode == "exact" else self.cells[comp["pin"]]
@@ -89,11 +104,11 @@ class Logged(Service):
                 assert value == written[key], (key,value,written[key])
 
 
-def replay(row, cells, ref, m, k, big, ordinary, stress):
+def replay(row, cells, ref, m, k, big, ordinary, stress, *, paired=False):
     """Validate one complete arm. Refuse to promote a partial receipt."""
     assert not row.get("unknown") and "stress_cap" not in row
     assert len(row["calls"]) == len(row["cells"]) and m == len(ref["table"])*64
-    test = Logged(row,cells,ref["table"],m,k,big)
+    test = Logged(row,cells,ref["table"],m,k,big,paired)
     mask_only = test.name in MASK_ONLY
     for i, (queries,prefix) in enumerate(((ordinary,""),(stress,"stress_"))):
         raw = [test.ask(b) for b in queries]

@@ -1,0 +1,124 @@
+"""Read the sanitized logs and allocate every completed wrapper to one bill."""
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+import json
+import re
+
+from inputs import HERE, read
+
+TAGS = {"q":"qwen","p":"pythia","l":"qwen7"}
+CAPTURES = {"qprior01":("qwen","prior"),"qrefresh01":("qwen","refresh"),
+            "pprior01":("pythia","prior"),"prefresh01":("pythia","refresh"),
+            "pinnedprior1":("qwen7","prior"),"pinnedrefresh1":("qwen7","refresh")}
+DEADLINE = int(datetime(2026,12,28,12,tzinfo=timezone.utc).timestamp()) * 10**9
+
+
+def category(name):
+    """One and only one category. Suffixes on resumed jobs are charged too."""
+    for tag, (model, pop) in CAPTURES.items():
+        if name.startswith(tag):
+            return model, "capture", pop, ""
+    row = re.fullmatch(r"([qpl])([aos])([pr])([dh])[0-9]+[a-z]*",name)
+    if row:
+        model, mode, pop, stage = row.groups()
+        return (TAGS[model], dict(a="previous",o="oracle",s="trial")[mode],
+                "prior" if pop=="p" else "refresh","dev" if stage=="d" else "hold")
+    row = re.fullmatch(r"([qpl])(odev|pilot)[0-9]+[a-z]*",name)
+    if row:
+        model, mode = row.groups()
+        return TAGS[model], "oracle" if mode=="odev" else mode, "prior", "dev"
+    if name.startswith("fbuild"):
+        return "common","paired_build","",""
+    if name.startswith(("fdevq","fdevp","lfdev")):
+        key = name[4] if name[0]=="f" else "l"
+        return TAGS[key],"paired","refresh","dev"
+    if name.startswith(("wheels","libraries","inputs")):
+        return "common","preparation","",""
+    if name.startswith(("build","toy")):
+        return "common","build","",""
+    if name.startswith("largeinputs"):
+        return "qwen7","preparation","",""
+    if name.startswith(("pinned","admission")):
+        return "qwen7","replication","",""
+    if name.startswith(("streamtest","large","overlap","advise")):
+        return "qwen7","diagnosis","",""
+    raise ValueError(name)
+
+
+def check_log(row, last):
+    a, b = row["start_ns"], row["end_ns"]
+    assert last < a < b < DEADLINE and b-a == row["elapsed_ns"]
+    assert row["checks"] and row["code"] in (0,1,75,124,137,143)
+    samples = []
+    for check in row["checks"]:
+        sec = datetime.fromisoformat(check["utc"]).timestamp()
+        assert a//10**9 <= sec <= b//10**9
+        samples.append(sec)
+        if check["pass"]:
+            assert check["available_kib"] >= 20971520 and check["gpu_pct"] < 15
+            assert check["load1"] < 4 and check["full_avg10"] == "0.00"
+        else:
+            assert check is row["checks"][-1] and row["code"] == 75
+    assert samples == sorted(samples)
+    return b
+
+
+class Ledger:
+    def __init__(self, path=HERE/"worker.json"):
+        self.rows, _ = read(path)
+        self.names, self.totals, self.stopped = set(), Counter(), Counter()
+        self.cutoff, last = None, 0
+        for job in self.rows:
+            last = check_log(job,last)
+            name = job["name"]
+            assert name not in self.names
+            self.names.add(name)
+            model, role, pop, stage = category(name)
+            k = (model,role,pop,stage)
+            self.totals[k] += job["elapsed_ns"]
+            if job["code"]:
+                self.stopped[k] += job["elapsed_ns"]
+            if model == "qwen7" and self.cutoff is None and self.get("qwen7") >= 12600*10**9:
+                self.cutoff = name
+        self.large = self.get("qwen7")
+        self.small = sum(self.totals.values()) - self.large
+        assert self.small <= 7200*10**9 and self.large <= 34200*10**9
+
+    def get(self, model=None, role=None, split=None, stage=None, stopped=False):
+        return sum(v for key,v in (self.stopped if stopped else self.totals).items()
+                   if all(a is None or a==b for a,b in zip((model,role,split,stage),key)))
+
+    def charges(self, panel):
+        m, s, phase = panel.model, panel.split, panel.stage
+        wrap = self.get(m, "trial", s, phase)
+        assert wrap
+        # Starting with local, authenticated model files. A full activation
+        # capture is needed even for the comparison subset. Obtain old
+        # budgets once for this subset. The archived 0.5B packets avoid the
+        # previous forward. Charge it once anyway for the two-cohort bill.
+        old = self.get(m, "previous", "prior", phase)
+        forward = self.get(m, "capture", s)
+        extra = self.get(m,"capture","prior") if m != "qwen" and s=="refresh" else 0
+        assert old and forward
+        # Common terms and the paired-run residual are reported separately.
+        tail = panel.outside(wrap)
+        primary = old + forward + extra + panel.shared
+        return dict(wrapper=wrap, forward=forward, prior_forward=extra, previous=old,
+                    primary=primary, remainder=tail, padded=primary+tail,
+                    preparation=self.get("common","preparation")+self.get("common","build")+self.get(m,"preparation"),
+                    diagnosis=self.get(m,"replication")+self.get(m,"diagnosis"))
+
+
+def s(t):
+    return f"{t/1e9:.3f}"
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Enable assertions")
+    log = Ledger()
+    for k, v in sorted(log.totals.items()):
+        print(" ".join(k), s(v), "stopped", s(log.stopped[k]))
+    print("Small and common",s(log.small),"7B",s(log.large),"all",s(log.get()))
+    print("The 7B meter reached 12,600 s during", log.cutoff or "no job")
