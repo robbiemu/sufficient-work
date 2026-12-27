@@ -31,13 +31,14 @@ the cutoff in a ranking of 64 examples. The two selections share
 yet the centered updates can point in opposite directions.
 
 How many full gradients must a diagnostic read to approve a cheaper
-selection? Allow at most 5\% approval on each failing pool. Require
-certain approval for identical rankings on the order test and identical
-winner sets on the other tests. The sharp caps are 14 probes for Kendall
-correlation at least $1/2$, 31 for at least 12 shared winners and
-62 for either exact membership or centered cosine at least $0.8$.
-Even a 10\% approval requirement on every pool with centered
-cosine above $0.999$ forces 64 probes, even given both orders.
+selection? Allow at most 5\% approval on each failing pool.
+Identical orders must pass the ranking test. Identical winning sets
+must pass the others. Direction tests require nonzero centered updates.
+The sharp caps are 14 probes for Kendall correlation at least $1/2$,
+31 for at least 12 shared winners and 62 for exact membership or
+centered cosine at least $0.8$. Even with both orders given, requiring
+10\% approval on every pool with centered cosine above $0.999$
+forces 64 probes.
 \end{abstract}
 
 \section{What an approval says}
