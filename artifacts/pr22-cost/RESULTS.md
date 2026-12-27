@@ -609,12 +609,14 @@ A stopped attempt includes telemetry vetoes, memory failures and failed checks. 
 | common | paired_build | 1 | 0 | 0.0000 | 2.3401 |
 | common | preparation | 3 | 0 | 0.0000 | 10.9298 |
 | Qwen2.5-0.5B | capture | 2 | 0 | 0.0000 | 53.0894 |
+| Qwen2.5-0.5B | menu | 1 | 0 | 0.0000 | 153.4821 |
 | Qwen2.5-0.5B | oracle | 4 | 0 | 0.0000 | 89.8851 |
 | Qwen2.5-0.5B | paired | 1 | 0 | 0.0000 | 16.2784 |
 | Qwen2.5-0.5B | pilot | 1 | 0 | 0.0000 | 1.9910 |
 | Qwen2.5-0.5B | previous | 2 | 0 | 0.0000 | 2.3308 |
 | Qwen2.5-0.5B | trial | 4 | 0 | 0.0000 | 438.3478 |
 | Pythia-160M | capture | 2 | 0 | 0.0000 | 20.9682 |
+| Pythia-160M | menu | 1 | 0 | 0.0000 | 31.5465 |
 | Pythia-160M | oracle | 4 | 0 | 0.0000 | 24.1627 |
 | Pythia-160M | paired | 1 | 0 | 0.0000 | 7.2685 |
 | Pythia-160M | pilot | 1 | 0 | 0.0000 | 1.3387 |
@@ -622,6 +624,7 @@ A stopped attempt includes telemetry vetoes, memory failures and failed checks. 
 | Pythia-160M | trial | 4 | 0 | 0.0000 | 95.8059 |
 | Qwen2.5-7B | capture | 2 | 0 | 0.0000 | 808.9376 |
 | Qwen2.5-7B | diagnosis | 25 | 10 | 682.9489 | 1330.6136 |
+| Qwen2.5-7B | menu | 1 | 0 | 0.0000 | 3297.2517 |
 | Qwen2.5-7B | oracle | 4 | 0 | 0.0000 | 1399.3151 |
 | Qwen2.5-7B | pilot | 1 | 0 | 0.0000 | 49.5526 |
 | Qwen2.5-7B | preparation | 1 | 0 | 0.0000 | 177.3359 |
@@ -631,7 +634,7 @@ A stopped attempt includes telemetry vetoes, memory failures and failed checks. 
 | Qwen2.5-7B | width | 3 | 2 | 1239.1639 | 3690.5501 |
 | Qwen2.5-7B | width_check | 1 | 0 | 0.0000 | 0.7978 |
 
-Across 87 wrappers, 1,502 of 1,517 telemetry checks passed. The smallest passing available-memory reading was 25,790,172 KiB. The two smaller models and common preparation used 769.5619 of 7,200 s. The 7B work used 19405.5089 of 34,200 s. The 12,600 s mark fell in `lsph02`. All worker calls together cost **20175.0708 s**, including 6658.2800 s stopped.
+Across 90 wrappers, 1,726 of 1,741 telemetry checks passed. The smallest passing available-memory reading was 25,790,172 KiB. The two smaller models and common preparation used 954.5906 of 7,200 s. The 7B work used 22702.7605 of 34,200 s. The 12,600 s mark fell in `lsph02`. All worker calls together cost **23657.3511 s**, including 6658.2800 s stopped.
 
 The [ledger check](ledger.py) matches all 128 comparison layer files to their wrapper times, sizes, memory readings and recovered visits. Within the first 12,600 seconds of 7B jobs, the completed 7B layer counts were prior dev 2/2, prior hold 7/26, refresh dev 2/2, refresh hold 26/26. Each completion uses its process start plus the elapsed clock reported after writing the layer. Interrupted work consumes time even when the layer finishes in a later attempt.
 
