@@ -111,7 +111,7 @@ class Index:
         return cls(bits, floor, tuple(spans))
 
 
-def certify(box, *, work=50_000_000, points=1_000_000):
+def certify(box, *, work=50_000_000, points=1_000_000, poll=None):
     """Return the compact index, possible winners in nominal order, and counts.
 
     Use the lower corner as a fixed reference order. Ties on cost there are
@@ -132,6 +132,8 @@ def certify(box, *, work=50_000_000, points=1_000_000):
         # Maximum cost and key differences x - m. A common choice cancels.
         diff, cost, key = x ^ m, 0, 0
         stats["differences"] += 1
+        if poll is not None and stats["differences"] % 1024 == 0:
+            poll()
         stats["terms"] += diff.bit_count()
         if stats["terms"] > work:
             raise Limit("difference terms")
@@ -147,6 +149,8 @@ def certify(box, *, work=50_000_000, points=1_000_000):
     if points < 1:
         raise Limit("points")
     for i, pair in enumerate(box):
+        if poll is not None:
+            poll()
         stats["extensions"] += 2 * len(states)
         stats["largest_batch"] = max(stats["largest_batch"], 2 * len(states))
         if stats["extensions"] > work or 4 * len(states) > points:
@@ -164,6 +168,8 @@ def certify(box, *, work=50_000_000, points=1_000_000):
                 _, other, rival = states[h]
                 h -= 1
                 stats["visits"] += 1
+                if poll is not None and stats["visits"] % 4096 == 0:
+                    poll()
                 if stats["visits"] > work:
                     raise Limit("candidate visits")
                 if other >= key:
