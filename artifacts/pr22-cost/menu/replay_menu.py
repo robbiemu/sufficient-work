@@ -69,6 +69,7 @@ class Logged(Menu):
             assert stages["total"] >= sum(v for k, v in stages.items() if k != "total")
             self.counts[piece["route"]] += 1
             self.counts["arbitrary_ns"] += stages["fallback"]
+            self.counts["pieces"] += stages["total"]
         exact = row_values(self.truth, side, None)
         if mode == "exact":
             cells = exact
@@ -122,7 +123,7 @@ def replay(record, values, gold, m, k, big, truth):
     assert min(record["emit_ns"], record["release_ns"], record["audit_ns"]) >= 0
     raw = ns + record["release_ns"]
     stats.update(raw=raw, free=raw-record["poll_ns"]-record["emit_ns"],
-                 core=stats["products"]-record["poll_ns"], release=record["release_ns"],
+                 core=stats["pieces"], release=record["release_ns"],
                  audit=record["audit_ns"], wire=len(result), wrong=len(wrong),
                  expanded=record["expanded"], maps=1)
     stats["route_" + svc.route] += 1

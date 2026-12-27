@@ -122,6 +122,18 @@ class Tests(unittest.TestCase):
             self.assertEqual(service.route, "second_only")
             self.assertEqual(service.touched, [("bounds", "both"), ("exact", "second")])
 
+    def test_variable_order_fixed_grid(self):
+        # One additional label can occur only at cost 999, between the last
+        # two grid points. The full order changes. The 65 replies do not.
+        rows = [[((2, 0), (0, 0)), ((0, 0), (1, 0))],
+                [((3, 0), (0, 0)), ((1, 1), (999, 0))]]
+        for p in (0, 1, 2):
+            table = [[(2, 0), (0, 1)], [(3, 0), (p, 999)]]
+            service = Frozen("intervals", table, rows)
+            self.assertEqual(delivered(service), [0] + [1]*63 + [3])
+            self.assertEqual(service.route, "order")
+            self.assertEqual(len(d.exact_curve(table)), 4 if p == 0 else 3)
+
     def test_all_or_nothing(self):
         exact = [[(1, 0), (0, 1)]]
         service = Frozen("intervals", exact, nominal(exact))
@@ -140,6 +152,12 @@ class Tests(unittest.TestCase):
             stats = Counter(pairs=3)
             with self.assertRaisesRegex(box.Limit, "relative pair visits"):
                 switches(box.enclose(nominal(exact)), [0, 1], stats, lambda: None)
+            two = [[(1, 0), (0, 1)], [(2, 0), (0, 3)]]
+            halted = Frozen("intervals", two, nominal(two))
+            with self.assertRaisesRegex(box.Limit, "prefix expansion"):
+                halted.deliver()
+            self.assertEqual(halted.meter["expanded"], 2)
+            self.assertEqual(halted.stats["blocked_batch"], 4)
             # No absolute-region scan on a variable list. Allow exact fallback.
             varying = box.enclose([[((1, 1), (1, 1))]*2])
             _, rows, stats = box.certify(varying, order_only=True, work=2)

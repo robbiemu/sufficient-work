@@ -17,3 +17,4 @@ import RelativeMenu
 #print axioms RelativeMenu.firstPosition_le_iff
 #print axioms RelativeMenu.firstPositions_eq_iff
 #print axioms RelativeMenu.fits_iff_switch
+#print axioms RelativeMenu.sameSwitches_iff_uniformMenu

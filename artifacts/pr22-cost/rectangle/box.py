@@ -111,7 +111,7 @@ class Index:
         return cls(bits, floor, tuple(spans))
 
 
-def certify(box, *, work=50_000_000, points=1_000_000, poll=None, order_only=False):
+def certify(box, *, work=50_000_000, points=1_000_000, poll=None, order_only=False, stats=None):
     """Return the compact index, possible winners in nominal order, and counts.
 
     Use the lower corner as a fixed reference order. Ties on cost there are
@@ -120,7 +120,11 @@ def certify(box, *, work=50_000_000, points=1_000_000, poll=None, order_only=Fal
     A relative sweep only needs the order, so it can skip the absolute index.
     """
     validate(box)
-    n, stats = len(box), Counter()
+    n = len(box)
+    if stats is None:
+        stats = Counter()
+    elif type(stats) is not Counter or stats:
+        raise ValueError("use a fresh counter")
     delta = []
     for i, pair in enumerate(box):
         row = []
@@ -132,16 +136,17 @@ def certify(box, *, work=50_000_000, points=1_000_000, poll=None, order_only=Fal
     def worst(x, m):
         # Maximum cost and key differences x - m. A common choice cancels.
         diff, cost, key = x ^ m, 0, 0
-        stats["differences"] += 1
         # A prefix visit that fails the reference-key test never calls
         # worst. All other calls, including adjacency, count once.
-        if order_only and stats["visits"] - stats["comparisons"] + stats["differences"] > work:
+        if order_only and stats["visits"] - stats["comparisons"] + stats["differences"] >= work:
             raise Limit("pair visits")
+        stats["differences"] += 1
         if poll is not None and stats["differences"] % 1024 == 0:
             poll()
-        stats["terms"] += diff.bit_count()
-        if stats["terms"] > work:
+        if stats["terms"] + diff.bit_count() > work:
+            stats["blocked_terms"] = diff.bit_count()
             raise Limit("difference terms")
+        stats["terms"] += diff.bit_count()
         while diff:
             bit = diff & -diff
             c, k = delta[bit.bit_length()-1][bool(bit & x)]
@@ -156,10 +161,11 @@ def certify(box, *, work=50_000_000, points=1_000_000, poll=None, order_only=Fal
     for i, pair in enumerate(box):
         if poll is not None:
             poll()
+        if stats["extensions"] + 2 * len(states) > work or 4 * len(states) > points:
+            stats["blocked_batch"] = 2 * len(states)
+            raise Limit("prefix expansion")
         stats["extensions"] += 2 * len(states)
         stats["largest_batch"] = max(stats["largest_batch"], 2 * len(states))
-        if stats["extensions"] > work or 4 * len(states) > points:
-            raise Limit("prefix expansion")
         # At this reference realization a uniform dominator must occur
         # earlier and have smaller key. Earlier survivors suffice by transitivity.
         batch = sorted((c + b, k + (a << n) + (j << i), m + (j << i))
@@ -172,11 +178,11 @@ def certify(box, *, work=50_000_000, points=1_000_000, poll=None, order_only=Fal
             while h >= 0 and minima[h] < key:
                 _, other, rival = states[h]
                 h -= 1
+                if stats["visits"] >= work:
+                    raise Limit("candidate visits")
                 stats["visits"] += 1
                 if poll is not None and stats["visits"] % 4096 == 0:
                     poll()
-                if stats["visits"] > work:
-                    raise Limit("candidate visits")
                 if other >= key:
                     continue
                 stats["comparisons"] += 1

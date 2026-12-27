@@ -4,6 +4,7 @@ For positive `D` and `0 ≤ j ≤ D`, the client returns the mask with smallest 
 
 | Claim | Lean declaration in `RelativeMenu` |
 | --- | --- |
+| Matching the two corner switch indices for every listed mask is necessary and sufficient for **all** positions to have uniform replies. The endpoint inequalities follow from the common order. | [`sameSwitches_iff_uniformMenu`](RelativeMenu.lean) |
 | The first listed mask minimizes second loss and breaks ties by packed key. The last minimizes the packed key. Every menu position is feasible. Equal endpoint costs yield the last mask, including in a singleton list. | [`endpoint_optima`, `menu_feasible`, `equal_endpoint_cost`, `single_winner`](RelativeMenu/Endpoints.lean) |
 | The inclusive floor gives `(D−j)(C(m)−C(r)) ≤ j(C(q)−C(m))` in signed integer arithmetic. Selecting all lower costs on `m` and all upper costs on the other options makes this easiest. Reversing these assignments makes it hardest. | [`affordable_iff_fits`, `fits_iff_signed`, `corner_bounds`](RelativeMenu/Costs.lean) |
 | The Boolean test passes exactly when **every realization of the box returns the same mask at this position**. It compares the two decisions for every listed mask. The favorable corner can vary with the listed mask. | [`menu_agrees_iff`, `cornersPass_iff`, `cornerChoice_correct`](RelativeMenu/Decision.lean) |
@@ -16,6 +17,10 @@ The cell costs are additive nonnegative ticks. Option cells and tasks can vary i
 ## Equality and a missing witness
 
 In `mixed-corner-at-inclusive-quarter` the two tiles have positive option costs `a ∈ [1,2]` and `b ∈ [3,6]`, with zero for each opposite option. Keys improve in the order `0,1,2,3`. The endpoint costs are zero and `a+b`. At one quarter, mask 1 fits exactly when `4a ≤ a+b`. Both global endpoints give equality and return 1. The assignment `a=2, b=3` returns 0. The two corners of mask 1 detect this difference. Fixtures also exercise cancellation of an uncertain shared option, an empty tiling, a variable first price with a single winner, skipped winners on a coarse grid, the full 65 positions, and a rejected common order. [Challenge statements](Challenge.lean) and [fixture inputs](fixtures.json)
+
+## Edition history
+
+The [first edition](https://github.com/robbiemu/sufficient-work/tree/8d613a253ff47536c5be739da1266a09f31ec050/artifacts/pr22-cost/menu/lean) gave the position tests and switch arithmetic separately. Its 14-entry manifest has digest `1c58ef2c8bb8814c765735f93427151cdd55a2274d1d8741ddeb4989c4b74976`. The reviewer using GPT-6.2 Astra combined those lemmas into the whole-menu statement. The current edition includes this corollary in the root module and checks its exact hypotheses and a mixed-corner example in the challenge. The earlier proof modules and fixture set are unchanged.
 
 ## Reproduce this edition
 

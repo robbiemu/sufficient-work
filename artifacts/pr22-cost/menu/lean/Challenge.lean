@@ -34,4 +34,18 @@ example : orderPass 4 crossed masks = true ∧
 -- At equality 4*C(m) = 3*C(r)+C(q), the selected mask is affordable.
 example : fits 3 1 (endpoint crossed false).cost r q m := by decide
 
+-- The two switches for mask 1 straddle the first quarter of this grid.
+example : switchIndex 4 (tilt crossed.cost m false) r q m = 1 ∧
+    switchIndex 4 (tilt crossed.cost m true) r q m = 2 := by decide
+
+-- No external implication about agreement or the anchors' costs is supplied.
+example {n d : Nat} (hd : 0 < d) {box : Box n} {xs : List (Mask n)}
+    (cert : OrderedPossible (2^n) box xs) {a b : Mask n}
+    (ha : xs.head? = some a) (hb : xs.getLast? = some b) :
+    (∀ u ∈ xs, switchIndex d (tilt box.cost u false) a b u =
+               switchIndex d (tilt box.cost u true) a b u) ↔
+    ∀ j ≤ d, ∀ v, Valid box v → ∀ w, Valid box w →
+      menuReply (2^n) (d-j) j v a b = menuReply (2^n) (d-j) j w a b :=
+  sameSwitches_iff_uniformMenu (Nat.le_refl _) hd cert ha hb
+
 end MenuChallenge

@@ -85,6 +85,14 @@ def check(lib):
         except AssertionError:
             continue
         raise AssertionError("accepted damaged receipt: " + key)
+    # A slow poll outside the products can exceed the sum of product calls.
+    # Keep only actual inner pieces for the direct-only sensitivity.
+    extra = 4*base["elapsed_ns"]
+    shifted = dict(base, poll_ns=base["poll_ns"]+extra, elapsed_ns=base["elapsed_ns"]+extra)
+    args = sample["bounded"], ref_q, *data.w["q"].shape, True, brute(ref_q["table"])
+    _, a0 = replay(base, *args)
+    _, a1 = replay(shifted, *args)
+    assert a0["core"] == a1["core"] and a0["free"] == a1["free"]
     for failure in ("limit", "answers", "empty", "construction", "constructor", "cells", "packet"):
         with TemporaryDirectory() as root, patch.object(trial, "Guard", Tiny):
             if failure == "limit":

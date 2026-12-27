@@ -4,6 +4,7 @@ Single in-memory request. No reference table or target ceilings enter the servic
 An evaluator supplies the product calls. The offline replay uses the same decision
 rules with pinned loss cells in place of raw weights and inputs.
 """
+from collections import Counter
 from pathlib import Path
 import sys
 
@@ -138,9 +139,10 @@ def switches(boxes, labels, stats, poll):
         count = (m ^ r).bit_count() + (q ^ m).bit_count()
         if stats["terms"] + count > d.WORK:
             raise box.Limit("relative difference terms")
-        stats["pairs"] += (m != r) + (q != m)
-        if stats["pairs"] > d.WORK:
+        pairs = (m != r) + (q != m)
+        if stats["pairs"] + pairs > d.WORK:
             raise box.Limit("relative pair visits")
+        stats["pairs"] += pairs
         stats["terms"] += count
         stats["relative_terms"] += count
         lo, hi = differences(boxes, m, r) if m != r else (0, 0)
@@ -206,10 +208,12 @@ class Menu(Service):
             cells = self.products(mode="bounds")
         if method in ("intervals", "exact_first"):
             boxes = box.enclose(cells)
-            _, rows, stats = box.certify(boxes, work=d.WORK, points=d.MEMORY,
-                                         poll=self.tick, order_only=True)
-            self.stats = stats
-            self.meter["expanded"] += stats["extensions"]
+            self.stats = stats = Counter()
+            try:
+                _, rows, _ = box.certify(boxes, work=d.WORK, points=d.MEMORY,
+                                         poll=self.tick, order_only=True, stats=stats)
+            finally:
+                self.meter["expanded"] += stats["extensions"]
             if not stats["conflicts"]:
                 labels = [m for _, _, m in rows]
                 del rows
