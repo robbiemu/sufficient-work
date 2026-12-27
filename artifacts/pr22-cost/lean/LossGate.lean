@@ -2,7 +2,7 @@ module
 
 public import LossGate.Decision
 public import LossGate.GlobalDecision
-public import LossGate.PricedDecision
+public import LossGate.WorkerRows
 
 @[expose] public section
 
@@ -113,4 +113,29 @@ theorem withFallbackCorrect {r : Rows} {t : Truth} {n : Nat} (valid : Valid true
     | winner m price => rwa [quoted] at paid
 
 end Priced
+
+namespace Radius
+
+theorem tilewiseCorrect {s : Sources} {n : Nat} (h : LocalRows s n) (B cap : Nat) :
+    Correct false (trueTable s) n B (run false (maskRows (reported s)) n B cap) :=
+  LossGate.runCorrect (maskRowsValid h) B cap
+
+theorem globalCorrect {s : Sources} {n : Nat} (h : LocalRows s n) (B work memory : Nat) :
+    Correct false (trueTable s) n B (Global.run (reported s) n B work memory) :=
+  Global.runCorrect (validCells h) B work memory
+
+theorem pricedGateCorrect {s : Sources} {n : Nat} (h : LocalRows s n) (prices : ExactPrices s n)
+    (B work memory spent : Nat) :
+    Correct true (trueTable s) n B
+      (Priced.priceGate B (Priced.pricePlan (Priced.priceRows (reported s)) n work memory spent)) :=
+  Priced.runCorrect (pricedRowsValid h prices) B work memory spent
+
+theorem fallbackCorrect {s : Sources} {n : Nat} (h : LocalRows s n) (prices : ExactPrices s n)
+    (B work memory spent : Nat) :
+    Correct true (trueTable s) n B
+      (Priced.withFallback (Priced.priceRows (reported s)) (trueTable s) n B work memory spent) :=
+  Priced.withFallbackCorrect (pricedRowsValid h prices) B work memory spent
+
+end Radius
+
 end LossGate

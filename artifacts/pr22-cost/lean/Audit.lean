@@ -41,3 +41,17 @@ import LossGate
 #print axioms LossGate.Priced.runCorrect
 #print axioms LossGate.Priced.fallbackDefinitive
 #print axioms LossGate.Priced.withFallbackCorrect
+#print axioms LossGate.Radius.leCeilShift
+#print axioms LossGate.Radius.dotBound
+#print axioms LossGate.Radius.squareGap
+#print axioms LossGate.Radius.reductionBound
+#print axioms LossGate.Radius.cauchy
+#print axioms LossGate.Radius.enclosure
+#print axioms LossGate.Radius.CellInput.within
+#print axioms LossGate.Radius.validCells
+#print axioms LossGate.Radius.maskRowsValid
+#print axioms LossGate.Radius.pricedRowsValid
+#print axioms LossGate.Radius.tilewiseCorrect
+#print axioms LossGate.Radius.globalCorrect
+#print axioms LossGate.Radius.pricedGateCorrect
+#print axioms LossGate.Radius.fallbackCorrect

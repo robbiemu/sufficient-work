@@ -1,10 +1,72 @@
-# Certified interval decisions for C
+# Certified loss enclosures and decisions for C
 
 This standalone Lean 4.36.0 package checks the decision rules in the
 [protocol](../plan.md) and [controls](../controls.md). It uses Lean's
-bundled library. All declaration names below are in `LossGate`.
+bundled library. It also checks the ordinary worker's integer loss radius. All
+declaration names below are in `LossGate`.
 
-## Scope of the proof
+## Ordinary-product cell enclosure
+
+A bounded worker cell reports two integers `(T,E)`. For its supplied source values
+and decoded recipe, Lean derives both inequalities `D ≤ T+E` and `T ≤ D+E` from the
+individual arithmetic operations. Here `D` is the sum of squared differences of the
+**exact** original dots and decoded dots in units of 2^-532. The same result
+supplies the tilewise, global, and exact-first priced gates, including the priced
+fallback. [Worker arithmetic](../products.md#ordinary-product-and-enclosure) and
+[implementation](../products.py)
+
+**Arithmetic inputs.** Each original dot has the same `k ≤ 18944` pairs from its
+weight row and activation column, each occurring once in any binary sum tree. Signed
+factor integers have unit 2^-133. The tile's weight maximum `w` and the task's
+activation maximum `x` must bound every corresponding factor magnitude. Pair
+products are exact in unit 2^-266. The decoded value uses the exact signed code dot
+and the two exact nonnegative scale integers in units of 2^-24, giving `codeDot ×
+weightScale × activationScale × 2^218` dot ticks.
+
+**Operation trace.** Each binary dot addition and each residual subtraction returns
+an integer on the dot lattice. Each subsequently rounded square and each addition in
+the loss reduction returns a nonnegative integer on the squared lattice. A rounded
+result `r` for exact input `y` must satisfy `2^53 |r−y| ≤ |y|` at that operation.
+Each reduction leaf represents one tile entry, with at most 2048 leaves. The worker
+uses all 64 × 32 entries. Initial additions to a zero accumulator are exact, as is
+the multiplication inside a dot multiply-add on these source pairs. The separately
+rounded square and the lifted center correspond to the ordinary reduction built with
+`-ffp-contract=off`. The local inequalities allow either tie direction when it meets
+the bound. Reduced-precision dots, restructured linear combinations or a fused
+loss accumulation would require their own operation-level justification.
+[Native reduction](../products.cpp)
+
+**Cell size and map size.** Each cell uses at most `2048 × k` exact pair products,
+up to 38,797,312 at the supported inner width. The worker requires a positive
+multiple of 16 for `k` and permits up to 8192 output rows per numerical call.
+The service concatenates complete 64-row tiles across calls before solving. A map
+with 18,944 output rows therefore has 296 recipe bits. The decision theorems
+quantify over all masks for any finite tile count. The implementation limits the
+tilewise screen to 4096 candidates and map search to 50,000,000 expansions and
+1,000,000 resident points. An internal screen cap can trigger exact fallback.
+Terminal exhaustion gives an unresolved request. `Correct` allows abstention,
+so even exact cells do not promise that a capped search completes.
+[Service](../service.py), [search limits](../decisions.py) and [terminal handling](../study.py)
+
+| Arithmetic step | Checked declarations in `LossGate.Radius` |
+| --- | --- |
+| Bound the exact magnitude and the error at every dot subtree. The root error is at most `δ = ceil(w x k² / 2^52)` | [`dotBound`, `dotRadius`, `ceilShift`](LossGate/RoundTree.lean) |
+| Let `U` be the exact squared norm of the ordinary dots minus the decoded values. A leaf pays at most seven units of relative roundoff and an `n`-leaf sum at most `2n+5`. This yields `\|T−U\| ≤ a = ceil(T / 2^39)` | [`Entry.decoded`, `Checked`, `reductionBound`](LossGate/LossReduction.lean) |
+| Expand each difference of squares. Summing `2uv ≤ u²+v²` over ordered pairs bounds the squared sum of absolute ordinary residuals by `nU`. The integer square root gives `E = a + 2δ(1 + floor(sqrt(2048(T+a)))) + 2048δ²` | [`cauchy`, `lossRadius`, `enclosure`](LossGate/CellRadius.lean) |
+| Build the exact loss table and the reported centers and radii. Clip the two lower endpoints at zero. A supplied exact cell carries zero radius | [`CellInput.within`, `validCells`, `maskRowsValid`, `pricedRowsValid`](LossGate/WorkerRows.lean) |
+| Certify mask-only replies and exact-first priced replies from those local assumptions. A completed exact rebuild uses the true table | [`tilewiseCorrect`, `globalCorrect`, `pricedGateCorrect`, `fallbackCorrect`](LossGate.lean) |
+
+Applying the theorem to a binary requires that its tree leaves use each intended
+pair and tile entry, its code and scale data and maxima agree with the worker
+inputs, and its finite binary64 operations and integer lifts obey the stated lattice
+and local rounding conditions. The caller supplies actual loss ticks for an exact
+branch. The quantizer, exact kernels, BLAS implementation, native compilation and
+worker timings have separate implementation evidence. The fused leading-digit worker
+uses a different perturbation bound with its own written derivation. [Arithmetic
+checks](../audit_arithmetic.py), [ordinary-product replay](../test_products.py), and
+[fused derivation](../fused.md#arithmetic)
+
+## Decision contracts
 
 `Rows` gives lower and upper endpoints for each of two options on each
 tile. `Truth` gives the actual pair of losses. The executable `run` sees
@@ -113,12 +175,11 @@ the actual first-loss comparison and the smaller-mask tie-break.
 | Stop at the budget cutoff, certify the true winner or infeasibility, and abstain on an unavailable plan or failed release test | [`Global.releaseAbstains`, `Global.judgeCorrect`, `Global.runCorrect`](LossGate/GlobalDecision.lean) |
 | Upgrade any correct mask-only reply, including either screen, by supplying the exact first loss of the selected mask | [`withExactPrice`, `exactPriceCorrect`](LossGate/GlobalDecision.lean) |
 
-The formal scope begins at additive integer losses with valid cell
-bounds. The implementation comparison below covers the recorded fixtures.
-BF16 products and their error analysis, external process and shared-service
-limits, cache use, physical memory and trained-model timings have separate
-evidence. The global repricing theorem takes the exact selected price as an input. [Product construction](../products.md) and
-[timed service](../service.py)
+The ordinary-product proof supplies the global screen's cell bounds. Global
+repricing takes the exact selected price as an input. The implementation comparisons
+below cover the recorded fixtures. External process and shared-service limits, cache
+use, physical memory and trained-model timings have separate evidence. [Product
+construction](../products.md) and [timed service](../service.py)
 
 ## Replay
 
@@ -136,7 +197,25 @@ installation. The script copies the source package into a fresh temporary direct
 builds with warnings fatal and one Lean thread, then checks the
 declarations' axiom dependencies. The captured audit lists only
 `propext`, `Classical.choice` and `Quot.sound`. [Axiom audit](Audit.lean)
-and [current captured output](verified-priced.txt)
+and [current captured output](verified-radius.txt)
+
+The radius replay validates five 2048-entry traces at width 16, including exact
+zero, a rounded dot that cancels to zero, a perfect integer square root, a rounded
+decoded residual, and rounding in both a square and a subsequent addition. Four
+formula fixtures straddle the outward-shift boundaries and reach width 18944 with
+maximal BF16 input magnitudes. Python compares `δ` and `a` with exact integer
+ceilings and the reported pair with the live worker's scalar function. With NumPy
+available it also invokes the full `_approx_rows` on binary64 arrays, including a
+task slice and block maxima. A malformed trace claiming that two zero products sum
+to two ticks is rejected. Its putative report `(4,1)` misses the true zero loss.
+[Radius fixtures](RadiusReplay.lean) and [Python comparison](compare_radius.py)
+
+In the cancellation fixture the dot additions round `2^53 + 1` to `2^53` and then
+add `−2^53`. All other products and entries are zero. The true cell loss is one tick
+while the reported center is zero. Width 16 gives `δ=512` and `E=536871936`. Against
+an exact zero-cost alternative at the same first price, all three optimistic gates
+abstain at budget zero and the exact fallback returns mask 1. At budget `E`, all
+three gates release the smaller mask 0.
 
 The 21 priced fixtures compare every stored optimistic quote, every exact
 breakpoint inside the ceiling, expanded-pair counts, cap outcomes and
@@ -183,10 +262,20 @@ infeasibility, 12 and 13 free bits, and the empty product.
 
 ## Edition history
 
-The endpoint and global-screen edition at revision `604b774798f4` contains
-11 Lean files and its original verification transcript. Its package manifest
-has SHA-256 `27e87bb95fc7659ec75b97bc650660444c82fd6267bc167ae57911b16ed87954`.
-The priced edition adds four proof modules and one Lean fixture file. Its
-manifest identifies the current sources and the new transcript.
-[Previous edition](https://github.com/robbiemu/sufficient-work/tree/604b774798f46bb87083129568f779a79b13fc6e/artifacts/pr22-cost/lean),
-[original transcript](verified.txt) and [current manifest](SHA256SUMS)
+The endpoint and global-screen edition at revision `604b774798f4` contains 11 Lean
+files and its original verification transcript. Its package manifest has SHA-256
+`27e87bb95fc7659ec75b97bc650660444c82fd6267bc167ae57911b16ed87954`. [Endpoint
+edition](https://github.com/robbiemu/sufficient-work/tree/604b774798f46bb87083129568f779a79b13fc6e/artifacts/pr22-cost/lean)
+and [original transcript](verified.txt)
+
+The priced edition at revision `93878dd413eb64ef1c0ce86166f5ff0a4b7593b9` adds four
+proof modules and one Lean replay. Its 24-file manifest has SHA-256
+`6f6934b164d96ba595a89cac8313309a38ae74618375bdf61e797b19d876f919`. [Priced
+edition](https://github.com/robbiemu/sufficient-work/tree/93878dd413eb64ef1c0ce86166f5ff0a4b7593b9/artifacts/pr22-cost/lean)
+and [priced transcript](verified-priced.txt)
+
+The ordinary-radius edition builds on the priced edition. It adds four proof
+modules, binds their bounds to the decision theorems, and adds a Lean trace replay
+and its Python comparison. The manifest identifies the exact source files and the
+verification transcript. [Ordinary-radius transcript](verified-radius.txt) and
+[current manifest](SHA256SUMS)

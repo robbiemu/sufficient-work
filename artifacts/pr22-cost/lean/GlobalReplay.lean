@@ -60,10 +60,6 @@ private def wire : Reply → Json
   | .infeasible => toJson "infeasible"
   | .winner m p => Json.mkObj [("mask", toJson m), ("price", toJson p)]
 
-private def asRows (cells : Global.Cells) : Rows := fun i b =>
-  let c := cells i b
-  ⟨⟨c.center.price - c.radius.price, c.center.cost - c.radius.cost⟩, c.center.add c.radius⟩
-
 private def replay (out : IO.FS.Handle) (f : Fixture) : IO Unit := do
   let r := f.cells
   let t := f.truth.getD (Global.centers r)
@@ -76,7 +72,7 @@ private def replay (out : IO.FS.Handle) (f : Fixture) : IO Unit := do
     unless plan.map (fun p => p.states.length) = some want do
       throw (IO.userError s!"{f.name}: expected {want} surviving states")
   if f.localAbstain then
-    unless run false (asRows r) f.n f.budget 4096 = .abstain do
+    unless run false (Radius.maskRows r) f.n f.budget 4096 = .abstain do
       throw (IO.userError s!"{f.name}: tilewise plan must abstain")
   let rows := (List.range f.n).map fun i => [false, true].map fun b =>
     let c := r i b
