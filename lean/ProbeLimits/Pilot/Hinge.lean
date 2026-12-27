@@ -2,7 +2,7 @@ module
 
 public import ProbeLimits.Rank.Bound.Graph
 
-/-! The separate uniform pilot in §4.2. Here the graph on the proxy ranks
+/-! The separate uniform pilot in §5.2. Here the graph on the proxy ranks
 has one edge per discordant pair and the test counts induced edges.
 The recurrence is extended by zero to impossible sample sizes and edge counts. -/
 

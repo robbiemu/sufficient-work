@@ -30,11 +30,14 @@ are 14 probes for Kendall correlation at least one half, 31 to recover
 at least 12 of 16 winners, and 62 for either exact membership or
 centered update cosine at least 0.8. The converse allows adaptive
 probes and numerical replies. The promises of perfect agreement differ
-between the ranking and set problems. On archived readout scores the
+between the ranking and set problems. Requiring just 10\% approval
+on every panel with centered cosine above 0.999 raises the direction
+cap to all 64, even with both orders known. On archived readout scores the
 14-probe rule almost always abstains. A separate 32-probe pilot with
 query-selected depth approved seven of eight new ranking requests.
-All eight rankings met the target, leaving rejection of a bad ranking
-untested in that cohort.
+All eight rankings met the target. On one request the centered update
+failed its target, yet 47.33\% of possible samples would approve the
+ranking.
 \end{abstract}
 
 \section{What an approval says}
@@ -286,6 +289,102 @@ Thus all single exchanges used in the converse actually fail the
 direction target. No direction assumption about five exchanges is
 needed.
 
+\section{When even the last row matters}\label{sec:coverage}
+
+A safe test can be of little use if it rejects nearly every good
+update. Suppose we ask for just one chance in ten of approving each
+excellent update, even when the two sets differ. The construction
+and counting argument below come from the second review of this
+work~\cite{review2}.
+
+\begin{theorem}\label{thm:coverage}
+In the same real-gradient model, restrict attention to defined
+centered directions. Require approval probability at most $1/20$ on
+each panel with $\cos(d_S,d_F)<4/5$ and at least $1/10$ on each panel
+with $\cos(d_S,d_F)>999/1000$. The minimum worst-case cap is 64.
+This holds with or without revealing the full order, and with or
+without requiring certain approval when $S=F$.
+\end{theorem}
+
+\begin{proof}
+We will hide the difference between an excellent and a poor update
+in any one unread row. Number the rows from 1 through 64 and set
+\[
+ S=\{1,\ldots,16\},\quad F=\{1,\ldots,15,17\},\quad
+ c_i(U)={\bf1}_{i\in U}-1/4 .
+\]
+Take $q=(0,1,1,0,0)$ and read out the first two coordinates. Put
+$R=10^{12}$, $\delta=10^{-6}$, $e=1/100$ and $A=100$.
+For every choice of signs $\sigma_i\in\{-1,1\}$ use
+\begin{align*}
+ y_i&=(65-i)10^{-9},\qquad z_i=\delta{\bf1}_{i\in F},\qquad
+ b_i=1/(4c_i(S)),\\
+ a_i&=\begin{cases}
+ (A+4e)/45 & i\le15,\\
+ A & i=17,\\
+ 0 & \text{otherwise},
+ \end{cases}\\
+ x_i&=\sqrt{R^2-y_i^2-z_i^2-b_i^2-a_i^2},\qquad
+ g_i=(x_i,y_i,z_i,b_i\sigma_i,a_i).
+\end{align*}
+Every row has length $R$. Only its fourth coordinate depends on a
+sign, and only on its own sign. The sum removed from $R^2$ is
+positive and at most 10003, so $R-2\cdot10^{-8}<x_i<R$.
+Consequently $y_i/x_i$ decreases strictly with ID, as does the
+projected cosine. Even the smallest ratio of successive
+$y_i$ values is $64/63>R/(R-2\cdot10^{-8})$. Full scores are
+proportional to $y_i+z_i$ and swap just rows 16 and 17. Thus the
+indicated sets are the actual winners. All panels have 15 hits and
+Kendall correlation $1007/1008$.
+
+The first three coordinates of each centered vector have norm below
+$h=15\cdot10^{-6}$. The coefficients sum to zero and have absolute
+sum 24, so we may subtract $R$ from every first coordinate. The
+first two coordinates then contribute at most
+$24(2\cdot10^{-8}+64\cdot10^{-9})$ in absolute sum. The third
+coordinates are $11\delta$ and $12\delta$.
+
+If $K$ signs are positive, write $r=(K-32)/2$, $D=A+e$ and
+$t=r-\sigma_{17}-\sigma_{16}/3$. Since $c_i(S)b_i=1/4$, direct
+summation gives
+\[
+ (d_S)_{4,5}=(r,e),\qquad (d_F)_{4,5}=(t,D).
+\]
+Both updates are nonzero. When $K=32$, we have $r=0$ and
+$|t|\le4/3$. Squaring gives $\norm{d_S}\le0.010001$ and
+$\norm{d_F}\le100.02$. The inner product is at least
+$eD-h^2>1>0.999(0.010001)(100.02)$. When $K=31$ or $33$,
+$|r|=1/2$ and $|t|\le11/6$. The absolute inner product is at most
+$11/12+eD+h^2<D/50$. The product of the norms is at least $D/2$,
+so the absolute cosine is below $1/25$.
+
+Fix the private coins of any rule capped at 63. For every approved
+balanced signing ($K=32$), choose one unread ID by a fixed function
+of the set of queried IDs. Flip its sign. All public data and every
+reply on the path agree, so the adaptive rule follows the same path
+and approves. The image has $K=31$ or $33$. Applying the same choice
+to the image recovers the unread ID and hence the original signing.
+This injection also covers early decisions and repeated probes.
+
+Integrate the resulting inequality between finite sums of approval
+indicators. Each event is measurable by hypothesis. Since every image
+is bad, the mean approval probability over balanced signings is at most
+\[
+ \frac{\binom{64}{31}+\binom{64}{33}}{\binom{64}{32}}\,
+ \frac1{20}=\frac{16}{165}<\frac1{10}.
+\]
+Some excellent panel therefore misses the promised coverage. All 64
+replies suffice by comparing the true centered cosine to $4/5$.
+\end{proof}
+
+Every balanced panel above has $S\ne F$. The 62-probe rule of
+Theorem~\ref{thm:limits} owes these panels no approval. The stronger
+requirement raises the worst-case cap even though the orders disagree
+on only one pair. This example uses severe cancellation in real
+coordinates. It gives no frequency estimate for trained models.
+A useful additional assumption would have to control, for example,
+how much unseen rows can move a centered sum relative to its length.
+
 \section{How much of an order must be inspected?}\label{sec:rank}
 
 List IDs in proxy order. A pair is an inversion if the reference
@@ -518,9 +617,8 @@ norm, with a readout-only option and direct routing at full depth.
 BoolQ, GSM8K, SQuAD and MRPC each supplied one panel paired across
 two sizes. Use mean teacher-forced response loss, at most 48 prompt
 tokens and 12 response tokens. Truncation affected 232 of 272 prompt
-prefixes. Prior training exposure is unknown. The one refusal met the
-rank target with centered cosine 0.765907. All eight proxies ranked
-well, leaving no bad chosen proxy to test. Approval saved 224 full
+prefixes. Prior training exposure is unknown. All eight chosen proxies met the
+ranking target, leaving no bad ranking to test in this cohort. Approval saved 224 full
 candidate evaluations in one traversal of the eight requests, leaving
 288 full and 224 partial candidates plus eight full queries.
 
@@ -548,10 +646,54 @@ acquisition and construction of the update fall outside it. The
 planned order alternated and reversed on repetition. The receipts
 cannot reconstruct interruption chronology. The clocks measure
 resident ranking for a fixed numerical scorer on one CPU thread,
-with ties by position. The fresh driver assumes positive norms.
-Failure handling on invalid inputs was untested. These clocks give
-neither a uniform bound on floating-point error nor the total cost
-of acquiring and verifying the reference data.
+with ties by position. They exclude invalid norms and give no
+uniform floating-point error bound or total verification cost.
+
+The timed driver assumed positive norms. A
+\href{../artifacts/pr22-review/selection/README.md}{subsequent correction}
+keeps completed rows and scores every missing row in full if a proxy
+norm vanishes, even after a provisional pass. An undefined full
+cosine needs separate handling. Synthetic tests check this path.
+The table reports the original positive-norm runs.
+
+\subsection{When the sample protects an update by chance}
+
+What would change if we drew the pilot again on those same eight
+requests? Consider Pythia-70M on GSM8K. The proxy order has 201
+inversions out of 2,016, giving $\tau=0.800595$ and 14 shared winners.
+The full-gradient sums over the two top sets have cosine $0.915893$.
+Subtracting the common pool contribution gives
+$\cos(d_S,d_F)=0.765907$, below the target of $0.8$. The saved sample
+had 51 inversions, so the registered cutoff of 48 sent this request
+to full scoring in both timing rotations.
+
+For the same two orders, exactly
+\[
+ \frac{867{,}318{,}319{,}812{,}185{,}463}{\binom{64}{32}}
+   = 0.473265794\ldots
+\]
+of uniform samples approve the ranking~\cite{review2}. Every one of
+these approvals is correct for ranking. If the same decision also
+authorized the centered update, the chance of a wrong assurance on
+this particular request would be $9.47$ times the $5\%$ limit.
+A retrospective cutoff of 51 raises the approval probability
+to $60.96\%$. It would accept the saved draw. These probabilities
+vary only the sample. They say nothing about the prevalence of weak
+updates on new tasks.
+
+We \href{../artifacts/pr22-review/pilot/README.md}{reconstructed the
+fixed orders} from the archived inner products, including the proxy
+scores skipped after the refusal. Connect each inverted pair by an
+edge. Scan IDs, keeping the selected IDs that still have a neighbor
+ahead. Group partial subsets by this state, size and edge count.
+Skipping an ID leaves the count unchanged. Selecting it charges one
+edge for each selected neighbor already seen. Each induced edge is
+charged once. Sum the counts at size 32 up to the chosen cutoff.
+Across the eight requests the expected number of approvals at 48 is
+$7.473063354$, giving $272.862$ expected full candidate rows, plus
+eight full queries. The observed counts were seven and 288. Pairing
+draws across model sizes preserves the expectation. These counts
+alone cannot predict elapsed time.
 
 \subsection{A mechanism with a cost}
 
@@ -572,17 +714,41 @@ blocks' lines captured median fractions 99.63\% and 99.73\% of local
 key energy at the two sizes, yet only 76.20\% and 18.14\% of
 whole-gradient energy respectively.
 
-Across 32 previously used paired comparisons the readout met the
-ranking target three times. Two separate augmentations of the
-readout gave different results. The fixed control coordinates gave
-17 successes. The weight-defined key lines throughout the stack
-gave 32, with 13 exact sets and 29 centered successes.
-On one release a raw cosine of 0.866082 became 0.731056 after
-centering. Even the shorter representation traverses every block.
-This suggests a mechanism worth testing. A prospective theory of
-update agreement on unseen tasks still needs a validated law for
-unobserved gradients and an accounting of the work needed to check
-its assumptions.
+Adding and removing those lines gives a more direct test of their
+role. Table~\ref{tab:lines} compares the first query on each of 16
+previously used panels at both model sizes. The control uses the
+first nonrotary key coordinate in each head at each layer.
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Representation & $\tau\ge 1/2$ & $\cos(d_S,d_F)\ge 4/5$\\
+\midrule
+Readout & 3 & 1\\
+Readout plus fixed control coordinates & 17 & 8\\
+Readout plus all weight-defined key lines & 32 & 29\\
+Full gradient with those lines removed & 5 & 2\\
+\bottomrule
+\end{tabular}
+\caption{Paired ablation. Each entry counts successes among the same 32
+requests before fallback. The intact full gradients define the reference
+order and both centered updates.}
+\label{tab:lines}
+\end{table}
+
+Adding the lines recovered all 32 rankings at the target but only
+13 exact sets. Removing them from the full gradient left five
+rankings at the target. Of 30 ranking releases with the lines added,
+one missed the centered target. Its raw cosine of 0.866082 fell to
+0.731056 after centering. Computing the lines' contributions still
+traversed every block.
+
+These observations suggest a prospective test. Freeze the lines
+and selection rule before seeing a new checkpoint and task family.
+Compare removal of the lines with removal of matched control
+directions. Report the centered margins and the cost of obtaining
+the proxy, including every block traversed. The reused panels here
+cannot establish such transfer.
 
 \appendix
 \section{Finite certificate for the 14-probe upper bound}\label{app:rank}
@@ -718,6 +884,15 @@ derives the expected counts from the rules' actual probe lists.
 It checks the candidate block counts for both ways of completing
 a row. These counts do not measure elapsed time.
 
+For Theorem~\ref{thm:coverage}, the
+\href{../lean/ProbeLimits/Coverage.lean}{uniform coverage proof}
+builds the five-coordinate panels, checks both orders and angles,
+and injects approved balanced signings into approved neighbors.
+The \href{../artifacts/pr22-review/direction/README.md}{exact replay}
+checks the angle bounds independently. The
+\href{../artifacts/pr22-review/pilot/README.md}{pilot counts and ablation}
+use saved data and separate integer calculations outside Lean.
+
 For ranking, the kernel checks the
 \href{../lean/ProbeLimits/Rank/LowerProof/Minimum.lean}{histogram minimum}
 and the
@@ -773,6 +948,10 @@ MIT 18.225, Lectures 17--18 (2023), Remark~5.1.6.
 \bibitem{review} \href{https://github.com/robbiemu/sufficient-work/pull/22\#issuecomment-8076557428}{Review of Sufficient Work PR~22},
 posted by robbiemu, attributed there to ChatGPT 6.3 Pro,
 25 December 2026.
+\bibitem{review2} \href{https://github.com/robbiemu/sufficient-work/pull/22\#issuecomment-8111394490}{Second review of Sufficient Work PR~22},
+posted by robbiemu, 26 December 2026. Sections 1 and 2 give the
+coverage construction and the fixed-order counts. The selection
+review also suggested including the reverse ablation.
 \bibitem{rosenthal} L. Eriksson.
 \href{https://airr.science/papers/ARR-2026-0HQ2R1SJVK82Q9XV/ARR-2026-0HQ2R1SJVK82Q9XV-v1.pdf}{\emph{The sharp Rosenthal constant between four and five}}.
 AIRR, v1, 25 December 2026.

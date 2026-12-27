@@ -13,7 +13,7 @@ Read the theorem together with the two game definitions. The cap must work for e
 
 Each upper proof constructs a rule on those observations. Each lower proof chooses one ambient space, projects onto actual coordinates and proves failure of every smaller cap. When the readout already includes the entire gradient a particular space can be easier. The two centered vectors must be nonzero for a panel to enter the direction game.
 
-The proof follows the research note at SHA-256 `623a3cc2c6f7b45f8346b7d45023af68a6627c0e6c7868551522bc5704651d9f` on checkout `8e0069e1566e73d77940a5c363b619a09b0ceaa7`. The finite-key proof has digest `c87f2c9e875dd4e1cedd548d43c19a2dec72fd043f28322e3aa81d2a42ea9b6f` and the one-exchange construction has digest `a6aa716b6ee02fe234c2f1a803bbac2eaeb8344a564efd9d899929e7b87d4301`. These identify the source artifacts used for this edition. [Research note §§1–2](../../artifacts/tc-followup/papers/selection.md) · [Finite proof](../../artifacts/tc-followup/probes/finite-keys.md) · [One exchange](../../artifacts/tc-followup/probes/one-exchange.md)
+The proof of Theorem 1 follows the research note at SHA-256 `623a3cc2c6f7b45f8346b7d45023af68a6627c0e6c7868551522bc5704651d9f` in [the archived evidence at e85be964](https://github.com/robbiemu/sufficient-work/tree/e85be96422dd9fd5492f8dcf40a97f9f6d93cd09/artifacts/tc-followup). The finite-key proof has digest `c87f2c9e875dd4e1cedd548d43c19a2dec72fd043f28322e3aa81d2a42ea9b6f` and the one-exchange construction has digest `a6aa716b6ee02fe234c2f1a803bbac2eaeb8344a564efd9d899929e7b87d4301`. These identify the source artifacts used for this edition. [Research note §§1–2](../../artifacts/tc-followup/papers/selection.md) · [Finite proof](../../artifacts/tc-followup/probes/finite-keys.md) · [One exchange](../../artifacts/tc-followup/probes/one-exchange.md)
 
 ## Proof correspondence
 
@@ -40,6 +40,20 @@ The set proof fixes the ID order within each block and uses the auxiliary panel 
 - `FullPanels.forward_fixed` and `classifier_gradient` verify the common feature map, zero logit and actual logistic derivatives at the coordinate inputs. `FullPanels.one_exchange` proves that every insider–outsider exchange in this family has defined centered vectors and absolute cosine below $4/5$. The norm estimate on the complementary coordinates is at most $1/32$ per row. [Gradient rows](FullPanels/Rows.lean) · [Differentiation](FullPanels/Classifier.lean) · [Centering](FullPanels/Centering.lean) · [One exchange](FullPanels/Direction.lean)
 - `FullPanels.ExchangeClassifier.recorded_gradients` and `centered_cosines` separately differentiate the five-parameter opening example and carry its common positive factor through the update comparison. One adjacent exchange is enough for the reversal, even though its Kendall score is $1007/1008$. [Five-parameter example](FullPanels/ExchangeClassifier.lean) · [All three cap minima](FullPanels.lean)
 
+## When 62 probes no longer suffice
+
+[Theorem 2](Coverage.lean) is `ProbeLimits.Coverage.sharp_coverage giveOrder requirePerfect`. Its only arguments are the two switches in the [game](Coverage/Game.lean). Require at least $1/10$ approval on **each** defined panel with centered cosine strictly above $999/1000$. Keep the $1/20$ maximum on each defined panel below $4/5$. The least cap is **64** even when the full order is supplied and perfect sets need no additional guarantee. The original 62-probe result has no coverage requirement on imperfect sets. The [second review of PR 22](https://github.com/robbiemu/sufficient-work/pull/22#issuecomment-8111394490) supplied the new promise and construction.
+
+| Proof step | Declaration in `ProbeLimits.Coverage` |
+| --- | --- |
+| Real rows with equal lengths, one inversion and 15 hits | `Geometry.public_eq` and `Geometry.locality` in [Rows](Coverage/Geometry/Rows.lean), `projected_order`, `full_order`, `hits` and `kendall` in [Orders](Coverage/Geometry/Orders.lean). IDs 16 and 17 in the paper are the last insider and first outsider. |
+| Defined centered vectors, cosine above $999/1000$ for 32 positives and absolute cosine below $1/25$ for 31 or 33 | [Centering](Coverage/Geometry/Centering.lean) evaluates the coordinates. `Geometry.balanced_cosine` and `Geometry.adjacent_cosine` in [Angles](Coverage/Geometry/Angles.lean) supply the bounds. |
+| Each approved balanced signing has a distinct approved neighbor for every seed at cap 63 | `same_path`, `recover` and `accepted_injection` in [Flip](Coverage/Flip.lean) flip a sign selected solely by the set of queried IDs. |
+| Mean approval at most $16/165$ on balanced signings | `average_bound` and `one_panel` in [Averaging](Coverage/Averaging.lean) integrate only approval indicators. They need no distribution on panels or measurability of adaptive query paths. |
+| Exact minimum in the public game | `cap_bound` in [Obstruction](Coverage/Obstruction.lean) uses the shared observations for either ranking option. `exact_solution` in [Game](Coverage/Game.lean) reads all rows and tests the actual angle. |
+
+The [rational replay](../../artifacts/pr22-review/direction/README.md) checks the twelve angle classes and small adaptive trees. The [fixed-order probabilities and ablation](../../artifacts/pr22-review/pilot/README.md) use the archived Grams and receipt keys. These data calculations and the [fallback regression](../../artifacts/pr22-review/selection/README.md) are separate from the Lean theorem.
+
 ## Ranking with a known readout order
 
 `Rank.known_order_cap` joins the two probability arguments. `Rank.Diagnostic.minimum_cap` uses them in the original gradient game.
@@ -59,7 +73,7 @@ The [ticket sampler](../../artifacts/tc-followup/probes/rank-policy/README.md), 
 
 ## The separate uniform pilot
 
-Section 4.2 chooses one proxy **before** drawing a uniform 32-subset. Its sampled orders must be restrictions of the two fixed orders. [`Pilot.mem_approved` and `uniform_probability`](Pilot.lean) identify the event of at most 48 induced inversions and its probability under that draw. `Pilot.uniform_pilot` proves certain approval on perfect orders and an upper bound of $1185067062696872321/23824113832253676942 < 0.04975$ on each fixed failing ranking. This is a conservative bound. It does not optimize the threshold, apply to repeated selection on the same draw or certify membership or direction.
+Section 5.2 chooses one proxy **before** drawing a uniform 32-subset. Its sampled orders must be restrictions of the two fixed orders. [`Pilot.mem_approved` and `uniform_probability`](Pilot.lean) identify the event of at most 48 induced inversions and its probability under that draw. `Pilot.uniform_pilot` proves certain approval on perfect orders and an upper bound of $1185067062696872321/23824113832253676942 < 0.04975$ on each fixed failing ranking. This is a conservative bound. It does not optimize the threshold, apply to repeated selection on the same draw or certify membership or direction.
 
 | Proof step | Lean check in `ProbeLimits.Pilot` |
 | --- | --- |
@@ -84,7 +98,7 @@ The same [boundary module](Boundary.lean) checks all-tied scores, identity reado
 
 ## Reproduce
 
-Run from `lean/` with Lean and Mathlib 4.36.0 and Python 3.11.15. The audit covers 1,939 declarations in 110 source modules, including the replay. It permits `propext`, `Classical.choice`, and `Quot.sound`. The finite arithmetic proofs use kernel evaluation. [Lake configuration](../tc-manuscripts.toml) · [Axiom audit](../CheckProbeLimitsAxioms.lean)
+Run from `lean/` with Lean and Mathlib 4.36.0 and Python 3.11.15. The audit checks 2,106 declarations in 120 source modules, including the replay. The [edition guide](../../docs/tc-manuscripts.md#lean-verification) reports the totals. It permits `propext`, `Classical.choice`, and `Quot.sound`. The finite arithmetic proofs use kernel evaluation. [Lake configuration](../tc-manuscripts.toml) · [Axiom audit](../CheckProbeLimitsAxioms.lean)
 
 ~~~sh
 lake -f tc-manuscripts.toml --wfail build ProbeLimits ProbeLimits.Replay ManuscriptAudit

@@ -7,7 +7,7 @@ public import Mathlib.Probability.UniformOn
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 
-/-! The 32-row pilot from §4.2. The two total orders are fixed before
+/-! The 32-row pilot from §5.2. The two total orders are fixed before
 one uniform sample. Reusing the sample to choose the proxy would change
 the event. This calculation is separate from the sharp 14-probe rule. -/
 

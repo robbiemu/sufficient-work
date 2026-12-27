@@ -100,11 +100,20 @@ def tc_manuscript_paths(files, modules):
         "when-two-products-share-a-quantized-factor",
     )
     packages = ("ProbeLimits", "CalibrationInformation", "SharedAxes")
+    supplements = ["README.md", "replay.sh", "selection/fresh.patch", "selection/check.py",
+                   "selection/README.md", "direction/README.md", "direction/direction_coverage.py",
+                   "direction/direction_coverage.txt"] + [
+        f"{name}/{file}" for name in ("calibration", "designs", "pilot")
+        for file in ("README.md", "check.py", "check.txt")
+    ]
     return manifest_paths(
         [f"Check{package}Axioms.lean" for package in packages]
         + ["CheckTCStatements.lean", "ProbeLimits/Replay.lean"],
         [f"drafts/{paper}.{ext}" for paper in papers for ext in ("tex", "pdf")]
         + [f"lean/{package}/README.md" for package in packages]
+        + [f"artifacts/pr22-review/{name}" for name in supplements]
+        + ["artifacts/tc-followup/reviews/fresh/inputs.sha256",
+           "artifacts/tc-followup/reviews/depth-lines/inputs.sha256"]
         + ["lean/tc-manuscripts.toml", "lean/ProbeLimits/replay.py",
            "lean/CalibrationInformation/reference.py", "docs/tc-manuscripts.md",
            "docs/tc-criteria.md", "artifacts/tc-decision-sprint/SHA256SUMS",

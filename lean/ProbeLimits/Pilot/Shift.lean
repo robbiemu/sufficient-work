@@ -4,7 +4,7 @@ public import ProbeLimits.Pilot.Hinge
 public import ProbeLimits.Pilot.Shift.Pairing
 import Mathlib.Data.Finset.Max
 
-/-! The graph compression in §4.2 uses the simultaneous shift cited there
+/-! The graph compression in §5.2 uses the simultaneous shift cited there
 from Zhao. It suffices to shift toward the first vertex. Each nontrivial
 step removes at least one of its missing neighbors. If an uncovered vertex
 has no edge to shift, it is isolated. -/

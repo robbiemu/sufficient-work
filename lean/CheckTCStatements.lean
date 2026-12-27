@@ -23,6 +23,10 @@ example :
     IsLeast {b | FullPanels.Attainable .direction b} 62 :=
   sharp_probe_limits
 
+example (giveOrder requirePerfect : Bool) :
+    IsLeast {b | Coverage.possible giveOrder requirePerfect b} 64 :=
+  Coverage.sharp_coverage giveOrder requirePerfect
+
 example (rank : Equiv.Perm Rank.Row) :
     (Rank.kendall rank = 1 → Pilot.approvalProbability rank = 1) ∧
     (Rank.kendall rank < 1/2 →

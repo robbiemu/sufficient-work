@@ -1,0 +1,136 @@
+--- fresh.py
++++ fresh.py
+@@ -6,5 +6,5 @@
+ from hashlib import sha256
+ import json
+-from math import sqrt
++from math import isfinite, sqrt
+ from pathlib import Path
+ import resource
+@@ -17,5 +17,9 @@
+ import energy_policy as ep
+
+-DEST = Path("receipts/fresh")
++DEST = Path("receipts/fresh-checked")
++
++
++class UndefinedFullCosine(ValueError):
++    """No full ranking exists for this request under the frozen scorer."""
+
+
+@@ -75,5 +79,6 @@
+     length = {k:parts(q[k],None)[0] for k in names}
+     total = sum(length.values())
+-    assert total > 0
++    if not (isfinite(total) and total > 0):
++        raise UndefinedFullCosine("invalid full query norm")
+     selected, depth = [], ft.DEPTH
+     if label != "full":
+@@ -87,31 +92,60 @@
+     setup = perf_counter()-t
+     direct, proxy = {}, {}
+-    def add(i, use_partial):
+-        feats = partial(model, rows[i], chosen, depth) if use_partial else extract(
+-            model, rows[i], "full", all_blocks)
+-        dots = {key:parts(feats[key],q[key]) for key in (selected if use_partial else names)}
+-        def value(which, qn):
+-            n = sum(dots[k][0] for k in which)
+-            assert n > 0 and qn > 0
+-            return sum(dots[k][1] for k in which)/sqrt(n*qn)
+-        if not use_partial:
+-            direct[i] = value(names,total)
+-        if selected and (use_partial or len(direct)<=32):
+-            proxy[i] = value(selected,qmass)
++    partial_rows = []
++
++    def score(dots, which, query_sq):
++        row_sq = sum(dots[k][0] for k in which)
++        product = row_sq * query_sq
++        if not (row_sq > 0 and product > 0 and isfinite(product)):
++            return None
++        result = sum(dots[k][1] for k in which) / sqrt(product)
++        return result if isfinite(result) else None
++
++    def full_row(i):
++        feats = extract(model, rows[i], "full", all_blocks)
++        dots = {k: parts(feats[k], q[k]) for k in names}
++        value = score(dots, names, total)
++        if value is None:
++            raise UndefinedFullCosine(f"invalid full cosine for row {i}")
++        direct[i] = value
++        return dots
+
+     probe, discord, release = [], None, False
++    invalid_proxy = None
+     if selected:
+-        probe = plan[:32]
+-        for i in probe:
+-            add(i,False)
+-        discord = p.inversions(p.order(direct,probe),p.order(proxy,probe))
+-        release = discord <= 48
+-    for i in range(64):
+-        if i not in direct:
+-            add(i,release)
++        for i in plan[:32]:
++            probe.append(i)
++            value = score(full_row(i), selected, qmass)
++            if value is None:
++                invalid_proxy = i
++                break
++            proxy[i] = value
++        if invalid_proxy is None:
++            discord = p.inversions(p.order(direct, probe), p.order(proxy, probe))
++            release = discord <= 48
++
++    if release:
++        for i in range(64):
++            if i in direct:
++                continue
++            feats = partial(model, rows[i], chosen, depth)
++            partial_rows.append(i)
++            value = score({k: parts(feats[k], q[k]) for k in selected}, selected, qmass)
++            if value is None:
++                invalid_proxy, release = i, False
++                break
++            proxy[i] = value
++
++    if not release:
++        # A provisional pass may have accumulated partial-only rows before i.
++        # Complete those too. Never recompute a full gradient or draw again.
++        for i in range(64):
++            if i not in direct:
++                full_row(i)
+     result = p.order(proxy if release else direct)
+     seconds = perf_counter()-t
+     return dict(depth=depth, selected=selected, cost=seconds, full=direct, proxy=proxy,
+                 sample=probe, order=result, pilot=release, discord=discord, setup=setup,
++                invalid_proxy=invalid_proxy, partial_rows=partial_rows,
+                 draw=duration, energy=[length[k] for k in names], method=label)
+
+@@ -129,4 +163,17 @@
+
+
++def locked_plans(code):
++    # Check the file that actually ran and parse exactly the bytes we check.
++    source = Path(__file__).resolve()
++    raw = source.with_name("fresh-draws.json").read_bytes()
++    if (sha256(source.read_bytes()).hexdigest() != code["fresh.py"] or
++            sha256(raw).hexdigest() != code["fresh-draws.json"]):
++        raise ValueError("driver or draw differs from recorded provenance")
++    assert code["fresh-draws.json"]=="b893e35b6199fb0a546591b7b23496a722349087a36fd1362256b99af2c48a78"
++    plans = json.loads(raw)
++    assert all(sorted(p)==list(range(64)) for d in plans.values() for p in d.values())
++    return plans
++
++
+ def main():
+     ap = argparse.ArgumentParser()
+@@ -139,7 +186,5 @@
+                           "fresh-draws.json","transfer_clock.py","timed.py","evaluate.py"))
+     code["fresh-inputs.json"] = sha256(OUTPUT.read_bytes()).hexdigest()
+-    assert code["fresh-draws.json"]=="b893e35b6199fb0a546591b7b23496a722349087a36fd1362256b99af2c48a78"
+-    plans = json.loads(Path(__file__).with_name("fresh-draws.json").read_bytes())
+-    assert all(sorted(p)==list(range(64)) for d in plans.values() for p in d.values())
++    plans = locked_plans(code)
+     model = tr.load(a.model)
+     c.log(setup=perf_counter()-START, code=code)

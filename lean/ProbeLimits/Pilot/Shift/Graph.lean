@@ -2,7 +2,7 @@ module
 
 public import ProbeLimits.Pilot.Hinge
 
-/-! The simultaneous edge shift from §4.2. Outside the two chosen vertices
+/-! The simultaneous edge shift from §5.2. Outside the two chosen vertices
 the graph stays fixed. The receiving and giving vertices get the union and
 intersection of their former outside neighborhoods. -/
 

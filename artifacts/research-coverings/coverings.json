@@ -585,7 +585,7 @@
       "key": "C",
       "name": "Quantization calibration sketches",
       "question": "investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md",
-      "evidence_revision": "sha256:40ceea2ee9848846d6ee8edbbe70b6712ccc639eee759e9130013e1bd9ba4004",
+      "evidence_revision": "sha256:231cea9bca6f5aa60f3c0e8861e08ae375b458ec54e1c3544382e100a01a7304",
       "milestone": {
         "label": "GF1 · ternary",
         "results": [
@@ -772,7 +772,7 @@
             "loss": 100,
             "storage": 100
           },
-          "note": "At 4,864 × 896, a priced mask can require 76,622 bits and 83,792 suffice for all losses. On a different fixed bank with bounded magnitudes the exact widths are 15,928 bits for either service and 15,559 for value alone. Construction still scores both choices.",
+          "note": "At 4,864 × 896, a priced mask can require 76,622 bits and 83,792 suffice for all losses. On a different fixed bank with bounded magnitudes the exact widths are 15,928 bits for either service and 15,559 for value alone. Construction still scores both choices. A separate 11-tile pair has identical value curves and different forced switch counts.",
           "sources": [
             {
               "label": "Information bounds",
@@ -793,6 +793,10 @@
             {
               "label": "Replay review",
               "path": "artifacts/tc-followup/reviews/calibration-audit/review.md"
+            },
+            {
+              "label": "Value curves and counts",
+              "path": "records/f3646430-c080-45a9-9ea0-312637f9f4b4.md"
             }
           ]
         },
@@ -803,7 +807,7 @@
             "reuse": 100,
             "finite": 65
           },
-          "note": "With in-range adjacent ternary rounding and correct scalar and product means within each design, both nuclear floors are attainable exactly when the output Gram matrices commute. Combined output rank at most two admits the full tradeoff.",
+          "note": "With in-range adjacent ternary rounding and correct scalar and product means within each design, both nuclear floors are attainable exactly when the output Gram matrices commute. Combined output rank at most two admits the full tradeoff. For conditional mixtures on the stated reducing planes, one fixed source needs one design plus one per distinct active amplitude ratio.",
           "sources": [
             {
               "label": "Shared axes",
@@ -820,6 +824,10 @@
             {
               "label": "Geometry review",
               "path": "artifacts/tc-overnight/reviews/axes/review.md"
+            },
+            {
+              "label": "Design count on reducing planes",
+              "path": "records/7d8e9530-9a2a-4d6c-ad8b-2efd14b36ea2.md"
             }
           ]
         },
@@ -1100,7 +1108,7 @@
       "key": "T",
       "name": "Deterministic training-data selection",
       "question": "investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md",
-      "evidence_revision": "sha256:fa134758a7ef1cdc3ff7aef9635d367741ca8ae6e21c196b1de2f6d703332ea7",
+      "evidence_revision": "sha256:c25f3ab712ce11e3755cc0399850b1200bcf08fd935456c8e231992a8e98d33a",
       "milestone": {
         "label": "T1c2 · n=64",
         "results": [
@@ -1294,7 +1302,7 @@
             "topk": 85,
             "probes": 100
           },
-          "note": "The sharp caps are 14 for Kendall correlation at least ½, 31 for at least 12 of the top 16, and 62 for exact membership or nonzero centered updates with cosine at least 0.8. A refusal can bring total work to all 64 rows.",
+          "note": "The sharp caps are 14 for Kendall correlation at least ½, 31 for at least 12 of the top 16, and 62 for exact membership or nonzero centered updates with cosine at least 0.8. A refusal can bring total work to all 64 rows. Requiring at least 10% approval on every panel with centered cosine above 0.999 forces a cap of 64.",
           "sources": [
             {
               "label": "Sharp minima",
@@ -1315,6 +1323,10 @@
             {
               "label": "Lower-bound review",
               "path": "artifacts/tc-followup/reviews/known-lower/review.md"
+            },
+            {
+              "label": "Uniform coverage",
+              "path": "records/9f9aa35a-b848-46c5-8769-7ccdaa01594c.md"
             }
           ]
         },
@@ -1327,7 +1339,7 @@
             "topk": 40,
             "probes": 45
           },
-          "note": "With the proxy chosen before sampling, the pilot approved seven of eight fresh Pythia rankings, all eight good. Resident CPU time including fallback fell 9.96% at 70M and 12.47% at 160M. Approval concerns ranking alone.",
+          "note": "With the proxy chosen before sampling, the pilot approved seven of eight fresh Pythia rankings, all eight good. Resident CPU time including fallback fell 9.96% at 70M and 12.47% at 160M. Approval concerns ranking alone. On the fixed 70M GSM8K order it approves 47.33% of all uniform draws despite centered cosine 0.766.",
           "sources": [
             {
               "label": "Measurements",
@@ -1340,6 +1352,10 @@
             {
               "label": "Risk bound",
               "path": "lean/ProbeLimits/Pilot.lean"
+            },
+            {
+              "label": "Exact sample counts",
+              "path": "artifacts/pr22-review/pilot/README.md"
             }
           ]
         }

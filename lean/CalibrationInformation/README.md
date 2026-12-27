@@ -57,7 +57,7 @@ The envelope for original activations is a separate promise. Take task 0, column
 
 ## Build and replay
 
-This edition uses Lean and Mathlib 4.36.0 and Python 3.11.15. The archived constructor uses strict zip. The repository manifest pins Mathlib to `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The calibration report used with source base `8e0069e1566e73d77940a5c363b619a09b0ceaa7` has SHA-256 `3d838ba236a9a8a4958870a70bae05d12f15087a243e6cf4ce8585bd52dd51c91d`. [Entry point](../CalibrationInformation.lean) · [Manuscript Lake configuration](../tc-manuscripts.toml) · [Axiom audit](../CheckCalibrationInformationAxioms.lean)
+This edition uses Lean and Mathlib 4.36.0 and Python 3.11.15. The archived constructor uses strict zip. The repository manifest pins Mathlib to `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The [calibration report at e85be964](https://github.com/robbiemu/sufficient-work/blob/e85be96422dd9fd5492f8dcf40a97f9f6d93cd09/artifacts/tc-followup/reports/calibration.md) has SHA-256 `3d838ba236a9a4958870a70bae05d12f15087a243e6cf4ce8585bd52dd51c91d`. [Entry point](../CalibrationInformation.lean) · [Manuscript Lake configuration](../tc-manuscripts.toml) · [Axiom audit](../CheckCalibrationInformationAxioms.lean)
 
 Run from the repository root in a shell with `pipefail` support.
 
