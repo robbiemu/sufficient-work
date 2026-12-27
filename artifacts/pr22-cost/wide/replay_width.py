@@ -243,6 +243,8 @@ def parser():
     p.add_argument("--root",type=Path,default=HERE.parent/"receipts")
     p.add_argument("--plan",type=Path,default=HERE.parent)
     p.add_argument("--log",type=Path,default=HERE.parent/"worker.json")
+    p.add_argument("--fresh-stop-utc", type=int,
+                   help="authorized Unix stop for a separate future run, in seconds")
     return p
 
 
@@ -250,5 +252,5 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions")
     args = parser().parse_args()
-    result = validate(args.root,args.plan.resolve(),Ledger(args.log))
+    result = validate(args.root,args.plan.resolve(),Ledger(args.log, fresh_stop_utc=args.fresh_stop_utc))
     print(json.dumps(result.common,sort_keys=True))

@@ -209,6 +209,6 @@ if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions")
     args = parser().parse_args()
-    data = validate(args.root,args.plan.resolve(),Ledger(args.log))
+    data = validate(args.root,args.plan.resolve(),Ledger(args.log, fresh_stop_utc=args.fresh_stop_utc))
     original = Panel(args.root,MODEL,POP,"hold")
     print("\n\n".join(sections(original,data)))

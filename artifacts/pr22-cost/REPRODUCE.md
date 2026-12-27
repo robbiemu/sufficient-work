@@ -50,32 +50,34 @@ This is a separate measurement requiring authorized compute, fresh private stora
 
 ### Order and arguments
 
-Every command in the following worker blocks is an **argument list**. Supply the prefix `bash scripts/run.sh NAME LIMIT taskset -c 6 python -B`, with a fresh lowercase alphanumeric job name and a timeout in seconds within the remaining allowance. This retains the local operator logs and return code. The four historical small captures predated the memory change and affinity selection. For their original configuration the corresponding prefix was `bash scripts/one_cpu.sh LIMIT python -B` inside a logging wrapper, using the original 8 GiB ceiling. The subsequent 7B comparison and all timings use [16 GiB](memory.md).
+The left column gives the job name recognized by the [ledger](ledger.py). The rest of each row lists the Python script and arguments. For example, with `LIMIT` in seconds inside the remaining allowance, the first row means `bash scripts/run.sh inputs01 "$LIMIT" taskset -c 6 python -B scripts/prepare.py`. Use that wrapper for every row. It retains the operator logs and return code. Replace the initial `M` in a name by `q`, `p` or `l` for `qwen`, `pythia` or `qwen7` respectively. For example, `Msrh01` for the larger Qwen becomes `lsrh01`. On a permitted resume use the same arguments. For capture jobs, preserve the whole original name and append `a`, `b` and so on. For the remaining jobs increment the last two digits. This keeps the first and replicate captures on separate bills.
+
+The [archived costs](RESULTS.md#worker-ledger) include all interruptions. The four historical small captures predated the memory change and affinity selection. For their original configuration the corresponding prefix was `bash scripts/one_cpu.sh LIMIT python -B` inside a logging wrapper, using the original 8 GiB ceiling. The subsequent 7B comparison and all timings use [16 GiB](memory.md).
 
 ```text
-scripts/prepare.py
-scripts/capture.py qwen prior 1
-scripts/capture.py qwen refresh 1
-scripts/capture.py pythia prior 1
-scripts/capture.py pythia refresh 1
-scripts/larger_inputs.py
-scripts/stream_capture.py qwen prior 94 --check-prior
-scripts/stream_capture.py qwen7 prior 8
-scripts/stream_capture.py qwen7 prior 9
-scripts/stream_capture.py qwen7 refresh 8
-scripts/stream_capture.py qwen7 refresh 9
-scripts/admission.py
-scripts/build.py
-scripts/test_service.py bins/products.so --i8mm
+inputs01         scripts/prepare.py
+qprior01         scripts/capture.py qwen prior 1
+qrefresh01       scripts/capture.py qwen refresh 1
+pprior01         scripts/capture.py pythia prior 1
+prefresh01       scripts/capture.py pythia refresh 1
+largeinputs01    scripts/larger_inputs.py
+streamtest05     scripts/stream_capture.py qwen prior 94 --check-prior
+pinnedprior1     scripts/stream_capture.py qwen7 prior 8
+pinnedprior2     scripts/stream_capture.py qwen7 prior 9
+pinnedrefresh1   scripts/stream_capture.py qwen7 refresh 8
+pinnedrefresh2   scripts/stream_capture.py qwen7 refresh 9
+admission01      scripts/admission.py
+build01          scripts/build.py
+toy01            scripts/test_service.py bins/products.so --i8mm
 ```
 
 The [streaming notes](stream.md) describe recovery. Admission preserves the failed overlap check and requires both repetitions of both large populations to agree, including the comparison with the archived 16 GiB reference. It also checks the 96 small reference banks. A new backend that fails this gate needs a separate evaluation. The saved diagnostics start no failed historical job.
 
-For each `MODEL` in `qwen`, `pythia`, `qwen7`, run both of these before fitting any control to a comparison layer.
+For each `MODEL` in `qwen`, `pythia`, `qwen7`, run both rows before fitting any control to a comparison layer.
 
 ```text
-scripts/oracle.py MODEL prior dev
-scripts/pilot.py MODEL
+Modev01          scripts/oracle.py MODEL prior dev
+Mpilot01         scripts/pilot.py MODEL
 ```
 
 From the checkout run `python3.11 -SB "$A/choose.py" "$WORK/receipts" "$WORK/scripts/routes.json"` using the new receipts. With separate hosts, make a verified copy of the receipts for that check and return only the resulting file to the worker. Supply the chosen model's `ROUTE` below. Here all three chose `repair`. An expanded Gram that passes the competitiveness test would require a fresh design.
@@ -83,15 +85,15 @@ From the checkout run `python3.11 -SB "$A/choose.py" "$WORK/receipts" "$WORK/scr
 For each model take these argument lists once. This is a dependency order. The ledger gives the actual order and interruptions. `dev` comprises layers 0 and half depth. `hold` comprises all other layers.
 
 ```text
-scripts/previous.py MODEL dev ROUTE
-scripts/previous.py MODEL hold ROUTE
-scripts/oracle.py MODEL refresh dev
-scripts/oracle.py MODEL prior hold
-scripts/oracle.py MODEL refresh hold
-scripts/study.py MODEL refresh dev ROUTE
-scripts/study.py MODEL refresh hold ROUTE
-scripts/study.py MODEL prior dev ROUTE
-scripts/study.py MODEL prior hold ROUTE
+Mapd01           scripts/previous.py MODEL dev ROUTE
+Maph01           scripts/previous.py MODEL hold ROUTE
+Mord01           scripts/oracle.py MODEL refresh dev
+Moph01           scripts/oracle.py MODEL prior hold
+Morh01           scripts/oracle.py MODEL refresh hold
+Msrd01           scripts/study.py MODEL refresh dev ROUTE
+Msrh01           scripts/study.py MODEL refresh hold ROUTE
+Mspd01           scripts/study.py MODEL prior dev ROUTE
+Msph01           scripts/study.py MODEL prior hold ROUTE
 ```
 
 Each ordinary ceiling is a function only of the previous minimum in [previous.py](previous.py). [oracle.py](oracle.py) computes a check target. The service receives its own inputs and ceilings. The subsequent knot probes use the independent frontier. An interrupted study resumes with the same arguments and a new wrapper name. [trial_log.py](trial_log.py) authenticates a previously completed visit before restoring it. Never select between completed repetitions.
@@ -99,30 +101,30 @@ Each ordinary ceiling is a function only of the previous minimum in [previous.py
 The [separate pilot](fused.md) used the small refresh development sets only, after their main comparisons. The dispatcher enforces the joint gate in [replay_paired.py](replay_paired.py). The worker does not enforce the scale-up rule by itself. First replay the two small measurements. The Pythia result stopped this pilot before the larger model. The original 7B comparison proceeded independently.
 
 ```text
-scripts/paired.py build
-scripts/paired.py qwen
-scripts/paired.py pythia
+fbuild01         scripts/paired.py build
+fdevq01          scripts/paired.py qwen
+fdevp01          scripts/paired.py pythia
 ```
 
 ### Retrospective 7B comparison
 
-After completing the primary measurements and checking the original refresh, use the [fixed comparison](wide/width-test.md) and the two argument lists below, in order. Keep all earlier guards and use the same private inputs and binaries. Use separate wrapper names of the form `lwcheck01` and `lwrun01`. A fresh [source bundle](stage.py) includes these scripts from the start. The original worker received them only after finishing the main study.
+The width experiment requires `repair` on Qwen2.5-7B. If the fresh pilot picked `compact`, retain that result and stop this extension. After completing the primary measurements and checking the original refresh, use the [fixed comparison](wide/width-test.md) and the two argument lists below, in order. Keep all earlier guards and use the same private inputs and binaries. Use separate wrapper names of the form `lwcheck01` and `lwrun01`. A fresh [source bundle](stage.py) includes these scripts from the start. The original worker received them only after finishing the main study.
 
 ```text
-scripts/wide_trial.py check
-scripts/wide_trial.py compare
+lwcheck01        scripts/wide_trial.py check
+lwrun01          scripts/wide_trial.py compare
 ```
 
 The [time limit](wide/width-test.md) includes the check and all stopped jobs. The [worker](wide/wide_trial.py) preserves completed arms in a separate journal. After interruption reissue the pending command with a fresh wrapper name. A terminal search cap is a saved unknown and ends the comparison. The [measurement note](wide/arithmetic.md#measurement-boundary) explains what disposal includes. The offline replay checks all 26 new layer receipts against the primary sources, original cell tables, previous ceilings and method decisions. A new input capture beyond this comparison would require a separate registration.
 
 ### One visit per projection
 
-After the 7B comparison and replay, keep the admitted inputs and the same digit check. The [relative-budget comparison](menu/plan.md) uses the 22, 10 and 26 comparison layers of the three refreshed models respectively. It reuses their captures, with no additional forward passes. The original study added `menu-plan.md`, `box.py`, `menu_rules.py` and `menu_trial.py` to the worker at this point. The new bundle includes all four. Use the same wrapper with names of the form `qmenu01`, `pmenu01`, `lmenu01` and increasing suffixes on guard restarts.
+The complete menu comparison requires `repair` on all three checkpoints. If the new selection differs, stop this extension. After the 7B comparison and replay, keep the admitted inputs and the same digit check. The [relative-budget comparison](menu/plan.md) uses the 22, 10 and 26 comparison layers of the three refreshed models respectively. It reuses their captures, with no additional forward passes. The original study added `menu-plan.md`, `box.py`, `menu_rules.py` and `menu_trial.py` to the worker at this point. The new bundle includes all four. Use the same wrapper with names of the form `qmenu01`, `pmenu01`, `lmenu01` and increasing suffixes on guard restarts.
 
 ```text
-scripts/menu_trial.py qwen
-scripts/menu_trial.py pythia
-scripts/menu_trial.py qwen7
+qmenu01          scripts/menu_trial.py qwen
+pmenu01          scripts/menu_trial.py pythia
+lmenu01          scripts/menu_trial.py qwen7
 ```
 
 The [worker](menu/menu_trial.py) saves each completed method and order, including the release of the projection state. A guard interruption permits a resume from the saved journal. A terminal record ends that comparison. The additional limits were 2,400 seconds across the small models and 7,800 seconds on 7B, both inside the overall allowances. The [numerical replay](menu/replay_menu.py) recomputes the reference from the exact curve and the emitted mask bytes from the actions, interval cells and fallback records. It also checks order, checksums, work limits and accounting.
@@ -131,12 +133,14 @@ The [worker](menu/menu_trial.py) saves each completed method and order, includin
 
 Export only the numerical `receipts/` and a sanitized summary from `python3 -IB scripts/worker_log.py`. Save that summary as `$WORK/worker.json`. Verify the transferred files by SHA-256. Keep private logs, prompts, weight files, activations, compiled kernels and trial journals off the publication path. The stored [worker.json](worker.json) identifies nonoverlapping attempts by time and name, including all nonzero exits. For the original study `q/p/l` stand for the three models in order, `a/o/s` stand for previous minimum, oracle or comparison, `p/r` for population, and `d/h` for layer set. [ledger.py](ledger.py) handles preparation, pilots and retries separately.
 
-With the new receipts and policy accessible to the checkout, run the following. The main replay must pass before interpreting clocks. Audit the new worker costs separately against that run's own approved limits. Clean up private staging only after checking ownership, scope, no live job and verified recovery.
+On separate hosts, stage the same checkout locally in another **new** directory with `stage.py`. Use that directory as `$WORK` below. Copy the fresh `scripts/routes.json`, verified `receipts/` and `worker.json` there. The ten historical diagnostics should already be byte-identical. Run only the checks corresponding to completed comparisons. The main replay must pass before interpreting clocks.
+
+For an independently authorized measurement starting after 28 December 2026 at 12:00 UTC, pass the same `JOB_STOP_UTC` that the worker used, in Unix seconds, to the last two offline checks. The [ledger](ledger.py) accepts `--fresh-stop-utc` only for a separate future log outside this study directory. The bundled log and copies of it keep their original deadline. The checks retain the study's upper limits of 7,200 seconds for small and shared work and 34,200 for 7B, including the separate 7,800-second width limit and both menu limits. Enforce any tighter approved budget throughout the run. This offline option has no effect on worker limits or live jobs. Clean up private staging only after checking ownership, scope, no live job and verified recovery.
 
 ```sh
 python3.11 -SB "$A/replay.py" --root "$WORK/receipts" --plan "$WORK/scripts"
 python3.11 -SB "$A/replay_paired.py" --root "$WORK/receipts" --plan "$WORK/scripts"
 python3.11 -SB "$A/analyze.py" --root "$WORK/receipts"
-python3.11 -SB "$A/wide/replay_width.py" --root "$WORK/receipts" --plan "$WORK/scripts" --log "$WORK/worker.json"
-python3.11 -SB "$A/menu/replay_menu.py" --root "$WORK/receipts" --plan "$WORK/scripts" --logfile "$WORK/worker.json"
+python3.11 -SB "$A/wide/replay_width.py" --root "$WORK/receipts" --plan "$WORK/scripts" --log "$WORK/worker.json" --fresh-stop-utc "$JOB_STOP_UTC"
+python3.11 -SB "$A/menu/replay_menu.py" --root "$WORK/receipts" --plan "$WORK/scripts" --logfile "$WORK/worker.json" --fresh-stop-utc "$JOB_STOP_UTC"
 ```

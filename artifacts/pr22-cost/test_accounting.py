@@ -102,6 +102,41 @@ class Accounting(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     ledger.completions(root,expected)
 
+    def test_fresh_run_cannot_redate_the_archive_or_raise_its_caps(self):
+        from datetime import datetime, timezone
+        from ledger import DEADLINE, Ledger
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import json
+
+        second = 10**9
+        stop = DEADLINE // second + 20000
+        with self.assertRaises(ValueError):
+            Ledger(fresh_stop_utc=stop)
+        with TemporaryDirectory() as name:
+            path = Path(name) / "worker.json"
+
+            def save(start, duration):
+                check = dict(utc=datetime.fromtimestamp(start, timezone.utc).isoformat(),
+                             available_kib=20971520, gpu_pct=0, load1=1, full_avg10="0.00")
+                check["pass"] = True
+                row = dict(name="inputs01", start_ns=start*second, end_ns=(start+duration)*second,
+                           elapsed_ns=duration*second, code=0, checks=[check])
+                path.write_text(json.dumps([row]))
+
+            save(DEADLINE // second - 2, 1)
+            with self.assertRaises(ValueError):
+                Ledger(path, fresh_stop_utc=stop)
+            save(stop-2, 1)
+            self.assertEqual(Ledger(path, fresh_stop_utc=stop).small, second)
+            with self.assertRaises(AssertionError):
+                Ledger(path)
+            with self.assertRaises(AssertionError):
+                Ledger(path, fresh_stop_utc=stop-1)
+            save(stop-9000, 7201)
+            with self.assertRaises(AssertionError):
+                Ledger(path, fresh_stop_utc=stop)
+
     def test_splits(self):
         self.assertEqual(category("pinnedrefresh2b"),("qwen7","replication","",""))
         self.assertEqual(category("qspd01"),("qwen","trial","prior","dev"))

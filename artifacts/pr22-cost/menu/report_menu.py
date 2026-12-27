@@ -126,4 +126,4 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions")
     args = parser().parse_args()
-    print("\n\n".join(report(validate(args.root, args.plan, args.logfile))))
+    print("\n\n".join(report(validate(args.root, args.plan, args.logfile, fresh_stop_utc=args.fresh_stop_utc))))

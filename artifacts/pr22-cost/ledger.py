@@ -53,9 +53,9 @@ def category(name):
     raise ValueError(name)
 
 
-def check_log(row, last):
+def check_log(row, last, deadline=DEADLINE):
     a, b = row["start_ns"], row["end_ns"]
-    assert last < a < b < DEADLINE and b-a == row["elapsed_ns"]
+    assert last < a < b < deadline and b-a == row["elapsed_ns"]
     assert row["checks"] and row["code"] in (0,1,75,124,137,143)
     samples = []
     for check in row["checks"]:
@@ -72,12 +72,22 @@ def check_log(row, last):
 
 
 class Ledger:
-    def __init__(self, path=HERE/"worker.json"):
+    def __init__(self, path=HERE/"worker.json", *, fresh_stop_utc=None):
         self.rows, _ = read(path)
+        # Only a later, separate reproduction can supply its own stop. This is
+        # offline verification. The worker and every cumulative limit are unchanged.
+        deadline = DEADLINE
+        if fresh_stop_utc is not None:
+            if (path.resolve().is_relative_to(HERE) or not self.rows or
+                    self.rows[0]["start_ns"] < DEADLINE):
+                raise ValueError("A fresh stop requires a separate log starting after the archived study")
+            if type(fresh_stop_utc) is not int or fresh_stop_utc <= 0:
+                raise ValueError("Expected the fresh run's stop in Unix seconds")
+            deadline = fresh_stop_utc * 10**9
         self.names, self.totals, self.stopped = set(), Counter(), Counter()
         self.cutoff, last = None, 0
         for job in self.rows:
-            last = check_log(job,last)
+            last = check_log(job,last,deadline)
             name = job["name"]
             assert name not in self.names
             self.names.add(name)

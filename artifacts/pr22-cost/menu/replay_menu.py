@@ -266,9 +266,9 @@ class Study:
         assert c["positions"] == 65*c["maps"] and c["certified"] == 40*c["positions"]
 
 
-def validate(root, plan=None, logfile=HERE.parent/"worker.json"):
+def validate(root, plan=None, logfile=HERE.parent/"worker.json", *, fresh_stop_utc=None):
     reviews, expected = {}, set()
-    ledger = Ledger(logfile)
+    ledger = Ledger(logfile, fresh_stop_utc=fresh_stop_utc)
     for model in MODELS:
         reviews[model] = result = Study(root, plan, model)
         for row in layout(model, "hold"):
@@ -284,6 +284,8 @@ def parser():
     p.add_argument("--root", type=Path, default=HERE.parent/"receipts")
     p.add_argument("--plan", type=Path)
     p.add_argument("--logfile", type=Path, default=HERE.parent/"worker.json")
+    p.add_argument("--fresh-stop-utc", type=int,
+                   help="authorized Unix stop for a separate future run, in seconds")
     return p
 
 
@@ -291,6 +293,6 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions")
     args = parser().parse_args()
-    for name, job in validate(args.root, args.plan, args.logfile).items():
+    for name, job in validate(args.root, args.plan, args.logfile, fresh_stop_utc=args.fresh_stop_utc).items():
         print(name, dict(job.common))
         print("refined in order zero", [row[1:] for row in job.falls if row[0] == 0])
