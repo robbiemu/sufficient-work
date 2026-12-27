@@ -46,6 +46,8 @@ jobs:
           python -B artifacts/h1-qwen4/verify.py
       - name: Install numerical audit dependency
         run: python -m pip install --only-binary=numpy numpy==2.5.5
+      - name: Replay W4A8 decisions, tradeoff menus and comparison costs
+        run: bash artifacts/pr22-cost/verify.sh
       - name: Verify warm GQA telemetry, H2 outcomes and H1 boundary cases
         run: |
           python -B artifacts/kh-sprint-2026-12-19/check.py --receipts-only --numpy

@@ -12,6 +12,16 @@ name: Lean verification
       - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
       - 'drafts/certified-candidate-generation-for-li.tex'
       - 'drafts/certified-candidate-generation-for-li.pdf'
+      - 'artifacts/pr22-cost/verify_proofs.py'
+      - 'artifacts/pr22-cost/lean/**'
+      - 'artifacts/pr22-cost/wide/**'
+      - 'artifacts/pr22-cost/thresholds/**'
+      - 'artifacts/pr22-cost/rectangle/**'
+      - 'artifacts/pr22-cost/menu/**'
+      - 'artifacts/pr22-cost/products.cpp'
+      - 'artifacts/pr22-cost/decisions.py'
+      - 'artifacts/pr22-cost/products.py'
+      - 'artifacts/tc-overnight/shared/frontier.py'
       - 'artifacts/tc-followup/reviews/known-order/check.py'
       - 'artifacts/tc-followup/normal-bits/construction.py'
       - 'artifacts/tc-overnight/t/theory/pilot_kendall.py'
@@ -41,6 +51,16 @@ name: Lean verification
       - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
       - 'drafts/certified-candidate-generation-for-li.tex'
       - 'drafts/certified-candidate-generation-for-li.pdf'
+      - 'artifacts/pr22-cost/verify_proofs.py'
+      - 'artifacts/pr22-cost/lean/**'
+      - 'artifacts/pr22-cost/wide/**'
+      - 'artifacts/pr22-cost/thresholds/**'
+      - 'artifacts/pr22-cost/rectangle/**'
+      - 'artifacts/pr22-cost/menu/**'
+      - 'artifacts/pr22-cost/products.cpp'
+      - 'artifacts/pr22-cost/decisions.py'
+      - 'artifacts/pr22-cost/products.py'
+      - 'artifacts/tc-overnight/shared/frontier.py'
       - 'artifacts/tc-followup/reviews/known-order/check.py'
       - 'artifacts/tc-followup/normal-bits/construction.py'
       - 'artifacts/tc-overnight/t/theory/pilot_kendall.py'
@@ -188,6 +208,24 @@ jobs:
         run: lake env lean -DwarningAsError=true CheckGaugeFloorsAxioms.lean
       - name: Compare C, T, and GaugeFloors exact replays
         run: lake env lean --run ReplayTC.lean | python3 -B replay_tc_reference.py
+      - name: Verify calibration decisions under additive loss enclosures
+        run: |
+          cd ../artifacts/pr22-cost/lean
+          sha256sum --check --quiet SHA256SUMS
+          python3 -B ../verify_proofs.py loss
+      - name: Verify checked digit products and shared signed fixtures
+        run: |
+          cd ../artifacts/pr22-cost/wide/lean
+          sha256sum --check --quiet SHA256SUMS
+          python3 -B ../../verify_proofs.py wide
+      - name: Check the switching budgets, loss intervals and relative menus
+        run: |
+          for package in thresholds rectangle menu
+          do
+            (cd "../artifacts/pr22-cost/$package/lean" &&
+              sha256sum --check --quiet SHA256SUMS &&
+              python3 -B ../../verify_proofs.py "$package")
+          done
       - name: Verify selection limits, calibration information and shared axes
         run: |
           (cd .. && sha256sum --check --quiet lean/TC-MANUSCRIPTS-SHA256SUMS)
