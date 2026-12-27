@@ -89,6 +89,39 @@ class Ledger:
         return sum(v for key,v in (self.stopped if stopped else self.totals).items()
                    if all(a is None or a==b for a,b in zip((model,role,split,stage),key)))
 
+    def completions(self,root,expected):
+        """Match each completed comparison layer to one wrapper, including retries."""
+        from replay import path
+        remaining = set(expected)
+        before, used = Counter(), 0
+        for job in self.rows:
+            m, role, split, stage = category(job["name"])
+            prior = used
+            if m == "qwen7":
+                used += job["elapsed_ns"]
+            if role != "trial":
+                continue
+            last = 0
+            for entry in job.get("clocks",[]):
+                verb, model, pop, *fields = entry.split()
+                assert (verb,model,pop)==("paired",m,split)
+                i, elapsed, peak, write, size, finish, resumed = map(int,fields)
+                key = (m,split,stage,i)
+                assert key in remaining, key
+                remaining.remove(key)
+                p = path(root,"trial",m,i,split)
+                record = read(p)[0]
+                assert (elapsed,peak,size,resumed)==(record["elapsed_ns"],record["peak_kib"],
+                                                     p.stat().st_size,record["resumed"])
+                start = record["started_unix_ns"]
+                assert job["start_ns"] < start and start + finish <= job["end_ns"]
+                assert min(elapsed,write)>0 and finish >= last + elapsed + write
+                last = finish
+                if m=="qwen7" and prior + (start-job["start_ns"]) + finish <= 12600*10**9:
+                    before[split,stage] += 1
+        assert not remaining, remaining
+        return before
+
     def charges(self, panel):
         m, s, phase = panel.model, panel.split, panel.stage
         wrap = self.get(m, "trial", s, phase)

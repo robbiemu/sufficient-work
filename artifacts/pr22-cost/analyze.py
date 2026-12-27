@@ -36,6 +36,44 @@ def condition(curve, b):
     return "interior"
 
 
+def float_errors(row, gold, ordinary):
+    """Reprice each distinct wrong floating mask at the exact original cells."""
+    from bisect import bisect_right
+    curve, table = gold["curve"], gold["table"]
+    boundary = [b+i for b,_,_ in curve for i in (-1,0,1)]
+    actual = {}
+    results = []
+    for trial in row["passes"]:
+        entry, = (r for r in trial if r["method"]=="float")
+        errors = Counter()
+        for budgets, replies, kind, key in zip((ordinary,boundary),entry["uncertified"],
+                ("ordinary","stress"),("wrong","stress_wrong"),strict=True):
+            wrong = []
+            for j,(b,v) in enumerate(zip(budgets,replies,strict=True)):
+                i = bisect_right(curve,b,key=lambda item:item[0])
+                mask = None if v is None else v[0]
+                if mask == (curve[i-1][2] if i else None):
+                    continue
+                wrong.append(j)
+                if mask is None:
+                    label = "refused"
+                else:
+                    assert v[1] is None and 0 <= mask < 1 << len(table)
+                    if mask not in actual:
+                        actual[mask] = tuple(sum(t[(mask>>bit)&1][k]
+                                             for bit,t in enumerate(table)) for k in (0,1))
+                    price, cost = actual[mask]
+                    if cost > b:
+                        label = "over"
+                    else:
+                        assert i and (price,mask)>tuple(curve[i-1][1:])
+                        label = "dearer" if price>curve[i-1][1] else "tie"
+                errors[kind,label] += 1
+            assert wrong == entry[key]
+        results.append(errors)
+    return results
+
+
 def series():
     return [0] * 64
 
@@ -170,6 +208,7 @@ class Panel:
         self.total, self.layers, self.families = Group(), {}, defaultdict(Group)
         self.common, self.starts = Counter(), {}
         self.carry = []
+        self.float_errors = [Counter() for _ in range(4)]
         act_read = set()
         keep = {(method,r):set() for method in METHODS for r in range(4)}
         for i, offset, groups in layout(model, stage):
@@ -194,6 +233,9 @@ class Panel:
                     self.common["bf16_input_bytes"] += 2*k*64
                 gold = truth["maps"][name]
                 asks = budgets(prev["maps"][name]["floor"])
+                errors = float_errors(row,gold,asks)
+                for saved,more in zip(self.float_errors,errors,strict=True):
+                    saved.update(more)
                 for group in (self.total, block, self.families[name]):
                     group.charge(row, gold, asks)
                 for r, trial in enumerate(row["passes"]):

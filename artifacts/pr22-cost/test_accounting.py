@@ -21,6 +21,12 @@ class Accounting(unittest.TestCase):
         self.assertEqual(winners(g,PRICED),"`direct` 1-64")
         self.assertEqual(min(g.gaps("decision",2,"free",DIRECT)), -41)
 
+    def test_storage_boundary(self):
+        from tables import fixed_capacity
+        n = fixed_capacity(4864,896)
+        self.assertEqual(n,10530)
+        self.assertTrue(10*n < 128*896 < 11*n)
+
     def test_reversals(self):
         g = Group()
         for m in DIRECT:
@@ -51,6 +57,50 @@ class Accounting(unittest.TestCase):
         self.assertFalse(passes(v))
         v["fused"][1].raw[-1] = 9
         self.assertTrue(passes(v))
+
+    def test_float_errors(self):
+        from analyze import float_errors
+        # Two masks have price 1 at the unconstrained end. At zero
+        # budget, only mask 0 fits. Mask 1 wins from budget 1 on.
+        gold = dict(table=[[[2,0],[1,1]],[[0,0],[0,1]]],
+                    curve=[[0,2,0],[1,1,1]])
+        answers = [None,[1,None],[0,None],[3,None],[1,None]]
+        stress = [None,[0,None],[1,None],[0,None],[1,None],[1,None]]
+        entity = dict(method="float",uncertified=[answers,stress],
+                      wrong=[0,1,2,3],stress_wrong=[])
+        row = {"passes":[[entity]]}
+        errors, = float_errors(row,gold,[0,0,1,2,1])
+        self.assertEqual(errors,{("ordinary",k):1 for k in ("refused","over","dearer","tie")})
+        entity["wrong"].pop()
+        with self.assertRaises(AssertionError):
+            float_errors(row,gold,[0,0,1,2,1])
+
+    def test_recovered_layer(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from ledger import Ledger
+        from replay import path
+        import gzip
+        import json
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            layer = path(root,"trial","qwen7",1,"refresh")
+            layer.parent.mkdir()
+            data = dict(started_unix_ns=10, elapsed_ns=100, peak_kib=23, resumed=17)
+            layer.write_bytes(gzip.compress(json.dumps(data).encode()))
+            n = layer.stat().st_size
+            line = f"paired qwen7 refresh 1 100 23 10 {n} 150 17"
+            job = dict(name="lsrh02",start_ns=8,end_ns=170,elapsed_ns=162,clocks=[line])
+            ledger = Ledger.__new__(Ledger)
+            ledger.rows = [dict(name="lsrh01",elapsed_ns=7),job]
+            expected = {("qwen7","refresh","hold",1)}
+            self.assertEqual(ledger.completions(root,expected)[("refresh","hold")],1)
+            ledger.rows[0]["elapsed_ns"] = 12600*10**9-151
+            self.assertFalse(ledger.completions(root,expected))
+            for clocks in ([],[line,line],[line[:-2]+"18"],[line.replace("150","107")]):
+                job["clocks"] = clocks
+                with self.assertRaises(AssertionError):
+                    ledger.completions(root,expected)
 
     def test_splits(self):
         self.assertEqual(category("pinnedrefresh2b"),("qwen7","replication","",""))

@@ -77,18 +77,63 @@ def common_rows(root, panels):
             used.update(unique)
 
 
+def fixed_capacity(m,k):
+    """The shape-only ceiling, including header, digest and both paddings."""
+    from decisions import loss_sketch
+    g = (m+63)//64
+    L = (k-1).bit_length()
+    a = 1046 + (32*m-1).bit_length() + 2*L
+    b = 517 + 2*L
+    fixed = 56 + (2*a+7)//8 + (2*g*b+7)//8
+    assert fixed==loss_sketch.fixed_bytes(m,k)
+    return fixed
+
+
+def capacity_rows(root):
+    for model,label in NAMES.items():
+        depth, _, maps = MODELS[model]
+        banks, bounds = {}, Counter()
+        for _,bank,m,k in maps.values():
+            assert banks.setdefault(bank,128*k)==128*k
+            bounds[bank] += fixed_capacity(m,k)
+        for split in PAIRS:
+            assert depth*sum(banks.values())==capture(root,model,split)[0]["unique_bytes"]
+            for layer in range(depth):
+                gold = read(root/f"oracle-{model}-{split}/layer-{layer:02}.json.gz")[0]["maps"]
+                for tag,(_,bank,m,k) in maps.items():
+                    assert gold[tag]["packet_bytes"] <= fixed_capacity(m,k)
+        success = depth*sum(bounds[b]<banks[b] for b in banks)
+        high = max(banks,key=lambda b:bounds[b]/banks[b])
+        yield (label,f"{success}/{depth*len(banks)}",f"{sum(bounds.values())*depth:,}",
+               f"{sum(banks.values())*depth:,}",high,f"{bounds[high]:,} / {banks[high]:,}")
+
+
+def space(root):
+    yield """### A check using dimensions alone
+
+Sum the fixed-format capacity for every map reading the same bank. Compare that sum with the bytes for 64 original BF16 vectors counted once. This [shape check](../tc-overnight/shared/loss_sketch.py) predates the cost comparison. It needs no weights or activations. Count each bank once per architecture. Both populations have the same shapes. The last two columns identify the bank using the largest fraction of its input size. The comparison excludes common deployment fields."""
+    yield table(("Model","Passes","Capacity B","Input B","Tightest bank","Capacity / input B"),capacity_rows(root))
+    per_map = fixed_capacity(4864,896)
+    raw = 128*896
+    assert per_map*10 < raw <= per_map*11
+    yield (f"For a single shared input of width 896, ten maps of 4,864 rows each need at most "
+           f"{10*per_map:,} B against {raw:,} B. Eleven require a fixed allocation of {11*per_map:,} B. "
+           "The guarantee ends there. A variable-length packet can still fit.")
+
+
 def selection(root,panels):
     yield """# The calibration comparison in numbers
 
 [Study and interpretation](README.md) · [Original protocol](plan.md) · [Inputs and controls](fixed-inputs.md) · [Regenerate this file](tables.py)
 
-Every figure below is computed from saved receipts. Times are seconds unless the header gives another unit. A range runs from the smallest to the largest of four method orders on the same projections. A strict comparison uses unrounded nanoseconds paired within each order. The same four passes recur in several views of the data.
+Measured figures come from saved receipts. The separate shape check uses the published dimensions. Times are seconds unless the header gives another unit. A range runs from the smallest to the largest of four method orders on the same projections. A strict comparison uses unrounded nanoseconds paired within each order. The same four passes recur in several views of the data.
 
 ## Inputs
 
 The two populations each use 64 last-cue columns per bank. Repeats refer to token prefixes within one population. Overlap counts prefixes shared with the previous population. Identical banks count byte matches at the same address after refresh, split between development and comparison. Even an identical bank is acquired afresh. The BF16 and packet columns cover every layer once."""
     yield table(("Model","Input","Maps","Banks","Repeats","Overlap","Truncated","Identical dev/held",
                  "BF16 bytes","Signed bytes"),common_rows(root,panels))
+    yield from space(root)
     yield """## Request mix
 
 The triples count **infeasible / interior / unconstrained** budgets. A ceiling is interior when some mask fits but the first-loss winner without a constraint, including the tie rule, does not. Count each request once, before multiplying by methods or rotations. The repeated 64 requests include the first one. The separate boundary sequence probes each knot at equality and one loss tick to each side."""
@@ -144,6 +189,26 @@ def combined(a,b,book,m,count):
 
 def wins_by_group(groups,method,pool,n=64):
     return sum(min(g.gaps(method,n,"free",pool))>0 for g in groups)
+
+
+def errors_section(panels):
+    yield """## What went wrong without a certificate?
+
+This retrospective check [recomputes both exact losses](analyze.py) for each different wrong mask from the floating control. It leaves the timing comparisons unchanged. Count every request, including repeats, once per pass. The figures are identical in all four orders.
+
+The four categories are disjoint. **Refused** means the answer was infeasible even though some mask fit. **Over** means the returned mask violated the budget. **Dearer** means it fit but its first loss was too high. **Tie** means it achieved the optimum with a larger unsigned mask. Boundary calls deliberately test exact knots and their immediate neighbors. Their error frequencies do not estimate error rates on naturally occurring jobs."""
+    rows = []
+    for (m,s,t),p in panels.items():
+        c = p.total.counts
+        for kind,n in (("ordinary",64*c["maps"]),("stress",3*c["knots"])):
+            def counts(r):
+                v = p.float_errors[r]
+                values = tuple(v[kind,f] for f in ("refused","over","dearer","tie"))
+                assert sum(values)==p.total.arms["float"][r].accounted[kind+"_wrong"]
+                return values
+            values, = {counts(r) for r in ROT}
+            rows.append((NAMES[m],s,t,kind,n,*values))
+    yield table(("Model","Input","Set","Calls","Count","Refused","Over","Dearer","Tie"),rows)
 
 
 def prefix_section(panels):
@@ -324,6 +389,15 @@ A stopped attempt includes telemetry vetoes, memory failures and failed checks. 
            f"The 7B work used {seconds(book.large)} of 34,200 s. "
            + (f"The 12,600 s mark fell in `{book.cutoff}`." if book.cutoff else "It remained below 12,600 s.")
            + f" All worker calls together cost **{seconds(book.get())} s**, including {seconds(book.get(stopped=True))} s stopped.")
+    expected = {(m,s,t,i) for (m,s,t),p in panels.items() for i in p.layers}
+    before = book.completions(root,expected)
+    counts = [f"{s} {t} {before[s,t]}/{len(panels['qwen7',s,t].layers)}"
+              for s in PAIRS for t in ("dev","hold")]
+    yield (f"The [ledger check](ledger.py) matches all {len(expected)} comparison layer files to their "
+           "wrapper times, sizes, memory readings and recovered visits. Within the first 12,600 seconds "
+           "of 7B jobs, the completed 7B layer counts were " + ", ".join(counts) + ". "
+           "Each completion uses its process start plus the elapsed clock reported after writing the layer. "
+           "Interrupted work consumes time even when the layer finishes in a later attempt.")
     yield """### Accounting notes
 
 * Raw and discounted times always keep the candidate's full clock. The ordinary discount removes competitors' calls to the internal poller and their reply encoding time through each prefix. The deeper discount also removes the entire ordinary search, gate and signed table encoding and decoding charges, even if some occur later. For direct and signed it additionally removes every part of eager setup outside the product call. Nested polls can be discounted twice. The lower charge is floored at zero per map. It is a sensitivity to recorded stages, without a runtime claim for an unimplemented solver.
@@ -359,6 +433,7 @@ def generate(root,log):
     panels = {(m,s,t):Panel(root,m,s,t) for m in NAMES for s in PAIRS for t in ("dev","hold")}
     book = Ledger(log)
     yield from selection(root,panels)
+    yield from errors_section(panels)
     yield from prefix_section(panels)
     for m in NAMES:
         yield from model_section(panels,book,m)

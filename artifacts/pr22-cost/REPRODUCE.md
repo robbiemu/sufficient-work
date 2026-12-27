@@ -1,0 +1,109 @@
+# Replaying the calibration study
+
+## From the repository
+
+The first route needs no model, network, monitoring utility or accelerator. Run at the repository root with an ordinary CPython 3.11 or 3.12 interpreter, assertions enabled. The second route adds NumPy, C++17 and a Unix shared-library loader. The third checks the mathematical decision rules using Lean 4.36.0 and the bundled library.
+
+```sh
+A=artifacts/pr22-cost
+PYTHON=python3.11 bash "$A/verify.sh" --receipts-only
+PYTHON=python3 bash "$A/verify.sh"
+PYTHON=python3.11 bash "$A/lean/verify.sh"
+```
+
+[verify.sh](verify.sh) checks both manifests, stages the source bundle in a fresh temporary directory and recovers the arithmetic choices from the development trials. It replays every trial and the separate two-model pilot, matches every completed comparison layer to one worker log and compares regenerated [tables](RESULTS.md) byte for byte. The longer route exercises the kernels on constructed inputs with portable integer products. See [the Lean index](lean/README.md) for the axioms and independent fixture comparisons. Temporary build and report paths are printed by the verifiers.
+
+[Two 7B examples](examples.py) check an erroneous floating-point refusal by direct enumeration and show why the two screens behave differently on a wide layer. [replay.py](replay.py) checks source identities, admissions, layout, the old floor and witness, the loss table packets and all reported frontier knots. The [independent search](check_frontier.py) uses exhaustive masks after eliminating fixed choices or a different dynamic program. [transcript.py](transcript.py) reconstructs method order, product requests, cell commitments and enclosures, ties, fallback, cache hits and serialized answers. The recorded table allows checking whether an interval contains the exact cell. Regenerating the exact cell from its model and prompts takes the separate route below. Replay verifies the decision record. Only a new measurement can assess a different machine's elapsed times.
+
+For a smaller inspection after the integrity check, these commands select the 26 comparison layers of the large refresh. The second prints integer clocks for every prefix, layer and projection family, including the separate [charge for activation preparation shared across prefixes](prefix.py).
+
+```sh
+python3.11 -SB "$A/replay.py" --model qwen7 --split refresh --stage hold
+python3.11 -SB "$A/analyze.py" --model qwen7 --split refresh --stage hold --jsonl detail
+```
+
+To inspect the two development cases from the paper, replay their complete layer decisions and then the short examples.
+
+```sh
+python3.11 -SB "$A/replay.py" --model qwen7 --split refresh --stage dev
+python3.11 -SB "$A/examples.py"
+```
+
+## From the checkpoints
+
+This is a separate measurement requiring authorized compute, fresh private storage and its own budget. The dates and ceilings in [ledger.py](ledger.py) validate the archived study. They are specific to that run. Keep new outputs apart. Do not edit a receipt or reuse its timings.
+
+### Source and environment
+
+1. From the checkout run `python3.11 -SB "$A/stage.py" "$WORK"` for a **new** absolute directory. [stage.py](stage.py) copies the source files, 168 pinned Qwen packets and ten historical diagnostics. It omits the measured trials and the chosen [routes](routes.json). Retain access to the checkout for offline replay.
+2. The worker was Linux AArch64 with Arm i8mm, g++ 13.3.0, Python 3.12, CPU PyTorch 2.11.0, NumPy 2.2.6, Transformers 5.14.1, tokenizers 0.22.2, safetensors 0.8.0, PyArrow 24.0.0 and regex 2026.7.19. The relevant forward sources and BLAS identities are in [the capture](receipts/qwen7-prior-8.json) and [the diagnostic](receipts/diagnostic-6.json). Supply an isolated matching CPU environment on PATH. The study reused installed CPU dependencies and used [compat.py](../tc-followup/worker/compat.py) for the last two wheels. No remote model code. [build.py](build.py) records the compiler arguments and binary hashes. BLAS behavior and BF16 captures can depend on the environment. A failed identity or arithmetic check stops comparison.
+3. Set `INPUT` to a read-only directory whose `checkpoint/` contains the six files listed in [night_data.py](../tc-overnight/t/night_data.py) for [Qwen2.5-0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987). Supply [MMLU validation and Pythia](prepare.py) and [Qwen2.5-7B](qwen7.json) in the staged inputs. The two verification scripts below also accept `--download` during separately authorized public staging. All model loads are local. The streamed 7B shards must be private regular files with a single link.
+4. Work from `$WORK` with a restrictive umask. Export both `INPUT` and `JOB_STOP_UTC` (an authorized hard stop in Unix seconds). The [guard](../tc-overnight/checks/night_guard.py) needs the Linux memory and pressure interfaces, load average and GPU telemetry through `nvidia-smi` even for a CPU job. The launcher needs Bash, GNU `timeout` and `date`, `flock`, `taskset` and `nice`. The [wrapper](one_cpu16.sh) fixes thread counts, priority, offline caches, lock and address limit. Run exactly one bounded job at a time. A failed guard is a stop. Check remaining time and capacity before any continuation.
+
+### Order and arguments
+
+Every command in the following worker blocks is an **argument list**. Supply the prefix `bash scripts/run.sh NAME LIMIT taskset -c 6 python -B`, with a fresh lowercase alphanumeric job name and a timeout in seconds within the remaining allowance. This retains the local operator logs and return code. The four historical small captures predated the memory change and affinity selection. For their original configuration the corresponding prefix was `bash scripts/one_cpu.sh LIMIT python -B` inside a logging wrapper, using the original 8 GiB ceiling. The subsequent 7B comparison and all timings use [16 GiB](memory.md).
+
+```text
+scripts/prepare.py
+scripts/capture.py qwen prior 1
+scripts/capture.py qwen refresh 1
+scripts/capture.py pythia prior 1
+scripts/capture.py pythia refresh 1
+scripts/larger_inputs.py
+scripts/stream_capture.py qwen prior 94 --check-prior
+scripts/stream_capture.py qwen7 prior 8
+scripts/stream_capture.py qwen7 prior 9
+scripts/stream_capture.py qwen7 refresh 8
+scripts/stream_capture.py qwen7 refresh 9
+scripts/admission.py
+scripts/build.py
+scripts/test_service.py bins/products.so --i8mm
+```
+
+The [streaming notes](stream.md) describe recovery. Admission preserves the failed overlap check and requires both repetitions of both large populations to agree, including the comparison with the archived 16 GiB reference. It also checks the 96 small reference banks. A new backend that fails this gate needs a separate evaluation. The saved diagnostics start no failed historical job.
+
+For each `MODEL` in `qwen`, `pythia`, `qwen7`, run both of these before fitting any control to a comparison layer.
+
+```text
+scripts/oracle.py MODEL prior dev
+scripts/pilot.py MODEL
+```
+
+From the checkout run `python3.11 -SB "$A/choose.py" "$WORK/receipts" "$WORK/scripts/routes.json"` using the new receipts. With separate hosts, make a verified copy of the receipts for that check and return only the resulting file to the worker. Supply the chosen model's `ROUTE` below. Here all three chose `repair`. An expanded Gram that passes the competitiveness test would require a fresh design.
+
+For each model take these argument lists once. This is a dependency order. The ledger gives the actual order and interruptions. `dev` comprises layers 0 and half depth. `hold` comprises all other layers.
+
+```text
+scripts/previous.py MODEL dev ROUTE
+scripts/previous.py MODEL hold ROUTE
+scripts/oracle.py MODEL refresh dev
+scripts/oracle.py MODEL prior hold
+scripts/oracle.py MODEL refresh hold
+scripts/study.py MODEL refresh dev ROUTE
+scripts/study.py MODEL refresh hold ROUTE
+scripts/study.py MODEL prior dev ROUTE
+scripts/study.py MODEL prior hold ROUTE
+```
+
+Each ordinary ceiling is a function only of the previous minimum in [previous.py](previous.py). [oracle.py](oracle.py) computes a check target. The service receives its own inputs and ceilings. The subsequent knot probes use the independent frontier. An interrupted study resumes with the same arguments and a new wrapper name. [trial_log.py](trial_log.py) authenticates a previously completed visit before restoring it. Never select between completed repetitions.
+
+The [separate pilot](fused.md) used the small refresh development sets only, after their main comparisons. The dispatcher enforces the joint gate in [replay_paired.py](replay_paired.py). The worker does not enforce the scale-up rule by itself. First replay the two small measurements. The Pythia result stopped this pilot before the larger model. The original 7B comparison proceeded independently.
+
+```text
+scripts/paired.py build
+scripts/paired.py qwen
+scripts/paired.py pythia
+```
+
+### Independent recovery
+
+Export only the numerical `receipts/` and a sanitized `python3 -IB scripts/worker_log.py` summary. Verify the transferred files by SHA-256. Keep private logs, prompts, weight files, activations, compiled kernels and trial journals off the publication path. The stored [worker.json](worker.json) identifies nonoverlapping attempts by time and name, including all nonzero exits. For the original study `q/p/l` stand for the three models in order, `a/o/s` stand for previous minimum, oracle or comparison, `p/r` for population, and `d/h` for layer set. [ledger.py](ledger.py) handles preparation, pilots and retries separately.
+
+With the new receipts and policy accessible to the checkout, run the following. The main replay must pass before interpreting clocks. Audit the new worker costs separately against that run's own approved limits. Clean up private staging only after checking ownership, scope, no live job and verified recovery.
+
+```sh
+python3.11 -SB "$A/replay.py" --root "$WORK/receipts" --plan "$WORK/scripts"
+python3.11 -SB "$A/replay_paired.py" --root "$WORK/receipts" --plan "$WORK/scripts"
+python3.11 -SB "$A/analyze.py" --root "$WORK/receipts"
+```
