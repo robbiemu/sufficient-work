@@ -17,9 +17,11 @@ The numerical premise requires multiplication and addition to return the exact i
 
 ## Shared replay
 
-Each JSON fixture gives a width, a weight shift, the expected first activation shift and runs of `{count, weight, activation}` in integer units. Expand the runs in order and pad both rows with zeros to the stated width. All four fixtures use 18,944 coordinates and representable BF16 sources with unit exponent zero. Python independently uses signed magnitudes and integer division, keeps the rows compressed and compares every passing shift, both digit sums, all four digit dots, the six reconstruction steps and the direct integer result. Rejected rows report diagnostics at shift 26. [Inputs](fixtures.json), [Lean replay](Replay.lean) and [Python comparison](verify.py)
+Each JSON fixture gives a width, a weight shift, the expected first activation shift and runs of `{count, weight, activation}` in integer units. Expand the runs in order and pad both rows with zeros to the stated width. All five fixtures use 18,944 coordinates and representable BF16 sources with unit exponent zero. Python independently uses signed magnitudes and integer division, keeps the rows compressed and compares every passing shift, both digit sums, all four digit dots, the six reconstruction steps and the direct integer result. Rejected rows report diagnostics at shift 26. [Inputs](fixtures.json), [Lean replay](Replay.lean) and [Python comparison](verify.py)
 
 The signed outlier has a 40-bit activation and two large products that cancel. Its first passing shift is 14, all four digit dots are nonzero, and the exact dot is `−1147545288576`. The ordinary 19-bit split represents at most 38 source bits. In the high-digit boundary pair the source magnitude `2^51` forces shift 26. The last passing high-digit sum is `17179901952`. One more high-digit unit rejects the row. The fourth case exceeds the low-digit budget alone.
+
+The first fixture has zero decoded dot under both quantizers. A squared loss alone would hide an accidental sign flip. The fifth changes one activation from 17,792 to 100,352. The true dot is `−1191845003136` and both integer code dots are `−14`. The [native test](../test_shared.py) checks the distinction with the same signed rows on both reduction routes.
 
 ## Verify this edition
 
@@ -30,4 +32,4 @@ shasum -a 256 -c SHA256SUMS
 python3 -B verify.py
 ```
 
-The verifier builds a fresh temporary copy using only Lean’s bundled library, treats warnings as errors, prints the audited axioms and compares the shared fixtures. The audited declarations use a subset of `propext`, `Classical.choice` and `Quot.sound`. The checkout base for this first edition was `fdfde6d2507e43e13dcce727d8552fba4e0ecd49`. The file digests identify the checked edition. [Audit](Audit.lean), [verification transcript](verified.txt) and [manifest](SHA256SUMS)
+The verifier builds a fresh temporary copy using only Lean’s bundled library, treats warnings as errors, prints the audited axioms and compares the shared fixtures. The audited declarations use a subset of `propext`, `Classical.choice` and `Quot.sound`. [The first edition](https://github.com/robbiemu/sufficient-work/tree/c6a5fd6e83bef7440e06d8b3694dd1856211c635/artifacts/pr22-cost/wide/lean) used four fixtures. The sign-sensitive addition leaves the Lean statements and proofs unchanged. The file digests identify the checked edition. [Audit](Audit.lean), [verification transcript](verified.txt) and [manifest](SHA256SUMS)

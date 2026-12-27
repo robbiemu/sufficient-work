@@ -23,7 +23,7 @@ def source(f,key):
 
 def run(lib):
     items = json.loads((Path(__file__).resolve().parent/"lean/fixtures.json").read_bytes())
-    assert len(items)==4
+    assert len(items)==5 and items[-1]["name"]=="signed-nonzero"
     for f in items:
         w,x = source(f,"weight"),source(f,"activation")
         true = _reference(w,x)[0,:,0]
@@ -34,6 +34,18 @@ def run(lib):
             e = CheckedEngine(lib,None,route)
             a,b = e.weights(np.repeat(w,64,0)),e.inputs(np.repeat(x,64,0))
             stats = _compare(e,a,b,table,"both",None,("exact",))["exact"]
+            if f["name"] in ("signed-outlier","signed-nonzero"):
+                target = sum(z["count"]*z["weight"]*z["activation"] for z in f["runs"])
+                assert target<0
+                for recipe in (0,1):
+                    code = int(a.words[recipe,0].astype(np.int32) @ b.words[0,0].astype(np.int32))
+                    assert code==(0 if f["name"]=="signed-outlier" else -14)
+                    # Decoded product is in units of 2^-48. Compare
+                    # signed and deliberately sign-flipped loss ticks.
+                    decoded = code*int(a.units[recipe,0])*int(b.units[0,0])
+                    assert true[recipe]==(((target<<48)-decoded)**2)<<436
+                    flipped = (((-target<<48)-decoded)**2)<<436
+                    assert (flipped==true[recipe])==(code==0)
             assert (a.info[:,0]==0).all() and (a.info[:,1]==f["weightShift"]).all()
             assert len(stats["recuts"])==2
             for half,part in enumerate(stats["recuts"]):
