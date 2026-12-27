@@ -57,9 +57,13 @@ def check(lib):
                     for j,v in enumerate(OPTIONS)}
             return trial.evaluate(data,1,engine,ref,ref,logs)
         a,b = simulate(),simulate()
+        # A full recovery never runs a product. Restoration traces must
+        # neither modify a measured list nor wait for the next arm to free them.
+        assert engine.lib.events is None
         before = pin(a["rows"])
         c = simulate(True)
         assert before==pin(a["rows"]) and c["resumed"]==4*len(data.layout)*7
+        assert engine.lib.events is None
     count = 4*len(data.layout)*len(OPTIONS)
     assert not a["resumed"] and b["resumed"]==count
     assert pin(a["rows"])==pin(b["rows"]) and a["x_bytes"]==b["x_bytes"]

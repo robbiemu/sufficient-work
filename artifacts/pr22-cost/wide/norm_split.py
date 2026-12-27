@@ -59,7 +59,7 @@ class CheckedLibrary:
     """Delegate all native calls except a failed long activation split."""
     def __init__(self, lib):
         self.base = lib
-        self.events = []
+        self.events = None
         for method in ("encode_full","widen_bf","approx_bf","exact_bf"):
             setattr(self,method,getattr(lib,method))
 
@@ -71,7 +71,8 @@ class CheckedLibrary:
             return rc
         assert width==19 and k<=18944
         event = dict(cuts=[])
-        self.events.append(event)
+        if self.events is not None:
+            self.events.append(event)
         rc = extend(self.base,a,top,tail,mx,info,event)
         event["success"] = rc==0
         return rc
@@ -91,4 +92,4 @@ class CheckedEngine(products.Engine):
         finally:
             # Journal recovery calls prepare directly. It must never append
             # a cache restoration to the most recent measured split trace.
-            self.lib.events = []
+            self.lib.events = None
