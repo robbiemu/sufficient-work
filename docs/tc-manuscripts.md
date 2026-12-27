@@ -1,0 +1,240 @@
+# Three working papers on selection and quantization
+
+[Sources and credit](#sources-and-credit) · [Criterion audit and proposed future work](tc-criteria.md) · [Lean inventory](../lean/Manuscripts.md) · [Edition checksums](../lean/TC-MANUSCRIPTS-SHA256SUMS) · [Research map](../investigation/README.md)
+
+| Working paper | Question and result | Claim-to-proof guide |
+| --- | --- | --- |
+| [How many gradients does a selection diagnostic need?](../drafts/sharp-probe-limits-for-gradient-selection.pdf) · [TeX](../drafts/sharp-probe-limits-for-gradient-selection.tex) | [T1c2](../records/7328b7a0-341f-4db8-b2e8-e821f0497d46.md) · [Proof of the four caps](../records/a9af9efb-5253-47e9-9053-dc5706852cfa.md) | [ProbeLimits](../lean/ProbeLimits/README.md) |
+| [What must an exact calibration service remember?](../drafts/information-cost-of-tiled-calibration.pdf) · [TeX](../drafts/information-cost-of-tiled-calibration.tex) | [C](../records/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) · [Partial answer on information cost](../records/9afbc65c-b984-40b1-8c1f-63b855b48a90.md) | [CalibrationInformation](../lean/CalibrationInformation/README.md) |
+| [When two products share a quantized factor](../drafts/when-two-products-share-a-quantized-factor.pdf) · [TeX](../drafts/when-two-products-share-a-quantized-factor.tex) | [GF1](../records/8b7b8fb5-a9b5-46a6-b0b1-938dbf3b70b6.md) · [Proof of simultaneous attainment criterion](../records/e9c78104-76f1-4c8d-9702-1e87ac33faa6.md) | [SharedAxes](../lean/SharedAxes/README.md) |
+
+T1c2 and GF1 record specific questions identified **after** the original research. The cost of calibration remains under C. The full questions in [LESSER §6](https://arxiv.org/html/2610.03702v1#S6) and [Sao et al., Open Problem 4](https://arxiv.org/html/2609.05641v1#S10) remain open. For the status of C4 and C4a see the [criterion audit](tc-criteria.md#resolution-queue).
+
+## Selection
+
+With 64 candidates, a rule must approve every perfect set and approve each fixed failing panel with probability at most 5%. Under this promise 31 full rows suffice to certify at least 12 of the top 16. Exact membership and centered update cosine at least $4/5$ each need 62 in the worst case. The cosine requires two nonzero updates. Requiring approval on identical **orders** gives the 14-row optimum for Kendall correlation at least one half. One adjacent exchange can leave Kendall at $1007/1008$ and reverse the centered direction. Refusal after a complete sample of 14, 31 or 62 costs another 50, 33 or 2 rows respectively when probes are reused.
+
+| Claim | Derivation and replay | Internal check |
+| --- | --- | --- |
+| Membership and direction | [Lean proof](../lean/ProbeLimits/FullPanels.lean) · [Moving cutoff](../artifacts/tc-followup/probes/finite-keys.md) · [transcript coupling](../artifacts/tc-followup/probes/alphabet.md) · [one classifier](../artifacts/tc-followup/probes/same-function.md) · [opposite updates](../artifacts/tc-followup/probes/one-exchange.md) | [Finite levels](../artifacts/tc-followup/reviews/finite-keys/review.md) · [exchange](../artifacts/tc-followup/reviews/exchange/review.md) |
+| Ranking | [Both certificates in Lean](../lean/ProbeLimits/Rank.lean) · [14-probe proof](../artifacts/tc-followup/probes/known-order/README.md) · [integer recursion](../artifacts/tc-followup/probes/known-order/check.py) · [13-probe converse](../artifacts/tc-followup/probes/known-lower/README.md) · [histogram enumeration](../artifacts/tc-followup/probes/known-lower/check.py) | [Upper](../artifacts/tc-followup/reviews/known-order/review.md) · [lower](../artifacts/tc-followup/reviews/known-lower/review.md) |
+| Implementation and abstentions | [Expected work](../lean/ProbeLimits/Accounting.lean) · [Ticket sampler](../artifacts/tc-followup/probes/rank-policy/README.md) · [14-row coverage](../artifacts/tc-followup/probes/known-coverage/README.md) · [costs](../artifacts/tc-followup/reports/selection-cost.md) | [Sampling law](../artifacts/tc-followup/reviews/rank-policy/review.md) · [selection audit](../artifacts/tc-followup/reviews/selection-audit/review.md) |
+| Separate 32-row pilot | [Lean risk bound](../lean/ProbeLimits/Pilot.lean) · [Counting proof](../artifacts/tc-overnight/t/theory/pilot_kendall.md) · [integer output](../artifacts/tc-overnight/t/theory/uniform32.txt) · [decisions](../artifacts/tc-followup/reports/measurements.md) · [timed driver](../artifacts/tc-followup/selection/fresh.py) | [Measurement check](../artifacts/tc-followup/reviews/measurements/review.md) · [fresh-panel check](../artifacts/tc-followup/reviews/fresh/review.md) |
+
+The [four least caps](../lean/ProbeLimits/Limits.lean) count **distinct full candidate gradients through the decision**. The rule can depend on the public observations and all previous replies. An identity readout can recover the order without probes. The lower bound requires a rule that works across the entire readout class.
+
+The 14-row test checks all 91 pairs across its two samples. It rarely released the archived readout orders. The measured 32-row policy can tolerate discordances. On Pythia-70M it refused all 63 failing primary readout rankings and the sole good one. On four fresh tasks paired across two sizes, the query selected a proxy before sampling. Seven of eight rankings passed. All eight met the target, so this cohort cannot measure rejection of bad rankings. Resident CPU savings were 9.96% and 12.47%, including completion on refusal. The [earlier 19.04%](../artifacts/tc-overnight/reports/timing.md) uses eight Qwen audit tasks with two timing rotations. These clocks exclude loading and training updates. No rate among releases follows from the fixed-panel theorem.
+
+## Calibration
+
+When output supports are disjoint and the loss is additive, a baseline plus signed changes for each tile recover both losses for every mask. The encoder still pays to evaluate both choices. To recover the table from priced optimal replies, the paper assumes positive second costs and strict separation of first gains by tile count. Successive first-affordable ceilings recover the paired changes, and the masks at the ends of equal-pair runs recover their labels, even with nonnested ties. The value-only reader uses an additional spread bound to infer counts and recovers the pairs up to a common permutation.
+
+| Claim | Derivation and replay | Internal check |
+| --- | --- | --- |
+| Theorems 1 and 3 at $4864\times896$, 32 columns per task | [Signed table and extreme-exponent construction](../artifacts/tc-overnight/shared/theory/loss-information.md) · [BF16 payload](../lean/CalibrationInformation/Payload/Native.lean) · [separating family](../lean/CalibrationInformation/Necessary.lean) | [Information audit](../artifacts/tc-overnight/reviews/loss-info/review.md) |
+| Lemma 2 and Theorem 4 on a *different*, fixed bank | [Physical domain and exact widths](../lean/CalibrationInformation/Normal.lean) · [Normal-scale bank](../artifacts/tc-followup/normal-bits/construction.md) · [construction code](../artifacts/tc-followup/normal-bits/construction.py) · [lower](../artifacts/tc-followup/reviews/price/lower.md) · [upper](../artifacts/tc-followup/reviews/price/upper.md) · [codec](../artifacts/tc-followup/codec/README.md) | [Tied masks](../artifacts/tc-followup/reviews/price-challenge/ties.md) · [counts](../artifacts/tc-followup/reviews/price-challenge/review.md) · [index](../artifacts/tc-followup/reviews/price-index/review.md) |
+| Value alone | [Recovery up to permutation](../lean/CalibrationInformation/Value/SortedPairs.lean) · [Corrected interval count](../artifacts/tc-followup/interfaces/value-bit/README.md) · [integer output](../artifacts/tc-followup/reviews/value-bit-recheck/check.txt) | [Repeated high rows and the final bit](../artifacts/tc-followup/reviews/value-bit-recheck/review.md) |
+| Storage and elapsed work | [Original bank](../artifacts/tc-overnight/reports/calibration.md) · [cost ledger](../artifacts/tc-followup/reports/calibration.md) · [service](../artifacts/tc-followup/serving/README.md) | [Calibration](../artifacts/tc-followup/reviews/calibration-audit/review.md) · [service](../artifacts/tc-followup/reviews/serving/review.md) |
+
+The universal 83,792-bit upper bound prices every mask. The 76,622-bit worst case needs only a mask and its price as output. These are different contracts. For the specified normal-scale bank, require every nonzero BF16 activation magnitude to lie in $[2^{-14},16)$. Under this additional promise the exact widths are 15,928 bits for either contract and 15,559 for value alone. The [proof](../lean/CalibrationInformation/README.md) verifies realizability, the mean site count including repeated high rows, and both packet capacities. It gives finite encoders. The executable codec and its timings have separate evidence.
+
+The trained projection study used the complementary mask convention, with a bit selecting divisor 8. All 96 banks across 168 projections passed a **retrospective** space check. A separate repair comparison on a wider menu saved 8.25% in one stage. The optimized direct baseline can use the same repair. The [proposed comparison under C](tc-criteria.md#future-pr-under-c--total-calibration-cost) explains what it would take to establish lower total cost.
+
+## Shared-factor geometry
+
+To reach its individual floor, each product needs output axes that are left singular vectors. One basis serves both exactly when the two output Grams commute. Theorem 1 gives the joint design at the supplied inner width, including rank-deficient inputs. The joint sender has free real transformations, in-range adjacent ternary rounding, a common weight draw and product as well as scalar means **within each design**. The payload is $2k(m+n_1+n_2)$ bits. A choice among preinstalled designs requires separate addressing.
+
+| Claim | Derivation and replay | Internal check |
+| --- | --- | --- |
+| Theorem 1 and budgets for commuting Grams | [Original proof](../artifacts/tc-overnight/shared/theory/nuclear-axes.md) · [attainment](../lean/SharedAxes/Attainment.lean) · [example](../lean/SharedAxes/Replay.lean) | [Axis audit](../artifacts/tc-overnight/reviews/axes/review.md) |
+| Theorem 4, a lower bound with sharp constants | [Sharpness](../lean/SharedAxes/Gap.lean) · [price at a budget](../lean/SharedAxes/Gap/Price.lean) · [Commutator bound](../artifacts/tc-followup/axes/stability.md) | [Stability](../artifacts/tc-followup/reviews/stability/review.md) |
+| Theorem 5, equality with the second task at its floor | [Equality](../lean/SharedAxes/Endpoint/Equality.lean) · [uniform gap](../lean/SharedAxes/Endpoint.lean) · [Private Gram test](../artifacts/tc-followup/reviews/all-ranks/spectral-endpoint.md) | [Endpoint review](../artifacts/tc-followup/reviews/rank-endpoint/review.md) |
+| Theorem 6, every budget in a common plane | [Frontiers in Lean](../lean/SharedAxes/Plane.lean) · [Plane argument](../artifacts/tc-overnight/shared/theory/nuclear-axes.md) · [compression](../artifacts/tc-followup/axes/compression.md) · [tradeoff](../artifacts/tc-followup/papers/shared.md#5-when-the-price-can-be-read-from-angles) | [Compression](../artifacts/tc-followup/reviews/compression/review.md) · [manuscript](../artifacts/tc-followup/reviews/shared-manuscript/review.md) |
+| Boundaries of the result | [Averaged means](../artifacts/tc-followup/axes/averaged.md) · [dependence](../artifacts/tc-followup/papers/dependence.md) · [paid axes](../artifacts/tc-followup/axes/paid.md) | [Means](../artifacts/tc-followup/reviews/average-floor/review.md) · [dependence](../artifacts/tc-followup/reviews/dependence-article/review.md) |
+
+[Lean](../lean/SharedAxes/README.md) covers Theorems 1 and 4–6, the intervening lemmas, the scalar fields and the opening example. In a joint plane a deterministic design may change with the budget. Conditional mixing gives the segment between the two endpoint designs. For two unit lines at 45 degrees, the best common error falls from $\cos(\pi/8)+\sin(\pi/8)-1$ to $(\sqrt{2}-1)/2$ for one additional mode bit. The models in the discussion have their own evidence. In particular, requiring the product mean only after mixing can invalidate the commutation test. The general noncommuting frontier beyond a plane and hardware savings remain open.
+
+## Sources and credit
+
+The original [T](../records/b5b93d2d-6e5b-4679-92be-417d295592cf.md) and [C](../records/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) records credit [robbiemu](https://github.com/robbiemu) with selecting those directions. The [GaugeFloors record](../records/8d2dccc7-231e-44d5-8065-3aa7d1186a84.md) credits robbiemu with the scope and starting examples. Zhang, Wong, Goel and Xue pose the diagnostic problem in [LESSER §6](https://arxiv.org/html/2610.03702v1#S6). Sao et al. ask about the finite-rate invariant in [Open Problem 4](https://arxiv.org/html/2609.05641v1#S10).
+
+### Where the AIRR papers enter
+
+At robbiemu’s suggestion, the [reading plan](../artifacts/tc-followup/plans/extension.md) brought three papers by **Lluis Eriksson** into the project. One supplies a theorem used in the seven-bit example. Two prompted specific questions. The four worst-case probe counts, calibration storage bounds and commuting-Gram criterion have separate proofs.
+
+**Direct use in the seven-bit decoder.** In [*The unique optimal covering of the sphere by 32 equal caps*](https://airr.science/papers/ARR-2026-18YK5FEZFS9CXAM0/ARR-2026-18YK5FEZFS9CXAM0-v1.pdf), Theorem 1 gives the optimal height $c$ and characterizes all equality cases. The [local calculation](../artifacts/tc-followup/cover/thirty-two.md) uses the same weighted-angle argument as Eriksson’s §§2–7, down to the weight. Its opening note records the earlier stage of the reading. Use the later [source comparison](../artifacts/tc-followup/reviews/cap-prior/review.md) for attribution. We credit Eriksson for the optimum, the equality result and that proof method. The configuration itself is classical. Eriksson’s §2 traces the 12 icosahedron vertices and 20 normalized face centers to Tarnai and Wenninger (1990, Fig. 5 and Table 2) and the [Hardin–Sloane–Smith tables](https://neilsloane.com/coverings/index.html).
+
+The [application](../artifacts/tc-followup/cover/decoder.md) sends one of 128 joint labels for arbitrary unit targets in orthogonal two- and three-dimensional spaces. A cap of height $c$ gives squared sphere loss $1-c^2=0.148805190622614\ldots$ with a reconstruction of length $c$. Pair the 32 directions with four circle words. Averaging over the circle and a [separate 58-face calculation](../artifacts/tc-followup/cover/angles.py) excluding 31 sites give optimal worst-case squared circle loss $1/2$ through sphere budget $0.1535$. The first budget is sharp. The last is a certified limit of the calculation. When one label is reserved at the first budget, Eriksson’s equality case forces each optimal window of 32 sites to have zero sum. This rules out equality in the averaging bound for 127 labels. [Cover check](../artifacts/tc-followup/reviews/cover/review.md) · [Window check](../artifacts/tc-followup/reviews/slots/review.md)
+
+**Prompt for a rounding test.** Eriksson’s [*Exponential volume separation of local and quantum correlation matrices*](https://airr.science/papers/ARR-2026-2FE1G6SMGE8G9A1J/ARR-2026-2FE1G6SMGE8G9A1J-v1.pdf) suggested comparing sign correlations with unit-vector Grams. Section 1 credits the vector formulation to Tsirelson. Our [signed-cycle example](../artifacts/tc-followup/coupling/relaxation.md) applies the classical chained obstruction to two product budgets with [specified scalar marginals](../artifacts/tc-followup/coupling/README.md). See [Wehner’s chained CHSH bound](https://arxiv.org/abs/quant-ph/0510076) and the [cycle and cactus check](../artifacts/tc-followup/reviews/gram-relaxation/review.md). No conclusion about volumes after projection to two losses is used or claimed.
+
+**Prompt for a direction test.** Eriksson’s [*The sharp Rosenthal constant between four and five*](https://airr.science/papers/ARR-2026-0HQ2R1SJVK82Q9XV/ARR-2026-0HQ2R1SJVK82Q9XV-v1.pdf) prompted the [simplex example](../artifacts/tc-followup/probes/sharp.md) and a fourth-moment question about [unseen directions](../artifacts/tc-followup/probes/orientation.md). Products sharing one residual can be dependent. The [corrected calculation](../artifacts/tc-followup/probes/tail-correction.md) counts those terms directly, conditional on the information used to select the sets. The independent-summand theorem does not transfer directly. [First check](../artifacts/tc-followup/reviews/orientation-tail/review.md) · [Correction check](../artifacts/tc-followup/reviews/tail-objections/review.md)
+
+The links above identify the v1 texts consulted for attribution. The identifiers below allow comparison with the original PDFs. The review copy links to the AIRR originals and includes the project notes.
+
+| AIRR record and date | SHA-256 of the v1 PDF |
+| --- | --- |
+| [ARR-2026-18YK5FEZFS9CXAM0](https://airr.science/papers/ARR-2026-18YK5FEZFS9CXAM0/) · 24 Dec 2026 | `cf7af9d80ebe39a8ce4051ac0e4bfa2840b1cf593f4e1eb5890c65d79486d135` |
+| [ARR-2026-2FE1G6SMGE8G9A1J](https://airr.science/papers/ARR-2026-2FE1G6SMGE8G9A1J/) · 24 Dec 2026 | `b03f2c7dce9eda5445333767d7f8d2254a05af3ab64882d5eaa03da811bdd704` |
+| [ARR-2026-0HQ2R1SJVK82Q9XV](https://airr.science/papers/ARR-2026-0HQ2R1SJVK82Q9XV/) · 25 Dec 2026 | `adfd31959dd88046f1f330fd8955a04181ebb46b9f4e47419e3e6617adca2aa5` |
+
+### Ideas from the PR discussion and earlier work
+
+The [PR 22 comment](https://github.com/robbiemu/sufficient-work/pull/22#issuecomment-8076557428) was posted by robbiemu and attributed there to ChatGPT 6.3 Pro. The [response](../artifacts/tc-followup/reports/review-response.md) compares each proposal with what the project checked. These credits describe the origin of ideas. They carry no approval of these editions.
+
+* **Selection.** The review prompted the [new checkpoint and multi-token losses](../artifacts/tc-followup/plans/heldout.md) after all [52 original Qwen readout rankings](../artifacts/tc-overnight/reports/selection.md) met the Kendall target. It also proposed the [four-query span test](../artifacts/tc-followup/span/README.md). The [fresh tasks](../artifacts/tc-followup/plans/fresh.md) used a separate policy. The [32-row pilot proof](../artifacts/tc-overnight/t/theory/pilot_kendall.md) uses the standard graph shift described in [Yufei Zhao’s Remark 5.1.6](https://ocw.mit.edu/courses/18-225-graph-theory-and-additive-combinatorics-fall-2023/mit18_225_f23_lec17-18.pdf#page=7).
+* **Calibration.** The comment proposed [blockwise activation clipping](../artifacts/tc-followup/plans/clipping.md), five packets retaining weight–activation interactions, and sparse repair of the **quantized** products. That repair declined all 308 comparison calls. The later [guarded repair of the original BF16 product](../artifacts/tc-followup/plans/repair.md) is a separate project comparison. The fixed-menu lower bound uses Lagrange’s four-square theorem, also formalized by [Roelof Oosterhuis](https://isa-afp.org/browser_info/current/AFP/SumSquares/outline.pdf). The [capture plan](../artifacts/tc-overnight/plans/shared.md) identifies the public model and inputs.
+* **Shared factors.** [Glashoff and Bronstein](https://arxiv.org/abs/1305.2135) relate commutators to approximate joint diagonalization. The [stability note](../artifacts/tc-followup/axes/stability.md) also credits [Filonov and Kachkovskiy](https://arxiv.org/abs/1008.4002) for spectral partitioning. The PR comment’s [vector-book argument](../artifacts/tc-followup/reviews/vector/review.md) and [one-bit extension across columns](../artifacts/tc-followup/reviews/bit/review.md) concern different models from GF1.
+
+## Edition history
+
+1. **Original questions and proofs.** The [gradient-selection paper](../drafts/certifying-gradient-selection.tex) treats supplied Gram information. The [fixed-grid paper](../drafts/fixed-grid-contraction-quantization.tex) joins the scalar and matrix arguments. The [GaugeFloors draft](../drafts/gauge-floors.tex) describes the broader investigation. Those editions and their Lean targets are preserved. Cite the [C4 supplement](../records/07691b9e-45c7-4d84-a774-78454dcf3d62.md) for arbitrary nonempty finite scalar books.
+2. **Draft PR 22.** The [23–24 December archive](../artifacts/tc-overnight/README.md) and results on the [prepared cutoff](../records/61acb62a-c45b-49d2-89b0-60123d6ac48a.md), [loss sketch](../records/631be862-18a4-407e-aa31-545b3c886c56.md) and [moment obstruction](../records/1a48d32c-1c2b-4bf6-a09b-3b5f8c299911.md) retain their own scope and attribution. The [cutoff correction](../records/0dfc1a71-53e4-4366-9a95-97ffe1251bf3.md) identifies the endpoint rounding convention behind the reported masks.
+3. **25–26 December research archive.** The [selection note](../artifacts/tc-followup/papers/selection.md), [calibration report](../artifacts/tc-followup/reports/calibration.md) and [geometry note](../artifacts/tc-followup/papers/shared.md) accompany base [8e0069e](https://github.com/robbiemu/sufficient-work/tree/8e0069e1566e73d77940a5c363b619a09b0ceaa7). The [response to the PR comment](../artifacts/tc-followup/reports/review-response.md) records the proposals attributed there to ChatGPT 6.3 Pro and distinguishes them from the checks. The archived recommendations describe that stage of the work.
+4. **First TeX editions, 26 December.** These papers organize the saved results around three criteria. The selection edition adds the labelled-panel argument used in Lean and distinguishes the different sampling laws. The calibration edition reconciles mask orientation, repeat rows, ties and finite budgets. The geometry edition leads with equality and distinguishes deterministic designs from mixing. The first review copy's manifest has SHA-256 `f6a7fcf28be48fa690f40b666480062cad33c32d9ccbfd0482ea6c2c6f2bb6e9`.
+5. **Attribution check, 26 December.** Compared the three AIRR v1 texts with the archived plans and source audit. Fresh internal readers checked the covering theorem, the sign and fourth-moment leads, and the role of the PR proposals. This editorial pass added point-of-use citations, bibliography entries and the [source guide](#sources-and-credit). It preserves the archived notes and the proof statements. The credited copy's manifest has SHA-256 `7e683cff288a70ce13147522ef6ac7ee9ce00aef67c2b95f874be470622fa2cc`.
+6. **Formal proof revision, 26 December (Eastern).** The preceding copies audited 659, 371 and 178 declarations respectively. The earlier `Rank.known_order_cap` took `LowerCensus` and `UpperCertificate` as hypotheses. Its successful compilation established the implication. The current [ranking argument](../lean/ProbeLimits/Rank.lean) supplies the [lower census](../lean/ProbeLimits/Rank/LowerProof.lean) and [upper certificate](../lean/ProbeLimits/Rank/Bound/Assembly.lean). The [main theorem](../lean/ProbeLimits/Limits.lean) proves all four least caps, including the gradient examples and adaptive rules. Calibration now starts at the quantizer and proves the two physical constructions, counts and encoders. The shared-factor package now covers the gap, endpoint and plane results as well as the equality theorem. The separate 32-row pilot now has a checked risk bound for a single uniform sample. The [current manifest](../lean/TC-MANUSCRIPTS-SHA256SUMS) identifies the papers, proof inputs, PDFs, guides and archive indexes. PDF rebuilds may differ in metadata. See the [record rules](../CONTRIBUTING.md#research-records).
+
+OpenAI Codex used GPT-6.3 Astra for manuscript preparation and integration and GPT-6.2 Astra for formalization and fresh-context review. The previous editions and the sources of the research ideas retain their own attribution. Each current record distinguishes the checked statements from empirical evidence.
+
+## Local review
+
+The following three TeX identifiers describe the **earlier** source reviews before the formal proof revision. The table preserves the editorial history. The verdicts for the current proofs follow it.
+
+| Paper | Earlier TeX SHA-256 | Changes before the credited reading copy |
+| --- | --- | --- |
+| Selection | `fa8cdd97cfbdd1495b06a8e5f2927fda81e4743930ee284cd4648f22c9b3d927` | Moved the verification section to Appendix B and added direct replay links and outcomes. Credited the graph shift, transfer suggestion and separate moment question. |
+| Calibration | `a30fc121637e55f652023fd8d7c5349022f3ca9680b96b2b0b8e0f4341fcff15` | Clarified what successive differences identify, which fields determine deployed values and which finite-query argument Lean checks. Credited the review proposals and the four-square reference. |
+| Shared factor | `530ec43c56fd5daaec9367d0e45a239f2499a98e1af45baf1c4790554cea70be` | Added commutator background and traced the signed-cycle and seven-bit examples to their sources in the discussion. |
+
+### Proof revisions reviewed
+
+Each fresh-context internal reviewer used GPT-6.2 Astra at maximum reasoning effort. The inputs below pin the exact paper, adjacent PDF, proof package, audit, guide, replay and toolchain configuration for the final checks. The [full manifest](../lean/TC-MANUSCRIPTS-SHA256SUMS) also pins imported project sources, the archive indexes and the current edition notes. The revision numbers refer to the inputs within this edition. Selection and calibration passed their mathematical reviews at revision 3. Revision 4 removes trailing blank lines in one and 33 Lean sources respectively. That cleanup left the manuscripts and Lean proofs unchanged. Selection revision 5 adds the 32-row proof, its independent replay and the corresponding manuscript passages. Revision 6 keeps the four private checkpoint tables in [the proof](../lean/ProbeLimits/Pilot/Computed.lean) and omits them from generated executable code. Lean verifies every checkpoint by kernel reduction. The executable computes the target entry afresh.
+
+| Paper | Revision | Files | SHA-256 of the review input list |
+| --- | ---: | ---: | --- |
+| Selection | 6 | 122 | `14e73efffb4a355b2d0e89b3ad9dc3125ae49f248fe34fc868c92e38e6e87b92` |
+| Calibration | 4 | 157 | `9e71a61d16f1b13f12d09f9904f4e04f5cf57d06ef72815d76a26c9185b73a33` |
+| Shared factor | 1 | 76 | `dfe522a8329152806b1fd61b6568a90a353560e77d1d81578235e279bd65afe4` |
+
+| Paper | Accuracy | Correctness | Elegance |
+| --- | --- | --- | --- |
+| Selection | Pass. The rule sees the actual projections and gradient replies. The perfect-order and perfect-set promises differ. | Pass. Both numerical certificates, the adaptive lower bounds, logistic derivatives and fixed-size accounting are checked. | Pass. A finite law of approval patterns suffices for the split argument. Ranking integrates approval indicators directly. |
+| Calibration | Pass. The two banks, three services, activation promise and charged fields agree with the paper. | Pass. Recovery on the priced branch needs separation only in first gains. Physical inputs, the site average, both upper capacities and zero-error reductions are checked. | Pass. The shared reader uses one table. Sorting handles repeated pairs, and the representation lemmas connect the count to the BF16 inputs. |
+| Shared factor | Pass. One sender and one rounded weight serve both supplied factorizations. Each mode preserves both means. | Pass. All six numbered statements, including the full spectrum in the gap bound, the uniform endpoint gap and plane attainment, agree with Lean. | Pass. One selector construction supplies attainment. One frontier argument handles the deterministic curve and mixed segment. |
+
+**Challenges and rechecks.** For selection, the first review found that measurable approval need not make an adaptive probe split measurable. A second review identified the analogous issue for expected work. The [two-seed examples](../lean/ProbeLimits/Boundary.lean) and [accounting regression](../lean/ProbeLimits/Accounting.lean) preserve both failures. The revised proof reduces splits to finite approval patterns and states the measurability needed for the general work identity. Independent rechecks confirmed it for the four targets under their stated sampling rules. The exact membership and direction rules use the same sampling law. The saved [pilot replay](../artifacts/tc-followup/reviews/fresh/review.md) agreed on 2,560 timed keys. That study tested the 32-row policy. Its [separate guarantee](../lean/ProbeLimits/README.md#the-separate-uniform-pilot) assumes a proxy chosen before the sample and stable order restrictions.
+
+A fresh reviewer of selection revision 5 confirmed all four caps and the additional pilot guarantee. The reviewer rebuilt the 16 pilot modules, compared the exact risk with the archived calculation and checked the [five-vertex example](../artifacts/tc-overnight/t/theory/pilot_kendall.py) on all 1,024 simple graphs. The proof charges 13 units of the hinge at 48 sampled inversions. It bounds approval on each fixed failing order by $1185067062696872321/23824113832253676942$, about 4.9742%. It does not justify selecting a proxy on the same draw.
+
+An independent check of revision 6 verified all 122 inputs, found a single file changed since revision 5 and confirmed all three verdicts. The reviewer rebuilt the four affected modules against 106 unchanged prerequisites, compiled the generated C for the checkpoint file and verified the statement checks. All 47 selection replay lines matched Python. The proof still checks the layer transitions from zero. The four `noncomputable` declarations keep private proof data out of the executable.
+
+For calibration, an A8 match alone does not enforce the source promise. Review also corrected the boundary example's starting value. Coordinate 584 starts at $2^{-14}$. Replacing it by zero or $2^{-133}$ in two copies leaves all 896 codes and the scale unchanged. Only the zero replacement is allowed. The [exact change](../lean/CalibrationInformation/README.md#a-boundary-of-the-guarantee) breaks the gain lattice. A separate reviewer confirmed both versions of the column, the corrected capacities and the [cost comparison](../artifacts/tc-followup/reports/calibration.md). A matched optimized baseline remains due under C.
+
+For shared axes, the reviewer checked that a single positive excess bound works across all admissible mixing laws if the private Gram test fails. The check also covered an arbitrary inclusive ceiling in the plane theorem, saturation, and the 16- and 17-bit examples. The AIRR results in the discussion have the narrower roles described [above](#sources-and-credit).
+
+These are internal technical reviews. Outside-author review and maintainer adoption are still required for formal resolution. No new deployment, training or timing study was run.
+
+The revision 3 review lists had SHA-256 `d6f0c771fe69bf5bf6387f5cf63d569c88a16974f84661f721cf38f54d35dbd8` for selection and `92b0195bb0e4f7b4aec52baac1e4c050ffd386fb2bde28d06a3e2890fd4d837e` for calibration. The selection revision 5 list had SHA-256 `d591ddef07f620fa0b5d01176ea7c94fea28dd9f7ff9bd1d197d23c81f2eb8b2`. The current input lists can be reproduced directly from the edition manifest.
+
+<details>
+<summary>Reproduce the three review input digests from the verified edition manifest</summary>
+
+Run from the repository root. Each row is the original SHA-256 checksum line including its newline, in path order. The common file list identifies the shared audit and pinned configuration.
+
+~~~sh
+python3.11 -B - <<'PY'
+from hashlib import sha256
+from pathlib import Path
+rows = Path('lean/TC-MANUSCRIPTS-SHA256SUMS').read_bytes().splitlines(keepends=True)
+common = {'lean/ManuscriptAudit.lean', 'lean/tc-manuscripts.toml',
+          'lean/lean-toolchain', 'lean/lake-manifest.json'}
+for package, paper, extra in [
+    ('ProbeLimits', 'sharp-probe-limits-for-gradient-selection',
+     ['artifacts/tc-followup/reviews/known-order/check.py',
+      'artifacts/tc-overnight/t/theory/pilot_kendall.py',
+      'artifacts/tc-overnight/t/theory/uniform32.txt']),
+    ('CalibrationInformation', 'information-cost-of-tiled-calibration',
+     ['artifacts/tc-followup/normal-bits/construction.py']),
+    ('SharedAxes', 'when-two-products-share-a-quantized-factor', [])
+]:
+    keep = common | {f'lean/{package}.lean', f'lean/Check{package}Axioms.lean',
+                     f'drafts/{paper}.tex', f'drafts/{paper}.pdf', *extra}
+    subset = []
+    for row in rows:
+        name = row[66:-1].decode()
+        if name in keep or name.startswith(f'lean/{package}/'):
+            subset.append(row)
+    print(package, len(subset), sha256(b''.join(subset)).hexdigest())
+PY
+~~~
+
+</details>
+
+## Lean verification
+
+The [manuscript Lake file](../lean/tc-manuscripts.toml) uses the existing [toolchain](../lean/lean-toolchain) and [dependency manifest](../lean/lake-manifest.json) without changing the Lake configuration pinned by older editions. The clean build used Lean 4.36.0, Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, Python 3.11.15 and a fresh local output directory with pinned dependency packages available. Run in a fresh copy from the repository root with a shell supporting `pipefail`. The local build and workflow use two Lean workers to limit memory during the ranking computations. The position scan can take several minutes without printing progress.
+
+~~~sh
+set -euo pipefail
+cd lean
+export LEAN_NUM_THREADS=2
+lake -f tc-manuscripts.toml --no-cache --wfail build \
+  ProbeLimits ProbeLimits.Replay CalibrationInformation SharedAxes ManuscriptAudit
+for package in ProbeLimits CalibrationInformation SharedAxes
+do
+  lake -f tc-manuscripts.toml env lean -DwarningAsError=true "Check${package}Axioms.lean"
+done
+lake -f tc-manuscripts.toml env lean -DautoImplicit=false -DwarningAsError=true CheckTCStatements.lean
+lake -f tc-manuscripts.toml env lean --run ProbeLimits/Replay.lean |
+  python3.11 -B ProbeLimits/replay.py
+printf '%s\n' 'import CalibrationInformation' '#eval CalibrationInformation.ExactReplay.emit' |
+  lake -f tc-manuscripts.toml env lean --stdin |
+  python3.11 -B CalibrationInformation/reference.py
+printf '%s\n' 'import CalibrationInformation' '#eval CalibrationInformation.Normal.BankReplay.emit' |
+  lake -f tc-manuscripts.toml env lean --stdin |
+  python3.11 -B CalibrationInformation/reference.py --bank
+~~~
+
+The [Lean verification workflow](../.github/workflows/lean.yml) runs these checks. The [module audit](../lean/ManuscriptAudit.lean) requires every source module to be loaded and checks transitive dependencies of all declarations in each package. It permits only `propext`, `Classical.choice` and `Quot.sound`. The three packages account for 5,368 declarations in 325 source modules and 444 named `#print axioms` reports. Generated integers and choices of planes are proposals. Lean's kernel checks the required inequalities. The proofs rely on no native evaluation axiom, external solver or Python result. The independent replays test correspondence to the examples and saved computations.
+
+The [statement checks](../lean/CheckTCStatements.lean) also apply the main theorems with just the paper hypotheses. A dependency audit alone will accept a proof of an implication from extra assumptions. For example, the four-cap check requires the least caps themselves and separately asks for both ranking certificates. In local tests Lean rejected a version requiring the two certificates as inputs, a cap of 13, a priced width of 15,927 and a restriction to positive inner width for simultaneous attainment. The definitions of the games, services and rounding model still require comparison with the text.
+
+| Audit | Declarations | Modules | Outcome of exact checks |
+| --- | ---: | ---: | --- |
+| [ProbeLimits](../lean/CheckProbeLimitsAxioms.lean) | 1,939 | 110 | [Python](../lean/ProbeLimits/replay.py) matched 21 splits, four thresholds, four centered vectors, the five ranking classes, a minimizing histogram, the dyadic risk calculation and the uniform pilot bound from the [Lean fixture](../lean/ProbeLimits/Replay.lean). |
+| [CalibrationInformation](../lean/CheckCalibrationInformationAxioms.lean) | 2,807 | 147 | [Python](../lean/CalibrationInformation/reference.py) matched all 11 [three-tile replies](../lean/CalibrationInformation/ExactReplay.lean) and 109,577 [bank records](../lean/CalibrationInformation/Normal/BankReplay.lean), including the endpoints of rounding cells. |
+| [SharedAxes](../lean/CheckSharedAxesAxioms.lean) | 622 | 68 | The [rational replay](../lean/SharedAxes/Replay.lean) checks $15/256$ and $-15/256$, failure of joint attainment and zero width. [Exact checks](../lean/SharedAxes/Endpoint/Example.lean) also give the constrained optimum $3/8$ and [both equal-error values](../lean/SharedAxes/Plane/Example.lean). |
+
+## Archive and edition checks
+
+The follow-up archive contains hashes of the **original** README, catalog and map pages. Run its index check against that version, even after adding the new questions. Keep generated outputs outside the archive. Return to the repository root. The following command uses a disposable snapshot, leaving the worktree and original archives in place.
+
+~~~sh
+set -euo pipefail
+snapshot=$(mktemp -d)
+git archive --format=tar 8e0069e1566e73d77940a5c363b619a09b0ceaa7 |
+  tar -xf - -C "$snapshot"
+cp -Rp artifacts/tc-followup "$snapshot/artifacts/"
+(cd "$snapshot" && python3.11 -B -S artifacts/tc-followup/checks/verify.py --index-only)
+~~~
+
+The index check passed for 4,123 files totalling 584,327,048 bytes before the root index. It verified 630 nested manifests, 12,929 entries and 5,055 local link targets. The two older indexes cover 346 and 3,773 entries. The follow-up [root index](../artifacts/tc-followup/SHA256SUMS) has SHA-256 `115009078e68fa74de15557a195d1a99dcc7a460824778b84d89322be11d3a6c`. See the [original replay instructions](../artifacts/tc-followup/checks/README.md) for archived calculations. This edition used the saved results. It did not rerun those studies, train models or time new requests.
+
+Check the current edition from the repository root. Use `--include-untracked` in a local review copy containing the new files. Omit it when all reviewed sources are tracked.
+
+~~~sh
+ruby scripts/build_map.rb --check
+python3.11 -B scripts/check_manuscript_coverage.py --include-untracked
+shasum -a 256 -c lean/TC-MANUSCRIPTS-SHA256SUMS
+~~~
+
+Build reading copies with Tectonic 0.17.0 and a populated bundle cache. Each PDF accompanies its TeX file in the edition. Relative references assume the repository layout.
+
+~~~sh
+out=$(mktemp -d)
+for name in sharp-probe-limits-for-gradient-selection information-cost-of-tiled-calibration when-two-products-share-a-quantized-factor
+do
+  tectonic -C --untrusted --keep-logs --outdir "$out" "drafts/$name.tex"
+done
+~~~

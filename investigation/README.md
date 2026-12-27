@@ -43,6 +43,7 @@
     - [C4 · What is the sharp finite-rate error of a scalar contraction on fixed grids?](c6996cc8-c36b-422c-881b-dab42beecb1e.md) · Open
       - [C4a · When does the nearest fixed-grid matrix product fail to be attainable?](5000eda7-4ed3-44b1-927f-15741c4fd991.md) · Open
         - [GF · GaugeFloors for finite-rate matrix products](8d2dccc7-231e-44d5-8065-3aa7d1186a84.md) · Open
+          - [GF1 · When can two products sharing one quantized factor attain both nuclear error floors?](8b7b8fb5-a9b5-46a6-b0b1-938dbf3b70b6.md) · Open
     - [C3 · What information suffices for activation scale choice?](e3d781c3-9286-4798-9297-3328c593925c.md) · Open
       - [C3a · When do coarse BF16 moments certify a deferred scale winner?](2284ad62-ae84-4518-8bea-feb36bcd84a7.md) · Open
   - [H · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
@@ -58,6 +59,7 @@
     - [T1 · When does a low-rank direction repay cutoff checks?](2e927923-1d2b-4fd9-b4ff-840597589515.md) · Open
       - [T1c · When do output-layer scores recover the full-gradient top-k?](7176d152-6714-4b3a-91ec-f008325c9add.md) · Open
         - [T1c1 · What can a read gradient prefix certify about full cosine selection?](5976515e-c00f-4a15-b71a-8b791824b963.md) · Open
+        - [T1c2 · How many full gradients must a diagnostic inspect to approve a ranking, a top set or its update?](7328b7a0-341f-4db8-b2e8-e821f0497d46.md) · Open
       - [T1a · Can a label-aware range bound repay cutoff checks?](bd4a1ea4-9e51-4ee2-861b-ae2299412628.md) · Open
       - [T1b · Can a mean validation gradient admit a tighter shared screen?](d454ffa1-a8bd-4a5a-b8ac-a623e7e78fb0.md) · Open
     - [T2 · Can class blocks certify a cutoff before full logits?](3c4605f7-1785-4f1b-a895-3c2d9100d227.md) · Open

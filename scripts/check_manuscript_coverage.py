@@ -1,5 +1,6 @@
 """Check the links and local imports in lean/Manuscripts.md without invoking Lean."""
 
+import argparse
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -11,9 +12,10 @@ INDEX = ROOT / "lean/Manuscripts.md"
 IMPORT = re.compile(r"^(?:(?:public|private|meta|all) +)*import (?:all )?([\w.]+)", re.M)
 
 
-def tracked_sources():
+def tracked_sources(include_untracked=False):
+    options = ["--cached", "--others", "--exclude-standard"] if include_untracked else []
     names = subprocess.check_output(
-        ["git", "ls-files", "-z", "--", "*.lean", "*.tex"], cwd=ROOT
+        ["git", "ls-files", "-z", *options, "--", "*.lean", "*.tex"], cwd=ROOT
     ).decode().split("\0")
     return {ROOT / name for name in names if name}
 
@@ -91,8 +93,32 @@ def scan_paths(files, modules):
     )
 
 
-def inventory():
-    files = tracked_sources()
+def tc_manuscript_paths(files, modules):
+    papers = (
+        "sharp-probe-limits-for-gradient-selection",
+        "information-cost-of-tiled-calibration",
+        "when-two-products-share-a-quantized-factor",
+    )
+    packages = ("ProbeLimits", "CalibrationInformation", "SharedAxes")
+    return manifest_paths(
+        [f"Check{package}Axioms.lean" for package in packages]
+        + ["CheckTCStatements.lean", "ProbeLimits/Replay.lean"],
+        [f"drafts/{paper}.{ext}" for paper in papers for ext in ("tex", "pdf")]
+        + [f"lean/{package}/README.md" for package in packages]
+        + ["lean/tc-manuscripts.toml", "lean/ProbeLimits/replay.py",
+           "lean/CalibrationInformation/reference.py", "docs/tc-manuscripts.md",
+           "docs/tc-criteria.md", "artifacts/tc-decision-sprint/SHA256SUMS",
+           "artifacts/tc-overnight/SHA256SUMS", "artifacts/tc-followup/SHA256SUMS",
+           "artifacts/tc-followup/reviews/known-order/check.py",
+           "artifacts/tc-followup/normal-bits/construction.py",
+           "artifacts/tc-overnight/t/theory/pilot_kendall.py",
+           "artifacts/tc-overnight/t/theory/uniform32.txt"],
+        files, modules, subdir="",
+    )
+
+
+def inventory(include_untracked=False):
+    files = tracked_sources(include_untracked)
     links = re.findall(r"\]\(([^)]+[.](?:tex|lean))\)", INDEX.read_text())
     linked = {(INDEX.parent / name).resolve() for name in links}
     modules = {
@@ -121,6 +147,7 @@ def inventory():
     verify_manifest("HALFSPACE", halfspace_paths(files, modules))
     verify_manifest("LI", li_paths(files, modules))
     verify_manifest("SCAN", scan_paths(files, modules))
+    verify_manifest("TC-MANUSCRIPTS", tc_manuscript_paths(files, modules))
 
 
 def charged_manifest():
@@ -137,5 +164,8 @@ def charged_manifest():
 
 
 if __name__ == "__main__":
-    inventory()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--include-untracked", action="store_true",
+                        help="also check new non-ignored sources before staging a draft")
+    inventory(parser.parse_args().include_untracked)
     charged_manifest()

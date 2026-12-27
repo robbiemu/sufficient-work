@@ -1,0 +1,780 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={How many gradients does a selection diagnostic need?},pdfsubject={Sharp probe limits for ranking, membership and centered updates}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1em}
+\title{How many gradients does a selection diagnostic need?}
+\author{}
+\date{Working draft \quad December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two rankings can disagree on just one of 2,016 pairs and induce
+opposite centered updates. We ask how many complete candidate gradients
+a diagnostic must read before it can safely approve an inexpensive
+selection. On a fixed pool of 64, require at most 5\% approval on each
+failing pool and certain approval on perfect inputs. The optimal caps
+are 14 probes for Kendall correlation at least one half, 31 to recover
+at least 12 of 16 winners, and 62 for either exact membership or
+centered update cosine at least 0.8. The converse allows adaptive
+probes and numerical replies. The promises of perfect agreement differ
+between the ranking and set problems. On archived readout scores the
+14-probe rule almost always abstains. A separate 32-probe pilot with
+query-selected depth approved seven of eight new ranking requests.
+All eight rankings met the target, leaving rejection of a bad ranking
+untested in that cohort.
+\end{abstract}
+
+\section{What an approval says}
+
+An output layer is relatively cheap to differentiate. A training-data
+selector might use those derivatives to rank candidate losses by their
+alignment with a validation loss. Before trusting the ranking, the
+selector can inspect some full gradients. Should it ask about the
+whole order, the winners, or the update they will produce?
+Section 6 of LESSER~\cite{lesser} motivates this distinction.
+We study a single checkpoint at a time. The
+\href{../records/7328b7a0-341f-4db8-b2e8-e821f0497d46.md}{T1c2 question}
+concerns assurances on these gradients. Downstream training utility
+is a different endpoint.
+
+Give the diagnostic the nonzero validation gradient $q$, all readout
+gradients $Pg_i$ and the 64 candidate IDs. The projection $P$ selects
+readout parameters. Rank candidates by decreasing cosine with the
+query in the corresponding space. Use positive denominators and the
+same public tie priority. More generally the upper bounds use any two
+fixed total orders. Denote the readout and full top 16 by $S,F$. For
+any set $A$ of size 16 define
+\[
+ d_A=\sum_{i=1}^{64}\bigl({\bf1}_{i\in A}-1/4\bigr)g_i .
+\]
+This is 16 times the difference of the selected mean and the pool mean.
+The direction comparison uses $d_S$ and $d_F$ in the same full space.
+We restrict that comparison to defined cosines.
+
+A probe reveals a chosen candidate's full gradient. Each next ID may
+depend on the preceding replies and private coins. We count distinct
+IDs through the decision. There is no free observation of hidden
+parameters, candidate sums or cross products. We allow advance
+knowledge of all candidate lengths. Our approval rules also work
+without this extra information. The diagnostic
+approves the proxy or abstains. A panel is fixed before any coins are
+drawn. We require a terminating decision for every seed and a
+measurable approval event for each panel. For bad panels $\mathcal B$ and compulsory approvals
+$\mathcal G$ require
+\begin{equation}\label{eq:risk}
+ \sup_{B\in\mathcal B}\Pr_B(\mathrm{approve})\le1/20,\qquad
+ \inf_{G\in\mathcal G}\Pr_G(\mathrm{approve})=1 .
+\end{equation}
+This is a risk bound for each bad panel. It leaves open the fraction
+of approvals that are wrong and the coverage on good imperfect panels.
+
+\begin{theorem}\label{thm:limits}
+Uniformly over finite-dimensional gradient spaces and coordinate readouts,
+the minimum worst-case probe caps under
+\eqref{eq:risk} are as follows. A bad panel fails the target in its row.
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Target & Compulsory approval & Cap\\
+\midrule
+Kendall $\tau\ge 1/2$ & Identical orders & 14\\
+$|S\cap F|\ge12$ & $S=F$ & 31\\
+$S=F$ & $S=F$ & 62\\
+$\cos(d_S,d_F)\ge 4/5$ & $S=F$ on the defined domain & 62\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+The recall and direction rows impose the same perfect-set promise.
+The difference between 31 and 62 therefore persists without changing
+what must pass. For ranking, two orders with a common top set may
+differ arbitrarily inside each stratum. They need not pass the first
+test. The caps refer to separate decisions. A joint risk budget needs
+its own accounting.
+
+\subsection{One inversion can reverse the update}\label{sec:exchange}
+
+Here is a binary classifier with five trainable parameters. Use features
+$(u+a(v+bz)+cz,y)$, logit $w^\top h$ and logistic loss with label zero.
+Take $w=(1,0)$, $a=1$, $b=\pm1$, $c=-b$. The function is identical
+at the two settings. On examples with $u=1-v$, removing the same
+positive multiplier from every gradient gives
+\[
+       g=(1,y,v+bz,z,z),\qquad q=(1,0,1/2,0,0).
+\]
+Use IDs $0,\ldots,63$ in this example. Set $(v,z)=(1/16,0)$
+except at ID 15 where $(v,z)=(0,1/8)$. The $y$ values in ID order are
+\begin{itemize}
+\item $1,\ldots,14,-105$ divided by 1024 for the first 15,
+then $1/4,1/2$ at the cutoff,
+\item the 23 successive pairs
+$-(3/4+(j+23)/1024),\,3/4+j/1024$ for $1\le j\le23$,
+then $1+529/1024$.
+\end{itemize}
+The head sorts by increasing $|y|$. The exceptional row has the same
+length in both settings. Substitution in the full cosine gives the
+head order at $b=1$, and exchanges only IDs 15 and 16 at $b=-1$.
+In the latter case there are 15 hits and $\tau=1007/1008$, yet
+\[
+ d_S+3d_F=3\sum_{i<15}g_i+2g_{16}-\sum_{i>16}g_i=0 .
+\]
+Indeed the first 15 $y$ values sum to zero and the final 47 sum to
+one. The fourth coordinates of the two updates are $3/32$ and
+$-1/32$. The cosine is $-1$. The exceptional ID in this example is
+easy to probe if known. The next argument handles a diagnostic free
+to choose its probes.
+
+\section{Approving a set or a direction}\label{sec:sets}
+
+Call the 16 members of $S$ insiders and the other 48 outsiders.
+There are $r$ exchanges when $|S\setminus F|=r$. Independently take
+uniform subsets of $s$ insiders and $t=b-s$ outsiders without
+replacement. Approve if every sampled insider beats every sampled
+outsider. In a panel with at least $r$ exchanges, fix $r$ displaced
+insiders and $r$ winning outsiders. Seeing one of each exposes a
+crossing. With impossible binomials zero, put
+\[
+ x_s=\frac{\binom{16-s}{r}}{\binom{16}{r}},\qquad
+ y_s=\frac{\binom{48-t}{r}}{\binom{48}{r}}.
+\]
+The risk is at most $x_s+y_s-x_sy_s$. At $r=5$ use $(9,22)$
+for a bound of $1683/39104$. At $r=1$ use $(16,46)$ for $1/24$.
+A direction failure requires at least one exchange on our domain.
+In both rules every perfect set passes.
+
+\subsection{Two neighboring perfect panels}
+
+A numerical reply might disclose much more than a single comparison.
+We first give a lower bound in a model where a reply is a function
+of the row ID and its own numerical level. Section~\ref{sec:classifier}
+realizes this model with full gradients.
+
+Choose $L$ steps. Order $64+2rL$ distinct levels from low to high.
+Reserve the bottom 48 for outsiders and the top 16 for insiders.
+Between the reserves place $L$ consecutive blocks, each with $r$
+insider levels followed by $r$ higher outsider levels. At each step
+choose independent uniform $r$-subsets of the two strata. Assign
+the corresponding levels within each block by increasing ID. The
+reserves also have a fixed ID order.
+
+In panel $P_j$, $1\le j\le L+1$, an insider receives its next
+marked level at or after $j$, and an outsider its last marked level
+strictly before $j$, using its reserve when necessary. Every $P_j$
+is perfect. Panel $B_j$ takes insiders from $P_j$ and outsiders from
+$P_{j+1}$. Its order, best first, is
+\[
+                    I^{16-r}\ O^r\ I^r\ O^{48-r}.
+\]
+The middle groups are the current marks. The outsider marks are
+independent of the entire panel $P_j$. The insider marks are
+independent of $P_{j+1}$. These opposite directions of independence
+let the proof accommodate adaptation.
+
+We assumed measurability only of approval events. The probe
+counts themselves could be nonmeasurable. For example, on two
+seeds with the trivial sigma algebra, always approve but choose
+different numbers of insiders. To avoid this issue, partition the
+seeds by their vector of approval bits on the finite family of
+perfect and bad panels used here. Each cell is measurable.
+Give one representative seed from every nonempty cell the
+probability of that cell. This finite mixture preserves the cap
+and every relevant approval probability. We compute all split
+probabilities in this mixture.
+
+Pad a stopped decision to $b$ distinct probes using a fixed rule
+and couple the runs by the same representative seed. Let
+$\mu_s=L^{-1}\sum_{j=2}^L\Pr_{P_j}(\text{insider count }s)$,
+averaging over the construction and the seed.
+Then $\sum_s\mu_s=1-1/L$. On a uniformly chosen $B_j$ let $U_s$
+be the mass of approval at split $s$. Missing all marked outsiders
+while approving at that split has mass at least $y_s\mu_s$. Indeed
+the run on $P_j$ agrees up to the first changed reply, and its entire
+probe list is independent of the outsider marks. The right neighbor
+similarly gives $x_s\mu_s$ for missing the insiders.
+
+The intersection has mass $x_sy_sz_s$ for nonnegative $z_s$ with
+$\sum_s z_s\le1$. To see why conditioning on the final split is
+unnecessary, fix the seed and all marks except those at step $j$.
+Combine the insiders of $P_{j+1}$ with the outsiders of $P_j$.
+This auxiliary panel is independent of both current marked sets.
+Only the marked replies change when we pass to $B_j$. The two runs
+therefore agree until the first marked probe. If the auxiliary run
+approves with split $s$, its fixed list of distinct probes misses
+both sets with probability $x_s y_s$. Conversely, a double miss on
+$B_j$ gives the very same auxiliary run. Take $z_s$ to be the mass
+of approving auxiliary runs at split $s$, averaged over steps,
+other marks and seeds. The padding rule preserves any capped
+decision and completes its split even on the auxiliary panel.
+
+Put $M_s=\max(x_s,y_s)$ and $A=\min_s(x_s+y_s)$ over feasible splits.
+Inclusion--exclusion gives
+\[
+ U_s\ge\max\{M_s\mu_s,\ (x_s+y_s)\mu_s-x_sy_sz_s\}.
+\]
+If $M_s<A$, weight the second term by
+$(A-M_s)/\min(x_s,y_s)$ and the first by the complement. This is a
+convex combination since $A\le x_s+y_s$. Otherwise use the first.
+Some fixed bad panel therefore passes with probability at least
+\begin{equation}\label{eq:adverse}
+       (1-1/L)A-\max_s M_s(A-M_s)_+ .
+\end{equation}
+For $b=30,r=5,L=100$, the minimum is $A=1127/21996$ at $s=8$.
+Even replacing the subtracted term by $A^2/4$ gives
+$2422406483/48382401600>1/20$. For $b=61,r=1,L=6$ the minimum of
+both $M_s$ and $x_s+y_s$ is $1/16$, giving $5/96>1/20$.
+Padding covers smaller caps.
+
+\subsection{Realization by one classifier}\label{sec:classifier}
+
+Use one-based IDs from here on. Set
+$\delta=2^{-7}$, $\ell=2^{-6}$, $R=2^{-22}$ and
+$a_i=\delta{\bf1}_{i\le16}+i\,2^{-21}$. Let
+$h_i=(0,a_i,\delta)$, $h_q=(0,1/2,0)$.
+Assign distinct desired cosines $0<\tau_i<2R/3$. In a two-coordinate
+block put $v_i=(3\tau_i/2,\sqrt{R^2-9\tau_i^2/4})$.
+On two other coordinates let $s_i$ be a signed unit vector, using
+one axis per stratum with signs balanced inside each. Form the rows
+\[
+ A_i=(-a_i/2,\,v_i,\,t_i s_i,\,\ell e_i^\top,\,\delta),\qquad
+ t_i=\sqrt{1-5a_i^2/4-2\delta^2-2\ell^2-R^2}.
+\]
+Let $b$ have ones on the first coordinate and at the start of the
+$v$ block and zeros elsewhere. For input $(x,y)\in\R^{64}\times\R$
+use the features
+\[
+ h(x,y)=\sum_i x_i h_i+y h_q+
+ e_1\bigl\{x^\top(A\theta-\ell\delta{\bf1})+y b^\top\theta\bigr\}.
+\]
+Train $u,\theta,A$ in the logit $2u^\top h$ at
+$u=e_1,\theta=\ell e_{\rm last}$. The logit vanishes on every input.
+On the coordinate inputs the label-zero logistic gradients are
+$(h_i,A_i^\top,e_i\theta^\top)$ and $(h_q,b,0)$. The candidate norms
+are one, the query norm is $3/2$, and the terms $a_i/2$ and $-a_i/2$
+cancel, giving the prescribed full cosines. The readout order is
+strict and fixed. The only changing entries in a reply are local
+to that ID. Granting access to all entries of $A$ would change the
+oracle.
+
+For $d_S$, the balanced axes contribute less than $24/2000$ in norm
+since $t_i>1-1/2000$ and the absolute coefficient sum is 24.
+The second readout coordinate is greater than $9/100$.
+One exchange gives $d_F$ a contribution of at least
+$\sqrt2-24/2000>7/5$ on the two axes. Its remaining part has norm
+at most $24/\sqrt{1000}$ since each candidate's squared norm off the
+axes is less than $1/1000$. The private matrix derivatives preclude
+zero updates. Cauchy--Schwarz on the two blocks gives
+\[
+ |\cos(d_S,d_F)|\le
+ \frac{24/2000}{9/100}+
+ \frac{24/\sqrt{1000}}{7/5}<4/5.
+\]
+Thus all single exchanges used in the converse actually fail the
+direction target. No direction assumption about five exchanges is
+needed.
+
+\section{How much of an order must be inspected?}\label{sec:rank}
+
+List IDs in proxy order. A pair is an inversion if the reference
+reverses it. With $K$ inversions, $\tau=1-2K/2016$, so 504 still
+passes and 505 fails. Uniformly sampling 14 positions and demanding
+perfect sample agreement is unsafe. Move the first nine to the back
+in reverse order. This produces 531 inversions. Missing all nine has
+probability $\binom{55}{14}/\binom{64}{14}>0.09$.
+
+\subsection{A weighted test}
+
+Let $w_i=\max(i-1,64-i)$ and $W_j=513^j500^{31-j}$ for $0\le j<32$.
+Independently in each half sample seven positions, giving a subset
+probability proportional to the product of its $W_{w_i-32}$. Approve
+exactly when the full and proxy orders on the union agree on all 91
+pairs, including cross-half pairs. Extremes can reverse
+many pairs in a single move, which motivates their greater weights.
+
+Let $e_s$ be the elementary symmetric sum of degree $s$, with $e_0=1$
+and impossible degrees zero. With a current weight $v$, remaining
+list $L$ and $s$ slots, include the row with probability
+\[
+       \pi(v,L,s)=\frac{v e_{s-1}(L)}{e_s(L)+v e_{s-1}(L)}.
+\]
+The include-or-omit identity gives suffix tables using $O(64\cdot7)$
+integer updates. The rule draws two independent uniform integer
+tickets, one per half. Every such seed terminates. One can generate
+tickets from fair bits by rejection sampling with finite expected
+cost. That separate implementation terminates almost surely and
+admits exceptional infinite bit streams. Drawing proportionally to
+residual weights one item at a time changes the law. Reusing one ticket across
+halves also changes it. The latter can raise acceptance on a saved
+505-inversion example from 4.9501\% to 9.9987\%~\cite{rank}.
+
+The finite certificate in Appendix~\ref{app:rank} bounds the pass
+probability on every bad order by $496927925/10^{10}$. This is an
+upper bound on risk, without an assertion that the law minimizes it.
+
+\subsection{Why thirteen cannot suffice}
+
+Start from a perfect order with strictly decreasing full and head keys.
+A query $(1,0,1,0)/\sqrt2$ and a projection onto the first two
+coordinates realize arbitrary head and full cosines $h,f$ in
+$(0,1/4)$ and $(1/4,3/8)$ by unit rows
+\[
+             (h,\sqrt{1-h^2},2f-h,\sqrt{1-(2f-h)^2})/\sqrt2 .
+\]
+Select marked IDs and change only their $f$ values. Move the $b$ marks
+in the last half to the front in reverse order, and the $a$ marks in
+the first half to the back in reverse order. Open intervals leave
+room at both ends. The inversion count is $\sum_{\rm marked} w_i-ab$.
+Each first-half mark inverts all later positions and each last-half
+mark all earlier ones. Only cross-half marked pairs are counted twice.
+
+Bin a row by $j=\lfloor(w_i-32)/4\rfloor$. Each of eight bins has
+eight rows. For each line of Table~\ref{tab:marks}, give every marked
+subset of size $t$ with bin sum $s$ the indicated weight. Normalize
+over all lines. The lower bound $32t+4s-\lfloor t^2/4\rfloor$ makes
+every resulting panel bad.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$t$ & $s$ & Weight per subset & Eligible subsets & Minimum guaranteed $K$\\
+\midrule
+10&53&300&229303488&507\\
+11&46&50&24149773448&506\\
+12&40&14&172868284744&508\\
+13&33&5&175816756504&506\\
+14&27&1&35852375168&507\\
+\bottomrule
+\end{tabular}
+\caption{A fixed distribution of hidden changes for the ranking converse.}
+\label{tab:marks}
+\end{table}
+
+Fix a random seed and pad the perfect run to 13 probes. With $n_j$
+probes in bin $j$, the count of missed subsets in line $(t,s)$ is
+\[
+         [x^t y^s]\prod_{j=0}^7(1+xy^j)^{8-n_j}.
+\]
+Over the 74,880 histograms with $0\le n_j\le8$ and $\sum n_j=13$,
+the minimum weighted sum is $231449819300$, reached at
+$(5,0,0,0,0,0,0,8)$. To check the count in Lean, encode a term
+$x^t y^s$ by $2^{65(68t+s)}$. At a requested entry, $s<68$ and
+$7(t-1)<68+s$, so neither a larger nor a smaller mark count
+can contribute at that place. A coefficient counts at most
+$2^{64}$ subsets, excluding carries. Enumerate the allowed digits
+of each histogram in turn, forcing the last from the sum.
+Zero probes give denominator $4611371862904$.
+
+Missing all marks preserves every numerical reply and every adaptive
+choice on the perfect path. Except on a null set of seeds that path
+approves. For each such seed the mass of approving marked panels
+is at least the displayed minimum divided by the denominator.
+Integrate this finite sum of measurable approval indicators.
+The histogram need never be measured. Some fixed bad input has
+risk at least
+$231449819300/4611371862904>1/20$. Together with the appendix this
+completes Theorem~\ref{thm:limits}.
+
+\section{What happens on a checkpoint?}\label{sec:data}
+
+The clean test can fail to release an answer even when the population
+ranking is good. We distinguish its retrospective coverage, a
+separate pilot chosen for greater tolerance, and an exploratory
+explanation of readout failures. All results here use saved
+checkpoint measurements~\cite{ledger}. They do not measure a training
+step.
+
+\subsection{From the cap to an expected cost}
+
+For fixed reference ranks $r_i$ in proxy order let
+$T_{1i}=W_{w_i-32}$ and
+\[
+ T_{\ell i}=W_{w_i-32}\sum_{j<i,\ r_j<r_i}T_{\ell-1,j}
+\]
+within the first half. Compute the reversed analogue on the second
+half. Sum products at all increasing joins of two length-seven
+subsequences and divide by $e_7(W)^2$. This integrates out the coins.
+On 104 archived Pythia first queries only four readout rankings met
+the target. The expected \emph{total} number of approvals was
+$2.657\cdot10^{-6}$, including $3.049\cdot10^{-7}$ wrong approvals.
+With equal weight on panels, the fraction wrong conditional on release
+would be 11.48\%. This is consistent with~\eqref{eq:risk}.
+A proxy chosen using 90\% of the query energy, defined below, met
+the target on all 104 and gave 33.81 expected approvals. The requests
+overlap in source, loss and model.
+
+Let $N$ count distinct probes at the decision and let $p$ be the
+chance of approval. Reuse probes and finish all 64 rows on refusal.
+For this cost calculation assume $N{\bf1}_{\rm approve}$ is
+measurable. The expected number of full candidates is
+\[
+ R=64(1-p)+\E[N{\bf1}_{\rm approve}]\le 64-(64-b)p
+\]
+at cap $b$. Each displayed fixed-sample rule uses exactly $b$
+probes on approval. Its weighted count is the measurable function
+$b{\bf1}_{\rm approve}$, and the bound is an equality. At caps 14, 31 and 62 a refusal requires
+50, 33 and 2 further rows respectively after a complete sample.
+If the proxy requires $d$ out of $L$ backward blocks on every candidate,
+resumption costs $64d+(L-d)R$ candidate block visits. Restarting
+completed rows costs $64d+LR$. Add query computation, candidate
+forwards, readouts, sampling, verification and the requested output.
+A full update can require gradients beyond those used to release
+the ranking.
+
+\subsection{A different pilot with 32 full rows}
+
+Choose one proxy independently of the sample. Draw a uniform
+32-subset and approve if and only if at most 48 of the 496 pairs
+are discordant. Otherwise complete the remaining rows. To see the
+risk bound~\cite{pilot}, let
+$B(i,m,j,r)$ bound the sum of $(r-e(U))_+$ over $j$-subsets of an
+$i$-vertex graph with $m$ edges, where $e(U)$ counts induced edges.
+Take the larger of the following feasible branches.
+\begin{align*}
+ &B(i-1,m,j,r)+B(i-1,m,j-1,r)
+                &&\text{if }m\le\binom{i-1}{2},\\
+ &B(i-1,m-i+1,j,r)+B(i-1,m-i+1,j-1,r-j+1)
+                &&\text{if }m\ge i-1 .
+\end{align*}
+Use zero for $r\le0$, $r\binom{i}{j}$ when $m=0$ or $j<2$ and $r>0$,
+and $(r-m)_+$ at $j=i$. Apply the standard graph shift~\cite{zhao}.
+Fix $a<b$. Simultaneously move every
+edge $bx$ with $x\notin\{a,b\}$ and $ax$ absent to $ax$. This
+replaces the outside neighborhoods by their union and intersection.
+Subsets containing both or neither have unchanged counts. Pair the
+subsets containing just one by their common remaining vertices.
+The two counts keep their sum and become at least as spread out,
+so convexity can only increase the total. Take $a$ first. If $a$ has
+a nonneighbor $x$ with a neighbor $b$, shift from $b$ to $a$.
+This adds $x$ to the neighbors of $a$ and removes none. In finitely
+many steps $a$ is universal or a nonneighbor is isolated.
+Deleting that vertex gives the two branches. Dropping
+edges down to 505 is safe. Every pass contributes at least 13 at
+$r=61$, giving risk at most
+\[
+  \frac{B(64,505,32,61)}{13\binom{64}{32}}
+   =\frac{1185067062696872321}{23824113832253676942}<0.04975 .
+\]
+The pilot requires stable valid scores and a tie rule under which
+the sampled orders are restrictions of the fixed orders. Batch
+statistics or position-dependent changes can invalidate this step.
+Trying several proxies on the same draw needs additional control.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Checkpoint and proxy & Panels & Rank & Hits & Exact & Centered & Released\\
+\midrule
+Qwen final, readout &26&26&25&9&26&19\\
+Pythia-70M primary, readout &64&1&9&0&7&0\\
+Transfer 70M, fixed suffix &16&15&14&8&14&13\\
+Transfer 160M, fixed suffix &16&15&15&1&11&9\\
+Fresh 70M, query choice &4&4&4&2&3&3\\
+Fresh 160M, query choice &4&4&4&3&4&4\\
+\bottomrule
+\end{tabular}
+\caption{First-query counts. The four middle outcomes score the proxy
+before fallback. Only Kendall agreement is tested for release.
+Undefined empirical cosines count as misses. There were no wrong
+ranking releases in these rows.}
+\label{tab:trials}
+\end{table}
+
+The Qwen2.5-0.5B MMLU experiment used five development, 26 audit
+and 26 final subjects. Its proxy uses the output contribution to
+a tied embedding. The full gradient adds the input contribution,
+so the proxy here is not an orthogonal coordinate projection.
+The ranking rule still applies to fixed orders. One final panel
+had identical capped prompts.
+
+All 52 audit and final Qwen rankings met the first-query target. A
+review~\cite{review} suggested changing the model and testing
+multi-token losses. The \href{../artifacts/tc-followup/plans/heldout.md}{primary Pythia-70M test}
+uses eight panels on each of ARC Easy, ARC
+Challenge, OpenBookQA and HellaSwag, with separate letter and text
+losses. The pilot refused all 63 bad readout rankings and the one good
+ranking. The paired transfer used CommonsenseQA, QuaRTz, WikiText-2
+and MBPP. A fixed suffix keeps the last third of blocks and the
+final normalization and readout. Two of nine fixed-suffix releases at
+160M missed the centered target.
+
+For the fresh test only, a prospective policy used the shallowest
+complete suffix containing at least 90\% of the squared full query
+norm, with a readout-only option and direct routing at full depth.
+BoolQ, GSM8K, SQuAD and MRPC each supplied one panel paired across
+two sizes. Use mean teacher-forced response loss, at most 48 prompt
+tokens and 12 response tokens. Truncation affected 232 of 272 prompt
+prefixes. Prior training exposure is unknown. The one refusal met the
+rank target with centered cosine 0.765907. All eight proxies ranked
+well, leaving no bad chosen proxy to test. Approval saved 224 full
+candidate evaluations in one traversal of the eight requests, leaving
+288 full and 224 partial candidates plus eight full queries.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Pythia & Direct (s) & Pilot (s) & Full rows vs.\ direct & Saved\\
+\midrule
+70M & 53.905106 & 48.538125 & 320/512 & 9.96\%\\
+160M & 166.387222 & 145.642093 & 256/512 & 12.47\%\\
+\bottomrule
+\end{tabular}
+\caption{Resident CPU totals over two timing rotations on the fresh
+panels. Repetition uses the same draws. Savings use the ratio of sums.}
+\label{tab:clocks}
+\end{table}
+
+Both timers paid for the full query and individual forwards, scoring,
+sorting and completion. Each probed row supplies both scores. On
+release the remaining 32 rows need only the proxy backward pass.
+The clock includes a shuffle charge and uses saved permutations.
+Loading, input checks, warmup, receipt writing, independent Gram
+acquisition and construction of the update fall outside it. The
+planned order alternated and reversed on repetition. The receipts
+cannot reconstruct interruption chronology. The clocks measure
+resident ranking for a fixed numerical scorer on one CPU thread,
+with ties by position. The fresh driver assumes positive norms.
+Failure handling on invalid inputs was untested. These clocks give
+neither a uniform bound on floating-point error nor the total cost
+of acquiring and verifying the reference data.
+
+\subsection{A mechanism with a cost}
+
+For a key map with inputs $z_t$ and output derivatives $a_t$,
+the weight and bias gradient is $\sum_t a_t[z_t^\top,1]$.
+Differentiating a query--key dot with respect to the key gives the
+query. If query vectors concentrate along a line, the key gradients
+can share that line. On the coordinates untouched by rotary encoding,
+take the leading left singular line of
+\[
+ \big[W\operatorname{diag}(\gamma)
+ (I-{\bf1}{\bf1}^{\top}/D),\ W\beta+b\big]
+\]
+from the query map $W,b$ and input normalization $\gamma,\beta$ of
+width $D$. Project the key derivative on this line with its bias and
+cross-position terms. Across four response panels, the final two
+blocks' lines captured median fractions 99.63\% and 99.73\% of local
+key energy at the two sizes, yet only 76.20\% and 18.14\% of
+whole-gradient energy respectively.
+
+Across 32 previously used paired comparisons the readout met the
+ranking target three times. Two separate augmentations of the
+readout gave different results. The fixed control coordinates gave
+17 successes. The weight-defined key lines throughout the stack
+gave 32, with 13 exact sets and 29 centered successes.
+On one release a raw cosine of 0.866082 became 0.731056 after
+centering. Even the shorter representation traverses every block.
+This suggests a mechanism worth testing. A prospective theory of
+update agreement on unseen tasks still needs a validated law for
+unobserved gradients and an accounting of the work needed to check
+its assumptions.
+
+\appendix
+\section{Finite certificate for the 14-probe upper bound}\label{app:rank}
+
+The pass event is an independent set of the inversion graph. Swapping
+two consecutive rows of the full order that are inverted relative
+to the proxy removes just their edge. Proxy positions stay fixed. It suffices to consider
+505 edges. The calculation below bounds all such orders. The two
+integer programs in~\cite{rank} implement the upper and lower counts.
+
+\paragraph{Conditional sampling.}
+Write $W$ in increasing order. Conditioning on particular inclusions
+and exclusions preserves the product law on the remaining slots.
+With at most $32-i$ entries, $u$ specified forbidden entries and at
+least $s$ draws, an upper bound on avoidance is
+\[
+ A(i,u,s)=
+ \frac{e_s(W^{\rm hi}_{32-i-u})}
+ {e_s(W^{\rm hi}_{32-i-u}\ \cup\ W^{\rm lo}_{u})}.
+\]
+Here $W^{\rm hi}_t$ and $W^{\rm lo}_t$ are the $t$ largest and smallest weights. The union joins lists. Use zero for too few allowed entries.
+Indeed $e_t^2\ge e_{t-1}e_{t+1}$ by induction when multiplying
+$\prod(1+wx)$ by another linear factor. The new determinant has the
+two old adjacent determinants as constant and quadratic coefficients,
+with middle coefficient $e_t e_{t-1}-e_{t-2}e_{t+1}\ge0$ by the
+same ratio order. Hence $\pi$ increases with the draw count and
+own weight and decreases when competing weights increase or are
+added. Apply this successively to exclusions, decreasing the forbidden
+weights and maximizing the remaining ones. After including a vertex
+of degree $d$ in a half with $i$ deletions and $j$ on the other side,
+the probability of avoiding all its neighbors is at most
+\[
+ Q(i,j,d,s)=\max_t A(i+1,t,s-1) A(j,d-t,s),
+ \quad 0\le t\le31-i,\quad 0\le d-t\le32-j .
+\]
+
+\paragraph{A graph bound.}
+Let $F_s(m,D)$ bound the probability of independence in a remaining
+graph with at least $m$ edges, degree cap $D$, and at least $s$ draws
+per side. Set it to one at $m=0$ or $s=0$ and zero for impossible
+positive-edge states. Trim arbitrary edges down to $m$ in this bound
+only. For a maximum degree $d$ between $\lceil 2m/64\rceil$ and
+$\min(D,m,63)$ put
+\[
+ L=F_s(m-d,d),\qquad J=Q(0,0,d,s)F_{s-1}((m-d^2)_+,d).
+\]
+Missing that vertex leaves $m-d$ edges. Including it requires missing
+its neighbors. Removing its closed neighborhood deletes at most
+$d^2$ edges since each removed edge touches a neighbor.
+The inclusion probability is at least $p_s=\pi(W_0,W\setminus
+\{W_0\},s)$. Maximize $\max(J,(1-p_s)L+p_sJ)$ over $d$.
+These are the endpoint values of an affine upper bound. Children
+of zero probability require no conditional model.
+
+\paragraph{Where high degrees can lie.}
+Suppose $i\le j$ positions have been marked for deletion in the two
+halves, $h=i+j\le16$, and $m$ inversions remain on $n=64-h$ rows.
+For a mark let $M$ be the larger number of unmarked rows on either
+side. If it inverts $x,y$ pairs on opposite sides then $xy\le m$
+by transitivity. Since $(M-x)(M-y)\ge0$ and $M\ge\lceil n/2\rceil$,
+the mark contributes at most $M+\lfloor m/\lceil n/2\rceil\rfloor$
+crossings with unmarked rows.
+
+Scan each half from the center out. Write $c$ for the number of
+unmarked rows already passed when encountering a mark. On the
+$i$ side the larger side count is $32-j+\max(c,j-i-c)$.
+On the $j$ side it is $32-i+c$. Allowing all pairs of marks to
+invert gives the necessary condition
+\begin{align*}
+ T&=505-m-h\lfloor m/\lceil n/2\rceil\rfloor\\
+ &\le32h-2ij+\binom h2+
+ \sum_{i\text{ side}}\max(c,j-i-c)+\sum_{j\text{ side}}c .
+\end{align*}
+We can now bound the probability $M(i,j,m)$ of missing all marks.
+For each half keep a table indexed by the number scanned, the
+number marked, and the accumulated sum on its side of the inequality.
+Store the coefficients through degree seven of
+$\prod_{\rm unmarked}(1+W_t z)$, starting with the constant
+polynomial one. Marking position $t$ adds the displayed score for
+the current $c$ and leaves the polynomial alone. Keeping the row
+multiplies by $1+W_t z$. Within a cell discard any coefficient vector
+dominated coordinatewise by another. All future score increments
+agree for the two histories under any common continuation, and
+multiplication preserves dominance since all coefficients are
+nonnegative.
+
+At the end, for each score take the largest degree-seven
+coefficient and divide by $e_7(W)$. This bounds avoidance at that
+score. Maximize the product of the two bounds over score pairs
+satisfying the necessary inequality. If there is no such pair, the
+event is impossible. This scan follows the
+\href{../artifacts/tc-followup/reviews/known-order/review.md}{independent recurrence check}.
+It works because the two halves factor once $i,j$ are fixed.
+
+\paragraph{Final recursion.}
+Let $R(i,j,m,D)$ bound the unconditional probability of passing
+\emph{and} missing the designated marks. At $m=0$ or $h=16$ use
+$M(i,j,m)F_7(m,D)$. Otherwise range over possible maximum degrees
+$\lceil2m/n\rceil\le d\le\min(n-1,m,D)$ and either ordering
+$(x,y)$ of $(i,j)$. Put $P_x=\pi(W_{31},W^{\rm lo}_{31-x},7)$
+and $M=M(i,j,m)$. Take the maximum of
+\[
+ \min\left\{M F_7(m,d),\
+ R(\min(x+1,y),\max(x+1,y),m-d,d)+M P_x Q(x,y,d,7)\right\}.
+\]
+The first term conditions on missing all marks. In the second the
+maximum-degree vertex is missed too, or is sampled and all remaining
+neighbors must be avoided. An impossible deletion rules out that
+branch because deletion depends on the graph alone. Keeping the
+original graph on each miss preserves the 505-edge premise.
+The checked states satisfy $m+(i+j)D\le505$. Indeed, the root
+has $i=j=0$ and after a deletion
+$(m-d)+(i+j+1)d=m+(i+j)d\le m+(i+j)D$.
+For verification it suffices that each table entry bounds the
+required terms from above. We check these inequalities on integers,
+with half-scan probabilities rounded up on a $2^{-96}$ grid and
+the joint bounds on a $2^{-48}$ grid. The resulting bound is
+\[
+ R(0,0,505,63)\le\frac{13987277527518}{281474976710656}
+ <0.0496927925 .
+\]
+
+\clearpage
+\section{What the verification covers}
+The \href{../lean/ProbeLimits/Limits.lean}{Lean proof of
+Theorem~\ref{thm:limits}} establishes each minimum in the stated
+gradient game. It constructs the approval rules and proves that
+any smaller cap fails on a fixed panel. It includes the padding
+argument, the gradient calculations for both classifiers, and the
+direction bound for every single exchange in the moving family.
+The \href{../lean/ProbeLimits/Accounting.lean}{cost proof}
+derives the expected counts from the rules' actual probe lists.
+It checks the candidate block counts for both ways of completing
+a row. These counts do not measure elapsed time.
+
+For ranking, the kernel checks the
+\href{../lean/ProbeLimits/Rank/LowerProof/Minimum.lean}{histogram minimum}
+and the
+\href{../lean/ProbeLimits/Rank/Bound/Assembly.lean}{upper recurrence}
+including the conditional sampling inequalities and the marked
+position scan. For the separate
+\href{../lean/ProbeLimits/Pilot.lean}{32-row pilot}, Lean proves the
+shift inequality, both deletion branches and the risk bound for a
+fixed pair of total orders. It checks the exact integer recurrence.
+Code that proposes table entries need not be trusted.
+The \href{../lean/ProbeLimits/README.md}{proof guide} gives the
+correspondence and replay commands.
+
+The \href{../lean/ProbeLimits/Replay.lean}{Lean fixtures} and
+\href{../lean/ProbeLimits/replay.py}{Python reference} compare
+21 splits, four centered vectors, all five mark classes and selected
+recurrence values including both risk bounds. The
+\href{../artifacts/tc-followup/reviews/fresh/review.md}{fresh-panel audit}
+checks the decisions and clocks of the 32-row pilot separately.
+The \href{../docs/tc-manuscripts.md}{edition and evidence index}
+gives the source versions and reproduction commands.
+
+\paragraph{A separate direction question.}
+Lluis Eriksson's work on sums of independent variables~\cite{rosenthal}
+prompted a \href{../artifacts/tc-followup/probes/sharp.md}{simplex example}
+and a \href{../artifacts/tc-followup/probes/tail-correction.md}{fourth-moment analysis}
+for a separate conditional model of residual directions. Pair products
+sharing a residual can be dependent, so the analysis counts their
+interactions directly. The probe bounds above require no such model.
+
+\begin{thebibliography}{9}
+\bibitem{lesser} L. D. Zhang, E. Wong, S. Goel and A. Xue.
+\emph{LESSER: Post-Training Data Selection with Output-Layer Gradients}.
+\href{https://arxiv.org/html/2610.03702v1\#S6}{arXiv:2610.03702v1, Section 6} (2026).
+\bibitem{rank} Sufficient Work. \emph{Known-order certificates}.
+\href{../artifacts/tc-followup/probes/known-order/README.md}{Upper certificate},
+\href{../artifacts/tc-followup/probes/known-order/check.py}{upper calculation},
+\href{../artifacts/tc-followup/probes/known-lower/README.md}{13-probe lower bound},
+\href{../artifacts/tc-followup/probes/known-lower/check.py}{integer census} and
+\href{../artifacts/tc-followup/reviews/rank-policy/review.md}{ticket dependence check}.
+\bibitem{pilot} Sufficient Work.
+\href{../artifacts/tc-overnight/t/theory/pilot_kendall.md}{Graph compression},
+\href{../artifacts/tc-overnight/t/night_extra.py}{32-row computation} and
+\href{../artifacts/tc-overnight/t/theory/uniform32.txt}{integer output}.
+\bibitem{zhao} Y. Zhao.
+\href{https://ocw.mit.edu/courses/18-225-graph-theory-and-additive-combinatorics-fall-2023/mit18_225_f23_lec17-18.pdf\#page=7}{\emph{Graph Homomorphism Inequalities}}.
+MIT 18.225, Lectures 17--18 (2023), Remark~5.1.6.
+\bibitem{ledger} Sufficient Work.
+\emph{When the pilot helps and what it buys}.
+\href{../artifacts/tc-followup/reports/measurements.md}{Splits, archived clocks and exclusions},
+\href{../artifacts/tc-followup/probes/known-coverage/README.md}{exact coverage} and
+\href{../artifacts/tc-followup/papers/selection.md}{gradient constructions}.
+\bibitem{review} \href{https://github.com/robbiemu/sufficient-work/pull/22\#issuecomment-8076557428}{Review of Sufficient Work PR~22},
+posted by robbiemu, attributed there to ChatGPT 6.3 Pro,
+25 December 2026.
+\bibitem{rosenthal} L. Eriksson.
+\href{https://airr.science/papers/ARR-2026-0HQ2R1SJVK82Q9XV/ARR-2026-0HQ2R1SJVK82Q9XV-v1.pdf}{\emph{The sharp Rosenthal constant between four and five}}.
+AIRR, v1, 25 December 2026.
+\end{thebibliography}
+\end{document}

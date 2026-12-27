@@ -12,6 +12,16 @@ name: Lean verification
       - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
       - 'drafts/certified-candidate-generation-for-li.tex'
       - 'drafts/certified-candidate-generation-for-li.pdf'
+      - 'artifacts/tc-followup/reviews/known-order/check.py'
+      - 'artifacts/tc-followup/normal-bits/construction.py'
+      - 'artifacts/tc-overnight/t/theory/pilot_kendall.py'
+      - 'artifacts/tc-overnight/t/theory/uniform32.txt'
+      - 'drafts/sharp-probe-limits-for-gradient-selection.tex'
+      - 'drafts/sharp-probe-limits-for-gradient-selection.pdf'
+      - 'drafts/information-cost-of-tiled-calibration.tex'
+      - 'drafts/information-cost-of-tiled-calibration.pdf'
+      - 'drafts/when-two-products-share-a-quantized-factor.tex'
+      - 'drafts/when-two-products-share-a-quantized-factor.pdf'
       - 'artifacts/qualia-sprint-2026-12/k1b3/**'
       - 'artifacts/qualia-sprint-2026-12/rekv/*.lean'
       - 'scripts/exact_tc_c4_coupled.py'
@@ -31,6 +41,16 @@ name: Lean verification
       - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
       - 'drafts/certified-candidate-generation-for-li.tex'
       - 'drafts/certified-candidate-generation-for-li.pdf'
+      - 'artifacts/tc-followup/reviews/known-order/check.py'
+      - 'artifacts/tc-followup/normal-bits/construction.py'
+      - 'artifacts/tc-overnight/t/theory/pilot_kendall.py'
+      - 'artifacts/tc-overnight/t/theory/uniform32.txt'
+      - 'drafts/sharp-probe-limits-for-gradient-selection.tex'
+      - 'drafts/sharp-probe-limits-for-gradient-selection.pdf'
+      - 'drafts/information-cost-of-tiled-calibration.tex'
+      - 'drafts/information-cost-of-tiled-calibration.pdf'
+      - 'drafts/when-two-products-share-a-quantized-factor.tex'
+      - 'drafts/when-two-products-share-a-quantized-factor.pdf'
       - 'artifacts/qualia-sprint-2026-12/k1b3/**'
       - 'artifacts/qualia-sprint-2026-12/rekv/*.lean'
       - 'scripts/exact_tc_c4_coupled.py'
@@ -168,3 +188,22 @@ jobs:
         run: lake env lean -DwarningAsError=true CheckGaugeFloorsAxioms.lean
       - name: Compare C, T, and GaugeFloors exact replays
         run: lake env lean --run ReplayTC.lean | python3 -B replay_tc_reference.py
+      - name: Verify selection limits, calibration information and shared axes
+        run: |
+          (cd .. && sha256sum --check --quiet lean/TC-MANUSCRIPTS-SHA256SUMS)
+          export LEAN_NUM_THREADS=2
+          lake -f tc-manuscripts.toml --no-cache --wfail build \
+            ProbeLimits ProbeLimits.Replay CalibrationInformation SharedAxes ManuscriptAudit
+          for package in ProbeLimits CalibrationInformation SharedAxes
+          do
+            lake -f tc-manuscripts.toml env lean -DwarningAsError=true "Check${package}Axioms.lean"
+          done
+          lake -f tc-manuscripts.toml env lean -DautoImplicit=false -DwarningAsError=true CheckTCStatements.lean
+          lake -f tc-manuscripts.toml env lean --run ProbeLimits/Replay.lean \
+            | python3 -B ProbeLimits/replay.py
+          printf '%s\n' 'import CalibrationInformation' '#eval CalibrationInformation.ExactReplay.emit' \
+            | lake -f tc-manuscripts.toml env lean --stdin \
+            | python3 -B CalibrationInformation/reference.py
+          printf '%s\n' 'import CalibrationInformation' '#eval CalibrationInformation.Normal.BankReplay.emit' \
+            | lake -f tc-manuscripts.toml env lean --stdin \
+            | python3 -B CalibrationInformation/reference.py --bank
