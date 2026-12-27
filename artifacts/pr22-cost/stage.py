@@ -24,6 +24,8 @@ def stage(output):
     names = list(SOURCES.values())
     for pattern in ("*.py","*.cpp","*.sh","*.md","qwen7.json"):
         names.extend(HERE.glob(pattern))
+    names.extend(HERE/"wide"/k for k in ("width-test.md","norm_split.py","test_norm.py",
+                                         "wide_rules.py","wide_trial.py"))
     assert len(set(p.name for p in names)) == len(names)
     for path in names:
         assert path.is_file() and not path.is_symlink()

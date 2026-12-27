@@ -9,17 +9,22 @@ A=artifacts/pr22-cost
 PYTHON=python3.11 bash "$A/verify.sh" --receipts-only
 PYTHON=python3 bash "$A/verify.sh"
 PYTHON=python3.11 bash "$A/lean/verify.sh"
+python3.11 -SB "$A/wide/lean/verify.py"
 ```
 
-[verify.sh](verify.sh) checks both manifests, stages the source bundle in a fresh temporary directory and recovers the arithmetic choices from the development trials. It replays every trial and the separate two-model pilot, matches every completed comparison layer to one worker log and compares regenerated [tables](RESULTS.md) byte for byte. The longer route exercises the kernels on constructed inputs with portable integer products. See [the Lean index](lean/README.md) for the axioms and independent fixture comparisons. Temporary build and report paths are printed by the verifiers.
+[verify.sh](verify.sh) checks the study manifest and both Lean manifests, stages the source bundle in a fresh temporary directory and recovers the arithmetic choices from the development trials. It replays every primary trial, the separate two-model pilot and the [stronger 7B comparison](wide/width-test.md), matches every completed comparison layer to one worker log and compares regenerated [tables](RESULTS.md) byte for byte. The longer route exercises the kernels on constructed inputs with portable integer products. The [loss enclosure guide](lean/README.md) and [wide-digit guide](wide/lean/README.md) identify the axiom checks and fixture comparisons. The wide-digit verifier builds in a fresh temporary directory. [The native replay](wide/test_shared.py) uses all five of its signed fixtures, including the one that detects a reversed sign. Temporary build and report paths are printed by the verifiers.
 
 [Two 7B examples](examples.py) check an erroneous floating-point refusal by direct enumeration and show why the two screens behave differently on a wide layer. [replay.py](replay.py) checks source identities, admissions, layout, the old floor and witness, the loss table packets and all reported frontier knots. The [independent search](check_frontier.py) uses exhaustive masks after eliminating fixed choices or a different dynamic program. [transcript.py](transcript.py) reconstructs method order, product requests, cell commitments and enclosures, ties, fallback, cache hits and serialized answers. The recorded table allows checking whether an interval contains the exact cell. Regenerating the exact cell from its model and prompts takes the separate route below. Replay verifies the decision record. Only a new measurement can assess a different machine's elapsed times.
 
-For a smaller inspection after the integrity check, these commands select the 26 comparison layers of the large refresh. The second prints integer clocks for every prefix, layer and projection family, including the separate [charge for activation preparation shared across prefixes](prefix.py).
+[The sign check](check_signs.py) reconstructs each signed packet and its complementary representation. It verifies every budget knot under both unsigned priorities on these saved inputs, then includes an independent single-tile tie where the priorities disagree. Run `python3.11 -SB "$A/check_signs.py"` to isolate this step. The longer replay also runs [both sign choices](wide/test_signs.py) for the original product and the decoded product, including cases where rounding changes a positive dot into a negative one.
+
+For a smaller inspection after the integrity check, these commands select the 26 comparison layers of the large refresh. The second prints integer clocks for every prefix, layer and projection family, including the separate [charge for activation preparation shared across prefixes](prefix.py). The last two check the additional arithmetic control and regenerate its comparisons.
 
 ```sh
 python3.11 -SB "$A/replay.py" --model qwen7 --split refresh --stage hold
 python3.11 -SB "$A/analyze.py" --model qwen7 --split refresh --stage hold --jsonl detail
+python3.11 -SB "$A/wide/replay_width.py"
+python3.11 -SB "$A/wide/report_width.py" | cmp "$A/wide/RESULTS.md" -
 ```
 
 To inspect the two development cases from the paper, replay their complete layer decisions and then the short examples.
@@ -96,9 +101,20 @@ scripts/paired.py qwen
 scripts/paired.py pythia
 ```
 
+### Retrospective 7B comparison
+
+After completing the primary measurements and checking the original refresh, use the [fixed comparison](wide/width-test.md) and the two argument lists below, in order. Keep all earlier guards and use the same private inputs and binaries. Use separate wrapper names of the form `lwcheck01` and `lwrun01`. A fresh [source bundle](stage.py) includes these scripts from the start. The original worker received them only after finishing the main study.
+
+```text
+scripts/wide_trial.py check
+scripts/wide_trial.py compare
+```
+
+The [time limit](wide/width-test.md) includes the check and all stopped jobs. The [worker](wide/wide_trial.py) preserves completed arms in a separate journal. After interruption reissue the pending command with a fresh wrapper name. A terminal search cap is a saved unknown and ends the comparison. The [measurement note](wide/arithmetic.md#measurement-boundary) explains what disposal includes. The offline replay checks all 26 new layer receipts against the primary sources, original cell tables, previous ceilings and method decisions. A new input capture beyond this comparison would require a separate registration.
+
 ### Independent recovery
 
-Export only the numerical `receipts/` and a sanitized `python3 -IB scripts/worker_log.py` summary. Verify the transferred files by SHA-256. Keep private logs, prompts, weight files, activations, compiled kernels and trial journals off the publication path. The stored [worker.json](worker.json) identifies nonoverlapping attempts by time and name, including all nonzero exits. For the original study `q/p/l` stand for the three models in order, `a/o/s` stand for previous minimum, oracle or comparison, `p/r` for population, and `d/h` for layer set. [ledger.py](ledger.py) handles preparation, pilots and retries separately.
+Export only the numerical `receipts/` and a sanitized summary from `python3 -IB scripts/worker_log.py`. Save that summary as `$WORK/worker.json`. Verify the transferred files by SHA-256. Keep private logs, prompts, weight files, activations, compiled kernels and trial journals off the publication path. The stored [worker.json](worker.json) identifies nonoverlapping attempts by time and name, including all nonzero exits. For the original study `q/p/l` stand for the three models in order, `a/o/s` stand for previous minimum, oracle or comparison, `p/r` for population, and `d/h` for layer set. [ledger.py](ledger.py) handles preparation, pilots and retries separately.
 
 With the new receipts and policy accessible to the checkout, run the following. The main replay must pass before interpreting clocks. Audit the new worker costs separately against that run's own approved limits. Clean up private staging only after checking ownership, scope, no live job and verified recovery.
 
@@ -106,4 +122,5 @@ With the new receipts and policy accessible to the checkout, run the following. 
 python3.11 -SB "$A/replay.py" --root "$WORK/receipts" --plan "$WORK/scripts"
 python3.11 -SB "$A/replay_paired.py" --root "$WORK/receipts" --plan "$WORK/scripts"
 python3.11 -SB "$A/analyze.py" --root "$WORK/receipts"
+python3.11 -SB "$A/wide/replay_width.py" --root "$WORK/receipts" --plan "$WORK/scripts" --log "$WORK/worker.json"
 ```

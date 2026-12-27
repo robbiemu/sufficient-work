@@ -28,6 +28,10 @@ def category(name):
     if row:
         model, mode = row.groups()
         return TAGS[model], "oracle" if mode=="odev" else mode, "prior", "dev"
+    if re.fullmatch(r"lwcheck[0-9]+",name):
+        return "qwen7","width_check","",""
+    if re.fullmatch(r"lwrun[0-9]+",name):
+        return "qwen7","width","refresh","hold"
     if name.startswith("fbuild"):
         return "common","paired_build","",""
     if name.startswith(("fdevq","fdevp","lfdev")):
@@ -84,14 +88,23 @@ class Ledger:
         self.large = self.get("qwen7")
         self.small = sum(self.totals.values()) - self.large
         assert self.small <= 7200*10**9 and self.large <= 34200*10**9
+        self.width = self.get("qwen7","width_check")+self.get("qwen7","width")
+        assert self.width <= 7800*10**9
+        if self.width:
+            events = [category(row["name"])[1] for row in self.rows]
+            assert "trial" in events and max(i for i,v in enumerate(events) if v=="trial") < events.index("width_check")
+            if "width" in events:
+                j = events.index("width")
+                assert any(events[i]=="width_check" and r["code"]==0 for i,r in enumerate(self.rows[:j]))
 
     def get(self, model=None, role=None, split=None, stage=None, stopped=False):
         return sum(v for key,v in (self.stopped if stopped else self.totals).items()
                    if all(a is None or a==b for a,b in zip((model,role,split,stage),key)))
 
-    def completions(self,root,expected):
+    def completions(self,root,expected,kind="trial"):
         """Match each completed comparison layer to one wrapper, including retries."""
         from replay import path
+        assert kind in ("trial","width")
         remaining = set(expected)
         before, used = Counter(), 0
         for job in self.rows:
@@ -99,7 +112,7 @@ class Ledger:
             prior = used
             if m == "qwen7":
                 used += job["elapsed_ns"]
-            if role != "trial":
+            if role != kind:
                 continue
             last = 0
             for entry in job.get("clocks",[]):
@@ -109,7 +122,7 @@ class Ledger:
                 key = (m,split,stage,i)
                 assert key in remaining, key
                 remaining.remove(key)
-                p = path(root,"trial",m,i,split)
+                p = path(root,kind,m,i,split)
                 record = read(p)[0]
                 assert (elapsed,peak,size,resumed)==(record["elapsed_ns"],record["peak_kib"],
                                                      p.stat().st_size,record["resumed"])

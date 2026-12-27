@@ -109,6 +109,11 @@ class Accounting(unittest.TestCase):
         self.assertEqual(category("fdevp01"),("pythia","paired","refresh","dev"))
         self.assertEqual(category("lfdev01"),("qwen7","paired","refresh","dev"))
         self.assertEqual(category("libraries01")[0],"common")
+        self.assertEqual(category("lwcheck01"),("qwen7","width_check","",""))
+        self.assertEqual(category("lwrun02"),("qwen7","width","refresh","hold"))
+        with self.assertRaises(ValueError):
+            category("lwrun")
+
 
 
 if __name__=="__main__":
