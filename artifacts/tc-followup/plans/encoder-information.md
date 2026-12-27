@@ -1,0 +1,7 @@
+# What can a calibration summary say about one shared bit?
+
+Follow-up to the review's several-column question and the prior one-bit counterexample for [OP4](https://arxiv.org/html/2609.05641v1#S10). Use the fixed Cartesian ternary books and hard second mean budget of [the separation example](../moments/separation.md). Keep the encoder's observations explicit.
+
+1. Seek a sharp uniform rate for the **joint** first price on a bounded subclass with variable reversal cost. Compare sources on the same magnitude marginal and all polynomial expectations through degree $s$ including inputs and products. Use $X=RZ,Y_1=S,Y_2=Z$ on $7/8\le Z\le1$. Take a worst case over second budgets. Distinguish a fixed source pair from an order-dependent pair. Try to construct finite witnesses and verify the signed sums separately.
+2. Test whether an arbitrary **finite list of single-draw expectation queries** or adaptive queries can replace the magnitude-resolved predictor for **separate** encoders. Specify precisely the oracle and whether the order or the law can depend on the queries. Seek a common compact subclass for comparison with part 1. Look for a positive alternative with a checkable regularity condition.
+3. Keep exact book optimization distinct from averaging over installations. Account for the cost of preparing and using any replacement summary. Challenge conclusions using full conditional laws, observation noise and the cases just outside the hypotheses. Retain a short PR route only if it advances the factor-reuse question.

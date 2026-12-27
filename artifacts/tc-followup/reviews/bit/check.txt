@@ -1,0 +1,47 @@
+Pairs are (b, first excess). Extend the last knot horizontally.
+scalar-cap d=1 d0=1/16 C=1/2 H=1/2
+  joint books=108 floor excess=1/2 matches (0,1/2) (1/2,0)
+  separate books=108 floor excess=1/2 matches (0,1/2)
+scalar-mixed d=1 d0=3/112 C=1/2 H=11/14
+  joint books=108 floor excess=1/2 matches (0,1/2) (1/2,0)
+  separate books=108 floor excess=1/2 matches (0,1/2)
+scalar-over d=1 d0=1/16 C=101/200 H=1/2
+  joint books=108 floor excess=1/2 floor counterexample
+  separate books=108 floor excess=1/2 floor counterexample
+scalar-global d=1 d0=3/64 C=9/16 H=5/8
+  joint books=108 floor excess=9/16 matches (0,9/16) (9/16,0)
+  separate books=108 floor excess=9/16 counterexample to aggregate-only cap at b=1/2, excess=1/2
+together d=2 d0=0 C=1/4 H=1
+  joint books=567 floor excess=1/4 matches (0,1/4) (1/8,0)
+  separate books=567 floor excess=1/4 matches (0,1/4)
+exclusive d=2 d0=0 C=1/4 H=1
+  joint books=567 floor excess=1/4 matches (0,1/4)
+  separate books=567 floor excess=1/4 matches (0,1/4)
+tight d=2 d0=1/16 C=1/2 H=1/2
+  joint books=567 floor excess=1/2 matches (0,1/2)
+  separate books=567 floor excess=1/2 matches (0,1/2)
+randomized d=2 d0=1/128 C=3/4 H=15/16
+  joint books=567 floor excess=3/4 matches (0,3/4) (3/8,0) at b=3/32 randomized=9/16 deterministic=3/4
+  separate books=567 floor excess=3/4 matches (0,3/4) (3/8,0) at b=3/32 randomized=9/16 deterministic=3/4
+over d=2 d0=1/16 C=101/200 H=1/2
+  joint books=567 floor excess=1/2 floor counterexample
+  separate books=567 floor excess=1/2 floor counterexample
+outside-valid d=2 d0=1/16 C=3/4 H=1/2
+  joint books=567 floor excess=3/4 matches (0,3/4) (3/8,0)
+  separate books=567 floor excess=3/4 matches (0,3/4)
+columnwise d=2 d0=1/96 C=1 H=11/12
+  joint books=567 floor excess=1 counterexample at b=1/2, excess=11/12
+  separate books=567 floor excess=1 counterexample at b=1/2, excess=11/12
+zero d=3 d0=5/192 C=0 H=3/4
+  joint books=3888 floor excess=0 matches (0,0)
+  separate books=3888 floor excess=0 matches (0,0)
+triple-tight d=3 d0=1/16 C=1/2 H=1/2
+  joint books=3888 floor excess=1/2 matches (0,1/2) (1/10,1/5) (1/5,1/10)
+  separate books=3888 floor excess=1/2 matches (0,1/2)
+several-slopes d=3 d0=3/896 C=79/112 H=27/28
+  joint books=3888 floor excess=79/112 matches (0,79/112) (13/112,5/14) (33/112,5/28)
+  separate books=3888 floor excess=79/112 matches (0,79/112) (3/28,55/112) (5/14,41/112)
+conditional-tie d=3 d0=9/1280 C=4/5 H=15/16
+  joint books=3888 floor excess=4/5 matches (0,4/5) (3/20,7/20) (13/40,7/40)
+  separate books=3888 floor excess=4/5 matches (0,4/5) (7/40,5/8)
+PASS

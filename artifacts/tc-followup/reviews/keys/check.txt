@@ -1,0 +1,46 @@
+Kendall / centered / recall / exact / Kendall approvals
+old-training single 8 head=0/0/2/0/0 attention=8/8/8/3/8 keys=8/8/8/3/8 earlier=4/2/3/0/0 last=7/6/6/0/1 keys_only=8/5/5/0/3 one=4/1/3/0/0 two=6/3/4/0/0 first_one=0/0/2/0/0 full=8/8/8/8/0
+  keys query 0.697475 with readout 0.860053 cos 0.951691 raw 0.970247 sets differing from attention 0 Kendall errors on pass 0 inexact on pass 5
+old-training average 8 head=0/0/0/0/0 attention=8/8/8/6/8 keys=8/8/8/4/8 earlier=2/2/2/0/2 last=5/3/2/0/0 keys_only=8/8/8/1/6 one=2/3/2/0/0 two=7/7/6/0/0 first_one=0/0/0/0/0 full=8/8/8/8/0
+  keys query 0.839224 with readout 0.929371 cos 0.989466 raw 0.995562 sets differing from attention 2 Kendall errors on pass 0 inexact on pass 4
+  layer 4 means median_input_ratio=0.68532 first_cotangent=0.00188 first=0.00198 rest=1.00271 cross=-0.00468 max_rotary=0.000352712 max_bias=4.3867e-09
+  layer 5 means median_input_ratio=0.49152 first_cotangent=0.02134 first=0.01923 rest=1.03802 cross=-0.05726 max_rotary=0.000728429 max_bias=1.96866e-09
+Max saved intact discrepancy 2.2607012588069915e-15
+openbook0-letter
+  layer 4 median ratio 0.687458 excluding padding 0.684197 later slots 3008 real 2529
+  layer 5 median ratio 0.496242 excluding padding 0.482119 later slots 3008 real 2529
+  head 5 first=7.078333 rest=3.777951 cross=-9.856284
+  single pilot 6 full 34 hits 16 centered 1.000000 raw 1.000000 energy 0.952807 full row norms remove [] add []
+  average pilot 7 full 39 hits 15 centered 0.941510 raw 0.986211 energy 0.926337 full row norms remove [22] add [54]
+old-held single 16 head=1/2/2/0/0 attention=16/16/16/10/16 keys=16/16/16/10/16 earlier=9/7/8/0/1 last=12/8/9/0/1 keys_only=16/13/13/2/10 one=10/7/10/0/1 two=12/7/11/0/4 first_one=0/2/2/0/0 full=16/16/16/16/0
+  keys query 0.809463 with readout 0.937084 cos 0.996535 raw 0.998263 sets differing from attention 0 Kendall errors on pass 0 inexact on pass 6
+old-held average 16 head=0/0/0/0/0 attention=16/16/16/9/16 keys=16/16/16/9/16 earlier=9/6/7/0/2 last=9/6/4/0/1 keys_only=16/15/16/3/15 one=11/7/5/0/1 two=14/9/8/0/1 first_one=0/0/0/0/0 full=16/16/16/16/0
+  keys query 0.856159 with readout 0.939079 cos 0.995595 raw 0.997952 sets differing from attention 0 Kendall errors on pass 0 inexact on pass 7
+  layer 4 means median_input_ratio=0.68237 first_cotangent=0.00256 first=0.00282 rest=1.00345 cross=-0.00627 max_rotary=0.000339547 max_bias=5.49504e-09
+  layer 5 means median_input_ratio=0.49233 first_cotangent=0.01499 first=0.00997 rest=1.02415 cross=-0.03412 max_rotary=0.000615319 max_bias=1.64266e-09
+transfer-70 single 16 head=0/0/0/0/0 attention=15/14/14/8/12 keys=15/14/14/5/12 earlier=6/1/1/0/0 last=13/6/7/0/2 keys_only=15/12/13/1/8 one=6/1/3/0/0 two=10/3/6/0/0 first_one=0/0/0/0/0 full=16/16/16/16/0
+  keys query 0.667844 with readout 0.900619 cos 0.900318 raw 0.941385 sets differing from attention 6 Kendall errors on pass 0 inexact on pass 7
+transfer-70 average 16 head=0/0/0/0/0 attention=15/14/14/4/13 keys=15/14/14/3/13 earlier=4/1/2/0/0 last=13/5/7/0/3 keys_only=15/10/12/1/10 one=5/1/2/0/0 two=9/4/7/0/0 first_one=0/0/0/0/0 full=16/16/16/16/0
+  keys query 0.722573 with readout 0.890804 cos 0.903347 raw 0.943317 sets differing from attention 1 Kendall errors on pass 0 inexact on pass 10
+  layer 4 means median_input_ratio=0.65838 first_cotangent=0.05324 first=0.08856 rest=1.13755 cross=-0.22611 max_rotary=0.000416031 max_bias=8.16102e-09
+  layer 5 means median_input_ratio=0.53420 first_cotangent=0.05110 first=0.04815 rest=1.08828 cross=-0.13643 max_rotary=0.000851365 max_bias=4.86418e-09
+70-common2
+  layer 4 median ratio 0.655368 excluding padding 0.588429 later slots 3712 real 1424
+  layer 5 median ratio 0.563901 excluding padding 0.435822 later slots 3712 real 1424
+  single pilot 122 full 553 hits 6 centered 0.197934 raw 0.489191 energy 0.750723 full row norms remove [] add []
+  average pilot 123 full 585 hits 5 centered 0.336321 raw 0.538266 energy 0.614608 full row norms remove [6] add [11]
+transfer-160 single 16 head=0/0/0/0/0 attention=5/2/3/0/0 keys=4/3/3/0/0 earlier=1/0/1/0/0 last=0/0/0/0/0 keys_only=2/2/2/0/0 one=0/0/0/0/0 two=1/2/1/0/0 first_one=0/0/0/0/0 full=16/16/16/16/0
+  keys query 0.276851 with readout 0.372675 cos 0.396584 raw 0.703808 sets differing from attention 7 Kendall errors on pass 0 inexact on pass 0
+transfer-160 average 16 head=0/0/0/0/0 attention=3/1/1/0/0 keys=2/1/0/0/0 earlier=0/1/0/0/0 last=1/1/0/0/0 keys_only=2/1/0/0/0 one=1/1/0/0/0 two=1/1/1/0/0 first_one=0/0/0/0/0 full=16/16/16/16/0
+  keys query 0.179726 with readout 0.233967 cos 0.304096 raw 0.678866 sets differing from attention 7 Kendall errors on pass 0 inexact on pass 0
+  layer 10 means median_input_ratio=0.33998 first_cotangent=0.18853 first=0.07546 rest=1.11411 cross=-0.18957 max_rotary=0.000537732 max_bias=1.30273e-08
+  layer 11 means median_input_ratio=0.35598 first_cotangent=0.09283 first=0.02605 rest=1.13213 cross=-0.15818 max_rotary=0.00131341 max_bias=9.26213e-09
+160-common2
+  layer 10 median ratio 0.312115 excluding padding 0.370310 later slots 3712 real 1424
+  layer 11 median ratio 0.355286 excluding padding 0.264219 later slots 3712 real 1424
+  single pilot 217 full 768 hits 9 centered 0.552433 raw 0.807687 energy 0.347993 full row norms remove [12, 28] add [34, 52]
+  average pilot 228 full 1001 hits 6 centered 0.034406 raw 0.629633 energy 0.073151 full row norms remove [12, 40, 59] add [8, 11, 25]
+Original intervention intact head Kendall 0 centered in changed metric 0
+Original intervention key head Kendall 8 centered in changed metric 8
+Original intervention query head Kendall 0 centered in changed metric 1
+Original intervention value head Kendall 0 centered in changed metric 1

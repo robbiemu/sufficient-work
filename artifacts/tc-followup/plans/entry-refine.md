@@ -1,0 +1,7 @@
+# How much uncertainty comes from choosing one hidden space?
+
+The [first procedure](../entry-direction/README.md) used a common ellipsoid beginning at the shallowest unpaid depth. The independent audit identified a case with one possible challenger, partly observed beyond that depth, where the enlargement costs an unnecessary visit. A sharper enclosure starts at the shallowest **entrant** in each hypothesis. Other effects on the common displacement remain unchanged.
+
+Keep the same observations, controls, 256-set cap and priority path. First test the existing cheap enclosure. On failure with at least one proposed entrant, try the deeper common ellipsoid once if applicable. Additionally try a blockwise support bound for differently paid entrants if it is materially useful. Test the strict example exactly and compare work on the entire retrospective first split for each proxy. Report costs and frequency even if no decision changes. If practical compare later subsets on the same fixed policy. No new model runs or runtime claim.
+
+For the lower bound, test two simultaneous membership changes with other rows fixed and two free common outsiders, or more when inexpensive. Treat any verified incompatible pair of prefixes as a conflict requiring a deeper purchase on at least one row. Use certified lower bounds for simultaneous conflicts. Keep different minimum depths and regimes separate. Report the bound on the same requests, with the best verified observation count for comparison expressly marked as hindsight. Do not assume a small set of threats suffices.

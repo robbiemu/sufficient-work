@@ -1,0 +1,5 @@
+# Descriptive replay of the strengthened ranking test
+
+26 December 2026 at 05:50 UTC. After inspecting the measured outcomes, including a fresh 70M refusal at 51 inversions. This is a retrospective comparison. The registered decision remains **48**. [Theorem and verifier](../pilot/stronger/research.md) · [Independent check](../reviews/risk51/review.md)
+
+On the same first 32 IDs already used in each score comparison, count approvals using 51 inversions and identify changes. No new pilot draws or experiments. Use the Qwen final bank's original draw and the subsequent query-policy draw separately. Include both query choices, all four proxies (readout, final two attention groups, last third of blocks and the 90% query choice), primary and transfer and fresh cohorts separately. Compare Kendall, 12 hits, exact membership, centered and raw update direction. Describe false assurances for the authorized target only. Show misses for each other endpoint to distinguish their meanings. Count refusals as full work, including direct-full decisions by the query. Do not report any timing savings at 51 or combine rules into a new assurance.

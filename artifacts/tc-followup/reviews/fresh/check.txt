@@ -1,0 +1,68 @@
+Preparation seconds 2.366262
+panel    clipped_prefix clipped_response distinct_retained
+bool                 66                0                 2
+math                 49                0                54
+extract              68                4                68
+same                 49                0                 2
+
+Pythia 70M
+query   panel    d    prior    share inv R   m  h  centered       raw head_m
+single  bool     3 0.224157 0.967350   3 1   8 16  1.000000  1.000000  446
+average bool     3 0.658195 0.965016   5 1  13 16  1.000000  1.000000  503
+BoolQ eight-row scaled errors full=1.3e-08 head=6.84e-09 suffix=1.4e-08 chosen=1.36e-08 attention=1.43e-08
+single  math     1 0.155482 0.933447  51 0 201 14  0.765907  0.915893 1051
+average math     2 0.522151 0.960078   7 1  44 15  0.991448  0.995812 1010
+single  extract  3 0.899230 0.978923   1 1  25 16  1.000000  1.000000  843
+average extract  3 0.818627 0.969669   4 1  15 16  1.000000  1.000000  898
+single  same     2 0.723547 0.965961   8 1  31 15  0.983447  0.993686  556
+average same     2 0.705275 0.925431  11 1  43 16  1.000000  1.000000  627
+Reference seconds grams=55.725755 audit=1.889241
+single  release=3/4 Kendall=4/4 rank_misses=0 set_changes=1 head_pass=0/4 head_Kendall=1/4
+average release=4/4 Kendall=4/4 rank_misses=0 set_changes=1 head_pass=0/4 head_Kendall=1/4
+panel    round   planned_first full_s    policy_s   reduction
+bool     first   full           6.758398  5.856150  13.350038%
+bool     second  policy         6.701356  5.877631  12.291909%
+math     first   policy         6.723321  6.716540   0.100851%
+math     second  full           6.638432  6.630922   0.113126%
+extract  first   full           6.741913  5.919214  12.202749%
+extract  second  policy         6.675137  5.859657  12.216676%
+same     first   policy         7.018960  5.836554  16.845895%
+same     second  full           6.647588  5.841456  12.126685%
+first   full=27.242593 policy=24.328458 reduction=10.696980% faster=4/4
+second  full=26.662513 policy=24.209667 reduction=9.199606% faster=4/4
+all     full=53.905106 policy=48.538125 reduction=9.956350% faster=8/8
+full    full_rows=512 keys=512 setup=0.759279 draw=0.000000
+policy  full_rows=320 keys=768 setup=0.761945 draw=0.000536
+Max key difference 1.78e-15, min full or chosen first-query gap 1.82e-05
+
+Pythia 160M
+query   panel    d    prior    share inv R   m  h  centered       raw head_m
+single  bool     6 0.899712 0.933496  24 1  92 16  1.000000  1.000000  362
+average bool     7 0.884915 0.926743   7 1  46 15  0.985081  0.995056  545
+BoolQ eight-row scaled errors full=3.86e-09 head=3.58e-09 suffix=6.38e-09 chosen=5.03e-09 attention=8.79e-09
+single  math     5 0.891658 0.911952  17 1  77 15  0.896384  0.933349  864
+average math     6 0.880785 0.919467  53 0 168 13  0.939543  0.971579  907
+single  extract  7 0.894280 0.916219   8 1  68 16  1.000000  1.000000  965
+average extract  6 0.705110 0.900102  25 1  79 15  0.822982  0.856107 1010
+single  same     9 0.897013 0.931790   6 1  25 16  1.000000  1.000000  467
+average same     8 0.884703 0.918930  11 1  37 16  1.000000  1.000000  646
+Reference seconds grams=208.338870 audit=7.301257
+single  release=4/4 Kendall=4/4 rank_misses=0 set_changes=1 head_pass=0/4 head_Kendall=2/4
+average release=3/4 Kendall=4/4 rank_misses=0 set_changes=2 head_pass=0/4 head_Kendall=0/4
+panel    round   planned_first full_s    policy_s   reduction
+bool     first   full          20.613957 17.883874  13.243856%
+bool     second  policy        21.290602 17.723998  16.752012%
+math     first   policy        20.485902 17.268905  15.703468%
+math     second  full          21.222163 17.909149  15.611106%
+extract  first   full          21.126826 18.308008  13.342361%
+extract  second  policy        20.545993 18.201072  11.413031%
+same     first   policy        20.647037 19.180889   7.101011%
+same     second  full          20.454742 19.166197   6.299493%
+first   full=82.873722 policy=72.641676 reduction=12.346550% faster=4/4
+second  full=83.513500 policy=73.000416 reduction=12.588485% faster=4/4
+all     full=166.387222 policy=145.642093 reduction=12.467982% faster=8/8
+full    full_rows=512 keys=512 setup=2.364387 draw=0.000000
+policy  full_rows=256 keys=768 setup=2.341865 draw=0.000567
+Max key difference 9.99e-16, min full or chosen first-query gap 8.76e-06
+
+Passed 80 input hashes, 40 receipts and both summaries.

@@ -1,0 +1,3 @@
+# How much dependence is really needed?
+
+26 December 2026, 10:34 UTC. Follow up the [zero-entry obstruction](../axes/dependence/README.md). On those same products and endpoints, split each incidence coefficient $b$ between the two factors with equal magnitude $\sqrt b$. The extra output row is a sum of products with both signs. When their mean cancels, try to make the two active events identical while keeping every pair of scalar letters independent. Use one independent indicator per vertex and separate conditional draws on edges. Check edges sharing a vertex, all marginals, the last vertex, conditional triple failure and added zero slots. Count public fields and private coins separately. Keep the analysis within the original shared ternary problem.

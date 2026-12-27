@@ -1,0 +1,21 @@
+# Do one-dimensional query directions explain the key effect?
+
+26 December at 03:21 UTC. [Earlier decomposition](keys.md) on the trained models already shows that almost all of the last two key projection energies are outside the rotary coordinates. The first position alone transferred poorly. We have the five primary trajectory summaries, the late checkpoint files and existing gradient and outcome evidence. We have not looked at query weight directions or computed the following projections or their outcomes. This is a **mechanism and compression test** on fixed matched inputs. It is exploratory on these tasks and uses no fresh population holdout. Retain failures. No change to timing or pilot claims.
+
+## Falsifiable mechanism
+
+For a nonrotary query within one layer and head let $q=W(\gamma\odot x+\beta)+b$ with $x$ the input after standardization, before the learned affine map. Each scalar score contains $q^\top k/\sqrt{64}$. A large common query offset $u=W\beta+b$ would concentrate key derivatives near its line. Position-independent shifts of nonrotary keys have exactly zero derivative since the score softmax cancels them. A large common key bias is therefore a poor explanation.
+
+Compute the following unit directions on the **48 nonrotary output coordinates** separately for every head of both final layers using parameters alone. Use $e_1$ in this subspace for a zero offset. Use a deterministic numerical top eigenvector and record its eigenvalue separation where relevant.
+
+1. Primary hypothesis, the line through $u$.
+2. Alternative hypothesis, the leading left singular line of the query map applied to the centered standardized coordinates and a constant. Its Gram is $W\operatorname{diag}(\gamma)(I-11^\top/d)\operatorname{diag}(\gamma)W^\top+uu^\top$, with $d$ the hidden width.
+3. A fixed coordinate control, the first nonrotary direction.
+
+Before selection retain the readout and the gradient of the key affine parameters **projected on one such line in each head** of the last two layers. This requires a suffix backward pass. Charge the whole sweep, all data acquisition and numerical checks. For mechanism checks collect both query and key derivatives on those lines, including bias. Test the actual fractions of squared key gradient energy, with and without centering over candidates. Include squared query offset, squared input-map scale and projection fraction on observed queries before rotation. Report all line methods, full, readout, all last-two key blocks with readout and the complement obtained by deleting the primary key projections from the full parameter metric. Recompute the actual rankings and both selected sets, Kendall, recall, raw and centered cosines and the ordinary 32-row 48-inversion test for each proxy **separately** on the original draws, using the intact full metric for all update comparisons.
+
+For a separate **function-preserving** change along each proposed line multiply query coordinates by $1/16$, key coordinates by $16$, including bias. The change commutes with rotary position encoding. Use the exact change-of-metric identity on the original measured Grams, keeping all other coordinates fixed. Measure readout agreement with each changed reference, evaluating the resulting centered updates in that changed metric. These counterfactuals are predictions in real arithmetic from the measured contractions. Do not claim a fresh parameter execution or a general identification of cause.
+
+## Panels and resources
+
+Use index 2 in all four original corpora, both losses and both query definitions, matched across all eleven checkpoints [here](trajectory.md) and [here](late.md). Order the primary five from final back to initialization then the six additional states from earliest to latest. Additional transport check on index zero of each of the four [free response tasks](transfer.md) at 70M and 160M in that order. These two checks depend on availability. Use the same numerical conventions and retained panels. Check recomputed losses against the archived Gram acquisition, verify all projected Grams against their containing group and compare key totals to independent stored per-head calculations where present. Stop within the original [resource limits](worker.md) with a list of incomplete panels. Do not transfer unmeasured claims to a later checkpoint.

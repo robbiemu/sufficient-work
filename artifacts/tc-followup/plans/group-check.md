@@ -1,0 +1,3 @@
+# Does the grouped reader know when its charge is minimal?
+
+Post hoc on the same first queries. Width 16, first 15/16 energy then fix groups by the current upper key. Its issued cost of 39,184 was close to the hindsight 39,072 with arbitrary regrouping. Reconstruct a certificate of optimal cost from only the paid transcript at all widths under this schedule. Give the competing reader the ability to change the partition for free at every depth. Compute the number of within-prefix and grouping losses separately. Test whether launching each group through to completion or discard in initial order, without interleaving after the common prefix, preserves this price. Include the cost if the prefix is paid a second time.

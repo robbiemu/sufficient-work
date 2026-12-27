@@ -1,0 +1,25 @@
+Changes at 51 by bank, query, proxy, request, sample, total, hits, centered, raw
+Qwen recall miss final-08 28 11
++ energy-qwen average head final-00 50 219 14 0.928821 0.924546
++ energy-qwen average attention final-00 50 218 14 0.928821 0.924546
++ energy-qwen single head final-02 49 238 15 0.938116 0.946329
++ energy-qwen single suffix final-09 50 160 16 1.000000 1.000000
++ energy-qwen single head final-15 51 171 15 0.983248 0.981819
++ energy-qwen single attention final-15 51 172 15 0.983248 0.981819
++ energy-qwen single suffix final-19 50 214 14 0.994480 0.995162
++ energy-qwen average suffix final-20 51 235 15 0.995243 0.995533
+false exact 70 average attention common0 extra [28] missed [42] omitted [12, 42] pass probability 2/48
+false exact 70 average suffix common0 extra [28] missed [42] omitted [12, 42] pass probability 2/48
++ fresh-70 single chosen math 51 201 14 0.765907 0.915893
++ fresh-160 single suffix same 50 176 13 0.864200 0.966504
+extra comparison key lines single omit 32 0 5/1/0/2/10 0 32 2048 0/0/0/0/0 0 32 2048 0/0/0/0/0
+extra comparison key lines average omit 32 0 5/0/0/1/11 0 32 2048 0/0/0/0/0 0 32 2048 0/0/0/0/0
+70 single adaptive {'attention': 12, 'full': 4} wrong 0 full 640 eligible refusals 3
+70 average adaptive {'attention': 13, 'full': 3} wrong 0 full 608 eligible refusals 2
+160 single adaptive {'full': 14, 'suffix': 2} wrong 0 full 960 eligible refusals 13
+160 average adaptive {'full': 15, 'suffix': 1} wrong 0 full 992 eligible refusals 15
+48 Qwen old new 19 19 old only ['final-02', 'final-09', 'final-19'] new only ['final-00', 'final-10', 'final-22']
+51 Qwen old new 19 21 old only ['final-09', 'final-19'] new only ['final-00', 'final-10', 'final-15', 'final-22']
+Qwen 26 identical first-query order pairs, 32-ID overlap 14 20
+Compared 65 uniform series incl held subsets and omit, 64 stratified
+Max absolute cosine difference 4.44e-16 min distance from 0.8 0.000169
