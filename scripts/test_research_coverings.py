@@ -86,16 +86,42 @@ class CoveringTests(unittest.TestCase):
             with self.subTest(results=ids), self.assertRaisesRegex(ValueError, "kind: result"):
                 chart.check_resolutions([{**h, "milestone": {**h["milestone"], "results": ids}}])
 
-    def test_h_evidence_revision(self):
-        h = next(c for c in self.panels if c["key"] == "H")
-        sources = {s["path"] for p in h["partials"] for s in p["sources"]}
-        digest = hashlib.sha256()
-        for path in sorted(sources):
-            digest.update((chart.ROOT / path).read_bytes())
-        self.assertEqual(h["evidence_revision"], "sha256:" + digest.hexdigest())
+    def test_scoped_milestones_leave_cost_open(self):
+        panels = {p["key"]: p for p in self.panels}
+        svg = ET.fromstring(chart.render(self.panels))
+        for key, label, pole, cost in [
+            ("C", "Shared ternary weight", "reuse", "cost"),
+            ("T", "Sharp probe limits", "probes", "speed"),
+        ]:
+            with self.subTest(key=key):
+                panel = panels[key]
+                self.assertEqual(chart.contributors(panel), [])
+                result, = chart.contributors(panel, "milestone")
+                self.assertEqual(result["label"], label)
+                self.assertEqual(result["reach"][pole], 100)
+                self.assertLess(max(p["reach"].get(cost, 0) for p in panel["partials"]), 100)
+                drawing = svg.find(f".//*[@id='covering-{key.lower()}']")
+                shape = drawing.findall("{*}path")[panel["partials"].index(result)]
+                mark = drawing.find(f".//*[@id='milestone-{key.lower()}']")
+                self.assertEqual(mark.find("{*}text").text, panel["milestone"]["label"])
+                outline, = mark.findall(f"{{*}}path[@stroke='{chart.YELLOW}']")
+                self.assertEqual(outline.get("d"), shape.get("d"))
+                self.assertEqual(outline.get("stroke-dasharray"), chart.DASHES)
+
+    def test_evidence_revisions(self):
+        panels = {p["key"]: p for p in self.panels}
+        for key in ("C", "H", "T"):
+            with self.subTest(key=key):
+                panel = panels[key]
+                sources = {s["path"] for p in panel["partials"] for s in p["sources"]}
+                digest = hashlib.sha256()
+                for path in sorted(sources):
+                    digest.update((chart.ROOT / path).read_bytes())
+                self.assertEqual(panel["evidence_revision"], "sha256:" + digest.hexdigest())
 
     def test_combined_boundary_and_open_gap(self):
         panel = self.panels[1]
+        panel.pop("milestone", None)  # Replace the actual goal with a synthetic resolution.
         first, second, other = panel["partials"][:3]
         first["reach"] = {"loss": 80, "rounding": 10}
         second["reach"] = {"loss": 20, "rounding": 50}

@@ -24,7 +24,13 @@ For an open square, an optional `milestone` identifies the result that meets the
 
 For [H1](../investigation/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md), the [full-table theorem](../records/1bf3c7a8-fc85-4273-9b8c-4fd926918005.md) and [practical test](../artifacts/h1-qwen4/README.md) share the **Full-table scan** region. The dashed outline follows that region alone at its existing reach. The condition $m\ge d$ applies to the known bank. The separate [layer-error test](../artifacts/h1-qwen4/layer-error.md) belongs to H2.
 
-H's `evidence_revision` is `sha256:` followed by the digest of the concatenated bytes of the distinct `sources[].path` files in lexicographic path order, relative to the repository root. The covering tests verify this digest.
+For **C**, the dashed [GF1 result](../records/e9c78104-76f1-4c8d-9702-1e87ac33faa6.md) reaches the **Shared weight** endpoint. It characterizes simultaneous attainment under the joint ternary model with free axes. The [W4A8 result](../records/9afbc65c-b984-40b1-8c1f-63b855b48a90.md) independently reaches **Retained bits** on its fixed bounded bank and **Loss and winner bounds** for the declared quantizer. Constructing that summary still requires both choices. The total-cost estimate stays unchanged.
+
+For **T**, the dashed [T1c2 result](../records/a9af9efb-5253-47e9-9053-dc5706852cfa.md) reaches **Full-row probes** for four decisions on 64 rows. Its count ends at approval or refusal. The [32-row ranking pilot](../artifacts/tc-followup/reports/measurements.md) contributes separately to the speed estimate because the CPU timings include completion after refusal. The [prepared affine result](../records/0dfc1a71-53e4-4366-9a95-97ffe1251bf3.md) reaches the strict cutoff and score-count targets even though direct evaluation won with one-use setup charged.
+
+The new poles keep all previous directions and reach values in place. Interpolation between neighboring poles changes when a pole is added. Compare snapshots along named directions.
+
+For C, H and T, `evidence_revision` is `sha256:` followed by the digest of the concatenated bytes of the distinct `sources[].path` files in lexicographic path order, relative to the repository root. The covering tests verify each digest.
 
 ## Mark a resolution
 

@@ -8,13 +8,13 @@ Algorithms and complexity for machine learning.
 
 We measure savings against a baseline on the same inputs. We count preprocessing, verification, and any extra work needed when a check is inconclusive.
 
-Three of our four main questions remain open.
+We’ve resolved one of four main questions, **[certified KV-cache reads (K)](#resolved-main-questions)**. Three remain open. The [research map](investigation/README.md) also records [two resolved subquestions](#resolved-subquestions), Li and ReKV.
 
-- **[Quantization calibration (C)](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md).** Can a deterministic sketch preserve the choice of quantizer or bound the change in calibration loss while reducing total cost?
+- **[Quantization calibration (C)](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md).** We can recover every mask’s exact loss for a tiled quantizer. When does building and using that summary cost less than optimized full calibration?
 - **[Hadamard sign selection (H)](investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md).** Can one shared sign mask control low-bit layer error at competitive calibration cost? For any supplied Hadamard matrix, can a deterministic algorithm match the known peak bound in near-linear time?
-- **[Training-data selection (T)](investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md).** Can inexpensive gradient summaries certify which examples cross a score cutoff, leaving only ambiguous cases for full scoring?
+- **[Training-data selection (T)](investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md).** For 64 prepared affine scores, seven exact replies suffice to find which candidates pass a strict cutoff. When do savings survive the cost of preparation and fallback?
 
-[Research tree](investigation/README.md) · [Root question R](investigation/R.md) · [Mermaid diagram](investigation/DIAGRAM.md)
+[Results](#results-at-a-glance) · [Progress graphs](#progress-graphs) · [Open questions](#open-questions) · [Other accomplishments](#other-accomplishments) · [Root question R](investigation/R.md) · [Mermaid diagram](investigation/DIAGRAM.md)
 
 ## Resolved Main Questions
 
@@ -23,9 +23,31 @@ Three of our four main questions remain open.
   A separate [written proof for rational keys and queries](records/10f83de3-ebc0-4548-87c6-de39ffb5a9fb.md) uses relative counts to guarantee **1.9%** at the same RMS scale with finite BF16 values. [Proof status](artifacts/kv-cache-reuse/paid-comparisons/README.md#proof-status) · [Earlier 3.6% paper (PDF)](drafts/certified-attention-from-integer-halfspace-sums.pdf) · [First edition (PDF)](artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/paid-query/archive/e0c0c0d/certified-attention-from-integer-halfspace-sums.pdf)\
   *[@robbiemu](https://github.com/robbiemu) (research direction) · OpenAI Codex (GPT-6 and GPT-6.3 Astra, original integer reader, Lean and independent checks) · ChatGPT 6 Pro (review, direct proof and manuscript contributions) · GPT-6.2 Astra (growing precision and relative counts in ChatGPT)*
 
+## Resolved Subquestions
+
+| Question | What the adopted decision establishes | What remains open |
+| --- | --- | --- |
+| [ReKV · RefineKV re-scoring](investigation/a595f4a2-f8d7-40b1-809e-8f879e21c343.md) | On a matched family of four caches, one score refresh saved **17.5%** in mean charged bytes against the best common fixed order at the same tolerance. [Decision](records/22e419bf-f35b-49b4-820b-1a69f97fa4e3.md) | How often do those savings survive on decoder workloads and repay the execution cost? |
+| [Li · Coordinated sample retrieval](investigation/def232a0-6d5d-41b4-a0d8-bb09ecb33890.md) | An index can recover exactly the row IDs a full scan would sample on a supplied threshold grid, with sublinear expected work under the stated growth conditions. [Decision](records/c9d1f63d-bf11-484f-8c61-2b18aa0b6910.md) | What does it cost to choose and stop at levels adaptively, including dense fallback? |
+
+The [catalog](catalog/investigation.json) records the three adopted decisions. For a new resolution, [someone outside the author group must review the result against its criterion](CONTRIBUTING.md#map-and-editorial-review) and a maintainer must adopt the decision.
+
 ## Results at a glance
 
-Selected answers to questions in the research tree.
+### Selection and quantization
+
+| Question | Result | Limit |
+| --- | --- | --- |
+| [T1c2 · What can a diagnostic certify?](records/a9af9efb-5253-47e9-9053-dc5706852cfa.md) | Of 64 full gradients, **14** suffice for Kendall correlation at least ½, **31** for at least 12 of the top 16, and **62** for exact membership or centered update cosine at least 0.8. Each count is necessary in the worst case. | The query, projections and lengths are given. The rule must approve perfect orders for ranking and perfect sets otherwise. Direction requires nonzero updates. The 5% false-approval limit applies to each fixed failing panel. |
+| [T · Separate 32-row pilot](artifacts/tc-followup/reports/measurements.md) | A proxy chosen before sampling passed on **7 of 8** fresh Pythia rankings. Resident CPU time fell **9.96%** at 70M and **12.47%** at 160M, including fallback. | All eight rankings were good. On a different 64-panel readout test the pilot refused all 63 bad rankings and the only good one. [Replay](artifacts/tc-followup/reviews/fresh/review.md) |
+| [T · Strict cutoff](records/0dfc1a71-53e4-4366-9a95-97ffe1251bf3.md) | Order the crossings of 64 fixed affine scores once. At most **7** exact replies locate the cutoff mask, saving at least **57** evaluations per prepared request. | Direct evaluation won every original one-use comparison with setup charged. [Why endpoint rounding matters](artifacts/tc-followup/affine/README.md) |
+| [C · Retained information](records/9afbc65c-b984-40b1-8c1f-63b855b48a90.md) | At 4,864 × 896, returning a W4A8 mask and its minimum first loss for every budget on the second loss can require **76,622 bits**. **83,792 bits** suffice to recover both losses of every mask. | The lower bound uses extreme exponents and gives the reader the weights and encoded activations. The encoder still evaluates both alternatives. [Total cost remains open](docs/tc-criteria.md#future-pr-under-c--total-calibration-cost). |
+| [GF1 · Shared quantized weight](records/e9c78104-76f1-4c8d-9702-1e87ac33faa6.md) | Two contractions attain their individual nuclear error floors together **exactly when their output Gram matrices commute**. | The joint sender uses free real axes and in-range adjacent ternary rounding, preserving scalar and product means within each design. [Full tradeoff in a plane](lean/SharedAxes/Plane.lean) |
+| [GF · One-bit obstruction](records/1a48d32c-1c2b-4bf6-a09b-3b5f8c299911.md) | For any fixed moment order, two scalar sources can agree through that order and have different optimal distortions. For a [pair matching through degree three](artifacts/tc-overnight/shared/theory/check_one_bit_moments.txt), the minima are $477/3584$ and $479/3584$ at budget $11/448$. | This uses a ternary grid and one shared bit. The [written proof](artifacts/tc-overnight/shared/theory/one-bit-moments.md) allows the number of source atoms to grow with the order. [Review](artifacts/tc-overnight/reviews/one-moment/review.md) |
+
+[Three papers and proof guides](#selection-calibration-and-shared-weights) · [Criterion audit](docs/tc-criteria.md) · [Review inputs and findings](docs/tc-manuscripts.md#proof-revisions-reviewed)
+
+### Further results across the four branches
 
 - **K · Decoder traces.** Our broadest growing-cache comparison uses one rolling certificate to skip value refinements on three BF16 decoders at nominal 16K, 32K and 64K. It certified 179,520 sampled head outputs within 5% weighted value RMS. Against the cheapest tested complete encoding per tile, it saved 5.78% across the 22 sampled queries per history and all charged construction, appends and seals. All 396 sampled stack positions improved. Lean links the directed scan to the issued group bounds and charges the same tile decisions in the ordinary byte ledger. [Cited proof draft (PDF)](drafts/certified-value-refinement-for-growing-kv-caches-directed-v2.pdf) · [Lean formalization](lean/KVReads/RollingValue/DirectedSnapshotOverview.md) · [Three-model result](records/85e4e1f5-9dd9-4370-9764-53820b9e2d16.md) · [Independent replay](records/b23b5abb-c0a3-44aa-b45b-8984102b9dca.md)\
   *[@robbiemu](https://github.com/robbiemu) (growing-cache comparison) · OpenAI Codex (GPT-6, GPT-6.2 Sol and Astra)*
@@ -60,24 +82,39 @@ Selected answers to questions in the research tree.
 - **T2a.** On tested Qwen and GPT-2 bundles, staged class-block screening beat the fastest tested dense scorer in four of 16 cases at tuned cutoffs and in zero of 16 at cutoff zero. [Shared-pivot replay](records/d9afdea2-9872-456c-acba-c515310bd8e6.md)\
   *OpenAI Codex (GPT-6, GPT-6.2 Astra)*
 
+## Progress graphs
+
+[![K has the only solid gold check. Dashed outlines mark the GF1 ternary shared-weight result, the H1 large-bank result and the T1c2 probe limits on 64 rows.](artifacts/research-coverings/research-coverings.svg)](artifacts/research-coverings/research-coverings.svg)
+
+Read each spoke from **0% at the center** to **100% at its own target**. Colors show overlapping results. Distances are editorial estimates of how much of each target the evidence covers. A point at the edge can answer a narrow question while the rest of the branch stays open.
+
+| Graph | What the outline means | Where work remains |
+| --- | --- | --- |
+| **K · Solid gold check** | The [adopted resolution](records/04fcad04-44b9-4fc5-b286-ea1ddb577b51.md) uses the integer halfspace reader. | Minimum reads, unopened attention mass and serving latency. |
+| **C · Dashed GF1** | [Shared ternary weight](lean/SharedAxes/README.md) marks the exact test for reaching two error floors. The [retained bits](lean/CalibrationInformation/README.md) spoke covers the separate fixed-bank storage question. | Lower total calibration cost and a general finite-rate invariant. |
+| **H · Dashed H1** | [Full-table scan](artifacts/h1-qwen4/README.md) meets the peak goal for a known bank with $m\ge d$. | Arbitrary tables with much smaller banks and [held-out layer error](artifacts/h1-qwen4/layer-error.md). |
+| **T · Dashed T1c2** | [Sharp probe limits](lean/ProbeLimits/README.md) cover four diagnostics on 64 candidates. | Prospective update-direction prediction and measured costs of resuming a backward pass. |
+
+[Graph data and evidence](artifacts/research-coverings/coverings.json) · [How the graphs are drawn](docs/research-coverings.md) · [All questions and dependencies](investigation/DIAGRAM.md)
+
 ## Open Questions
 
-[![Four research graphs. K has a solid gold outline and check. H1 has a dashed yellow outline around the full-table scan for m ≥ d.](artifacts/research-coverings/research-coverings.svg)](artifacts/research-coverings/research-coverings.svg)
+The [research map](investigation/README.md) lists **63 open questions** including the [root question R](investigation/R.md), three main questions and 59 subquestions. The [criterion audit](docs/tc-criteria.md) distinguishes a proof under stated conditions from an adopted resolution. In particular, [C4 and C4a are ready for resolution review](docs/tc-criteria.md#resolution-queue). T1c2 and GF1 have matching proofs for their stated questions. All four remain formally open.
 
-**How to read the graphs.** Colors show contributions. Distance from the center estimates coverage, from 0% at the center to 100% at the edge. A **solid gold outline and check** mark a resolved main question. A **dashed yellow outline** marks a result that meets our current goal under the labeled condition. For [H1](artifacts/h1-qwen4/README.md) that means fixed banks with $m\ge d$. Near-linear selection for arbitrary supplied tables with much smaller banks and [general low-bit reliability](artifacts/h1-qwen4/layer-error.md) remain open.
+Expand a branch for individual questions, evidence and remaining tests.
 
-Of the four main questions, only [K is accepted](records/04fcad04-44b9-4fc5-b286-ea1ddb577b51.md). On the output axis, the gold boundary follows the 98% estimate for the integer halfspace result. Rolling value refinement independently reaches 99%. The minimum read cost, a serving-time advantage and [K3’s question](investigation/4a3f1fea-5093-48ff-9bec-50b9d2affce3.md) about ordinary attention mass on unopened keys remain open.
+<details>
+<summary>K · Follow-up questions on certified KV-cache reads</summary>
+
+On the output axis, the gold boundary follows the 98% estimate for the integer halfspace result. Rolling value refinement independently reaches 99%. The minimum read cost, a serving-time advantage and [K3’s question](investigation/4a3f1fea-5093-48ff-9bec-50b9d2affce3.md) about ordinary attention mass on unopened keys remain open.
 
 Recovering every [sampled row](records/70de6069-78be-4940-b330-5423a47c2ecb.md) can still leave most of that mass unread. At two PG-19 64K queries, the [SmolLM3 reader](records/2a268ccf-fba5-41a0-8eec-9a139b9d6afe.md) skipped 1,882 and 561 whole regions before reading row prefixes. After [extra reads](artifacts/kv-cache-reuse/rolling-pilots/length-scaled-regions/dyadic/ordinary.md) to certify at most 2.5% ordinary unopened mass, 410 and 2 whole regions remained unopened. The K4f output comparison excludes these extra reads.
 
 The [native shared-mark reader](records/a31bd680-e72c-49c3-aa81-a3148162da32.md) targets 5% weighted value RMS with at most 5% failure probability per four-head call under fresh independent bits. Its growth proof assumes a uniformly bounded ratio of paid upper and lower weight estimates. The trace results leave that assumption open at longer lengths. The [CPU and Metal pilot](artifacts/kv-cache-reuse/rolling-pilots/README.md#device-timing) saved bytes without a consistent latency gain. Serving under approximate feedback remains open.
 
-[Covering data and evidence](artifacts/research-coverings/coverings.json) · [Covering guide](docs/research-coverings.md) · [Index and device pilots](artifacts/kv-cache-reuse/rolling-pilots/README.md) · [Growing-cache research synthesis](artifacts/kv-cache-reuse/growing-sprint.md) · [Coordinated retrieval and compressed reader comparisons](artifacts/kv-cache-reuse/paid-comparisons/README.md)
+[Index and device pilots](artifacts/kv-cache-reuse/rolling-pilots/README.md) · [Growing-cache synthesis](artifacts/kv-cache-reuse/growing-sprint.md) · [Paid comparisons](artifacts/kv-cache-reuse/paid-comparisons/README.md)
 
-Expand a branch for the questions, evidence and criteria. K4f has a descriptive answer on one pinned history and remains open pending maintainer acceptance.
-
-<details>
-<summary>K · Follow-up questions on certified KV-cache reads</summary>
+K4f has a descriptive answer on one pinned history and remains open pending maintainer acceptance.
 
 - [K is resolved](records/04fcad04-44b9-4fc5-b286-ea1ddb577b51.md). What is the least work a growing cache requires, and when can a reader beat certified dense in serving time?
   - [K1](investigation/1d48e13f-6d1f-4412-97b6-c9caf50d4070.md) How much key–value association must a page summary retain to replace raw reads under a stated output tolerance?
@@ -116,13 +153,17 @@ Expand a branch for the questions, evidence and criteria. K4f has a descriptive 
 <summary>C · Deterministic sketches for quantization calibration</summary>
 
 - [C](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) Can deterministic sketches preserve a specified calibration loss or decision at lower total cost than full-data calibration?
+  - The [tiled W4A8 proof](drafts/information-cost-of-tiled-calibration.pdf) answers the storage question. The [next comparison under C](docs/tc-criteria.md#future-pr-under-c--total-calibration-cost) must include setup, verification, optimization, fallback and the reuse count at which the sketch pays for itself.
   - [C1](investigation/08066a75-d0df-4c1e-bcc3-255b45902e0a.md) When does Frequent Directions beat exact Gram or direct scoring for a fixed candidate bank at a certified regret or winner guarantee?
     - [C1a](investigation/2dbc4fcf-ff4c-4819-a053-ce87a57a4d1a.md) Can a basis fitted once on pilot data replace repeated factorizations and still certify winners at matched state?
   - [C2](investigation/6750bb57-7218-4663-887e-8d6c189ef682.md) Can sketch intervals and exact fallback recover every full-Gram decision in sequential weight rounding at lower total cost?
     - [C2a](investigation/e43f7303-397c-41ae-b761-b8ff66e7d86e.md) Which finer covariance summaries certify a longer prefix of the same sequential rounding path?
   - [C3](investigation/e3d781c3-9286-4798-9297-3328c593925c.md) What state suffices to select activation scales before or after seeing the candidate grid?
     - [C3a](investigation/2284ad62-ae84-4518-8bea-feb36bcd84a7.md) When can coarse BF16 moments certify the winner for a later scale bank more cheaply than counted histograms?
-  - [C4](investigation/c6996cc8-c36b-422c-881b-dab42beecb1e.md) What is the smallest squared error attainable for a scalar contraction on fixed codebooks?
+  - [C4](investigation/c6996cc8-c36b-422c-881b-dab42beecb1e.md) What is the smallest squared error attainable for a scalar contraction on fixed codebooks? [Supplement for arbitrary books](records/07691b9e-45c7-4d84-a774-78454dcf3d62.md)
+    - [C4a](investigation/5000eda7-4ed3-44b1-927f-15741c4fd991.md) When is the nearest fixed-grid matrix product attainable? [Combined manuscript](drafts/fixed-grid-contraction-quantization.pdf)
+      - [GF](investigation/8d2dccc7-231e-44d5-8065-3aa7d1186a84.md) What information governs finite-rate product distortion across the models of [Sao et al., OP4](https://arxiv.org/html/2609.05641v1#S10)?
+        - [GF1](investigation/8b7b8fb5-a9b5-46a6-b0b1-938dbf3b70b6.md) When can two products sharing a rounded factor attain both individual nuclear floors? [Common axes](drafts/when-two-products-share-a-quantized-factor.pdf)
 
 </details>
 
@@ -148,10 +189,13 @@ Expand a branch for the questions, evidence and criteria. K4f has a descriptive 
 <summary>T · Deterministic training-data selection</summary>
 
 - [T](investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md) When can a cheap gradient summary certify which examples cross a cutoff with fewer full score evaluations?
+  - The [corrected prepared-score result](records/0dfc1a71-53e4-4366-9a95-97ffe1251bf3.md) covers strict signs of affine mixtures. [Unseen tasks and actual reverse-pass costs](docs/tc-criteria.md#t-and-lesser-6) remain separate tests.
   - [T1](investigation/2e927923-1d2b-4fd9-b4ff-840597589515.md) At what rank, score margin, and reuse count does screening against a validation direction beat exact batched scoring?
     - [T1a](investigation/bd4a1ea4-9e51-4ee2-861b-ae2299412628.md) When does adding a label-aware range bound reduce fallback enough to pay for its work?
     - [T1b](investigation/d454ffa1-a8bd-4a5a-b8ac-a623e7e78fb0.md) Can the mean validation gradient give a tighter shared interval that saves time while preserving strict decisions?
     - [T1c](investigation/7176d152-6714-4b3a-91ec-f008325c9add.md) When do output-layer scores recover the full-gradient top-k given separate candidate and validation gradient Grams?
+      - [T1c1](investigation/5976515e-c00f-4a15-b71a-8b791824b963.md) When do partial gradient observations determine the top set or its update?
+      - [T1c2](investigation/7328b7a0-341f-4db8-b2e8-e821f0497d46.md) How many full gradients must a diagnostic inspect to approve a ranking, a top set or its update? [Sharp probe limits](drafts/sharp-probe-limits-for-gradient-selection.pdf)
   - [T2](investigation/3c4605f7-1785-4f1b-a895-3c2d9100d227.md) Can class-block summaries certify exact cutoff decisions before computing all logits at a wide frozen head?
     - [T2a](investigation/d06bfa1c-cd00-40df-8936-39b4f2ac29be.md) When does a common screen for several directions shrink the union of rows needing exact fallback?
     - [T2b](investigation/d12fd8dd-6690-4556-bb77-945a4f6e8d53.md) Which retained summaries or probes suffice to certify a cutoff without reading the full head?
@@ -159,6 +203,7 @@ Expand a branch for the questions, evidence and criteria. K4f has a descriptive 
     - [T2d](investigation/fb1b77f6-13da-4d19-9342-60b74adb781a.md) Can a faster head matrix product preserve strict decisions near ties with checked arithmetic and exact fallback?
   - [T3](investigation/99bac845-f277-4b27-a29a-ff307af8481c.md) When does a partial backward pass beat an exact batched pass for per-example gradient norm cutoffs after charging setup and compaction?
     - [T3a](investigation/6dff740b-dd0d-44be-bf30-596f94b5c0b2.md) How long do bounds from an earlier reverse pass remain useful as training updates the weights?
+    - [T3b](investigation/b9990649-739d-41de-8740-80983067f20f.md) Does staged reverse work save time against a fused exact cosine top-k pass?
 
 </details>
 
@@ -170,6 +215,27 @@ Expand a branch for the questions, evidence and criteria. K4f has a descriptive 
 [CC BY 4.0 writing and MIT code](LICENSE.md)
 
 ## Other Accomplishments
+
+### Selection, calibration and shared weights
+
+The [three working papers](docs/tc-manuscripts.md) have Lean proofs, exact replays and [internal reviews of accuracy, correctness and elegance](docs/tc-manuscripts.md#proof-revisions-reviewed). The [statement checks](lean/CheckTCStatements.lean) require the main conclusions with the hypotheses given in each paper. The [workload measurements](docs/tc-manuscripts.md#selection) have separate evidence.
+
+- **[How many gradients does a selection diagnostic need?](drafts/sharp-probe-limits-for-gradient-selection.pdf)** Swapping a single adjacent pair at the cutoff can leave Kendall correlation at $1007/1008$ and reverse the centered update. This explains why certifying direction can require as many probes as exact membership. [Lean proves the four minima](lean/ProbeLimits/Limits.lean) from the gradient observations, including both numerical ranking certificates. If a test refuses after using its full allowance, completing the scores takes 50 more rows for ranking, 33 for partial recovery or 2 for exact recovery or direction. [Proof guide](lean/ProbeLimits/README.md) · [Separate 32-row guarantee](lean/ProbeLimits/Pilot.lean)
+- **[What must an exact calibration service remember?](drafts/information-cost-of-tiled-calibration.pdf)** On one fixed bank, with nonzero BF16 activation magnitudes in $[2^{-14},16)$, the exact retained widths are **15,928 bits** for every loss or a priced optimal mask and **15,559 bits** for the optimal value alone. Two columns can share every A8 code and the scale while only one meets the range condition. [Proof guide](lean/CalibrationInformation/README.md) · [Boundary example](lean/CalibrationInformation/README.md#a-boundary-of-the-guarantee)
+- **[When two products share a quantized factor](drafts/when-two-products-share-a-quantized-factor.pdf)** At its floor, each product uses output axes along its left singular vectors. Commuting output Grams permit one such basis for both. When the combined output rank is at most two, the paper gives the least first error for every feasible second-error budget, separately for a fixed design and for conditional mixtures. [Proof guide](lean/SharedAxes/README.md) · [Shared design](lean/SharedAxes/Attainment.lean)
+
+The [criterion audit](docs/tc-criteria.md) explains the remaining gaps to [LESSER §6](https://arxiv.org/html/2610.03702v1#S6) and [Sao et al., Open Problem 4](https://arxiv.org/html/2609.05641v1#S10). Both published questions remain open.
+
+A separate [seven-bit decoder](artifacts/tc-followup/cover/decoder.md) uses [Lluis Eriksson’s 32-cap theorem](https://airr.science/papers/ARR-2026-18YK5FEZFS9CXAM0/ARR-2026-18YK5FEZFS9CXAM0-v1.pdf) for the sharp sphere budget and its equality case. The [credit notes](docs/tc-manuscripts.md#sources-and-credit) trace the proof method, two other AIRR leads and proposals from the PR discussion.
+
+*[@robbiemu](https://github.com/robbiemu) (research directions) · OpenAI Codex · GPT-6.3 Astra (manuscripts and integration) · GPT-6.2 Astra (Lean and internal proof checks). Earlier contributions are recorded with the [source editions](docs/tc-manuscripts.md#edition-history).*
+
+### Fixed-grid contractions
+
+- **[C4 · Scalar optimum](records/07691b9e-45c7-4d84-a774-78454dcf3d62.md).** The written supplement extends the [original Lean result](lean/FixedGridQuantization/Scalar/Attainment.lean) to arbitrary nonempty finite books. Whether each input is zero matters. With two zero vectors of length two and books $\{-2,1\}$, the unconstrained loss is 1 but the attainable minimum is 4. [Exact example and check](artifacts/tc-overnight/c4/independent/review.md)
+- **[C4a · Matrix obstruction](records/9962c8ed-f52e-4638-8a2b-e294cefb29c5.md).** The [combined paper](drafts/fixed-grid-contraction-quantization.pdf) already gives an open family where the nearest ternary product is unreachable. In one in-range example the alphabet loss is $197/200$ and the attainable minimum is $217/200$. [Lean box proof](lean/FixedGridQuantization/Coupled/Box.lean) · [Equal-Gram comparison](lean/FixedGridQuantization/Coupled/Gram.lean)
+
+### Attention and shared signs
 
 - ⭐ **[Li · Certified sublinear candidate generation for sparse attention](investigation/def232a0-6d5d-41b4-a0d8-bb09ecb33890.md).** [Runguo Li asks](https://arxiv.org/html/2610.24991v1#A6.SS2) whether an index can replace the linear key scan while certifying recall. For 128-dimensional rational keys and queries, the index returns exactly the row IDs a full scan would sample across a supplied grid of positive rational thresholds. Each row gets a fresh independent uniform mark shared across heads and levels. The [missed sample weight](https://arxiv.org/html/2610.24991v1#A1.SS9) is zero almost surely.\
   Following [Li’s idea for choosing the starting level](https://arxiv.org/html/2610.24991v1#A6.SS3), the reader buys a maximum per block and head before sampling. It skips local tests in blocks without proposals and reads values only in the window and at sampled IDs. With one paid level per head, $m^2$ blocks of $m$ rows, fixed head count, a bounded window and polylogarithmic input widths, expected bit work and aligned 128-byte reads are sublinear.\
@@ -200,10 +266,12 @@ Expand a branch for the questions, evidence and criteria. K4f has a descriptive 
 
   *[@robbiemu](https://github.com/robbiemu) (direction) · GPT-6, GPT-6.2 Sol and Astra (research) · GPT-6.2 Astra (manuscript)*
 
+### Related manuscripts
+
 - **Certifying gradient top-k and update alignment.** Separate cohort Grams give a sharp test for agreement between output-layer and full-gradient selection. With a known validation direction, sparse residual correlations can certify cosine comparisons that separate bounds leave ambiguous. Partial Gram data can also certify alignment conditioned on the winning set. [Combined manuscript (PDF)](drafts/certifying-gradient-selection.pdf) · [Lean proofs](lean/GradientSelection/README.md) · [Manuscript history](drafts/head-to-full-cosine-certifying-gradient-selection.note.md) · [Cohort-Gram result](records/a3e61e6b-f580-43f8-b40d-e7a48623ff4c.md) · [Sparse-observation result](records/28a5fa46-d39c-4cab-832d-c9556cebd6de.md) · [LESSER, §6](https://arxiv.org/html/2610.03702v1#S6)\
   *[@robbiemu](https://github.com/robbiemu) (direction) · GPT-6, GPT-6.2 Sol and Astra (research) · GPT-6 and Astra (Lean) · ChatGPT 6 Pro (review, counterexample)*
 
-- **Sharp fixed-grid error for scalar and matrix contractions.** With a freely chosen inner basis, a scalar contraction attains its nearest decoded sum for two fixed finite codebooks, each containing zero and a nonzero point. For square matrix outputs, shared inner channels can make the nearest decoded product unreachable even on in-range ternary targets. The combined draft gives exact losses and reachability examples. [Combined manuscript (PDF)](drafts/fixed-grid-contraction-quantization.pdf) · [Lean proofs](lean/FixedGridQuantization/README.md) · [Manuscript history](drafts/scalar-matrix-fixed-grid-contraction-quantization.note.md) · [Scalar result](records/b1d6efdb-b98d-4098-ade7-bac0da903949.md) · [Matrix result](records/9962c8ed-f52e-4638-8a2b-e294cefb29c5.md) · [Sao et al., Open Problem 4](https://arxiv.org/html/2609.05641v1#S10)\
+- **Sharp fixed-grid error for scalar and matrix contractions.** With a freely chosen inner basis, a scalar contraction attains its nearest decoded sum for two fixed finite codebooks, each containing zero and a nonzero point. For square matrix outputs, shared inner channels can make the nearest decoded product unreachable even on in-range ternary targets. The combined draft gives exact losses and reachability examples. [Combined manuscript (PDF)](drafts/fixed-grid-contraction-quantization.pdf) · [Lean proofs](lean/FixedGridQuantization/README.md) · [Manuscript history](drafts/scalar-matrix-fixed-grid-contraction-quantization.note.md) · [Scalar result](records/b1d6efdb-b98d-4098-ade7-bac0da903949.md) · [Arbitrary-book supplement](records/07691b9e-45c7-4d84-a774-78454dcf3d62.md) · [Matrix result](records/9962c8ed-f52e-4638-8a2b-e294cefb29c5.md) · [Sao et al., Open Problem 4](https://arxiv.org/html/2609.05641v1#S10)\
   *[@robbiemu](https://github.com/robbiemu) (direction) · GPT-6, GPT-6.2 Sol and Astra (research) · GPT-6 and Astra (Lean) · ChatGPT 6 Pro (review, exact witnesses)*
 
 - **GaugeFloors.** This open continuation of C4a explores free outer rotations and clipped stochastic rounding on fixed grids. [Draft manuscript (PDF)](drafts/gauge-floors.pdf) · [Lean proofs](lean/GaugeFloors/README.md) · [Research records](investigation/8d2dccc7-231e-44d5-8065-3aa7d1186a84.md)\
