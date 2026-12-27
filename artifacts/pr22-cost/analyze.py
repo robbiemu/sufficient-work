@@ -14,6 +14,7 @@ from cohort import PAIRS, budgets
 from inputs import HERE, capture, read
 from replay import MODELS, layout, path
 from service import METHODS, MASK_ONLY
+from prefix import account
 
 DIRECT = ("direct", "signed", "price_first", "cost_first", "limited")
 PRICED = tuple(a for a in METHODS if a not in MASK_ONLY)
@@ -49,6 +50,8 @@ class Rotation:
     # Total observed charges and two increasingly generous discounts
     # for the comparator only. All three exclude common acquisition.
     raw: list = field(default_factory=series)
+    # Conservative extra preparation charge for an aggregate candidate.
+    carry: list = field(default_factory=series)
     free: list = field(default_factory=series)
     relaxed: list = field(default_factory=series)
     accounted: Counter = field(default_factory=Counter)
@@ -154,7 +157,7 @@ class Group:
         # A priced answer can also serve a mask. Supply MASK explicitly
         # when evaluating the priced method for that weaker output.
         assert peers and (pool==MASK or set(peers).issubset(contract(method)))
-        return [self.best(peers, r, count, tier)[0] - arm.raw[count-1]
+        return [self.best(peers, r, count, tier)[0] - arm.raw[count-1] - arm.carry[count-1]
                 for r, arm in enumerate(self.arms[method])]
 
     def wins(self, method, tier="free", pool=None):
@@ -166,6 +169,7 @@ class Panel:
         self.model, self.split, self.stage = model, split, stage
         self.total, self.layers, self.families = Group(), {}, defaultdict(Group)
         self.common, self.starts = Counter(), {}
+        self.carry = []
         act_read = set()
         keep = {(method,r):set() for method in METHODS for r in range(4)}
         for i, offset, groups in layout(model, stage):
@@ -201,6 +205,11 @@ class Panel:
                             target = self.total.arms[key[0]][r].accounted
                             target["source_bf16_inputs"] += st["source_bf16_inputs"]
                             target["borrowed_x_needed"] += st["borrowed_x"]
+            charges, events = account(timing["rows"], groups)
+            self.carry.extend(dict(layer=i, **row) for row in events)
+            for (key,r), vec in charges.items():
+                add(self.total.arms[key][r].carry, vec)
+                add(block.arms[key][r].carry, vec)
             for r, sizes in enumerate(timing["x_cache"]):
                 for key, size in sizes.items():
                     hp = self.total.arms[key][r].high
@@ -243,7 +252,7 @@ def runs(values):
 def as_dict(panel, detail=False):
     out = dict(model=panel.model, split=panel.split, stage=panel.stage,
                common=dict(panel.common), resident=panel.resident,
-               counts=dict(panel.total.counts), starts=panel.starts)
+               counts=dict(panel.total.counts), starts=panel.starts, shared_prep=panel.carry)
     for key, group in [("all",panel.total),
                        *((f"layer{i}",g) for i,g in panel.layers.items()),
                        *panel.families.items()]:

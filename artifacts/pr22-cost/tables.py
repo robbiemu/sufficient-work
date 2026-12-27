@@ -102,7 +102,7 @@ The triples count **infeasible / interior / unconstrained** budgets. A ceiling i
 
 Each entry names methods that beat **every other** applicable certified method in **all four** rotations. The numbers give the complete inclusive ranges of winning prefixes. A missing range means no break-even through 64 requests. Every priced method can also serve a mask. Float has no release guarantee.
 
-The comparison below waives competitors' internal polling and reply encoding. The candidate pays both. The per-model pages below give undiscounted clocks and the sizes of the margins. The stricter cross-model test uses the same candidate, contract and prefix on every held-out refresh."""
+The comparison below waives competitors' internal polling and reply encoding. The candidate pays both. The per-model sections give undiscounted component clocks and margins. The candidate also pays the conservative shared preparation charge below, including in comparisons with raw competitors. The stricter cross-model test uses the same candidate, contract and prefix on every held-out refresh."""
     yield table(("Model","Input","Layers","Fastest priced","Fastest mask"),
                 [(NAMES[m],s,t,winners(p.total,PRICED),winners(p.total,MASK))
                  for (m,s,t),p in panels.items()])
@@ -146,6 +146,56 @@ def wins_by_group(groups,method,pool,n=64):
     return sum(min(g.gaps(method,n,"free",pool))>0 for g in groups)
 
 
+def prefix_section(panels):
+    yield """## Preparation shared between projections
+
+The worker finished each projection's 64 calls before the next projection. A later projection can need an activation conversion at its first request that a previous projection paid for only at a later request. Boundary probes run on a copy. [The audit](prefix.py) tracks first use of each half-bank's codes, exact digits and widened values, independently by method and rotation.
+
+The measured columns are sums of the indicated portions of these complete runs. For every aggregate win or margin we also charge the candidate **the whole recorded preparation stage** whenever the prefix omits a conversion that it uses. This can include weight work. We also charge any unassigned time in that product chunk once, covering call overhead. We leave competing methods their lower charges. This bounds omitted components of the recorded bill. It does not predict the timing of a new isolated run. A 64-call total never needs the correction. The layer and family win counts use that endpoint."""
+    rows = []
+    for (m,s,t),p in panels.items():
+        for layer,g in p.layers.items():
+            for k,arms in g.arms.items():
+                seen = [i+1 for i in range(64) if any(a.carry[i] for a in arms)]
+                if seen:
+                    affected = [e for e in p.carry if e["layer"]==layer and e["method"]==k]
+                    names = sorted({e["producer"] for e in affected})
+                    peaks = [max(a.carry) for a in arms]
+                    rows.append((NAMES[m],s,t,layer,k,", ".join(names),runs(seen),
+                                 f"{max(peaks)/1e6:.6f}"))
+    if rows:
+        yield table(("Model","Input","Set","Layer","Method","First producer",
+                     "Prefixes affected","Largest extra ms in layer"),rows)
+    else:
+        yield "No shared conversion fell outside the prefix that used it."
+
+
+def lifecycle(old,p):
+    yield """### What changes if both populations need service?
+
+Pair the same rotation, method and prefix on the two populations. A win at a prefix requires a shorter combined clock than **every one of the same five direct methods** in all rotations. Give the direct methods their guard and encoding discounts and let each candidate pay the extra preparation charge. The prior and refreshed schedules use the same previous minimum. The model captures, prior ceiling and input reads apply equally. The final column allows a different best direct method on each population."""
+    def joint(method, flexible):
+        won = []
+        for n in range(64):
+            def time(g, k, r):
+                a = g.arms[k][r]
+                return a.raw[n]+a.carry[n] if k==method else a.free[n]
+            def wins(r):
+                groups = [old.total,p.total]
+                actual = sum(time(g,method,r) for g in groups)
+                if flexible:
+                    rival = sum(min(time(g,k,r) for k in DIRECT) for g in groups)
+                else:
+                    rival = min(sum(time(g,k,r) for g in groups) for k in DIRECT)
+                return actual < rival
+            if all(wins(r) for r in ROT):
+                won.append(n+1)
+        return runs(won)
+    yield table(("Screen","Prior only","Refresh only","Both, one direct method","Both, best per input"),
+                [(k,runs(old.total.wins(k,"free",DIRECT)),runs(p.total.wins(k,"free",DIRECT)),
+                  joint(k,False),joint(k,True)) for k in SCREENS])
+
+
 def model_section(panels,book,m):
     label = NAMES[m]
     old,p = (panels[m,s,"hold"] for s in PAIRS)
@@ -153,7 +203,7 @@ def model_section(panels,book,m):
     yield f"## {label}"
     yield """### Measured reader clocks
 
-Comparison layers only. Resident starts with authenticated files and includes reading and hashing each bank and weight, all preparation, verification, optimization and delivery. Cold adds startup, outer polls, one complete refresh capture and acquisition of the earlier ceiling including an earlier capture when needed. The final column includes two complete cold services with their two captures and **one** ceiling acquisition. These are attributed sums. The wrapper ledger below reports observed job wall time separately."""
+Comparison layers only. Resident starts with authenticated files and includes reading and hashing each bank and weight, measured preparation, verification, optimization and delivery. The [prefix audit](#preparation-shared-between-projections) adds missing shared preparation to comparisons at shorter prefixes. Cold adds startup, outer polls, one complete refresh capture and acquisition of the earlier ceiling including an earlier capture when needed. The final column includes two complete cold services with their two captures and **one** ceiling acquisition. These are attributed sums. The wrapper ledger below reports observed job wall time separately."""
     yield table(("Method","Prior 1","Prior 64","Refresh 1","Refresh 64","Cold refresh 64","Both inputs 64"),
                 [(k,reader(old,k,1),reader(old,k,64),reader(p,k,1),reader(p,k,64),
                   span(cold(p,book,k,64)),span(combined(old,p,book,k,64))) for k in METHODS])
@@ -169,6 +219,7 @@ Each cell is the range of **competitor minus screen** milliseconds over all four
 Here the cells give **mean resident time over four rotations**. These are the planned reporting prefixes. All 64 prefixes enter the comparisons."""
     yield table(("Method",*map(str,HIGHLIGHTS)),[(k,*(seconds(mean(p.raw_totals(k,j))) for j in HIGHLIGHTS))
                                                     for k in METHODS])
+    yield from lifecycle(old,p)
     yield """### Where the screen loses
 
 A layer or family counts as a win only when that screen beats the indicated pool in all four orders at request 64, under the free-poll and free-encoding comparison. Each family is a projection name, aggregated over the comparison layers. A shared bank is still prepared by its first consumer. Common input reads cancel from each comparison."""
@@ -277,7 +328,7 @@ A stopped attempt includes telemetry vetoes, memory failures and failed checks. 
 
 * Raw and discounted times always keep the candidate's full clock. The ordinary discount removes competitors' calls to the internal poller and their reply encoding time through each prefix. The deeper discount also removes the entire ordinary search, gate and signed table encoding and decoding charges, even if some occur later. For direct and signed it additionally removes every part of eager setup outside the product call. Nested polls can be discounted twice. The lower charge is floored at zero per map. It is a sensitivity to recorded stages, without a runtime claim for an unimplemented solver.
 * All 64 ceilings are issued separately, with their repeated values. Each method starts its own cache. The original direct method can retain the efficient list. The signed method can serve arbitrary masks as well. The decision screens can require the source again. The solver's internal cap can trigger exact work. A terminal resource exception would be unknown and disqualify the comparison.
-* To obtain every prefix and each projection family and individual layer, run `python3 -B analyze.py --jsonl detail` from this directory. The raw times for a group exclude common reads. The three series per rotation are observed time, free guard and encoding, and the deeper discount. Fields under `products`, `stages`, `routes`, `falls` and `accounted` report the recorded operations. A fallback index of zero means no fallback during ordinary requests."""
+* To obtain every prefix and each projection family and individual layer, run `python3 -B analyze.py --jsonl detail` from this directory. The raw times for a group exclude common reads. The three timing series per rotation are observed time, free guard and encoding, and the deeper discount. The separate `carry` vector is the conservative extra charge in a layer or model comparison. The full-sequence breakdown by family attributes each conversion to its original producer. Fields under `products`, `stages`, `routes`, `falls` and `accounted` report the recorded operations. A fallback index of zero means no fallback during ordinary requests."""
 
 
 def extra(root):
@@ -308,6 +359,7 @@ def generate(root,log):
     panels = {(m,s,t):Panel(root,m,s,t) for m in NAMES for s in PAIRS for t in ("dev","hold")}
     book = Ledger(log)
     yield from selection(root,panels)
+    yield from prefix_section(panels)
     for m in NAMES:
         yield from model_section(panels,book,m)
     yield from extra(root)
