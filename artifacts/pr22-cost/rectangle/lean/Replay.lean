@@ -40,7 +40,9 @@ private def atBudget {n : Nat} (r : Box n) (labels ordered : List (Mask n))
         decide (total (ends r.cost false) m ≤ b ∧ b < total (ends r.cost true) m)).map unsigned)
     else none
   Json.mkObj [("low", toJson low), ("high", toJson high), ("fixed", toJson fixed),
-    ("infeasible", toJson low.isNone), ("bands", toJson bands)]
+    ("infeasible", toJson low.isNone), ("bands", toJson bands),
+    ("lowQuote", toJson (quote (endpoint r false) b)),
+    ("highQuote", toJson (quote (endpoint r true) b))]
 
 private def replay (f : Fixture) : IO Json := do
   let ⟨n, r⟩ ← IO.ofExcept (f.tiles.foldlM addTile ⟨0, ⟨(), ()⟩⟩)

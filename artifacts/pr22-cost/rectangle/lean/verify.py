@@ -57,6 +57,7 @@ def reference(fixture):
         raise ValueError(f"{fixture['name']} omits the largest relevant budget")
 
     observed = [set() for _ in range(through + 1)]
+    quotes = [set() for _ in range(through + 1)]
     sequences = set()
     possible = set()
     dominators = {(x, m) for x in masks for m in masks if x != m}
@@ -65,8 +66,9 @@ def reference(fixture):
         worlds += 1
         prices, costs = scores(world, choices)
         answers = [direct_reply(prices, costs, budget) for budget in range(through + 1)]
-        for outcomes, answer in zip(observed, answers):
-            outcomes.add(answer)
+        for budget, answer in enumerate(answers):
+            observed[budget].add(answer)
+            quotes[budget].add(prices[answer] if answer is not None else None)
         sequence = tuple(dict.fromkeys(answer for answer in answers if answer is not None))
         possible.update(sequence)
         sequences.add(sequence)
@@ -93,7 +95,16 @@ def reference(fixture):
         bands = [m for m in order if low[1][m] <= budget < high[1][m]] if stable else None
         if stable and bool(bands) != (len(outcomes) > 1):
             raise ValueError(f"{fixture['name']} has an incorrect variable-budget prediction at {budget}")
+        # Recover both extreme prices from the whole feasible-world census.
+        # None is above every integer, so any infeasible world gives an open upper end.
+        values = quotes[budget]
+        low_price = min(values - {None}, default=None)
+        high_price = None if None in values else max(values)
+        if tiles and all(lo < hi for lo, hi in tiles[-1]["price"]):
+            if len(values) == 1 and None not in values:
+                raise ValueError("Positive width on both options cannot force a finite quote")
         queries.append({"low": direct_reply(*low, budget), "high": direct_reply(*high, budget),
+                        "lowQuote": low_price, "highQuote": high_price,
                         "fixed": fixed, "infeasible": outcomes == {None}, "bands": bands})
 
     return ({"name": fixture["name"], "possible": sorted(possible), "order": order,

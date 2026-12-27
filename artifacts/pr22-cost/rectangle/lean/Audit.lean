@@ -22,3 +22,8 @@ import LossRectangles
 #print axioms LossRectangles.replies_agree_iff
 #print axioms LossRectangles.extremes_differ_iff_band
 #print axioms LossRectangles.varies_iff_band
+#print axioms LossRectangles.quote_none_iff
+#print axioms LossRectangles.quote_some_iff
+#print axioms LossRectangles.uniform_quote_iff
+#print axioms LossRectangles.no_constant_price
+#print axioms LossRectangles.last_tile_varies

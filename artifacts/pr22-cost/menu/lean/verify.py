@@ -13,7 +13,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 FROZEN = ROOT.parents[1] / "rectangle" / "lean"
-RECTANGLE_DIGEST = "0a110285e06db15743ed5d8367ee36417f60273d87d716daf47924e3479bce9b"
+RECTANGLE_DIGEST = "0f5092ccfab14d1e27d1145dde0105b7e19d4371cdeab01941866cf462091ca0"
 PLAN_DIGEST = "42cb58b68ff0cc12a8c85b256c8d95ebbcb99c2addcb313f404c7fe224cde0d4"
 
 
@@ -116,7 +116,7 @@ def verify_axioms(output):
 def main():
     if digest(FROZEN / "SHA256SUMS") != RECTANGLE_DIGEST or digest(ROOT.parent / "plan.md") != PLAN_DIGEST:
         raise ValueError("The rectangle edition or client contract changed")
-    if check_manifest(FROZEN) != 16:
+    if check_manifest(FROZEN) != 17:
         raise ValueError("Unexpected rectangle manifest size")
     check_manifest(ROOT)
     cases = json.loads((ROOT / "fixtures.json").read_text())

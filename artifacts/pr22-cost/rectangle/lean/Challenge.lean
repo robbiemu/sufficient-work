@@ -83,4 +83,27 @@ example : (query (adverse uncertainCost ((), false)) 0).map unsigned = some 0 �
     (query (endpoint uncertainCost true) 0).map unsigned = some 1 ∧
     certain 2 uncertainCost 0 ((), false) = false := by decide
 
+-- An optimum price may be known even when the chosen mask depends on the world.
+example (b : Nat) (answer : Option Nat) :
+    (∀ w, Valid r w → (query w b).map (total w.price) = answer) ↔
+    (query (endpoint r false) b).map (total (endpoint r false).price) = answer ∧
+    (query (endpoint r true) b).map (total (endpoint r true).price) = answer :=
+  uniform_quote_iff
+
+example (s : Box (n+1)) (b p : Nat) (width : ∀ bit, (s.price.2 bit).lo < (s.price.2 bit).hi) :
+    ¬ ∀ w, Valid s w → (query w b).map (total w.price) = some p :=
+  no_constant_price (last_tile_varies width)
+
+private def fixedQuote : Box 1 :=
+  ⟨((), fun bit => if bit then ⟨2, 2, by decide⟩ else ⟨2, 3, by decide⟩),
+   ((), fun _ => ⟨0, 0, by decide⟩)⟩
+
+example : (∀ w, Valid fixedQuote w → quote w 0 = some 2) ∧
+    (query (endpoint fixedQuote false) 0).map unsigned = some 0 ∧
+    (query (endpoint fixedQuote true) 0).map unsigned = some 1 := by
+  refine ⟨uniform_quote_iff.mpr ?_, ?_⟩ <;> decide
+
+-- An empty tiling has a genuine zero quote. It has no final positive-width tile.
+example : quote (endpoint (n := 0) ⟨(), ()⟩ true) 0 = some 0 := by decide
+
 end RectangleChallenge
