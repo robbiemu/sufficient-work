@@ -1,0 +1,26 @@
+# Challenging the 7B comparison with a stronger exact product
+
+27 December 2026. Fix this test after the [initial comparison](../plan.md) on the new 7B population and before implementing or timing the alternative. The original 7B comparison on the prior population is in progress. This is a **retrospective sensitivity check**. It uses the same examples. Leave the original measurements, gate and failures intact. This check cannot turn a failed three-checkpoint criterion into a success. It is independent of the [stopped joint-product pilot](../fused.md).
+
+## The objection
+
+Across the 182 comparison maps at request 64, the mean advantage of `bounded_cost` over `direct` was 16.30 s. The 26 down projections alone contributed 18.34 s. The remaining six families together favored direct. Each rotation of direct sent 88 chunks of the down projections to arbitrary-width products because the fast two-digit check failed. That route used 34.56 s on average. The exact-first screen used 14.93 s there. A stronger direct product may remove the apparent benefit of the screen. The [original analysis code](https://github.com/robbiemu/sufficient-work/tree/da8795b31e59a04849454bd1dc8ec552aa610f82/artifacts/pr22-cost) also compares one fixed service per aggregate. Combining the observed `direct` timings on six families with `bounded_price` on the down projection can improve that priced result on paper. Their activation banks are separate. The experiment below actually times this rule.
+
+## Change one digit test for all methods
+
+For an exact request with more than 8,192 inner coordinates, try the original split first. The exceptional case is a 32-column activation half-bank that would otherwise fail. Keep the weights at the original 19 bits per digit. For each exceptional activation vector, allow up to 52 lifted bits. Find a cut of at most 26 bits, giving two signed digits of magnitude below $2^{26}$ in every coordinate. Use the first cut in ascending order for which **each** digit vector's sum of absolute values times $2^{19}-1$ is below $2^{53}$. This bounds every partial dot, including a dot using the low parts. If any vector fails, keep the ordinary arbitrary-width fallback. Preserve the other checks. Charge the scan, any retries and all exact work.
+
+The [earlier product](../products.md) keeps the same quantizer, activation data, integer reduction, encoded code dots, BLAS precision, interval computation, tie rule and capacity checks. Verify the new split before timing against explicit integer arithmetic on synthetic cases, including cancellation, an outlier that passes and a row just outside the test. On the worker, verify every requested loss and reply against the same previously computed independent cells and exact curves. An unknown or discrepancy precludes a positive result.
+
+## Comparison and decision rule
+
+Repeat the [7B refresh](../fixed-inputs.md) calibration on all 26 comparison layers, all seven projections and four rotations. Reuse the authenticated original inputs, captures, earlier minima and build. Rematerialize the operands and rebuild each calibration service with its own caches. Use the same 64 ordinary ceilings and every prefix. Compare all eleven original methods and two fixed dispatch rules, both chosen **after** the first timing.
+
+* For the exact price, use `direct` when the width is at most 8,192 and `bounded_price` otherwise.
+* For the mask, use `global` when the width is at most 8,192 and `decision` otherwise.
+
+Keep the [rotation rule](../study.py), with the dispatchers appended in that order. The two methods within either dispatcher always consume different activation banks. Time the dispatch. Record the measured costs through delivery at each prefix. Also time disposing of each service at 64, including retained prepared weight arrays and the activation caches at the end of a layer. Applications may keep the returned bytes. Keep independent replay outside the service bill. **No knot sequence before disposal.** The first study already covers that different use case. Apply the [shared preparation](../prefix.py) correction. Include the original common capture and previous tolerances, and this run's process starts, reads and checks. Report the separate worker bill.
+
+At 64 compare each certified method with the best eligible rival in each order, including disposal. Require a strict advantage in all four orders for a win on this fixed sample. Give rivals the same polling and serialization discounts as in the original test. Show the full prefix comparison at delivery and sensitivity to deeper discounts. Report how many activation failures were avoided, the time spent on arbitrary-width products and whether the original conclusions survive. Attribute differences between studies cautiously. The conditions include a different method order and process history. Only comparisons **within** a run are paired.
+
+Stay inside the [existing 7B allowance](../fixed-inputs.md) for additional direct controls and validation. Finish the original comparison first. Spend at most 7,800 additional worker seconds or the remaining 7B allowance, whichever is smaller. Keep all earlier safeguards including the single CPU, 16 GiB address space, telemetry stops, recovery, and the 12:00 UTC deadline on 28 December. Report any incomplete test.
