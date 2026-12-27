@@ -73,8 +73,14 @@ def wins(visits, count):
     return sum(a<b for a,b,_ in compare(visits,count))
 
 
+def winning_orders(visits, count):
+    return {r for r,(cost,rival,_) in enumerate(compare(visits,count)) if cost<rival}
+
+
 def passes(visits):
-    return min(wins(visits,k) for k in (1,64)) >= 3
+    # Use the stricter paired interpretation, the same three orders at
+    # both endpoints. This is the decision fixed before worker pilots.
+    return len(winning_orders(visits,1) & winning_orders(visits,64)) >= 3
 
 
 def show(root,model):
@@ -86,6 +92,7 @@ def show(root,model):
                for a,b,m in compare(v,n)])
     print("at least 3 of 4 rotations at prefixes",runs(n for n in range(1,65) if wins(v,n)>=3))
     print("4 of 4 prefixes",runs(n for n in range(1,65) if wins(v,n)==4))
+    print("joint winning rotations",sorted(winning_orders(v,1) & winning_orders(v,64)))
     print("gate",passes(v))
     return passes(v)
 

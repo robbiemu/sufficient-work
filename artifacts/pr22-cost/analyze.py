@@ -151,7 +151,9 @@ class Group:
     def gaps(self, method, count, tier="free", pool=None):
         assert method in MASK and 1 <= count <= 64
         peers = tuple(k for k in (pool or contract(method)) if k != method)
-        assert peers and set(peers).issubset(contract(method))
+        # A priced answer can also serve a mask. Supply MASK explicitly
+        # when evaluating the priced method for that weaker output.
+        assert peers and (pool==MASK or set(peers).issubset(contract(method)))
         return [self.best(peers, r, count, tier)[0] - arm.raw[count-1]
                 for r, arm in enumerate(self.arms[method])]
 
