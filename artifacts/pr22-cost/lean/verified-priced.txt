@@ -1,0 +1,113 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+✔ [2/26] Built LossGate.Model (336ms)
+✔ [4/26] Built LossGate.GlobalCenters (305ms)
+✔ [5/26] Built LossGate.Reduction (258ms)
+✔ [8/26] Built LossGate.GlobalTopTwo (391ms)
+✔ [9/26] Built LossGate.Decision (260ms)
+✔ [12/26] Built LossGate.GlobalPlan (276ms)
+✔ [14/26] Built LossGate.PricedStaircase (286ms)
+✔ [15/26] Built LossGate.GlobalDecision (225ms)
+✔ [18/26] Built LossGate.PricedReduction (316ms)
+✔ [20/26] Built LossGate.PricedPlan (303ms)
+✔ [22/26] Built LossGate.PricedDecision (268ms)
+✔ [24/26] Built LossGate (209ms)
+Build completed successfully (26 jobs).
+'LossGate.packedKey' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.totalValid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.keepCovers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.endpoints' depends on axioms: [propext, Quot.sound]
+'LossGate.retainedValid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.retainedCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.countPoints' depends on axioms: [propext, Quot.sound]
+'LossGate.possibleCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.lowerSolve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.assessCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.runCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.abstainIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.pricedCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Global.uniformBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Global.separatedKeys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Global.rankSpec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Global.compressCovers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Global.coveredCompletion' depends on axioms: [propext, Quot.sound]
+'LossGate.Global.planInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Global.capacityAbstains' depends on axioms: [propext, Quot.sound]
+'LossGate.Global.releaseAbstains' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Global.judgeCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Global.runCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.exactPriceCorrect' depends on axioms: [propext]
+'LossGate.Priced.prepareSpec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Priced.transitionStair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Priced.transitionCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Priced.mergeShiftSpec' depends on axioms: [propext, Quot.sound]
+'LossGate.Priced.inOrderFrontier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Priced.exactCurveFrontier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Priced.Frontier.memIff' depends on axioms: [propext, Quot.sound]
+'LossGate.Priced.pointSpec' depends on axioms: [propext, Quot.sound]
+'LossGate.Priced.decodePrice' depends on axioms: [propext]
+'LossGate.Priced.capacityAbstains' depends on axioms: [propext, Quot.sound]
+'LossGate.Priced.exactReplyCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Priced.exactReplyDefinitive' depends on axioms: [propext]
+'LossGate.Priced.priceRowsValid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Priced.annotatedGate' depends on axioms: [propext]
+'LossGate.Priced.runCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LossGate.Priced.fallbackDefinitive' depends on axioms: [propext, Quot.sound]
+'LossGate.Priced.withFallbackCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]
+zero budget: LossGate.Reply.winner 1 (some 0)
+one tick below: LossGate.Reply.winner 1 none
+at the switch: LossGate.Reply.winner 0 (some 0)
+optimistic dominance: LossGate.Reply.abstain
+below both minima: LossGate.Reply.infeasible
+endpoint tie won: LossGate.Reply.winner 0 none
+endpoint tie lost: LossGate.Reply.abstain
+upper cost too high: LossGate.Reply.abstain
+priced uncertain: LossGate.Reply.abstain
+priced confirmed: LossGate.Reply.winner 0 (some 4)
+frontier uncertain: LossGate.Reply.abstain
+frontier confirmed: LossGate.Reply.winner 0 (some 4)
+frontier unknown: LossGate.Reply.abstain
+three eliminations: LossGate.Reply.winner 5 (some 5)
+priced infeasible: LossGate.Reply.infeasible
+frontier infeasible: LossGate.Reply.infeasible
+12 free: LossGate.Reply.winner 1 none
+13 free: LossGate.Reply.abstain
+empty product: LossGate.Reply.winner 0 (some 0)
+global 13 free rows: LossGate.Reply.winner 8191 none; with exact pricing LossGate.Reply.winner 8191 (some 0)
+global equal endpoint prices, smaller mask: LossGate.Reply.winner 0 none; with exact pricing LossGate.Reply.winner 0 (some 5)
+global equal endpoint prices, larger mask: LossGate.Reply.abstain; with exact pricing LossGate.Reply.abstain
+global below upper cost: LossGate.Reply.abstain; with exact pricing LossGate.Reply.abstain
+global below optimistic costs: LossGate.Reply.infeasible; with exact pricing LossGate.Reply.infeasible
+global dominated center still a rival: LossGate.Reply.abstain; with exact pricing LossGate.Reply.abstain
+global different row maxima: LossGate.Reply.winner 0 none; with exact pricing LossGate.Reply.winner 0 (some 0)
+global single budget-eligible state: LossGate.Reply.winner 0 none; with exact pricing LossGate.Reply.winner 0 (some 16)
+global work cap: LossGate.Reply.abstain; with exact pricing LossGate.Reply.abstain
+global resident cap: LossGate.Reply.abstain; with exact pricing LossGate.Reply.abstain
+global exact capacity: LossGate.Reply.winner 1 none; with exact pricing LossGate.Reply.winner 1 (some 0)
+global empty global product: LossGate.Reply.winner 0 none; with exact pricing LossGate.Reply.winner 0 (some 0)
+priced equal price, below switch: LossGate.Reply.winner 1 (some 0); exact LossGate.Reply.winner 1 (some 0); fallback LossGate.Reply.winner 1 (some 0)
+priced equal price, inclusive switch: LossGate.Reply.winner 0 (some 0); exact LossGate.Reply.winner 0 (some 0); fallback LossGate.Reply.winner 0 (some 0)
+priced equal cost and price at a merge: LossGate.Reply.winner 1 (some 4); exact LossGate.Reply.winner 1 (some 4); fallback LossGate.Reply.winner 1 (some 4)
+priced unsupported deterministic winner: LossGate.Reply.winner 1 (some 2); exact LossGate.Reply.winner 1 (some 2); fallback LossGate.Reply.winner 1 (some 2)
+priced upper cost changes winner on exact fallback: LossGate.Reply.abstain; exact LossGate.Reply.winner 1 (some 3); fallback LossGate.Reply.winner 1 (some 3)
+priced upper cost at equality: LossGate.Reply.winner 0 (some 1); exact LossGate.Reply.winner 0 (some 1); fallback LossGate.Reply.winner 0 (some 1)
+priced reference upper cost at equality: LossGate.Reply.winner 1 (some 3); exact LossGate.Reply.winner 1 (some 3); fallback LossGate.Reply.winner 1 (some 3)
+priced fallback proves infeasibility: LossGate.Reply.abstain; exact LossGate.Reply.infeasible; fallback LossGate.Reply.infeasible
+priced radius extends below zero: LossGate.Reply.abstain; exact LossGate.Reply.winner 1 (some 5); fallback LossGate.Reply.winner 1 (some 5)
+priced fixed options cost no expansion: LossGate.Reply.winner 7 (some 12); exact LossGate.Reply.winner 7 (some 12); fallback LossGate.Reply.winner 7 (some 12)
+priced below lower minimum: LossGate.Reply.infeasible; exact LossGate.Reply.infeasible; fallback LossGate.Reply.infeasible
+priced opposite reference bits and fixed row: LossGate.Reply.winner 7 (some 5); exact LossGate.Reply.winner 7 (some 5); fallback LossGate.Reply.winner 7 (some 5)
+priced work just below capacity: LossGate.Reply.abstain; exact LossGate.Reply.abstain; fallback LossGate.Reply.abstain
+priced resident just below capacity: LossGate.Reply.abstain; exact LossGate.Reply.abstain; fallback LossGate.Reply.abstain
+priced both caps at equality: LossGate.Reply.winner 1 (some 0); exact LossGate.Reply.winner 1 (some 0); fallback LossGate.Reply.winner 1 (some 0)
+priced prior work exhausts cap: LossGate.Reply.abstain; exact LossGate.Reply.abstain; fallback LossGate.Reply.abstain
+priced rate order fits last expansion: LossGate.Reply.winner 2 (some 11); exact LossGate.Reply.winner 2 (some 11); fallback LossGate.Reply.winner 2 (some 11)
+priced ceiling skips trades before capacity: LossGate.Reply.abstain; exact LossGate.Reply.winner 0 (some 13); fallback LossGate.Reply.abstain
+priced ceiling prunes combined trades: LossGate.Reply.winner 1 (some 4); exact LossGate.Reply.winner 1 (some 4); fallback LossGate.Reply.winner 1 (some 4)
+priced ceiling below minimum precedes caps: LossGate.Reply.abstain; exact LossGate.Reply.infeasible; fallback LossGate.Reply.abstain
+priced fallback shares earlier work cap: LossGate.Reply.abstain; exact LossGate.Reply.winner 1 (some 3); fallback LossGate.Reply.abstain
+priced Lean empty product: mask 0, price 0
+Python 3.14.10 checked 12 shared global fixtures
+decisions.py SHA-256 1c963128b794245e36910d1e2ac0d98ee88638a8e4a09e041bf55aaba1bd62e9
+Python 3.14.10 checked 21 shared priced fixtures
+decisions.py SHA-256 1c963128b794245e36910d1e2ac0d98ee88638a8e4a09e041bf55aaba1bd62e9
+frontier.py SHA-256 037ec0bd2a4ac6289590400a02c5db3639c01ae8eef915f1a6c683edd2b50cd6

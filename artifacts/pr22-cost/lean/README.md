@@ -31,8 +31,55 @@ Abstention leaves the request unresolved.
 The mask-only protocol passes 4096 as the cap on the product size. An
 unknown lower solve must remain an abstention. In `assess`, `none` means
 that the solver found **no** lower-feasible point, as required by
-`Minimum`. The independently supplied solver in `pricedCorrect` uses a
-distinct `Reply.abstain` for an unknown answer.
+`Minimum`. The `pricedCorrect` interface uses a distinct `Reply.abstain` for an
+unknown answer. The priced frontier below supplies its optimistic solve.
+
+## Priced frontier and exact fallback
+
+With exact first losses and bounded second losses, the planning table
+uses each exact price and its lower second cost. For center/radius
+input the latter equals `max(0, center − radius)`. The packed integer
+key `(price << g) + mask` distinguishes even equal first losses.
+
+Each row starts at its cheaper second cost, breaking ties by packed key.
+A row offers a move only when its other option lowers that key. The move
+adds a positive cost and subtracts a positive gain. The planner processes
+moves in nonincreasing gain/cost order. For each move it merges the
+staircase with a shifted copy in (cost, key) order and keeps strict
+key improvements. At an equal cost the cheaper key arrives first.
+The proof adds back the common premium of the unprocessed reference choices
+to identify the subtraction step with selecting a real option in every row.
+
+| Algorithm or claim | Lean declarations |
+| --- | --- |
+| Every reduced sum represents an original mask. Each original mask has a reduced witness with no greater cost or packed key | [`Priced.prepareSpec`](LossGate/PricedReduction.lean) |
+| A two-way merge with the shifted copy retains a witness for each choice. Common pending gains preserve order and prevent truncated subtraction | [`Priced.transitionStair`, `Priced.transitionCover`, `Priced.mergeShiftSpec`](LossGate/PricedStaircase.lean) |
+| A successful build in any permutation of the trades covers all original masks inside the optional ceiling. The rate-ordered executable inherits this guarantee | [`Priced.inOrderFrontier`, `Priced.exactCurveFrontier`](LossGate/PricedPlan.lean) |
+| The retained points are precisely the undominated states inside the ceiling. At any budget within it, the last point of the inclusive prefix supplies the exact price and smallest winning mask, or certifies infeasibility | [`Priced.Frontier.memIff`, `Priced.pointSpec`, `Priced.exactReplyCorrect`, `Priced.exactReplyDefinitive`](LossGate/PricedDecision.lean) |
+| An eligible move checks previously expanded pairs plus twice the current length against work, and three times the current length against resident slots | [`Priced.capacityAbstains`](LossGate/PricedPlan.lean) |
+| Valid center/radius cells with zero first radius yield valid priced bounds. Each quote caches the exact first price, mask and sum of selected upper second costs | [`Priced.priceRowsValid`, `Priced.pricePlan`, `Priced.priceGate`](LossGate/PricedDecision.lean) |
+| One cached upper-cost comparison certifies the optimistic winner against every original mask | [`Priced.annotatedGate`, `Priced.runCorrect`](LossGate.lean) |
+| A failed upper check on a completed plan triggers exact search on the supplied true table. It carries the earlier work charge. A completed rebuild returns a definitive answer | [`Priced.fallbackDefinitive`](LossGate/PricedDecision.lean) and [`Priced.withFallbackCorrect`](LossGate.lean) |
+
+For example, let mask 0 have price 1 and cost in [4, 6], and mask 1
+price 3 and cost in [0, 2]. At budget 5 the optimistic winner is mask
+0, whose upper cost 6 makes the gate abstain. With actual costs 6 and
+2, exact fallback returns mask 1 at price 3. At budget 6 the original
+certificate already releases mask 0. A capacity failure during construction
+has a separate representation from a successfully built empty curve.
+The ceiling-limited search skips individually unaffordable moves before
+charging an expansion and clips the remaining staircase after each merge.
+
+The theorems start with additive natural-number loss ticks and a
+nonnegative integer budget. A ceiling-limited result answers budgets
+through its construction ceiling. The Lean model decodes the witness from
+the packed key and scans for the inclusive predecessor. Python also carries
+an explicit mask through each flip and locates the predecessor by bisection.
+The shared fixtures compare their observable curves, charges and answers.
+The real product kernels, cache, physical allocations and elapsed times
+have separate evidence. [Search and gates](../decisions.py),
+[frontier primitives](../../tc-overnight/shared/frontier.py) and
+[service fallback](../service.py)
 
 ## Matched global screen
 
@@ -69,14 +116,14 @@ the actual first-loss comparison and the smaller-mask tie-break.
 The formal scope begins at additive integer losses with valid cell
 bounds. The implementation comparison below covers the recorded fixtures.
 BF16 products and their error analysis, external process and shared-service
-limits, exact fallback, cache use, physical memory and trained-model
-timings have separate evidence. The pricing theorem takes the exact
-selected price as an input. [Product construction](../products.md) and
+limits, cache use, physical memory and trained-model timings have separate
+evidence. The global repricing theorem takes the exact selected price as an input. [Product construction](../products.md) and
 [timed service](../service.py)
 
 ## Replay
 
-From the repository root with the pinned Lean toolchain available, run
+From the repository root with the pinned Lean toolchain and Python 3.10 or
+newer available, run
 
 ```sh
 cd artifacts/pr22-cost/lean
@@ -84,11 +131,23 @@ shasum -a 256 -c SHA256SUMS
 ./verify.sh
 ```
 
-The script copies the source package into a fresh temporary directory,
+Set `PYTHON` to a Python 3.10+ executable if `python3` names an older
+installation. The script copies the source package into a fresh temporary directory,
 builds with warnings fatal and one Lean thread, then checks the
 declarations' axiom dependencies. The captured audit lists only
 `propext`, `Classical.choice` and `Quot.sound`. [Axiom audit](Audit.lean)
-and [captured output](verified.txt)
+and [current captured output](verified-priced.txt)
+
+The 21 priced fixtures compare every stored optimistic quote, every exact
+breakpoint inside the ceiling, expanded-pair counts, cap outcomes and
+priced, exact and fallback replies with the Python routines. Exhaustive
+enumeration independently recomputes both curves and every released answer.
+The suite covers equal-price switches, an equal-cost collision, an
+unsupported deterministic optimum, clipping at zero, strict and inclusive
+cap boundaries, a rate order that fits the final expansion and a fallback
+that exhausts the shared work allowance. A separate Lean-only check covers
+the empty product. Python requires at least one row for this search.
+[Priced fixtures](PricedReplay.lean) and [Python comparison](compare_priced.py)
 
 There are 19 endpoint checks and 12 global fixtures with explicit
 expected replies. In the full repository a Python replay consumes the
@@ -121,3 +180,13 @@ Removing mask 1 on the lower pairs alone would conceal a possible
 reversal. The gate abstains. Other checks cover equality in both
 directions, three simultaneous eliminations, priced replies and unknowns,
 infeasibility, 12 and 13 free bits, and the empty product.
+
+## Edition history
+
+The endpoint and global-screen edition at revision `604b774798f4` contains
+11 Lean files and its original verification transcript. Its package manifest
+has SHA-256 `27e87bb95fc7659ec75b97bc650660444c82fd6267bc167ae57911b16ed87954`.
+The priced edition adds four proof modules and one Lean fixture file. Its
+manifest identifies the current sources and the new transcript.
+[Previous edition](https://github.com/robbiemu/sufficient-work/tree/604b774798f46bb87083129568f779a79b13fc6e/artifacts/pr22-cost/lean),
+[original transcript](verified.txt) and [current manifest](SHA256SUMS)

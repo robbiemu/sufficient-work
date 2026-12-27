@@ -2,6 +2,7 @@ module
 
 public import LossGate.Decision
 public import LossGate.GlobalDecision
+public import LossGate.PricedDecision
 
 @[expose] public section
 
@@ -72,4 +73,44 @@ theorem pricedCorrect {r : Rows} {t : Truth} {n B : Nat} {reply : Reply}
       exact wins k hk (Nat.le_trans low ok)
     · trivial
 
+namespace Priced
+
+/-- Caching each point's upper cost during planning implements the same
+release test as recomputing the selected upper sum at query time. -/
+theorem annotatedGate (r : Rows) (n B : Nat) (p : Option Plan) :
+    priceGate B (p.map (annotate r n)) = confirmPriced r n B (exactReply n B p) := by
+  cases p with
+  | none => rfl
+  | some p =>
+    simp only [Option.map_some, priceGate, annotate, pointMap, exactReply]
+    change (match (point Global.State.cost B p.states).map (quote r n) with
+      | none => Reply.infeasible
+      | some q => if q.high ≤ B then Reply.winner q.mask (some q.price) else Reply.abstain) = _
+    cases point Global.State.cost B p.states <;> rfl
+
+/-- The executable supplies the optimistic all-mask solve required by
+pricedCorrect. The only data assumption is validity of the priced rows. -/
+theorem runCorrect {r : Rows} {t : Truth} {n : Nat} (valid : Valid true r t n)
+    (B work memory spent : Nat) :
+    Correct true t n B (priceGate B (pricePlan r n work memory spent)) := by
+  rw [pricePlan, annotatedGate]
+  exact pricedCorrect valid (exactReplyCorrect (cap := none) rfl)
+
+theorem withFallbackCorrect {r : Rows} {t : Truth} {n : Nat} (valid : Valid true r t n)
+    (B work memory spent : Nat) :
+    Correct true t n B (withFallback r t n B work memory spent) := by
+  have paid := runCorrect valid B work memory spent
+  unfold withFallback
+  cases built : pricePlan r n work memory spent with
+  | none => trivial
+  | some p =>
+    rw [built] at paid
+    change Correct true t n B (fallbackAfter t n B work memory p)
+    unfold fallbackAfter
+    cases quoted : priceGate B (some p) with
+    | abstain => exact exactReplyCorrect (cap := none) rfl
+    | infeasible => rwa [quoted] at paid
+    | winner m price => rwa [quoted] at paid
+
+end Priced
 end LossGate
