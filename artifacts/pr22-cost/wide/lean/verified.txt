@@ -1,0 +1,25 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+info: pr22_wide_digits: no previous manifest, creating one from scratch
+info: toolchain not updated; already up-to-date
+✔ [2/8] Built WideDigits.Reduction (255ms)
+✔ [4/8] Built WideDigits.Split (206ms)
+✔ [6/8] Built WideDigits (227ms)
+Build completed successfully (8 jobs).
+'WideDigits.firstShift_sound' depends on axioms: [propext]
+'WideDigits.firstShift_none' depends on axioms: [propext, Quot.sound]
+'WideDigits.standardShift_accepted' depends on axioms: [propext, Quot.sound]
+'WideDigits.digitPartial_lt' depends on axioms: [propext, Quot.sound]
+'WideDigits.digitTree_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WideDigits.split_eq' depends on axioms: [propext]
+'WideDigits.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WideDigits.checkedDot_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WideDigits.source_width' depends on axioms: [propext]
+'WideDigits.originalDot_lt' depends on axioms: [propext, Quot.sound]
+'WideDigits.checkedOriginalDot_lt' depends on axioms: [propext, Quot.sound]
+'WideDigits.checkedMixSteps_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean replayed 4 rows
+signed-outlier  shift=14  mass=[67905537, 1664]  dot=-1147545288576
+high-budget-last-pass  shift=26  mass=[17179901952, 128]  dot=147573671114699718656
+high-budget-first-fail  shift=None  mass=[17179901953, 128]  dot=147573671123289653248
+low-budget-fail  shift=None  mass=[33554432, 17179902080]  dot=288232575170789376
+Python integer comparison matched all 4 Lean rows
