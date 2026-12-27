@@ -31,9 +31,9 @@ The **global** and **tile** screens for masks each beat the five direct methods 
 
 Most refresh requests either admitted the unconstrained winner or ruled out every mask. Only 152 of 9,856 calls on Qwen2.5-0.5B, 88 of 2,560 on Pythia and 432 of 11,648 on Qwen2.5-7B required a tradeoff between the losses. On 7B these involved 48 of the 182 comparison maps. Repeated budgets count as repeated calls. [Request mix](RESULTS.md#request-mix)
 
-### Does the 7B result depend on the direct implementation?
+### What happened with a stronger 7B control?
 
-Yes. In the original 7B refresh the exact-first method saved 16.30 s against eager direct at request 64. All the net saving came from the down projections, where the original direct solver had 88 slow product chunks in each order. A [stronger arithmetic check](wide/README.md) avoided 80 of them. The paired advantage in the second test was **2.77 s** to delivery and **2.27 s** including disposal. Only the through-delivery figure has a counterpart in the original test.
+In the original 7B refresh the exact-first method saved 16.30 s against eager direct at request 64. All the net saving came from the down projections, where the original direct solver had 88 slow product chunks in each order. A [stronger arithmetic check](wide/README.md) avoided 80 of them. The paired advantage in the second test was **2.77 s** to delivery and **2.27 s** including disposal. Only the through-delivery figure has a counterpart in the original test. The method order and process history also changed, so we cannot attribute the whole difference to arithmetic.
 
 A rule choosing the method by width was fastest when disposal was included. For exact prices its smallest lead over a rival with free polling and encoding was **0.0275 s** on a roughly 1,020 s bill. The same rule lost that order by 0.3500 s before release. For masks alone, a different width rule led by 1.26 to 2.38 s after release. These [extra controls](wide/RESULTS.md#does-the-stopping-point-matter) used the original inputs and were chosen after the initial timing.
 

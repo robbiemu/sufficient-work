@@ -4,7 +4,7 @@
 
 The original comparison favored the service that computed the first loss exactly and bounded the second. On Qwen2.5-7B it saved a mean 16.30 seconds on the new population against eager direct at request 64. One kind of layer accounted for 18.34 seconds. On the six other projection families combined, direct was faster. That concentration gave us a specific baseline to challenge.
 
-**Most of the price advantage depended on the exact product.** The new check avoided 80 of 88 slow chunks per order in eager direct. The exact-first saving against that method at request 64 was **2.77 s through delivery**, down from 16.30 s at the same stopping point in the first test. Including release in the second test gave a difference of **2.27 s**, or 0.22% of the mean direct cost. The original test did not measure release at 64.
+**The price advantage was smaller in the second run.** The new check avoided 80 of 88 slow chunks per order in eager direct. The exact-first saving against that method at request 64 was **2.77 s through delivery**, down from 16.30 s at the same stopping point in the first test. Including release in the second test gave a difference of **2.27 s**, or 0.22% of the mean direct cost. The original test did not measure release at 64. Method orders and process history also changed. The two runs cannot isolate the timing effect of the new arithmetic.
 
 The two width rules led their respective comparisons when we included disposal. They serve different clients.
 
