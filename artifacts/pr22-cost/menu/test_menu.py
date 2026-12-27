@@ -136,6 +136,10 @@ class Tests(unittest.TestCase):
             at_cap = Frozen("intervals", exact, nominal(exact))
             self.assertEqual(delivered(at_cap), brute(exact))
             self.assertEqual((at_cap.stats["terms"], at_cap.stats["relative_terms"]), (4, 2))
+            self.assertEqual(at_cap.stats["pairs"], 4)
+            stats = Counter(pairs=3)
+            with self.assertRaisesRegex(box.Limit, "relative pair visits"):
+                switches(box.enclose(nominal(exact)), [0, 1], stats, lambda: None)
             # No absolute-region scan on a variable list. Allow exact fallback.
             varying = box.enclose([[((1, 1), (1, 1))]*2])
             _, rows, stats = box.certify(varying, order_only=True, work=2)

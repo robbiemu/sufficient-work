@@ -133,6 +133,10 @@ def certify(box, *, work=50_000_000, points=1_000_000, poll=None, order_only=Fal
         # Maximum cost and key differences x - m. A common choice cancels.
         diff, cost, key = x ^ m, 0, 0
         stats["differences"] += 1
+        # A prefix visit that fails the reference-key test never calls
+        # worst. All other calls, including adjacency, count once.
+        if order_only and stats["visits"] - stats["comparisons"] + stats["differences"] > work:
+            raise Limit("pair visits")
         if poll is not None and stats["differences"] % 1024 == 0:
             poll()
         stats["terms"] += diff.bit_count()
@@ -198,6 +202,7 @@ def certify(box, *, work=50_000_000, points=1_000_000, poll=None, order_only=Fal
         if u > l:
             stats["overlaps"] += 1
     if order_only:
+        stats["pairs"] = stats["visits"] - stats["comparisons"] + stats["differences"]
         return None, rows, stats
     spans = []
     for i, (_, start, m) in enumerate(rows):

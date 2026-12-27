@@ -138,10 +138,13 @@ def switches(boxes, labels, stats, poll):
         count = (m ^ r).bit_count() + (q ^ m).bit_count()
         if stats["terms"] + count > d.WORK:
             raise box.Limit("relative difference terms")
+        stats["pairs"] += (m != r) + (q != m)
+        if stats["pairs"] > d.WORK:
+            raise box.Limit("relative pair visits")
         stats["terms"] += count
         stats["relative_terms"] += count
-        lo, hi = differences(boxes, m, r)
-        a, b = differences(boxes, q, m)
+        lo, hi = differences(boxes, m, r) if m != r else (0, 0)
+        a, b = differences(boxes, q, m) if m != q else (0, 0)
         early, late = start(lo, b), start(hi, a)
         assert 0 <= early <= late <= DEN
         if early != late:
