@@ -53,8 +53,17 @@ def visit(key, engines, w, x, cache, bank, big, gold, saved):
                     elapsed_ns=now()-t, expanded=service.meter["expanded"],
                     calls=service.calls, ordinary=len(service.calls),
                     partial=err.args[0] if err.args else {})
+    except (AssertionError, ValueError, OverflowError, ArithmeticError) as err:
+        return dict(method=key, cache_miss=service.miss, terminal="construction",
+                    elapsed_ns=now()-t, error=type(err).__name__,
+                    calls=service.calls, ordinary=len(service.calls))
     audit = now()
-    answers, wrong = audit_answers(gold, data, service.g)
+    try:
+        answers, wrong = audit_answers(gold, data, service.g)
+    except (AssertionError, TypeError, ValueError, IndexError) as err:
+        return dict(method=key, cache_miss=service.miss, terminal="answers",
+                    elapsed_ns=end-t, error=type(err).__name__,
+                    calls=service.calls, ordinary=len(service.calls))
     result = dict(method=key, cache_miss=service.miss, route=service.route,
                   elapsed_ns=end-t, poll_ns=guard.ns, emit_ns=end-emit,
                   ordinary=len(service.calls), calls=service.calls,
@@ -69,7 +78,7 @@ def visit(key, engines, w, x, cache, bank, big, gold, saved):
     detached = {}
     try:
         result["cells"] = check_cells(service.archive, gold["table"], detached)
-    except AssertionError:
+    except (AssertionError, ValueError, TypeError, IndexError):
         result["terminal"] = "cells"
         result["observed"] = service.archive
     for code in detached.keys() - saved.keys():

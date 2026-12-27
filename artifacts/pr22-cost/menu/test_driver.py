@@ -65,19 +65,24 @@ def check(lib):
                     assert item["answers"] == truth
                 if name == "down" and item["method"] == "compact":
                     assert item["calls"][0]["pieces"][0]["recuts"][0]["success"]
-    for failure in ("limit", "answers", "cells", "packet"):
+    for failure in ("limit", "answers", "empty", "construction", "cells", "packet"):
         with TemporaryDirectory() as root, patch.object(trial, "Guard", Tiny):
             if failure == "limit":
                 target = patch.object(d, "WORK", 0)
             elif failure == "answers":
                 target = patch.object(trial, "audit_answers", lambda *_: ([0]*(DEN+1), [0]))
+            elif failure == "empty":
+                target = patch.object(Menu, "encode", return_value=b"")
+            elif failure == "construction":
+                target = patch.object(Menu, "initial", side_effect=AssertionError)
             elif failure == "cells":
                 target = patch.object(trial, "check_cells", side_effect=AssertionError)
             else:
                 target = patch.dict(ref["maps"]["q"], packet="invalid")
             with target:
                 first = simulate()
-            assert first["terminal"] == failure, (first.get("terminal"), failure)
+            expected = "answers" if failure == "empty" else failure
+            assert first["terminal"] == expected, (first.get("terminal"), expected)
             assert pin(first["rows"]) == pin(simulate()["rows"])
     print(total, "menu visits, restart, release and terminal cases passed")
 

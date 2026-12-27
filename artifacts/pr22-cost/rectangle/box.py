@@ -111,12 +111,13 @@ class Index:
         return cls(bits, floor, tuple(spans))
 
 
-def certify(box, *, work=50_000_000, points=1_000_000, poll=None):
+def certify(box, *, work=50_000_000, points=1_000_000, poll=None, order_only=False):
     """Return the compact index, possible winners in nominal order, and counts.
 
     Use the lower corner as a fixed reference order. Ties on cost there are
     broken by the packed key. The comparisons themselves use exact maxima
     over the box. Keep the original tile positions at every prefix.
+    A relative sweep only needs the order, so it can skip the absolute index.
     """
     validate(box)
     n, stats = len(box), Counter()
@@ -184,7 +185,9 @@ def certify(box, *, work=50_000_000, points=1_000_000, poll=None):
         del batch
 
     rows = []
-    for cost, _, m in states:
+    for j, (cost, _, m) in enumerate(states):
+        if poll is not None and j % 256 == 0:
+            poll()
         upper = sum(pair[m >> i & 1][1][1] for i, pair in enumerate(box))
         rows.append((cost, upper, m))
     del states
@@ -194,6 +197,8 @@ def certify(box, *, work=50_000_000, points=1_000_000, poll=None):
             stats["conflicts"] += 1
         if u > l:
             stats["overlaps"] += 1
+    if order_only:
+        return None, rows, stats
     spans = []
     for i, (_, start, m) in enumerate(rows):
         if not stats["conflicts"]:

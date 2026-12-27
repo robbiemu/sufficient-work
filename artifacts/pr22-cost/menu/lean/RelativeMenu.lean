@@ -1,0 +1,2 @@
+import RelativeMenu.Endpoints
+import RelativeMenu.Switches

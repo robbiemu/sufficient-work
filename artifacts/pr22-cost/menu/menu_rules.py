@@ -128,11 +128,18 @@ def start(left, right):
     return (DEN*left + total - 1) // total if total else 0
 
 
-def switches(boxes, labels):
+def switches(boxes, labels, stats, poll):
     """Return all switches or None if the box leaves a position ambiguous."""
     r, q = labels[0], labels[-1]
     thresholds = []
-    for m in labels:
+    for i, m in enumerate(labels):
+        if i % 256 == 0:
+            poll()
+        count = (m ^ r).bit_count() + (q ^ m).bit_count()
+        if stats["terms"] + count > d.WORK:
+            raise box.Limit("relative difference terms")
+        stats["terms"] += count
+        stats["relative_terms"] += count
         lo, hi = differences(boxes, m, r)
         a, b = differences(boxes, q, m)
         early, late = start(lo, b), start(hi, a)
@@ -146,8 +153,12 @@ def switches(boxes, labels):
     return [d.point(thresholds, j)[1] for j in range(DEN + 1)]
 
 
-def second_only(cells, labels):
-    costs = [(sum(item[0][0] for item in d.select(cells, m)), m) for m in labels]
+def second_only(cells, labels, poll):
+    costs = []
+    for i, m in enumerate(labels):
+        if i % 256 == 0:
+            poll()
+        costs.append((sum(item[0][0] for item in d.select(cells, m)), m))
     assert all(x[0] < y[0] for x, y in zip(costs, costs[1:]))
     return [d.point(costs, at(costs[0][0], costs[-1][0], j))[1] for j in range(DEN + 1)]
 
@@ -192,18 +203,21 @@ class Menu(Service):
             cells = self.products(mode="bounds")
         if method in ("intervals", "exact_first"):
             boxes = box.enclose(cells)
-            _, rows, stats = box.certify(boxes, work=d.WORK, points=d.MEMORY, poll=self.tick)
-            self.stats = dict(stats)
+            _, rows, stats = box.certify(boxes, work=d.WORK, points=d.MEMORY,
+                                         poll=self.tick, order_only=True)
+            self.stats = stats
             self.meter["expanded"] += stats["extensions"]
             if not stats["conflicts"]:
                 labels = [m for _, _, m in rows]
-                output = switches(boxes, labels)
+                del rows
+                output = switches(boxes, labels, stats, self.tick)
                 if output is None:
                     self.route = "second_only"
-                    return second_only(self.products(side="second"), labels)
+                    return second_only(self.products(side="second"), labels, self.tick)
                 self.route = "switches"
                 return output
             self.route = "order"
+            del rows, boxes
         else:
             output, self.route = sandwich(cells, method, self.tick, self.meter)
             if output is not None:

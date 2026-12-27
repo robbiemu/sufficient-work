@@ -102,7 +102,7 @@ class Tests(unittest.TestCase):
             _, rows, stats = box.certify(data)
             if stats["conflicts"]:
                 continue
-            answer = switches(data, [m for _, _, m in rows])
+            answer = switches(data, [m for _, _, m in rows], stats, lambda: None)
             outputs = set()
             for a, b, c, h in product(*(range(l, z+1) for l, z in (aa, ab, ba, bb))):
                 outputs.add(tuple(brute([[(3, a), (1, b)], [(4, c), (0, h)]])))
@@ -128,6 +128,18 @@ class Tests(unittest.TestCase):
         service.meter = Counter()
         old = d.WORK
         try:
+            # Two adjacent-order terms and two more relative comparisons.
+            d.WORK = 3
+            with self.assertRaisesRegex(box.Limit, "relative difference terms"):
+                Frozen("intervals", exact, nominal(exact)).deliver()
+            d.WORK = 4
+            at_cap = Frozen("intervals", exact, nominal(exact))
+            self.assertEqual(delivered(at_cap), brute(exact))
+            self.assertEqual((at_cap.stats["terms"], at_cap.stats["relative_terms"]), (4, 2))
+            # No absolute-region scan on a variable list. Allow exact fallback.
+            varying = box.enclose([[((1, 1), (1, 1))]*2])
+            _, rows, stats = box.certify(varying, order_only=True, work=2)
+            self.assertEqual((len(rows), stats["conflicts"]), (2, 1))
             d.WORK = 1
             with self.assertRaises(box.Limit):
                 service.deliver()

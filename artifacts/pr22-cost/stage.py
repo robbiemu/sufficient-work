@@ -26,7 +26,11 @@ def stage(output):
         names.extend(HERE.glob(pattern))
     names.extend(HERE/"wide"/k for k in ("width-test.md","norm_split.py","test_norm.py",
                                          "wide_rules.py","wide_trial.py"))
+    names.extend(HERE/"menu"/k for k in ("menu_rules.py", "menu_trial.py"))
+    names.append(HERE/"rectangle"/"box.py")
     assert len(set(p.name for p in names)) == len(names)
+    assert all(p.name != "menu-plan.md" for p in names)
+    shutil.copyfile(HERE/"menu"/"plan.md", output/"scripts"/"menu-plan.md")
     for path in names:
         assert path.is_file() and not path.is_symlink()
         shutil.copyfile(path,output/"scripts"/path.name)
@@ -41,7 +45,7 @@ def stage(output):
         src = HERE/"receipts"/f"{key}.json"
         shutil.copyfile(src,output/"receipts"/src.name)
     assert not (output/"scripts"/"routes.json").exists()
-    print(len(names),"sources,",len(pins),"original packets,",len(DIAGNOSTICS),"historical diagnostics")
+    print(len(names)+1,"sources,",len(pins),"original packets,",len(DIAGNOSTICS),"historical diagnostics")
 
 
 if __name__ == "__main__":
