@@ -79,7 +79,24 @@ def check(lib):
                 assert replay(v,row["bounded"],gold,m,k,True,trial.budgets(gold["floor"]),[])>0
                 if name=="down" and v["method"]=="direct":
                     assert v["calls"][0]["pieces"][0]["recuts"][0]["success"]
-    print(count,"width visits, release and journal recovery verified")
+    from service import Service
+    ask = Service.ask
+    def capped(service,ceiling):
+        if service.index==1:
+            service.index += 1
+            raise d.frontier.ResourceLimit({"expanded":15})
+        return ask(service,ceiling)
+    with TemporaryDirectory() as tmp, patch.object(trial,"Guard",Tiny):
+        with patch.object(Service,"ask",capped):
+            failure = simulate()
+        assert failure["unknown"] and failure["rotation"]==0
+        record = failure["rows"]["q"]["passes"][0][0]
+        assert record["unknown"] and record["partial"]=={"expanded":15}
+        assert record["request"]==2 and len(record["prefix_replies"])==1
+        assert record["elapsed_ns"]>=record["prefix_ns"][0]>0
+        # Removing the injected failure must not cause a retrial.
+        assert pin(simulate()["rows"])==pin(failure["rows"])
+    print(count,"width visits, release, interruption and terminal cap verified")
 
 
 if __name__=="__main__":
