@@ -10,11 +10,11 @@ We measure savings against a baseline on the same inputs. We count preprocessing
 
 We’ve resolved one of four main questions, **[certified KV-cache reads (K)](#resolved-main-questions)**. Three remain open. The [research map](investigation/README.md) also records [two resolved subquestions](#resolved-subquestions), Li and ReKV.
 
-- **[Quantization calibration (C)](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md).** We can recover every mask’s exact loss for a tiled quantizer. When does building and using that summary cost less than optimized full calibration?
+- **[Quantization calibration (C)](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md).** We can recover every mask’s exact loss for a tiled quantizer. When can a cheaper decision also return the exact loss and stay faster through a change of inputs?
 - **[Hadamard sign selection (H)](investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md).** Can one shared sign mask control low-bit layer error at competitive calibration cost? For any supplied Hadamard matrix, can a deterministic algorithm match the known peak bound in near-linear time?
-- **[Training-data selection (T)](investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md).** For 64 prepared affine scores, seven exact replies suffice to find which candidates pass a strict cutoff. When do savings survive the cost of preparation and fallback?
+- **[Training-data selection (T)](investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md).** A strict cutoff saved 83.8% of complete candidate evaluations in one replay. When does screening save time on a live backward pass?
 
-[Results](#results-at-a-glance) · [Progress graphs](#progress-graphs) · [Open questions](#open-questions) · [Other accomplishments](#other-accomplishments) · [Root question R](investigation/R.md) · [Mermaid diagram](investigation/DIAGRAM.md)
+[Results](#results-at-a-glance) · [Published questions](#results-on-published-questions) · [Selection and quantization](#selection-and-quantization) · [Progress graphs](#progress-graphs) · [Open questions](#open-questions) · [Other accomplishments](#other-accomplishments) · [Root question R](investigation/R.md) · [Mermaid diagram](investigation/DIAGRAM.md)
 
 ## Resolved Main Questions
 
@@ -34,17 +34,65 @@ The [catalog](catalog/investigation.json) records the three adopted decisions. F
 
 ## Results at a glance
 
-### Selection and quantization
+| Result | What it covers | Practical check |
+| --- | --- | --- |
+| [K · Resolved](#resolved-main-questions) | A deterministic reader certifies attention outputs with sublinear reads on the stated integer lattice. | The proof has large constants. A [separate rolling reader](records/85e4e1f5-9dd9-4370-9764-53820b9e2d16.md) saved 5.78% of charged bytes on three decoders at its own 5% error target. |
+| [H1 · Large banks](#sao-et-al-open-problem-2) | For any supplied Hadamard, one mask meets the requested peak bound in near-linear time when there are at least as many vectors as coordinates. | The early exit passed on all 1,048 tested Qwen4 table–bank pairs. Small banks for arbitrary tables remain open. |
+
+## Results on published questions
+
+### Sao et al., Open Problem 2
+
+**[H1 · Shared signs for a fixed bank](investigation/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md).** The large-bank condition meets our current goal for [the peak question](https://arxiv.org/html/2609.05641v1#S10). Given $m\ge d$ vectors of width $d$ and any supplied Hadamard, a deterministic algorithm selects one mask meeting the peak bound in $\widetilde O(md)$ exact-real operations, including setup. For matrix products the condition is $M+N\ge K$, where $K$ is the inner dimension. A certified early exit passed on two tables for each of 199 regenerated instances from the authors’ experiments and on all 1,048 Qwen4 table–bank pairs, including 992 with both operands and 56 with weights only. The proof’s worst-case walk is impractical. [Sylvester–Walsh](drafts/deterministic-walsh-sign-selection.pdf) covers every bank size. For arbitrary tables, the unrestricted small-bank case remains open. [Paper (PDF)](drafts/shared-signs-from-a-table-or-circuit-v3.pdf) · [Illustrated proof guide](drafts/shared-signs-from-a-table-or-circuit-guide.md) · [Lean proof](lean/WalshSigns/Scan/README.md) · [Blind review](records/c7f03a22-5ca7-434b-a25c-574c456eafae.md) · [Worked repair](drafts/shared-signs-from-a-table-or-circuit-guide.md#9-what-ran-in-practice) · [Practical test](artifacts/h1-qwen4/README.md) · [Independent replay](records/cdf9a7a5-1458-4c9e-ac5a-5ba2f179ef5c.md)\
+*OpenAI Codex (GPT-6.3 Astra)*
+
+### LESSER §6
+
+**How reliably can a cheap ranking predict the update?** [LESSER](https://arxiv.org/html/2610.03702v1#S6) reports aligned updates despite substantially different selections. In our [selection paper](drafts/sharp-probe-limits-for-gradient-selection.pdf), one adjacent swap can keep **15 of 16 winners** and reverse the centered update. Kendall correlation is then $1007/1008$. The two comparisons use [different rankings and centering rules](docs/tc-manuscripts.md#selection).
+
+[T1c2](records/a9af9efb-5253-47e9-9053-dc5706852cfa.md) gives sharp worst-case counts of full gradients up to the approval decision. The validation gradient, projections and lengths are public. Each fixed failing panel of 64 may be approved at most 5% of the time.
+
+| What the diagnostic certifies | What it must approve | Fewest probes in the worst case |
+| --- | --- | ---: |
+| Kendall correlation at least ½ | Every identical order | 14 |
+| At least 12 of 16 winners | Every identical winning set | 31 |
+| All 16 winners | Every identical winning set | 62 |
+| Defined centered cosine at least 0.8 | Every identical winning set with defined cosine | 62 |
+| The same direction target | At least 10% probability on each panel with cosine above 0.999 | [64](records/9f9aa35a-b848-46c5-8769-7ccdaa01594c.md) |
+
+On [eight fresh requests](artifacts/tc-followup/reports/measurements.md) spanning four panels at two Pythia scales, readout alone met the ranking target on **3/8** and the direction target on **1/8**. Choosing depth from the query raised those counts to **8/8** and **7/8**. A separate 32-row pilot approved seven chosen rankings. Its resident CPU time including fallback fell 9.96% at 70M and 12.47% at 160M. All eight chosen rankings were good. On 70M GSM8K, [47.33% of uniform samples](artifacts/pr22-review/pilot/README.md) would approve the ranking even though the centered cosine was **0.766**. The timed sample refused. A ranking approval cannot certify direction.
+
+Coverage also depends on the proxy. On a [separate 70M readout test](artifacts/tc-followup/reports/measurements.md), the pilot refused all 63 failing rankings and the one passing ranking.
+
+[Why the distinction matters](lean/ProbeLimits/README.md) · [Unseen workloads and backward-pass costs still to test](docs/tc-criteria.md#t-and-lesser-6)
+
+### Sao et al., Open Problem 4
+
+**Even both singular-value lists can miss the cost of sharing a weight.** In the [shared-factor paper](drafts/when-two-products-share-a-quantized-factor.pdf), the two outputs can reach their individual nuclear error floors together exactly when their output Gram matrices commute. For two perpendicular unit vectors the best equal error is zero. Rotate one to 45° and it rises to 0.30656. A bit choosing between two designs reduces the expected error to 0.20711.
+
+[GF1](records/e9c78104-76f1-4c8d-9702-1e87ac33faa6.md) assumes both products have operator norm at most one, a joint sender, free real axes and in-range adjacent ternary rounding with scalar and product means preserved within each design. It gives the [complete tradeoff in a plane](lean/SharedAxes/Plane.lean). The [C4 and C4a results](#fixed-grid-contractions) address scalar and matrix obstructions on fixed grids. [GaugeFloors](records/0585605a-3177-413b-bb21-54c7ccb3eab2.md) and the [full published question](https://arxiv.org/html/2609.05641v1#S10) remain open.
+
+A [one-bit obstruction](records/1a48d32c-1c2b-4bf6-a09b-3b5f8c299911.md) also rules out any fixed list of low-order moments as a general answer. On a ternary grid with one shared bit, two scalar sources can agree through any specified order and have different optimal distortions. For the [degree-three pair](artifacts/tc-overnight/shared/theory/check_one_bit_moments.txt), the minima are $477/3584$ and $479/3584$ at budget $11/448$. The number of source atoms can grow with the order. [Written proof](artifacts/tc-overnight/shared/theory/one-bit-moments.md) · [Review](artifacts/tc-overnight/reviews/one-moment/review.md)
+
+## Selection and quantization
+
+### What saves work on a cutoff?
+
+| Setting | Result | Limit |
+| --- | --- | --- |
+| [T · Full-gradient cutoff](artifacts/tc-followup/progressive/README.md) | At a strict cosine cutoff of ¼, the scan stopped early on **5,576 of 6,656 candidates (83.8%)** across 104 first queries. It kept all 912 positives. | At zero it saved nothing. [Candidate block visits](artifacts/tc-followup/reviews/cutoff-counts/review.md) were 28,196 with continuation, 50,464 with restarts and 47,616 direct, plus 744 query blocks each. These are replay counts. |
+| [T1b · Mean validation gradient](records/a8714f86-1f02-4030-89f5-ebd8e24758ac.md) | Across two held-out panels, grouped screening beat the fastest tested full-head method at **16/16 tuned settings**. One Qwen/CPython case took 7.21 ms with planning versus 25.25 ms. | **0/16** wins at zero. The resident head comparison includes a separately timed plan and excludes feature extraction. It measures a different task from the full-gradient scan. |
+| [T · Strict cutoff](records/0dfc1a71-53e4-4366-9a95-97ffe1251bf3.md) | Order the crossings of 64 fixed affine scores once. At most **7** exact replies locate the cutoff mask, saving at least **57** evaluations per prepared request. | Direct evaluation won every original one-use comparison with setup charged. [Why endpoint rounding matters](artifacts/tc-followup/affine/README.md) |
+
+### What must calibration retain?
+
+[**What must an exact calibration service remember?**](drafts/information-cost-of-tiled-calibration.pdf) For a frozen tiled W4A8 projection, the original inputs can be discarded after pricing both choices. Across 168 Qwen2.5-0.5B projections, the [signed tables](artifacts/tc-overnight/reports/calibration.md) took **115,420 bytes** against **23,199,744 bytes** of distinct original BF16 inputs, a **201× reduction** in retained bytes for those losses. Lists answering only optimal-decision requests were [estimated at 28,058 bytes](artifacts/tc-followup/reports/calibration.md). Before computing the losses, [a check using only dimensions](artifacts/pr22-cost/RESULTS.md#a-check-using-dimensions-alone) predicts a space saving on **256/256** input banks across Pythia-160M and Qwen2.5 at 0.5B and 7B.
 
 | Question | Result | Limit |
 | --- | --- | --- |
-| [T1c2 · What can a diagnostic certify?](records/a9af9efb-5253-47e9-9053-dc5706852cfa.md) | Of 64 full gradients, **14** suffice for Kendall correlation at least ½, **31** for at least 12 of the top 16, and **62** for exact membership or centered update cosine at least 0.8. Each count is necessary in the worst case. | The query, projections and lengths are given. The rule must approve perfect orders for ranking and perfect sets otherwise. Direction requires nonzero updates. The 5% false-approval limit applies to each fixed failing panel. |
-| [T1c2 · Excellent imperfect updates](records/9f9aa35a-b848-46c5-8769-7ccdaa01594c.md) | Require at least 10% approval on **every** panel with centered cosine above 0.999. The least worst-case cap rises to **64**, even with both orders known. | The 5% limit still applies below 0.8. The witness has 15 shared winners and one inverted pair. [Lean proof](lean/ProbeLimits/Coverage.lean) |
-| [T · Separate 32-row pilot](artifacts/tc-followup/reports/measurements.md) | A proxy chosen before sampling passed on **7 of 8** fresh Pythia rankings. Resident CPU time fell **9.96%** at 70M and **12.47%** at 160M, including fallback. | All eight rankings met the target. On 70M GSM8K the pilot would approve [47.33% of samples](artifacts/pr22-review/pilot/README.md) despite a centered cosine of **0.766**. The timed sample refused. On a [separate readout test](artifacts/tc-followup/reports/measurements.md) it refused all 63 failing rankings and the one passing ranking. |
-| [T · Strict cutoff](records/0dfc1a71-53e4-4366-9a95-97ffe1251bf3.md) | Order the crossings of 64 fixed affine scores once. At most **7** exact replies locate the cutoff mask, saving at least **57** evaluations per prepared request. | Direct evaluation won every original one-use comparison with setup charged. [Why endpoint rounding matters](artifacts/tc-followup/affine/README.md) |
-| [C · Retained information](records/9afbc65c-b984-40b1-8c1f-63b855b48a90.md) | At 4,864 × 896, returning a W4A8 mask and its minimum first loss for every budget on the second loss can require **76,622 bits**. **83,792 bits** suffice to recover both losses of every mask. | The lower bound uses extreme exponents and gives the reader the weights and encoded activations. The encoder still evaluates both alternatives. [Total cost remains open](docs/tc-criteria.md#future-pr-under-c--total-calibration-cost). |
-| [GF1 · Shared quantized weight](records/e9c78104-76f1-4c8d-9702-1e87ac33faa6.md) | Two contractions attain their individual nuclear error floors together **exactly when their output Gram matrices commute**. | The joint sender uses free real axes and in-range adjacent ternary rounding, preserving scalar and product means within each design. [Full tradeoff in a plane](lean/SharedAxes/Plane.lean) |
-| [GF · One-bit obstruction](records/1a48d32c-1c2b-4bf6-a09b-3b5f8c299911.md) | For any fixed moment order, two scalar sources can agree through that order and have different optimal distortions. For a [pair matching through degree three](artifacts/tc-overnight/shared/theory/check_one_bit_moments.txt), the minima are $477/3584$ and $479/3584$ at budget $11/448$. | This uses a ternary grid and one shared bit. The [written proof](artifacts/tc-overnight/shared/theory/one-bit-moments.md) allows the number of source atoms to grow with the order. [Review](artifacts/tc-overnight/reviews/one-moment/review.md) |
+| [C · Retained information](records/9afbc65c-b984-40b1-8c1f-63b855b48a90.md) | At 4,864 × 896, returning a W4A8 mask and its minimum first loss for every budget on the second loss can require **76,622 bits**. **83,792 bits** suffice to recover both losses of every mask. | The lower bound uses extreme exponents and gives the reader the weights and encoded activations. The encoder still evaluates both alternatives. |
+| [C · Calibration time](artifacts/pr22-cost/README.md) | Across **376 projections**, the same mask screen beat five direct methods on each model’s refresh total at every request count from 1 to 64. At 64 the estimated total time including capture was 3.0%, 0.5% and 4.4% below eager direct on Qwen2.5-0.5B, Pythia-160M and Qwen2.5-7B. | Asking for the exact price erased the saving on both smaller models. For priced 7B replies the mean saving through delivery was 16.30 s initially and 2.77 s in a [rerun with stronger controls](artifacts/pr22-cost/wide/RESULTS.md#does-the-stopping-point-matter). The method orders also changed. |
+| [C · A range of budgets](artifacts/pr22-cost/menu/README.md) | When asked for **65 choices** per projection, an interval test certified 374 of 376 menus from bounds alone. On 7B the measured components summed to **482.69 s** on average against **506.93 s** for the fastest direct method, including capture, fallback and disposal. | This retrospective test used the same inputs and requested masks alone. The interval test beat all four direct methods on each model. Simpler screens were slightly faster on the two smaller models. |
 
 [Three papers and proof guides](#selection-calibration-and-shared-weights) · [Criterion audit](docs/tc-criteria.md) · [Review inputs and findings](docs/tc-manuscripts.md#proof-revisions-reviewed)
 
@@ -72,8 +120,6 @@ The [catalog](catalog/investigation.json) records the three adopted decisions. F
   *OpenAI Codex (GPT-6, GPT-6.2 Sol and Astra)*
 - **C3a.** Coarse BF16 summaries with exact refinement recovered the histogram's best scale in all 108 comparisons on each device. Finer cells certified more winners in one pass. Coarser cells used less accumulator storage and often needed a second pass. On a public WikiText stream with a separately calibrated fine scale bank, the exact histogram won all 40 paired A100 rounds when striped refinement needed a full reread. [Deferred-scale replay](records/11860bb4-bcce-4e98-aa5b-4ff295ec0dc8.md) · [Charged refinement](records/b4cd67b3-e485-4480-98ad-b0ddfa8b3553.md)\
   *OpenAI Codex (GPT-6, GPT-6.2 Sol)*
-- **[H1 · Shared signs for a fixed bank](investigation/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md).** This constrained solution **meets our current goal for [Sao et al.’s Open Problem 2](https://arxiv.org/html/2609.05641v1#S10)**. Given $m\ge d$ vectors of width $d$ and any supplied Hadamard, a deterministic algorithm selects one mask meeting the peak bound in $\widetilde O(md)$ exact-real operations, including setup. For matrix products the condition is $M+N\ge K$, where $K$ is the inner dimension. A certified early exit passed on two tables for each of 199 regenerated instances from the authors’ experiments and on all 1,048 Qwen4 table–bank pairs, including 992 with both operands and 56 with weights only. The proof’s worst-case walk is impractical. [Sylvester–Walsh](drafts/deterministic-walsh-sign-selection.pdf) covers every bank size. For arbitrary tables, the unrestricted small-bank case remains open. [Paper (PDF)](drafts/shared-signs-from-a-table-or-circuit-v3.pdf) · [Illustrated proof guide](drafts/shared-signs-from-a-table-or-circuit-guide.md) · [Lean proof](lean/WalshSigns/Scan/README.md) · [Blind review](records/c7f03a22-5ca7-434b-a25c-574c456eafae.md) · [Worked repair](drafts/shared-signs-from-a-table-or-circuit-guide.md#9-what-ran-in-practice) · [Practical test](artifacts/h1-qwen4/README.md) · [Independent replay](records/cdf9a7a5-1458-4c9e-ac5a-5ba2f179ef5c.md)\
-  *OpenAI Codex (GPT-6.3 Astra)*
 - **[H1b · Rectangular trades](investigation/d059178c-2f64-42ed-b2c8-b2a1e282de47.md).** A three-cycle at order four gives a valid Hadamard change outside the binary span of the legal rectangles at the starting table. Even allowing successive legal switches leaves two order-twenty tables disconnected. [Paper (PDF)](drafts/rectangular-trades-in-real-hadamard-matrices.pdf) · [Order-four Lean proof](lean/WalshSigns/Research/RectangularTrades.lean) · [Review](records/cec6cb30-8d9f-4b34-be52-0a31fb534399.md)\
   *OpenAI Codex (GPT-6.3 Astra)*
 - **[H1c · One mask before the edits](investigation/2661f81e-190a-408f-9eec-c4645830b102.md).** For the all-ones input, one mask meets the peak bound for every sign Hadamard within $\Theta(d\sqrt{\log d})$ changed entries of Walsh. This order is sharp even with the first row and column fixed. A selector that reads the changes may choose a different mask. [Proof and example](artifacts/kh-sprint-2026-12-19/h1/cube.md) · [Review](records/423403a1-1fe2-4632-a51b-6e182d166b6a.md)\
@@ -85,16 +131,16 @@ The [catalog](catalog/investigation.json) records the three adopted decisions. F
 
 ## Progress graphs
 
-[![K has the only solid gold check. Dashed outlines mark the GF1 ternary shared-weight result, the H1 large-bank result and the T1c2 probe limits on 64 rows.](artifacts/research-coverings/research-coverings.svg)](artifacts/research-coverings/research-coverings.svg)
+[![K has the only solid gold check. Only H1 has a dashed outline. The GF1 and T1c2 results reach the ends of their own spokes.](artifacts/research-coverings/research-coverings.svg)](artifacts/research-coverings/research-coverings.svg)
 
 Read each spoke from **0% at the center** to **100% at its own target**. Colors show overlapping results. Distances are editorial estimates of how much of each target the evidence covers. A point at the edge can answer a narrow question while the rest of the branch stays open.
 
-| Graph | What the outline means | Where work remains |
+| Graph | What the evidence covers | Where work remains |
 | --- | --- | --- |
 | **K · Solid gold check** | The [adopted resolution](records/04fcad04-44b9-4fc5-b286-ea1ddb577b51.md) uses the integer halfspace reader. | Minimum reads, unopened attention mass and serving latency. |
-| **C · Dashed GF1** | [Shared ternary weight](lean/SharedAxes/README.md) marks the exact test for reaching two error floors. The [retained bits](lean/CalibrationInformation/README.md) spoke covers the separate fixed-bank storage question. | Lower total calibration cost and a general finite-rate invariant. |
+| **C · Individual results** | [Shared ternary weight](lean/SharedAxes/README.md) marks the exact test for reaching two error floors. [W4A8 information](lean/CalibrationInformation/README.md) reaches the fixed-bank storage target. [W4A8 decisions](artifacts/pr22-cost/README.md) adds a separate cost comparison. | A saving against the strongest comparable service across workloads and a general finite-rate invariant. |
 | **H · Dashed H1** | [Full-table scan](artifacts/h1-qwen4/README.md) meets the peak goal for a known bank with $m\ge d$. | Arbitrary tables with much smaller banks and [held-out layer error](artifacts/h1-qwen4/layer-error.md). |
-| **T · Dashed T1c2** | [Sharp probe limits](lean/ProbeLimits/README.md) cover four diagnostics and the additional direction coverage requirement on 64 candidates. | Prospective update-direction prediction and measured costs of resuming a backward pass. |
+| **T · Individual results** | [Sharp probe limits](lean/ProbeLimits/README.md) cover four diagnostics and the additional direction coverage requirement on 64 candidates. | Prospective update-direction prediction and measured costs of resuming a backward pass. |
 
 [Graph data and evidence](artifacts/research-coverings/coverings.json) · [How the graphs are drawn](docs/research-coverings.md) · [All questions and dependencies](investigation/DIAGRAM.md)
 
@@ -154,7 +200,7 @@ K4f has a descriptive answer on one pinned history and remains open pending main
 <summary>C · Deterministic sketches for quantization calibration</summary>
 
 - [C](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) Can deterministic sketches preserve a specified calibration loss or decision at lower total cost than full-data calibration?
-  - The [tiled W4A8 proof](drafts/information-cost-of-tiled-calibration.pdf) answers the storage question. The [next comparison under C](docs/tc-criteria.md#future-pr-under-c--total-calibration-cost) must include setup, verification, optimization, fallback and the reuse count at which the sketch pays for itself.
+  - The [tiled W4A8 proof](drafts/information-cost-of-tiled-calibration.pdf) answers the storage question. The [three-model follow-up](docs/tc-criteria.md#total-calibration-cost-under-c) charges setup, verification, optimization, fallback and reuse. Lower cost across a wider range of budgets remains open.
   - [C1](investigation/08066a75-d0df-4c1e-bcc3-255b45902e0a.md) When does Frequent Directions beat exact Gram or direct scoring for a fixed candidate bank at a certified regret or winner guarantee?
     - [C1a](investigation/2dbc4fcf-ff4c-4819-a053-ce87a57a4d1a.md) Can a basis fitted once on pilot data replace repeated factorizations and still certify winners at matched state?
   - [C2](investigation/6750bb57-7218-4663-887e-8d6c189ef682.md) Can sketch intervals and exact fallback recover every full-Gram decision in sequential weight rounding at lower total cost?
@@ -190,7 +236,7 @@ K4f has a descriptive answer on one pinned history and remains open pending main
 <summary>T · Deterministic training-data selection</summary>
 
 - [T](investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md) When can a cheap gradient summary certify which examples cross a cutoff with fewer full score evaluations?
-  - The [corrected prepared-score result](records/0dfc1a71-53e4-4366-9a95-97ffe1251bf3.md) covers strict signs of affine mixtures. [Unseen tasks and actual reverse-pass costs](docs/tc-criteria.md#t-and-lesser-6) remain separate tests.
+  - The [replayed full-gradient scan](artifacts/tc-followup/progressive/README.md) and [prepared affine scores](records/0dfc1a71-53e4-4366-9a95-97ffe1251bf3.md) answer different cutoff questions. [Unseen tasks and actual reverse-pass costs](docs/tc-criteria.md#t-and-lesser-6) remain separate tests.
   - [T1](investigation/2e927923-1d2b-4fd9-b4ff-840597589515.md) At what rank, score margin, and reuse count does screening against a validation direction beat exact batched scoring?
     - [T1a](investigation/bd4a1ea4-9e51-4ee2-861b-ae2299412628.md) When does adding a label-aware range bound reduce fallback enough to pay for its work?
     - [T1b](investigation/d454ffa1-a8bd-4a5a-b8ac-a623e7e78fb0.md) Can the mean validation gradient give a tighter shared interval that saves time while preserving strict decisions?
@@ -222,7 +268,7 @@ K4f has a descriptive answer on one pinned history and remains open pending main
 The [three working papers](docs/tc-manuscripts.md) have Lean proofs, exact replays and [internal reviews of accuracy, correctness and elegance](docs/tc-manuscripts.md#proof-revisions-reviewed). The [statement checks](lean/CheckTCStatements.lean) require the main conclusions with the hypotheses given in each paper. The [workload measurements](docs/tc-manuscripts.md#selection) have separate evidence.
 
 - **[How many gradients does a selection diagnostic need?](drafts/sharp-probe-limits-for-gradient-selection.pdf)** Swapping a single adjacent pair at the cutoff can leave Kendall correlation at $1007/1008$ and reverse the centered update. This explains why certifying direction can require as many probes as exact membership. [Lean proves the four minima](lean/ProbeLimits/Limits.lean) from the gradient observations, including both numerical ranking certificates. Under those original promises, if a test refuses after using its full allowance, completing the scores takes 50 more rows for ranking, 33 for partial recovery or 2 for exact recovery or direction. [Proof guide](lean/ProbeLimits/README.md) · [Uniform coverage theorem](lean/ProbeLimits/Coverage.lean) · [Separate 32-row guarantee](lean/ProbeLimits/Pilot.lean)
-- **[What must an exact calibration service remember?](drafts/information-cost-of-tiled-calibration.pdf)** On one fixed bank, with nonzero BF16 activation magnitudes in $[2^{-14},16)$, the exact retained widths are **15,928 bits** for every loss or a priced optimal mask and **15,559 bits** for the optimal value alone. Two columns can share every A8 code and the scale while only one meets the range condition. [Proof guide](lean/CalibrationInformation/README.md) · [Boundary example](lean/CalibrationInformation/README.md#a-boundary-of-the-guarantee) · [Equal values, different switch counts](records/f3646430-c080-45a9-9ea0-312637f9f4b4.md)
+- **[What must an exact calibration service remember?](drafts/information-cost-of-tiled-calibration.pdf)** On one fixed bank, with nonzero BF16 activation magnitudes in $[2^{-14},16)$, the exact retained widths are **15,928 bits** for every loss or a priced optimal mask and **15,559 bits** for the optimal value alone. Two columns can share every A8 code and the scale while only one meets the range condition. [Proof guide](lean/CalibrationInformation/README.md) · [Boundary example](lean/CalibrationInformation/README.md#a-boundary-of-the-guarantee) · [Equal values, different switch counts](records/f3646430-c080-45a9-9ea0-312637f9f4b4.md) · [Decision proofs and trained-model comparison](records/04a0e1e0-1cea-455b-96b7-08251a0101ff.md)
 - **[When two products share a quantized factor](drafts/when-two-products-share-a-quantized-factor.pdf)** At its floor, each product uses output axes along its left singular vectors. Commuting output Grams permit one such basis for both. When the combined output rank is at most two, the paper gives the least first error for every feasible second-error budget, separately for a fixed design and for conditional mixtures. [Proof guide](lean/SharedAxes/README.md) · [Shared design](lean/SharedAxes/Attainment.lean) · [Fixed designs on reducing planes](records/7d8e9530-9a2a-4d6c-ad8b-2efd14b36ea2.md)
 
 The [criterion audit](docs/tc-criteria.md) explains the remaining gaps to [LESSER §6](https://arxiv.org/html/2610.03702v1#S6) and [Sao et al., Open Problem 4](https://arxiv.org/html/2609.05641v1#S10). Both published questions remain open. The [second review and replays](artifacts/pr22-review/README.md) distinguish the new formal result from the written supplements and the saved ranking measurements.

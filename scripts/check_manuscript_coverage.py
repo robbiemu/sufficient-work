@@ -112,7 +112,8 @@ def tc_manuscript_paths(files, modules):
         [f"drafts/{paper}.{ext}" for paper in papers for ext in ("tex", "pdf")]
         + [f"lean/{package}/README.md" for package in packages]
         + [f"artifacts/pr22-review/{name}" for name in supplements]
-        + ["artifacts/tc-followup/reviews/fresh/inputs.sha256",
+        + ["artifacts/pr22-cost/SHA256SUMS",
+           "artifacts/tc-followup/reviews/fresh/inputs.sha256",
            "artifacts/tc-followup/reviews/depth-lines/inputs.sha256"]
         + ["lean/tc-manuscripts.toml", "lean/ProbeLimits/replay.py",
            "lean/CalibrationInformation/reference.py", "docs/tc-manuscripts.md",

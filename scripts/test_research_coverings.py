@@ -86,27 +86,40 @@ class CoveringTests(unittest.TestCase):
             with self.subTest(results=ids), self.assertRaisesRegex(ValueError, "kind: result"):
                 chart.check_resolutions([{**h, "milestone": {**h["milestone"], "results": ids}}])
 
-    def test_scoped_milestones_leave_cost_open(self):
-        panels = {p["key"]: p for p in self.panels}
+    def test_spoke_endpoints_do_not_mark_the_parent_goal(self):
         svg = ET.fromstring(chart.render(self.panels))
-        for key, label, pole, cost in [
-            ("C", "Shared ternary weight", "reuse", "cost"),
-            ("T", "Sharp probe limits", "probes", "speed"),
+        self.assertEqual([p["key"] for p in self.panels if "milestone" in p], ["H"])
+        for key, cost, endpoints in [
+            ("C", "cost", {"Shared ternary weight": ["reuse"],
+                           "W4A8 information": ["loss", "storage"],
+                           "W4A8 decisions": ["loss"]}),
+            ("T", "speed", {"Sharp probe limits": ["probes"],
+                            "Prepared affine cutoff": ["cutoff", "scores"]}),
         ]:
             with self.subTest(key=key):
-                panel = panels[key]
+                panel, = (p for p in self.panels if p["key"] == key)
                 self.assertEqual(chart.contributors(panel), [])
-                result, = chart.contributors(panel, "milestone")
-                self.assertEqual(result["label"], label)
-                self.assertEqual(result["reach"][pole], 100)
-                self.assertLess(max(p["reach"].get(cost, 0) for p in panel["partials"]), 100)
+                parts = {p["label"]: p["reach"] for p in panel["partials"]}
+                for label, poles in endpoints.items():
+                    for pole in poles:
+                        self.assertEqual(parts[label][pole], 100)
+                self.assertLess(max(p.get(cost, 0) for p in parts.values()), 100)
                 drawing = svg.find(f".//*[@id='covering-{key.lower()}']")
-                shape = drawing.findall("{*}path")[panel["partials"].index(result)]
-                mark = drawing.find(f".//*[@id='milestone-{key.lower()}']")
-                self.assertEqual(mark.find("{*}text").text, panel["milestone"]["label"])
-                outline, = mark.findall(f"{{*}}path[@stroke='{chart.YELLOW}']")
-                self.assertEqual(outline.get("d"), shape.get("d"))
-                self.assertEqual(outline.get("stroke-dasharray"), chart.DASHES)
+                self.assertIsNone(drawing.find(f".//*[@id='milestone-{key.lower()}']"))
+                self.assertEqual(drawing.findall(f".//*[@stroke='{chart.YELLOW}']"), [])
+                self.assertEqual(drawing.findall(".//{*}rect[@stroke-dasharray]"), [])
+
+    def test_measured_cost_is_separate_from_storage_and_shared_weights(self):
+        panel, = (p for p in self.panels if p["key"] == "C")
+        parts = {p["label"]: p for p in panel["partials"]}
+        measured = parts["W4A8 decisions"]
+        self.assertGreater(measured["reach"]["cost"], 0)
+        for name in ("W4A8 information", "Shared ternary weight"):
+            self.assertNotIn("cost", parts[name]["reach"])
+        sources = {s["path"] for s in measured["sources"]}
+        for name in ("RESULTS.md", "wide/RESULTS.md", "menu/RESULTS.md", "reuse.md",
+                     "lean/README.md", "rectangle/lean/README.md", "menu/lean/README.md"):
+            self.assertIn("artifacts/pr22-cost/" + name, sources)
 
     def test_evidence_revisions(self):
         panels = {p["key"]: p for p in self.panels}
@@ -121,7 +134,6 @@ class CoveringTests(unittest.TestCase):
 
     def test_combined_boundary_and_open_gap(self):
         panel = self.panels[1]
-        panel.pop("milestone", None)  # Replace the actual goal with a synthetic resolution.
         first, second, other = panel["partials"][:3]
         first["reach"] = {"loss": 80, "rounding": 10}
         second["reach"] = {"loss": 20, "rounding": 50}
