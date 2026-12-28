@@ -49,6 +49,14 @@ For a correction, create a new UUID with the same kind and scope, add `supersede
 
 Short labels such as `K4a` appear next to question titles in the map, diagram, and question pages. To assign one, add the original question UUID and an unused label to `short_labels` in the catalog. Start the label with a capital letter and use only letters and digits. Keep the label assigned when the title or display order changes. Use the page's Question ID for record headers and `new_record.rb`.
 
+Earlier papers, records and archived checks use three former labels. Each still refers to the same question, with the same UUID, parent and settlement criterion.
+
+| Earlier label | Current question |
+| --- | --- |
+| H1 | [HS · Hadamard sign selection](investigation/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md) |
+| H1b | [RT · Rectangular trades](investigation/d059178c-2f64-42ed-b2c8-b2a1e282de47.md) |
+| T1c2 | [LT · Full-gradient probe limits](investigation/7328b7a0-341f-4db8-b2e8-e821f0497d46.md) |
+
 The [catalog](catalog/investigation.json) seeds R. Question records extend the tree. Each entry in the optional `featured` list names a `question` ID and sets its `label` to `Primary candidate` or `Exploratory`. Entries appear in list order ahead of other siblings. To propose a cross-link, add an entry under `links` with `origin` and `target` question IDs, a `relation`, a `reason` explaining the relevance, and `source` pointing to the supporting evidence. The generated pages show the explanation at both endpoints.
 
 A featured main question can include `branch_context` with its original `framing`, a literature `label` and `summary`, and primary `sources` with a `citation` and `source` for each. Describe how the cited question connects to the branch's framing. Give a subquestion its own title and settlement criterion. Its page links back to the main branch for the original framing and sources.

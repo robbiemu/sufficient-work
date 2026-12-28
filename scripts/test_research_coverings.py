@@ -50,7 +50,7 @@ class CoveringTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             chart.contributors(k)
 
-    def test_h1_milestone_outlines_only_the_full_scan(self):
+    def test_hs_milestone_outlines_only_the_full_scan(self):
         h = next(c for c in self.panels if c["key"] == "H")
         self.assertEqual(chart.contributors(h), [])
         scan, = chart.contributors(h, "milestone")
@@ -59,7 +59,7 @@ class CoveringTests(unittest.TestCase):
         panel = svg.find(".//*[@id='covering-h']")
         self.assertIsNone(panel.find(".//*[@id='resolution-h']"))
         mark = panel.find(".//*[@id='milestone-h']")
-        self.assertEqual(mark.find("{*}text").text, "H1 · m ≥ d")
+        self.assertEqual(mark.find("{*}text").text, "HS · m ≥ d")
         self.assertIn(h["milestone"]["scope"], svg.find("{*}desc").text)
         shape = panel.findall("{*}path")[h["partials"].index(scan)]
         paths = mark.findall("{*}path")

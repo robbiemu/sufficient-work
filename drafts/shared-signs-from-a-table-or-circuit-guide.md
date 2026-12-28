@@ -53,7 +53,7 @@ Write $R=H\operatorname{diag}(s)$ for the common operation, where $H$ is the nor
 
 ## 2. When does the whole table fit the budget?
 
-The [H1 question][h1] gives us a bank of $m$ vectors of width $d$ and a $d$-by-$d$ transform $H$. We must pick **one sign per input position**, shared by all vectors, with
+The [HS question][hs] gives us a bank of $m$ vectors of width $d$ and a $d$-by-$d$ transform $H$. We must pick **one sign per input position**, shared by all vectors, with
 
 $$
 \max_p |(Rx_i)_p|\le \|x_i\|_2\sqrt{\frac{2\log(4md)}{d}}
@@ -276,7 +276,7 @@ Finally flip **all four** diagonal cells of the original $s$. Both peaks fall to
 
 **Try changing just one rule.** Use the full peak divided by 7 for the step. The three answers become $4,\ 32/7,\ 4$. At peak 2 the magnitude 1 lands halfway between codes 3 and 4, so the tie goes to the even code 4. The best of the three under 90% clipping now has the largest error.
 
-H1 controls a maximum. The layer sees **where** the rounding residual lands and **how** the weight combines it. That is why [H2][h2] measures the output directly.
+HS controls a maximum. The layer sees **where** the rounding residual lands and **how** the weight combines it. That is why [H2][h2] measures the output directly.
 
 ## 8. What would carry over to Qwen4?
 
@@ -349,7 +349,7 @@ Mixed also beat plain in every domain, yet lost to the best matched search in al
 | 7 · Repair | “Column 35 suggested a new mask. Watch column 41 take the lead. Checking all 128 vectors is what lets us stop.” |
 | Qwen4 · Six rows | “Six activations proposed the signs. We checked all 2,624 vectors. Then we froze the signs and measured four-bit error on other documents. Which comparison would you choose?” |
 
-**Where to stop the claim.** For a raw arbitrary Hadamard and a very small bank, even reading the whole table can exceed the target. A fast circuit helps only if it is supplied or cheap enough to obtain. [Unrestricted H1 remains open][h1].
+**Where to stop the claim.** For a raw arbitrary Hadamard and a very small bank, even reading the whole table can exceed the target. A fast circuit helps only if it is supplied or cheap enough to obtain. [Unrestricted HS remains open][hs].
 
 ## Check the examples
 
@@ -376,7 +376,7 @@ The [third script][demo] replays Figure 7 from the stored binary64 factors. It p
 6. **The maximum moved.** Keep checking. The same new signs affect all 128 vectors. Column 41 rose from 2.785 to 3.664 times RMS. Only after checking every vector do we know that this new maximum is below 4.560.
 
 [sao]: https://arxiv.org/html/2609.05641v1#S7
-[h1]: ../records/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md
+[hs]: ../records/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md
 [h2]: ../records/4a6fa615-aab3-48ae-97f3-97ba5c9ebda7.md
 [scope]: ../artifacts/kh-sprint-2026-12-19/h1/scope.md
 [tex]: shared-signs-from-a-table-or-circuit-v3.tex

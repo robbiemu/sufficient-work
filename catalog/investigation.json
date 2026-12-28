@@ -55,9 +55,9 @@
     "8d2dccc7-231e-44d5-8065-3aa7d1186a84": "GF",
     "8b7b8fb5-a9b5-46a6-b0b1-938dbf3b70b6": "GF1",
     "15d93018-1e73-431d-bac2-851c9bfe3fc3": "H",
-    "6dac2fa9-bbf1-4653-a1f9-b65ad102e9da": "H1",
+    "6dac2fa9-bbf1-4653-a1f9-b65ad102e9da": "HS",
     "068b1c63-d838-4d70-9789-ab8253dd52e7": "H1a",
-    "d059178c-2f64-42ed-b2c8-b2a1e282de47": "H1b",
+    "d059178c-2f64-42ed-b2c8-b2a1e282de47": "RT",
     "2661f81e-190a-408f-9eec-c4645830b102": "H1c",
     "c75afd13-1451-47a0-9fdb-85c52ca1ef92": "H2",
     "cb9fc5ac-2045-4eef-9178-3a6cf8594631": "H2a",
@@ -75,7 +75,7 @@
     "d454ffa1-a8bd-4a5a-b8ac-a623e7e78fb0": "T1b",
     "7176d152-6714-4b3a-91ec-f008325c9add": "T1c",
     "5976515e-c00f-4a15-b71a-8b791824b963": "T1c1",
-    "7328b7a0-341f-4db8-b2e8-e821f0497d46": "T1c2",
+    "7328b7a0-341f-4db8-b2e8-e821f0497d46": "LT",
     "d12fd8dd-6690-4556-bb77-945a4f6e8d53": "T2b",
     "e65f8699-49ff-4c10-a873-50b0712ca5fd": "T2c",
     "fb1b77f6-13da-4d19-9342-60b74adb781a": "T2d",
@@ -662,8 +662,28 @@
         "source": "drafts/rank-dispersers-and-hadamard-signing-v2.pdf"
       },
       {
-        "citation": "H1 results and open steps",
+        "citation": "HS results and open steps",
         "source": "artifacts/kh-sprint-2026-12-19/h1/README.md"
+      }
+    ],
+    "d059178c-2f64-42ed-b2c8-b2a1e282de47": [
+      {
+        "citation": "Rectangular trades in real Hadamard matrices (PDF)",
+        "source": "drafts/rectangular-trades-in-real-hadamard-matrices.pdf"
+      },
+      {
+        "citation": "Lean proof of the order-four counterexample",
+        "source": "lean/WalshSigns/Research/RectangularTrades.lean"
+      }
+    ],
+    "7328b7a0-341f-4db8-b2e8-e821f0497d46": [
+      {
+        "citation": "How many gradients does a selection diagnostic need? (PDF)",
+        "source": "drafts/sharp-probe-limits-for-gradient-selection.pdf"
+      },
+      {
+        "citation": "Lean proof guide, pilot and coverage theorem",
+        "source": "lean/ProbeLimits/README.md"
       }
     ],
     "2661f81e-190a-408f-9eec-c4645830b102": [
@@ -672,7 +692,7 @@
         "source": "artifacts/kh-sprint-2026-12-19/h1/cube.md"
       },
       {
-        "citation": "Original H1 theorem and stronger panel restrictions",
+        "citation": "Original HS theorem and stronger panel restrictions",
         "source": "records/9a540190-1a14-44c0-a6b3-27e12ae3c4d4.md"
       },
       {
@@ -772,7 +792,7 @@
       "branch_context": {
         "framing": "Can one shared sign mask reliably control actual low-bit layer-output error at a competitive calibration cost? Can deterministic selection attain the peak guarantee in near-linear time for an arbitrary supplied Hadamard matrix?",
         "label": "Related published open problem",
-        "summary": "Sao et al.'s Open Problem 2 asks for a near-linear deterministic algorithm attaining the finite-bank peak bound of Theorem 7.1. The verified algorithms cover Sylvester–Walsh for every bank size and any supplied Hadamard for fixed banks of $m\\ge d$ vectors of width $d$, including setup. This meets our current goal for H1. Arbitrary supplied tables with much smaller banks remain open.",
+        "summary": "Sao et al.'s Open Problem 2 asks for a near-linear deterministic algorithm attaining the finite-bank peak bound of Theorem 7.1. The verified algorithms cover Sylvester–Walsh for every bank size and any supplied Hadamard for fixed banks of $m\\ge d$ vectors of width $d$, including setup. This meets our current goal for HS. Arbitrary supplied tables with much smaller banks remain open.",
         "sources": [
           {"citation": "Sao et al., Open Problem 2", "source": "https://arxiv.org/html/2609.05641v1#S10"}
         ]

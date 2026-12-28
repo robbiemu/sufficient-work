@@ -48,9 +48,9 @@
       - [C3a · When do coarse BF16 moments certify a deferred scale winner?](2284ad62-ae84-4518-8bea-feb36bcd84a7.md) · Open
   - [H · Deterministic Hadamard sign selection for low-bit quantization](15d93018-1e73-431d-bac2-851c9bfe3fc3.md) · Exploratory · Open
     - [H1a · Can finite arithmetic preserve fast shared signs?](068b1c63-d838-4d70-9789-ab8253dd52e7.md) · Open
-    - [H1 · Can sign selection be near-linear for any supplied Hadamard?](6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md) · Open
+    - [HS · Can sign selection be near-linear for any supplied Hadamard?](6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md) · Open
       - [H1c · How far from Walsh can one mask work without seeing the edits?](2661f81e-190a-408f-9eec-c4645830b102.md) · Open
-      - [H1b · Can rectangular trades generate every real Hadamard trade?](d059178c-2f64-42ed-b2c8-b2a1e282de47.md) · Open
+      - [RT · Can rectangular trades generate every real Hadamard trade?](d059178c-2f64-42ed-b2c8-b2a1e282de47.md) · Open
     - [H2 · Can one shared mask reliably control low-bit layer-output error?](c75afd13-1451-47a0-9fdb-85c52ca1ef92.md) · Open
       - [H2c · Can fitting the worst document regressions protect INT4 attention outputs?](79813252-b561-485c-bcbb-273c83140b4a.md) · Open
     - [H2a · Can fast shared signs target clipped loss directly?](cb9fc5ac-2045-4eef-9178-3a6cf8594631.md) · Open
@@ -59,7 +59,7 @@
     - [T1 · When does a low-rank direction repay cutoff checks?](2e927923-1d2b-4fd9-b4ff-840597589515.md) · Open
       - [T1c · When do output-layer scores recover the full-gradient top-k?](7176d152-6714-4b3a-91ec-f008325c9add.md) · Open
         - [T1c1 · What can a read gradient prefix certify about full cosine selection?](5976515e-c00f-4a15-b71a-8b791824b963.md) · Open
-        - [T1c2 · How many full gradients must a diagnostic inspect to approve a ranking, a top set or its update?](7328b7a0-341f-4db8-b2e8-e821f0497d46.md) · Open
+        - [LT · How many full gradients must a diagnostic inspect to approve a ranking, a top set or its update?](7328b7a0-341f-4db8-b2e8-e821f0497d46.md) · Open
       - [T1a · Can a label-aware range bound repay cutoff checks?](bd4a1ea4-9e51-4ee2-861b-ae2299412628.md) · Open
       - [T1b · Can a mean validation gradient admit a tighter shared screen?](d454ffa1-a8bd-4a5a-b8ac-a623e7e78fb0.md) · Open
     - [T2 · Can class blocks certify a cutoff before full logits?](3c4605f7-1785-4f1b-a895-3c2d9100d227.md) · Open

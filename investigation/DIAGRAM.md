@@ -57,7 +57,7 @@ flowchart TD
   n2 --> n24
   n25["K2b · What is the key and value read tradeoff?<br/>Open"]:::open
   n11 --> n25
-  n26["H1 · Can sign selection be near-linear for any supplied Hadamard?<br/>Open"]:::open
+  n26["HS · Can sign selection be near-linear for any supplied Hadamard?<br/>Open"]:::open
   n3 --> n26
   n27["T3a · Can a prior reverse pass certify cutoff decisions after train…<br/>Open"]:::open
   n37 --> n27
@@ -65,7 +65,7 @@ flowchart TD
   n14 --> n28
   n29["K4d2 · When can a different lattice basis speed the certified value …<br/>Open"]:::open
   n40 --> n29
-  n30["T1c2 · How many full gradients must a diagnostic inspect to approve …<br/>Open"]:::open
+  n30["LT · How many full gradients must a diagnostic inspect to approve …<br/>Open"]:::open
   n28 --> n30
   n31["K4a · Can certified key retrieval read fewer bytes than a full key …<br/>Open"]:::open
   n23 --> n31
@@ -105,7 +105,7 @@ flowchart TD
   n23 --> n48
   n49["H2a · Can fast shared signs target clipped loss directly?<br/>Open"]:::open
   n3 --> n49
-  n50["H1b · Can rectangular trades generate every real Hadamard trade?<br/>Open"]:::open
+  n50["RT · Can rectangular trades generate every real Hadamard trade?<br/>Open"]:::open
   n26 --> n50
   n51["K1b3 · Which score features preserve the most about the values at a …<br/>Open"]:::open
   n62 --> n51

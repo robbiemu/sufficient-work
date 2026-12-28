@@ -40,7 +40,7 @@ jobs:
         run: python -B scripts/check_manuscript_coverage.py
       - name: Replay selection, calibration and shared-weight review examples
         run: bash artifacts/pr22-review/replay.sh
-      - name: Check the H1 repair example and archived Qwen4 peak and layer decisions
+      - name: Check the HS repair example and archived Qwen4 peak and layer decisions
         run: |
           python -B artifacts/h1-qwen4/demo.py
           python -B artifacts/h1-qwen4/verify.py
@@ -48,7 +48,7 @@ jobs:
         run: python -m pip install --only-binary=numpy numpy==2.5.5
       - name: Replay W4A8 decisions, tradeoff menus and comparison costs
         run: bash artifacts/pr22-cost/verify.sh
-      - name: Verify warm GQA telemetry, H2 outcomes and H1 boundary cases
+      - name: Verify warm GQA telemetry, H2 outcomes and HS boundary cases
         run: |
           python -B artifacts/kh-sprint-2026-12-19/check.py --receipts-only --numpy
           python -B artifacts/kh-sprint-2026-12-19/h1/scope_check.py
