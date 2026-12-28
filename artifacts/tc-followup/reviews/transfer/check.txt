@@ -1,0 +1,63 @@
+per-request bounds from stored hinges adaptive 1992989221776493/41415234823561368 pilot 1185067062696872321/23824113832253676942
+model 70
+common0 pilot inversions {'head': 261, 'attention': 54, 'suffix': 53} population inversions {'head': 938, 'attention': 209, 'suffix': 202} choice full
+wrong gate common0-average attention exact overlap 15 release probability 1/24
+wrong gate common0-average suffix exact overlap 15 release probability 1/24
+quartz0 pilot inversions {'head': 207, 'attention': 52, 'suffix': 42} population inversions {'head': 818, 'attention': 144, 'suffix': 119} choice full
+wiki0 pilot inversions {'head': 234, 'attention': 5} population inversions {'head': 1026, 'attention': 17, 'suffix': 16} choice attention
+program0 pilot inversions {'head': 212, 'attention': 7} population inversions {'head': 732, 'attention': 22, 'suffix': 20} choice attention
+common1 pilot inversions {'head': 234, 'attention': 99, 'suffix': 100} population inversions {'head': 783, 'attention': 342, 'suffix': 340} choice full
+quartz1 pilot inversions {'head': 176, 'attention': 12} population inversions {'head': 815, 'attention': 39, 'suffix': 32} choice attention
+wiki1 pilot inversions {'head': 122, 'attention': 11} population inversions {'head': 633, 'attention': 42, 'suffix': 40} choice attention
+program1 pilot inversions {'head': 193, 'attention': 11} population inversions {'head': 630, 'attention': 35, 'suffix': 33} choice attention
+minimum key gap 3.067876561124727e-08 max direct scaled Gram error 4.2475906499524346e-08
+clock max absolute key error 2.9698465908722937e-15
+full 1 8 54.525401s faster 0 {'full': 8}
+full 2 8 54.224648s faster 0 {'full': 8}
+full all 16 108.750049s faster 0 {'full': 16}
+pilot 1 8 48.788505s faster 6 {'attention': 5, 'full': 3}
+pilot 2 8 49.035395s faster 6 {'attention': 5, 'full': 3}
+pilot all 16 97.823900s faster 12 {'attention': 10, 'full': 6}
+adaptive 1 8 48.290052s faster 7 {'attention': 5, 'full': 3}
+adaptive 2 8 48.541211s faster 6 {'attention': 5, 'full': 3}
+adaptive all 16 96.831263s faster 13 {'attention': 10, 'full': 6}
+release 10 adaptive/full 55.678079 67.848535 faster 10
+fallback 6 adaptive/full 41.153185 40.901515 faster 3
+average adaptive {'any_good': 15, 'count': {'attention': 13, 'full': 3}, 'full': 608, 'good_available_fallback': 2, 'n': 16, 'none_good_fallback': 1, 'wrong': 0}
+head mean query share 0.168231 good/released/wrong for Kendall, recall, direction, exact (0, 0, 0) (0, 0, 0) (0, 0, 0) (0, 0, 0)
+attention mean query share 0.902695 good/released/wrong for Kendall, recall, direction, exact (15, 13, 0) (14, 11, 0) (14, 5, 0) (4, 5, 1)
+suffix mean query share 0.910259 good/released/wrong for Kendall, recall, direction, exact (15, 13, 0) (14, 11, 0) (14, 6, 0) (5, 6, 1)
+single adaptive {'any_good': 15, 'count': {'attention': 12, 'full': 4}, 'full': 640, 'good_available_fallback': 3, 'n': 16, 'none_good_fallback': 1, 'wrong': 0}
+head mean query share 0.232774 good/released/wrong for Kendall, recall, direction, exact (0, 0, 0) (0, 0, 0) (0, 0, 0) (0, 0, 0)
+attention mean query share 0.91612 good/released/wrong for Kendall, recall, direction, exact (15, 12, 0) (14, 10, 0) (14, 8, 0) (8, 8, 0)
+suffix mean query share 0.92476 good/released/wrong for Kendall, recall, direction, exact (15, 13, 0) (14, 9, 0) (14, 8, 0) (8, 8, 0)
+model 160
+common0 pilot inversions {'head': 222, 'attention': 212, 'suffix': 61} population inversions {'head': 942, 'attention': 837, 'suffix': 181} choice full
+quartz0 pilot inversions {'head': 235, 'attention': 145, 'suffix': 63} population inversions {'head': 870, 'attention': 497, 'suffix': 226} choice full
+wiki0 pilot inversions {'head': 286, 'attention': 121, 'suffix': 29} population inversions {'head': 968, 'attention': 572, 'suffix': 95} choice full
+program0 pilot inversions {'head': 247, 'attention': 205, 'suffix': 15} population inversions {'head': 973, 'attention': 834, 'suffix': 92} choice suffix
+common1 pilot inversions {'head': 224, 'attention': 204, 'suffix': 52} population inversions {'head': 935, 'attention': 753, 'suffix': 217} choice full
+quartz1 pilot inversions {'head': 205, 'attention': 61, 'suffix': 47} population inversions {'head': 917, 'attention': 395, 'suffix': 197} choice full
+wiki1 pilot inversions {'head': 182, 'attention': 179, 'suffix': 58} population inversions {'head': 727, 'attention': 632, 'suffix': 269} choice full
+program1 pilot inversions {'head': 150, 'attention': 108, 'suffix': 46} population inversions {'head': 660, 'attention': 487, 'suffix': 178} choice full
+minimum key gap 6.685621556368204e-09 max direct scaled Gram error 4.284403390279905e-08
+clock max absolute key error 2.7755575615628914e-15
+full 1 8 166.992526s faster 0 {'full': 8}
+full 2 8 167.561329s faster 0 {'full': 8}
+full all 16 334.553855s faster 0 {'full': 16}
+pilot 1 8 165.113747s faster 4 {'full': 8}
+pilot 2 8 170.036860s faster 3 {'full': 8}
+pilot all 16 335.150606s faster 7 {'full': 16}
+adaptive 1 8 162.468565s faster 4 {'full': 7, 'suffix': 1}
+adaptive 2 8 163.920725s faster 3 {'full': 7, 'suffix': 1}
+adaptive all 16 326.389290s faster 7 {'full': 14, 'suffix': 2}
+release 2 adaptive/full 33.792003 41.678486 faster 2
+fallback 14 adaptive/full 292.597287 292.875368 faster 5
+average adaptive {'any_good': 16, 'count': {'full': 15, 'suffix': 1}, 'full': 992, 'good_available_fallback': 15, 'n': 16, 'none_good_fallback': 0, 'wrong': 0}
+head mean query share 0.054241 good/released/wrong for Kendall, recall, direction, exact (0, 0, 0) (0, 0, 0) (0, 0, 0) (0, 0, 0)
+attention mean query share 0.244056 good/released/wrong for Kendall, recall, direction, exact (3, 0, 0) (1, 0, 0) (1, 0, 0) (0, 0, 0)
+suffix mean query share 0.823662 good/released/wrong for Kendall, recall, direction, exact (16, 8, 0) (16, 3, 0) (14, 1, 0) (1, 1, 0)
+single adaptive {'any_good': 15, 'count': {'full': 14, 'suffix': 2}, 'full': 960, 'good_available_fallback': 13, 'n': 16, 'none_good_fallback': 1, 'wrong': 0}
+head mean query share 0.095825 good/released/wrong for Kendall, recall, direction, exact (0, 0, 0) (0, 0, 0) (0, 0, 0) (0, 0, 0)
+attention mean query share 0.389348 good/released/wrong for Kendall, recall, direction, exact (5, 0, 0) (3, 0, 0) (2, 0, 0) (0, 0, 0)
+suffix mean query share 0.746499 good/released/wrong for Kendall, recall, direction, exact (15, 9, 0) (15, 3, 0) (11, 1, 0) (1, 1, 0)

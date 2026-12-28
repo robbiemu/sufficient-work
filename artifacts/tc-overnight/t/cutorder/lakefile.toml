@@ -1,0 +1,10 @@
+name = "cut_order"
+defaultTargets = ["CutOrder"]
+moreLeanArgs = ["-j1", "-M512", "-DwarningAsError=true"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "CutOrder"
+globs = ["CutOrder.+"]

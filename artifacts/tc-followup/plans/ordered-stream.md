@@ -1,0 +1,8 @@
+# Lower storage schedules for the ordered top set
+
+The [registered upper-order replay](../exact-set/prices.csv) achieved 36,929 candidate visits on the primary set of 104 calls using continued tapes, with a large repeated traversal charge if restarted. Keep all 104 first queries primary, report each cohort. Retain the same first-query and four-way mean sensitivity and all 15 subsets. This is a follow-up on data seen many times.
+
+* Compare one irreversible pass in candidate ID order with one pass in the reverse order and with uniform permutation in expectation, no free ranking information beyond the full query and current row. Start each candidate once and retain only its own tape while considering it. Use the current kth best completed row as the strict boundary. Check the deterministic paths against full selection and the expectation formula by small exhaustive examples.
+* Also process independent contiguous chunks of 4, 8 and 16 in ID order, threshold frozen for the chunk. Charge both immediate removal and uncompressed execution through the deepest candidate in each chunk. Keep prior work and paid selector decisions outside the new method. Each row contributes one forward and a single head under these schedules.
+* As controls with extra storage, give a head-based start order and a batched heap all the head information before the first full purchase. Quantify the cost if forward passes must be repeated or activations stored. For fixed one-depth screens compare head-only and first 90% and 15/16 query energy. Allow exactly one restart for survivors and charge their repeat work.
+* Include a negative example. Results concern visits, memory slots and mathematical oracle costs. No new runtime or sample generalization claim.

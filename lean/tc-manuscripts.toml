@@ -1,0 +1,30 @@
+# The original manuscript editions pin the default Lake file by digest.
+# Use this file with the same toolchain, manifest and dependency revision.
+name = "walsh_signs"
+defaultTargets = ["ProbeLimits", "CalibrationInformation", "SharedAxes", "ManuscriptAudit"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "FixedGridQuantization"
+
+[[lean_lib]]
+name = "GaugeFloors"
+
+[[lean_lib]]
+name = "ManuscriptAudit"
+
+[[lean_lib]]
+name = "ProbeLimits"
+
+[[lean_lib]]
+name = "CalibrationInformation"
+
+[[lean_lib]]
+name = "SharedAxes"

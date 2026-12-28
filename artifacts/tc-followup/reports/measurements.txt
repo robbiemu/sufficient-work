@@ -1,0 +1,174 @@
+Five endpoints in order: Kendall, recall, exact, centered, raw.
+All counts. N, direct before pilot, good among tried. Then for cutoff 48 and 51
+each: released, all refused, full candidates incl fallback, misses among releases.
+Qwen final original head        26  0  26/25/9/26/26 19  7 1056     0/1/11/0/0 19  7 1056     0/1/11/0/0
+energy-qwen single chosen depth frequencies {17: 1, 19: 1, 20: 3, 21: 5, 22: 11, 23: 3, 24: 2}
+energy-qwen single head         26  0  26/25/9/26/26 19  7 1056     0/1/11/0/0 21  5  992     0/1/13/0/0
+  + final-02 sample=49 total=238 hits=15 centered=0.938116
+  + final-15 sample=51 total=171 hits=15 centered=0.983248
+energy-qwen single attention    26  0  26/25/9/26/26 20  6 1024     0/1/12/0/0 21  5  992     0/1/13/0/0
+  + final-15 sample=51 total=172 hits=15 centered=0.983248
+energy-qwen single suffix       26  0  26/25/8/26/26 21  5  992     0/1/14/0/0 23  3  928     0/1/15/0/0
+  + final-09 sample=50 total=160 hits=16 centered=1.000000
+  + final-19 sample=50 total=214 hits=14 centered=0.994480
+energy-qwen single chosen       26  2 24/24/21/24/24 24  2  896      0/0/3/0/0 24  2  896      0/0/3/0/0
+energy-qwen average chosen depth frequencies {18: 1, 20: 1, 21: 3, 22: 17, 23: 3, 24: 1}
+energy-qwen average head        26  0  26/25/6/25/25 17  9 1120     0/0/12/0/0 18  8 1088     0/0/13/0/0
+  + final-00 sample=50 total=219 hits=14 centered=0.928821
+energy-qwen average attention   26  0  26/25/6/25/25 17  9 1120     0/0/12/0/0 18  8 1088     0/0/13/0/0
+  + final-00 sample=50 total=218 hits=14 centered=0.928821
+energy-qwen average suffix      26  0  26/25/6/25/25 18  8 1088     0/0/13/0/0 19  7 1056     0/0/14/0/0
+  + final-20 sample=51 total=235 hits=15 centered=0.995243
+energy-qwen average chosen      26  1 25/25/15/25/25 25  1  864     0/0/10/0/0 25  1  864     0/0/10/0/0
+energy-primary single chosen depth frequencies {1: 1, 2: 50, 3: 13}
+energy-primary single head      64  0     1/9/0/7/15  0 64 4096      0/0/0/0/0  0 64 4096      0/0/0/0/0
+  held 2-7 single head          48  0     1/6/0/6/12  0 48 3072      0/0/0/0/0  0 48 3072      0/0/0/0/0
+energy-primary single attention 64  0 64/64/38/64/64 64  0 2048     0/0/26/0/0 64  0 2048     0/0/26/0/0
+  held 2-7 single attention     48  0 48/48/29/48/48 48  0 1536     0/0/19/0/0 48  0 1536     0/0/19/0/0
+energy-primary single suffix    64  0 64/64/37/64/64 64  0 2048     0/0/27/0/0 64  0 2048     0/0/27/0/0
+energy-primary single chosen    64  0 64/64/41/64/64 64  0 2048     0/0/23/0/0 64  0 2048     0/0/23/0/0
+energy-primary average chosen depth frequencies {2: 55, 3: 9}
+energy-primary average head     64  0     0/0/0/2/10  0 64 4096      0/0/0/0/0  0 64 4096      0/0/0/0/0
+  held 2-7 average head         48  0      0/0/0/1/9  0 48 3072      0/0/0/0/0  0 48 3072      0/0/0/0/0
+energy-primary average attention 64  0 64/64/36/63/64 64  0 2048     0/0/28/1/0 64  0 2048     0/0/28/1/0
+  held 2-7 average attention    48  0 48/48/25/47/48 48  0 1536     0/0/23/1/0 48  0 1536     0/0/23/1/0
+energy-primary average suffix   64  0 64/64/36/63/64 64  0 2048     0/0/28/1/0 64  0 2048     0/0/28/1/0
+energy-primary average chosen   64  0 64/64/42/64/64 64  0 2048     0/0/22/0/0 64  0 2048     0/0/22/0/0
+energy-70 single chosen depth frequencies {2: 14, 3: 2}
+energy-70 single head           16  0      0/0/0/0/2  0 16 1024      0/0/0/0/0  0 16 1024      0/0/0/0/0
+energy-70 single attention      16  0  15/14/8/14/15 12  4  640      0/0/4/0/0 12  4  640      0/0/4/0/0
+energy-70 single suffix         16  0  15/14/8/14/15 13  3  608      0/0/5/0/0 13  3  608      0/0/5/0/0
+energy-70 single chosen         16  0 16/15/10/15/16 15  1  544      0/0/5/0/0 15  1  544      0/0/5/0/0
+energy-70 average chosen depth frequencies {2: 13, 3: 3}
+energy-70 average head          16  0      0/0/0/0/2  0 16 1024      0/0/0/0/0  0 16 1024      0/0/0/0/0
+energy-70 average attention     16  0  15/14/4/14/15 13  3  608      0/0/9/0/0 13  3  608      0/0/9/0/0
+energy-70 average suffix        16  0  15/14/5/14/15 13  3  608      0/0/8/0/0 13  3  608      0/0/8/0/0
+energy-70 average chosen        16  0  16/16/8/16/16 16  0  512      0/0/8/0/0 16  0  512      0/0/8/0/0
+energy-160 single chosen depth frequencies {5: 3, 6: 5, 7: 1, 8: 5, 9: 1, 11: 1}
+energy-160 single head          16  0      0/0/0/0/2  0 16 1024      0/0/0/0/0  0 16 1024      0/0/0/0/0
+energy-160 single attention     16  0      5/3/0/2/5  0 16 1024      0/0/0/0/0  0 16 1024      0/0/0/0/0
+energy-160 single suffix        16  0  15/15/1/11/14  9  7  736      0/0/8/2/1  9  7  736      0/0/8/2/1
+energy-160 single chosen        16  0  16/16/9/14/16 15  1  544      0/0/6/1/0 15  1  544      0/0/6/1/0
+energy-160 average chosen depth frequencies {3: 1, 4: 1, 5: 1, 6: 6, 7: 3, 8: 3, 9: 1}
+energy-160 average head         16  0      0/0/0/0/3  0 16 1024      0/0/0/0/0  0 16 1024      0/0/0/0/0
+energy-160 average attention    16  0      3/1/0/1/5  0 16 1024      0/0/0/0/0  0 16 1024      0/0/0/0/0
+energy-160 average suffix       16  0  16/16/1/14/14  8  8  768      0/0/7/0/0  8  8  768      0/0/7/0/0
+energy-160 average chosen       16  0  16/15/5/15/15 14  2  576      0/0/9/0/0 14  2  576      0/0/9/0/0
+fresh-70 single chosen depth frequencies {1: 1, 2: 1, 3: 2}
+fresh-70 single head             4  0      1/0/0/0/2  0  4  256      0/0/0/0/0  0  4  256      0/0/0/0/0
+fresh-70 single attention        4  0      4/3/1/2/4  2  2  192      0/0/1/0/0  2  2  192      0/0/1/0/0
+fresh-70 single suffix           4  0      4/3/1/2/4  2  2  192      0/0/1/0/0  2  2  192      0/0/1/0/0
+fresh-70 single chosen           4  0      4/4/2/3/4  3  1  160      0/0/1/0/0  4  0  128      0/0/2/1/0
+  + math sample=51 total=201 hits=14 centered=0.765907
+fresh-70 average chosen depth frequencies {2: 2, 3: 2}
+fresh-70 average head            4  0      1/0/0/0/2  0  4  256      0/0/0/0/0  0  4  256      0/0/0/0/0
+fresh-70 average attention       4  0      4/3/1/3/3  2  2  192      0/0/1/0/0  2  2  192      0/0/1/0/0
+fresh-70 average suffix          4  0      4/3/1/3/3  2  2  192      0/0/1/0/0  2  2  192      0/0/1/0/0
+fresh-70 average chosen          4  0      4/4/3/4/4  4  0  128      0/0/1/0/0  4  0  128      0/0/1/0/0
+fresh-160 single chosen depth frequencies {5: 1, 6: 1, 7: 1, 9: 1}
+fresh-160 single head            4  0      2/1/0/1/2  0  4  256      0/0/0/0/0  0  4  256      0/0/0/0/0
+fresh-160 single attention       4  0      2/1/0/1/2  0  4  256      0/0/0/0/0  0  4  256      0/0/0/0/0
+fresh-160 single suffix          4  0      4/4/0/3/3  2  2  192      0/0/2/0/0  3  1  160      0/0/3/0/0
+  + same sample=50 total=176 hits=13 centered=0.864200
+fresh-160 single chosen          4  0      4/4/3/4/4  4  0  128      0/0/1/0/0  4  0  128      0/0/1/0/0
+fresh-160 average chosen depth frequencies {6: 2, 7: 1, 8: 1}
+fresh-160 average head           4  0      0/0/0/0/2  0  4  256      0/0/0/0/0  0  4  256      0/0/0/0/0
+fresh-160 average attention      4  0      2/1/0/1/2  0  4  256      0/0/0/0/0  0  4  256      0/0/0/0/0
+fresh-160 average suffix         4  0      4/2/0/3/3  2  2  192      0/0/2/0/0  2  2  192      0/0/2/0/0
+fresh-160 average chosen         4  0      4/4/1/4/4  3  1  160      0/0/2/0/0  3  1  160      0/0/2/0/0
+key lines single head           32  0      3/1/0/1/8  0 32 2048      0/0/0/0/0  0 32 2048      0/0/0/0/0
+key lines single control        32  0   17/11/0/8/21  1 31 2016      0/0/1/1/0  1 31 2016      0/0/1/1/0
+key lines single last2          32  0  22/17/4/16/23 12 20 1664      0/0/8/0/0 12 20 1664      0/0/8/0/0
+key lines single all            32  0 32/32/13/29/31 30  2 1088     0/0/17/1/0 30  2 1088     0/0/17/1/0
+  centered miss 160-common1 cosine=0.731056 released=1
+  centered miss 160-common2 cosine=0.736012 released=0
+  centered miss 160-quartz1 cosine=0.616448 released=0
+key lines single choice         32 12  20/19/6/17/20 17 15 1504     0/0/11/0/0 17 15 1504     0/0/11/0/0
+key lines average head          32  0      1/0/0/0/7  0 32 2048      0/0/0/0/0  0 32 2048      0/0/0/0/0
+key lines average control       32  0    18/8/0/9/22  0 32 2048      0/0/0/0/0  0 32 2048      0/0/0/0/0
+key lines average last2         32  0  19/14/2/15/20 11 21 1696      0/0/9/0/0 11 21 1696      0/0/9/0/0
+key lines average all           32  0 32/32/12/30/32 30  2 1088     0/0/18/2/0 30  2 1088     0/0/18/2/0
+  centered miss 160-common1 cosine=0.784031 released=1
+  centered miss 160-same cosine=0.790133 released=1
+key lines average choice        32 10  22/21/7/21/21 21 11 1376     0/0/14/0/0 21 11 1376     0/0/14/0/0
+Stratified policies. N, good, released, wrong, refused, full candidates.
+primary single head         recall     64 9 2 0 62 4030
+primary single head         exact      64 0 0 0 64 4096
+primary single head         direction  64 7 0 0 64 4096
+primary single head         thinned    64 7 0 0 64 4096
+held single attention       recall     48 48 41 0 7 1719
+held single attention       exact      48 29 29 0 19 3014
+held single attention       direction  48 48 29 0 19 3014
+held single attention       thinned    48 48 3 0 45 2976
+70 single head              recall     16 0 0 0 16 1024
+70 single head              exact      16 0 0 0 16 1024
+70 single head              direction  16 0 0 0 16 1024
+70 single head              thinned    16 0 0 0 16 1024
+70 single attention         recall     16 14 10 0 6 694
+70 single attention         exact      16 8 8 0 8 1008
+70 single attention         direction  16 14 8 0 8 1008
+70 single attention         thinned    16 14 0 0 16 1024
+70 single suffix            recall     16 14 9 0 7 727
+70 single suffix            exact      16 8 8 0 8 1008
+70 single suffix            direction  16 14 8 0 8 1008
+70 single suffix            thinned    16 14 0 0 16 1024
+70 single adaptive {'attention': 12, 'full': 4} wrong 0 full 640
+160 single head             recall     16 0 0 0 16 1024
+160 single head             exact      16 0 0 0 16 1024
+160 single head             direction  16 0 0 0 16 1024
+160 single head             thinned    16 0 0 0 16 1024
+160 single attention        recall     16 3 0 0 16 1024
+160 single attention        exact      16 0 0 0 16 1024
+160 single attention        direction  16 2 0 0 16 1024
+160 single attention        thinned    16 2 0 0 16 1024
+160 single suffix           recall     16 15 3 0 13 925
+160 single suffix           exact      16 1 1 0 15 1022
+160 single suffix           direction  16 11 1 0 15 1022
+160 single suffix           thinned    16 11 0 0 16 1024
+160 single adaptive {'full': 14, 'suffix': 2} wrong 0 full 960
+primary average head        recall     64 0 0 0 64 4096
+primary average head        exact      64 0 0 0 64 4096
+primary average head        direction  64 2 0 0 64 4096
+primary average head        thinned    64 2 0 0 64 4096
+held average attention      recall     48 48 41 0 7 1719
+held average attention      exact      48 25 25 0 23 3022
+held average attention      direction  48 47 25 0 23 3022
+held average attention      thinned    48 47 0 0 48 3072
+70 average head             recall     16 0 0 0 16 1024
+70 average head             exact      16 0 0 0 16 1024
+70 average head             direction  16 0 0 0 16 1024
+70 average head             thinned    16 0 0 0 16 1024
+70 average attention        recall     16 14 11 0 5 661
+70 average attention        exact      16 4 5 1 11 1014
+70 average attention        direction  16 14 5 0 11 1014
+70 average attention        thinned    16 14 2 0 14 960
+70 average suffix           recall     16 14 11 0 5 661
+70 average suffix           exact      16 5 6 1 10 1012
+70 average suffix           direction  16 14 6 0 10 1012
+70 average suffix           thinned    16 14 2 0 14 960
+70 average adaptive {'attention': 13, 'full': 3} wrong 0 full 608
+160 average head            recall     16 0 0 0 16 1024
+160 average head            exact      16 0 0 0 16 1024
+160 average head            direction  16 0 0 0 16 1024
+160 average head            thinned    16 0 0 0 16 1024
+160 average attention       recall     16 1 0 0 16 1024
+160 average attention       exact      16 0 0 0 16 1024
+160 average attention       direction  16 1 0 0 16 1024
+160 average attention       thinned    16 1 0 0 16 1024
+160 average suffix          recall     16 16 3 0 13 925
+160 average suffix          exact      16 1 1 0 15 1022
+160 average suffix          direction  16 14 1 0 15 1022
+160 average suffix          thinned    16 14 0 0 16 1024
+160 average adaptive {'full': 15, 'suffix': 1} wrong 0 full 992
+Resident ranking. Calls, released, full candidates, direct s, method s, fraction saved.
+Qwen audit     uniform   16 10  704 978.363898 792.124007 +19.04%
+clocks         kendall   32  0 2048 171.955461 172.351847 -0.23%
+  other resident seconds {'direction': 178.627774, 'head': 75.223814, 'recall': 177.260387}
+proxy-clocks   kendall   32 32 1024 172.236960 144.575186 +16.06%
+transfer 70    adaptive  16 10  704 108.750049  96.831263 +10.96%
+transfer 70    pilot     16 10  704 108.750049  97.823900 +10.05%
+fresh 70       policy     8  6  320  53.905106  48.538125 +9.96%
+transfer 160   adaptive  16  2  960 334.553855 326.389290 +2.44%
+transfer 160   pilot     16  0 1024 334.553855 335.150606 -0.18%
+fresh 160      policy     8  8  256 166.387222 145.642093 +12.47%
+Qwen audit plus final, direct full, ratio 5522.304132 3179.048157 1.737094

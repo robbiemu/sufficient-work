@@ -1,0 +1,21 @@
+# Before measuring the nested-lattice screen
+
+25 December 2026 at 23:22 UTC. Supplementary work in the original C worker allowance. No new Qwen measurements in this sweep yet. These are the same 168 frozen pairs and two activation batches per map as [the clipping test](clipping.md), after the older W4A8 results were known. The objective here is different. Do not rank the two encoders by clocks on different tasks. Preserve task order, development layers 0 and 12 versus the remaining 22, and stopped cases. No exclusion on failure. No decoded tensors or individual prompts need to be retained.
+
+Apply the [two linear preprocessing maps](../lattices/shrink.md) with inner width 64 and, separately, 256 instead of the original width. Both are at least the maximum possible joint product rank. Each of the 64 activation columns has its own independent dither, and each weight row has one independent dither used for both products. Use nested cubic fine and coarse lattices, with 4 and 8 bits for weight and input components, respectively. Include 6 and 8 weight bits as sensitivity. Use unit fine weight step and a common positive dyadic fine activation step. Supply the latter in a 16-bit field, an 8-bit signed exponent and 8-bit fraction on a normalized significand with leading one. All other conventions fixed publicly. Continuous ideal dithers are common randomness. No transform, output basis, data-dependent book or random draw is transmitted. The decoder need not realize the original neural layer or reproduce other columns.
+
+Precheck all budgets using a signed Hadamard rotation of the encoded inner directions. For $r=64,256$ the simultaneous flattening factor is bounded by $\gamma^2=\min(1,2(347/500)\lceil\log_2(4r(m+64))\rceil/r)$. A union bound on sign sums ensures a success probability at least one half per encoder draw. Let $d$ be the activation step, $p=m/12$, $q=32d^2/12$, $\sigma=\sqrt{pq}$. At weight bit depth $b$, choose the smallest positive field value passing both sufficient inequalities
+$$
+ \sigma\ge\frac{\gamma^2 m\,\max_{i,j}\|(C_i)_{j,:}\|_2}{3(2^b-1)^2},
+ \qquad \sigma\ge
+ \frac{\gamma\sqrt{32/12}\,\max_{i,j}\|(C_i)_{:,j}\|_2}{255}.
+$$
+Use exact dyadic original-product norms. If no 16-bit value fits, abstain. The first test follows from the row diagonal of $(\sqrt{T_\lambda}/\sigma-I)_+$ and Jensen. The second follows from the input ridge filter. A single fixed scale per map must work for every budget. The encoder can choose different rotations.
+
+Report the rates of passing these additional **usefulness** tests. Charge bits $16+r(bm+8\cdot64)$ and compare against $16\cdot64m$ bits of raw BF16 output storage. A size win is strict. This is a storage reference only. Target both distortions at most one quarter of their respective zero-output losses. A certified sufficient test is
+$$
+ r\sigma^2+16\sigma\max_i\|C_i\|_F\le \frac14\min_i\|C_i\|_F^2 .
+$$
+Indeed the nuclear norm of every mixed product is at most eight times the larger Frobenius norm. Apply the supporting-line result to both targets. Require both original products nonzero for this test. Separately estimate the actual minimax relative distortion and optimum at equal task prices from a numerical 64 by 64 product Gram. Never use numerical estimates to upgrade the guaranteed counts. Report the best attainable sizes by the fixed choices, with each marginal count, the original width, any failed examples and failures near the bound. Always distinguish a loss of this sufficient test from impossibility. Include a case of overload outside the model.
+
+Check the deterministic construction on a sample under the selected rate. Include all development maps if possible, equal pricing, 64 inner coordinates, and each of the three weight bit depths. Use a reproducible sign source for replay, at most 32 tries per case. Verify the actual cell conditions, mean-square expression, and center reconstruction numerically on the candidate. A failure has to be recorded. The uniform theorem needs exact arithmetic, an exhaustive or draw-and-verify rotation search, and theoretical moments. This experiment tests a numerical construction and bounds. It makes no full-product speed claim. Charge preparation of the original products, guard, analysis, setup and checks separately from the matched calibration clocks.

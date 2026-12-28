@@ -1,0 +1,12 @@
+# This target uses the pinned Lean distribution alone. Keep historical manifest inputs intact.
+name = "walsh_signs"
+defaultTargets = ["DecisionCertificates"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "DecisionCertificates"
+
+[[lean_lib]]
+name = "ManuscriptAudit"

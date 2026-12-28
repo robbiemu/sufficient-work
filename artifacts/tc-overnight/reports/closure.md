@@ -1,0 +1,53 @@
+# Which questions are ready for review?
+
+**Internal assessment for the 24 December handoff.** T, C and C4 have evidence meeting their written mathematical criteria under the contracts below. GaugeFloors remains partial. The primary publications ask broader questions. No map status or review record is changed here.
+
+[Independent criteria assessment](../reviews/criteria/review.md) · [Its input revision](../reviews/criteria/inputs.sha256) · [Earlier T and C dossier](../../tc-decision-sprint/README.md) · [Evidence manifest](../SHA256SUMS)
+
+## T · Strict gradient cutoffs
+
+[The criterion](../../../records/b5b93d2d-6e5b-4679-92be-417d295592cf.md) asks for a fixed score and cutoff, a sound rule with exact fallback, and a count of exact evaluations saved. Two candidates qualify.
+
+* [The template result](../../../records/44d59b50-1bef-4736-b2f1-ac2135e88c8a.md) fixes the head layout and tests the features and validation pattern. On failure compute the exact score. In a 50-candidate constructed case it certified 24 answers each way with two fallbacks. Charge 54 setup entries, the public-pattern check, 50 guards, 18 validation rows once on fallback and 36 candidate products versus 900. Stale metadata can reverse a decision. [Argument](../../../drafts/tc-template.md) · [Challenge and proof](../../../lean/DecisionCertificates/StrictCutoff/Jitter.lean) · [Internal audit](../../tc-decision-sprint/t-closure-review.md)
+* [The repeated-query result](cutoff.md) checks that each strict decision on a frozen validation line is a single affine sign. After a scan and sort, correct replies to seven sequential probes suffice for all 64 bits, including ties. All 104 planned paths qualified. All methods agreed across 31,440 distinct path and parameter pairs on the stored coefficients. The numerical cache can cost fewer calls. Direct won every single-use time comparison. Acquiring the underlying model features is additional. [Lean proof](../t/cutorder/README.md) · [Proof review](../reviews/cut-lean/review.md) · [Data review](../reviews/cut-data/review.md)
+
+The [interval result](../../../drafts/tc-kernel-proof.md) separates strict comparison from enclosure hypotheses. Floating-point kernel correspondence still needs the stated arithmetic assumptions. The [prior replay](../../tc-decision-sprint/README.md) recovered all 19,424 comparisons with repairs. Its packed implementation lost time. The scope of the Lean results is narrower than all the numerical code.
+
+**Gap to [LESSER §6](https://arxiv.org/html/2610.03702v1#S6).** Exact cutoff bits do not predict full order or the direction after training. The paper asks for prospective diagnostics, mechanisms across layers and theory of when realistic gradients agree. We have a [finite-pool individual rank test and task-bank direction test](selection.md), [conditional direction tests](directions.md), [a check for mixtures](mixture.md), [layer evidence](selection.md#which-internal-computations-matter) and [a failure when the query changes](four.md). The preselection pilot can fail to detect a bad order with bounded probability, and the measured single-query bank contained no such bad orders. Exact order recovery was 0/26. A causal or general predictive law on new checkpoints, losses, training trajectories or arbitrary unseen distributions remains open.
+
+## C · Calibration sketches
+
+[The criterion](../../../records/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) requires a fixed objective and quantizer, a bound on the change in objective or chosen parameters relative to all inputs, and construction and use costs.
+
+* [The one-row result](../../../records/12dc3d67-a90a-4b67-896d-f80d218ae300.md) uses a precheck and one retained activation row with a bit in the stated fixed-grid, damped rounding model. On passing inputs, it reproduces all codes in linear input arithmetic. A refusal needs full continuation for an unconditional answer. The benchmark used vectorized temporary storage. [Method](../../../drafts/tc-one-row.md) · [Independent check](../../tc-decision-sprint/c-independent-review.md) · [Earlier prefix, continuation and verification costs](../../tc-decision-sprint/README.md)
+* [The loss sketch](calibration.md) preserves **both exact losses of every tile mask** on the same two batches, frozen weights and W4A8 grid. For a disjoint sum, the all-default loss and every signed single-switch change suffice. Cross-group terms break that identity. Sum the dimension bounds once across consumers of a bank before comparing with its input storage. All 96 banks passed, covering 168 projections. Packets used 115,420 bytes against 23,199,744 distinct BF16 input bytes. If only the optimum and a witness are queried, the saved curve representation would need 28,058 bytes. Computing the loss tables still requires the alternatives and reference products. Total construction showed no measured speed saving. [Storage lower bound](../shared/theory/loss-information.md) · [Audit](../reviews/pack/review.md)
+
+**Gap to the published problems.** Exact calibration on fixed inputs cannot establish selection quality or an invariant across other quantizers. Report the storage and arithmetic benefits separately. A fresh trained workload where an early margin check saves time including every rejection remains a useful test.
+
+## C4 · One contracted scalar product
+
+[The criterion](../../../records/c6996cc8-c36b-422c-881b-dab42beecb1e.md) asks for the pointwise optimum, attaining product-preserving change of basis, sufficient data, and the effect of restricting to positive diagonal changes. The [earlier result](../../../records/b1d6efdb-b98d-4098-ade7-bac0da903949.md) and its Lean theorem assume more about the books. Use the [supplement](../c4/C4-any-finite-books.md) for arbitrary nonempty finite real scalar books, nearest maps common across coordinates and fixed deterministic ties.
+
+If an original vector is zero, restrict its book to the rounded zero singleton. The minimum is the squared distance from the original pairing to all sums of $k$ products from the resulting two books. A change of basis realizes it. This may require expensive finite enumeration. With $k=2$, both books $\{-2,1\}$ and both vectors zero, the unrestricted sumset predicts 1 whereas the true loss is 4. Positive diagonal maps additionally preserve the per-coordinate signs and products. Midpoint crossings and the intervals between them give an exact finite test. The pairing and vector-zero flags alone no longer suffice.
+
+[Supplement review](../c4/independent/review.md) · [Independent check of 1,176 cases](../reviews/criteria/check.txt) · [Evidence](../c4/). The extension is a written proof. It has no new Lean theorem here. Shared matrix outputs and adaptive scales lie outside C4. The early supplement's pending-review sentence records its drafting state. The linked internal review subsequently took place.
+
+## GaugeFloors · Partial, even after the counterexamples
+
+Use the [superseding criterion](../../../records/0585605a-3177-413b-bb21-54c7ccb3eab2.md) for the [original node](../../../records/8d2dccc7-231e-44d5-8065-3aa7d1186a84.md). Some early audits cite only the narrower node. The controlling question is the full scope of [Sao et al., Open Problem 4](https://arxiv.org/html/2609.05641v1#S10).
+
+| Contract | Established within that contract | Boundary |
+|---|---|---|
+| Frozen W4A8 projection and two populations | [Every budget, exact costs and masks](shared.md) for all 168 tiled problems. [All six row queries](midpoint.md) also have sharp answers. | Seven full deterministic row curves stopped. Separate activation choices and [fusing consumers](fusion.md) change the feasible set. |
+| Prescribed finite rounding marginals, joint coupling | [Coupling characterization](../shared/theory/shared-correlated.md) with a reused weight draw, including overload. [Audit](../reviews/coupling/review.md) | Prescribing marginals differs from designing unrestricted books. |
+| In-range product-unbiased ternary rounding, free axes, product operator norms at most one | [Nuclear floors](../shared/theory/nuclear-axes.md) are jointly attainable exactly when the two output Grams commute. [Review](../reviews/axes/review.md) | Arbitrary real axes are side information. With clipping, joint bias or charged axes the argument need not apply. |
+| Finite index fields and real matrix words | [Sharp first failures by shape](matrix.md), [routing tests](routing.md) and [prescribed failures even with a free joint sender](../shared/theory/forced-budgets.md) | Unbounded entries can prevent existence. A box restores compactness. A random switch of entire decoder books changes the model. |
+| Correlated sources on a fixed ternary grid | [One-bit solution](../shared/theory/one-bit-moments.md) gives all budgets and rules out a fixed moment order plus the stated spectra as a universal exact answer. | It uses a scalar sign condition. It does not rule out encoder-dependent statistics or the full joint law. |
+
+These results rule out particular universal promises, including always finding a minimizing real product code. They leave the general converse and sufficient instance data across clipping, correlated rounding, vector quantization and charged nested schemes open. No claim is made against a published theorem. A natural next question is which information about conditional sign alignment is sufficient once several reusable columns interact under the same finite rate.
+
+## What remains before resolution
+
+Following the [H1 precedent](../../../records/cdf9a7a5-1458-4c9e-ac5a-5ba2f179ef5c.md) and [editorial policy](../../../CONTRIBUTING.md#map-and-editorial-review), each candidate needs a versioned result and a supporting or reproducing review **outside the author group**, targeting that result and the applicable criterion revision. A maintainer decision citing both must then be adopted in the catalog. For the extended C4 claim and new T and C routes this includes versioning the exact supplement or statement submitted. The local SHA-256 manifest identifies the working evidence. The fresh Codex checks within this sprint are internal and confer no editorial status. No external submission, review request, commit, push or merge occurred.
+
+The [earlier synthesis](../../tc-decision-sprint/README.md#what-lean-establishes) records the transfer from Defant's change of representation and the separate statement and proof organization. Here the signed changes make an additive objective cheap to store, while a sum of nonnegative projection deficits makes equality restrictive enough to prove impossibility. Neither decomposition alone establishes cheap construction.

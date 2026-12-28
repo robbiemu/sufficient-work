@@ -1,0 +1,1336 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{color}
+\definecolor{sourceblue}{rgb}{0.08,0.30,0.45}
+\usepackage[colorlinks=true,allcolors=sourceblue]{hyperref}
+\hypersetup{pdfauthor={Sufficient Work project (OpenAI Codex)},pdftitle={What must an exact calibration service remember?},pdfsubject={Retained information for two products with one tiled W4 weight matrix}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1em}
+\title{What must an exact calibration service remember?}
+\author{Sufficient Work project\\[-1pt]\small Prepared by OpenAI Codex}
+\date{Working draft \quad December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+After a layer is calibrated on two populations, a client may tighten
+the error limit for one of them. Can we discard the inputs and still
+choose the best quantized weights for the other? Yes. A small table
+prices every allowed choice. Our main question is how much smaller
+the record can be if the client asks only for one optimum and its
+price. At a common projection shape, even this weaker service can
+require 76,622 bits, within 10\% of a table that works on every
+input. For a second, bounded construction we determine the exact
+number of bits, including the cost of identifying a winner.
+With the inputs still available, testing bounds first saved time
+in choosing weights on three model refreshes. Asking for the
+exact price erased that saving on two.
+\end{abstract}
+
+\section{What the client can learn}
+
+Consider two batches of 32 activation vectors and a shared weight
+matrix with 4,864 rows and 896 columns. Split its rows into 76 groups
+of 64. Each group, or \emph{tile}, gets a choice of two clipping
+rules for four-bit weights. A \emph{mask} records those 76 choices.
+There are $2^{76}$ masks. For each one, measure the squared error
+on each batch against the original layer output.
+
+A client supplies a ceiling on the second error. The service finds the
+smallest possible first error, called the \emph{price}, and returns
+a mask achieving it. The client can repeat this request at any
+ceiling after the original activations have been discarded. The
+weights and eight-bit activation codes with their scales stay public.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+What must the service return? & General BF16 & One bounded bank\\
+\midrule
+Both errors for any mask & $\le 83{,}792$ bits & $15{,}928$ bits\\
+Best price and one winning mask & $\ge 76{,}622$ bits & $15{,}928$ bits\\
+Best price alone & $\le 83{,}792$ bits & $15{,}559$ bits\\
+\bottomrule
+\end{tabular}
+\end{center}
+The middle column compares a universal upper bound and a worst-case
+lower bound using extreme exponents. The right column gives exact
+worst-case lengths for a different, explicitly constructed pair of
+encoded batches. There, hiding the winner saves precisely 369 bits.
+These counts measure retained information. They give no speedup by
+themselves.
+
+\subsection{Where the information comes from}
+
+Disjoint output rows make the table possible. Store two starting
+losses and two signed changes per tile. Changing several tiles simply
+adds their changes. Our earlier
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-overnight/shared/theory/loss-information.md}{signed table}
+and its implementation~\cite{trained} exploit this identity.
+The main contribution here is the converse. Why should a service
+that need never quote the price of a losing mask remember nearly
+the whole table?
+
+\paragraph{A two-switch example.}
+Start with losses $(20,5)$. Switching tile A saves 4 on the first
+batch and costs 2 on the second. Switching B saves 5 and costs 3.
+Here are the only ceilings at which the answer changes.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Second-error ceiling & 5 & 7 & 8 & 10\\
+Optimal first error & 20 & 16 & 15 & 11\\
+Tiles switched & none & A & B & A and B\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first ceilings allowing zero, one and two switches are 5, 7
+and 10. Their differences are 2 and 3. The corresponding price
+drops are 4 and 5. The client has recovered the hidden costs and
+gains. At ceiling 8 the winning tile changed, so simply looking
+for a sequence of nested winners would have been misleading.
+
+This example illustrates a loss table. To turn it into a bit lower
+bound we must produce many different tables from genuine BF16
+inputs, all giving the reader the \emph{same} public codes and
+scales. Lemma~\ref{lem:recover} gives the recovery rule.
+Theorem~\ref{thm:necessary} constructs such inputs over the full
+exponent range. Theorem~\ref{thm:normal} repeats the exercise with
+nonzero activation magnitudes in $[2^{-14},16)$ and matches the
+count with an encoding.
+
+\paragraph{Relation to layer reconstruction.}
+Optimal Brain Quantizer (OBQ)~\cite{obq} and GPTQ~\cite{gptq}
+also measure how well a compressed layer reproduces outputs on
+calibration inputs. With the same input $X$ on both sides, the
+squared loss $\|(W-\widehat W)X\|_F^2$ separates over output
+rows and depends on $X$ through $XX^\top$. OBQ compensates for a
+rounding step by adjusting remaining weights. GPTQ uses a shared
+order and batches updates to handle large layers.
+Here both the weights and the inputs are quantized. The two weight
+recipes are fixed before the request. Expanding the square would
+involve $XX^\top$, $X\widehat X^\top$ and
+$\widehat X\widehat X^\top$ for each population. For our menu we
+can instead retain just the changes the client can query.
+The bounds concern this part of
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/records/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md}{question C}.
+They impose no storage requirement on a general OBQ or GPTQ run.
+
+\subsection{Quantizer and cost model}
+
+Let $W\in\R^{m\times k}$ and $X_t\in\R^{k\times32}$, $t=1,2$, have
+finite BF16 entries. Divide the rows into $g=\lceil m/64\rceil$
+consecutive tiles, the last possibly short. In tile $i$ a single bit
+chooses divisor 7 or 8 for \emph{all} its rows, on both tasks. Each
+row has its own scale. Divide the maximum absolute row entry by the
+chosen divisor, round to binary16 and clamp to $[2^{-24},65504]$.
+Use scale one for a zero row. Divide entries by the scale, round to
+integers and saturate to $[-7,7]$. Apply the same rule to each
+activation column with divisor 127 and endpoints $\pm127$. All ties
+go to even. A decoded entry is its code times its scale. There are
+no transformations or corrections. Deployment costs
+$m(4k+16)+64(8k+16)$ bits before padding, counting the selected
+weight once. The selected codes and scales together determine the
+deployed matrices.
+
+Write $S\subseteq[g]$ for the tiles using 7, with 8 elsewhere. Use
+exact real arithmetic on the represented numbers. The losses are
+\[
+  D_t(S)=\norm{WX_t-\widehat W(S)\widehat X_t}_F^2 .
+\]
+At setup the encoder sees both original batches. Thereafter the
+reader has public shape and format, $W$, both encoded weight choices
+and the complete encoded activation banks, including scales. The
+original activations are gone. Charge every other source-dependent
+bit. The public decoding procedure cannot depend on hidden inputs.
+
+An \emph{all-loss} reader returns both losses of any supplied mask.
+A \emph{priced witness} reader takes any rational $B$ and returns
+infeasibility if no $D_2(S)\le B$, and otherwise an attaining mask
+and the value
+\[
+             F(B)=\min\{D_1(S):D_2(S)\le B\}.
+\]
+A \emph{value} reader omits the mask. We measure fixed length or a
+sure maximum length for a prefix-free packet. For a finite separating
+family and a finite set of queries, a zero-error protocol with a sure
+cap obeys the same counting bound. Fix a common random tape on which
+all those answers and the cap are correct. If $N$ sources have
+pairwise disjoint sets of permissible replies, the packet needs at
+least $\lceil\log_2 N\rceil$ bits by the prefix inequality.
+
+\section{A small exact table for every source}
+
+\begin{theorem}[Sufficiency]\label{thm:table}
+For $m,k\ge1$, put $L=\lceil\log_2 k\rceil$. An all-loss reader
+can use a payload of
+\begin{equation}\label{eq:width}
+  2\big[1046+\lceil\log_2(32m)\rceil+2L+g(517+2L)\big]
+       \quad\text{bits}.
+\end{equation}
+The errors in the supplied losses and in every resulting optimal
+value are zero. A common deterministic tie rule also reproduces the
+same choice as direct comparison.
+\end{theorem}
+
+\begin{proof}
+Store $E_t=D_t(\varnothing)$ and the signed changes
+$\delta_{ti}=D_t(\{i\})-E_t$. Each squared entry belongs to just
+one tile, so
+\begin{equation}\label{eq:table}
+     D_t(S)=E_t+\sum_{i\in S}\delta_{ti}.
+\end{equation}
+The empty and singleton masks recover these coefficients from any
+all-loss reader.
+
+Write $Y$ for an original product entry and $Q_d$ for its decoded
+counterpart using divisor $d$. Each BF16 input is a multiple of
+$2^{-133}$ with magnitude below $2^{128}$. Thus $Y$ is a multiple
+of $2^{-266}$ and $|Y|<k2^{256}$. Decoded products are multiples
+of $2^{-48}$ and $|Q_d|<k2^{42}$. Thus $|Y-Q_d|<k2^{257}$.
+Squaring in units of $2^{-532}$ gives the exponent
+$2\cdot257+532=1046$. The unsigned baseline is below $32mk^2 2^{1046}$.
+
+If the row maximum is at least $2^{19}$ both scales saturate at
+65504. That row gives no change. On all changed rows
+$|Y|<k2^{147}$. The signed difference per entry is
+\[
+              (Q_7-Q_8)(Q_7+Q_8-2Y),
+\]
+a multiple of $2^{-313}$ of magnitude below $k^2 2^{192}$.
+A tile contains at most $2^{11}$ entries per task. Including a sign
+bit gives the second width in \eqref{eq:width}.
+\end{proof}
+
+Construction can stream by tile, computing the target and both
+decoded products, accumulating integer losses, and packing the
+table. Dense arithmetic costs $O(64mk)$ scalar operations with the
+widths just given, plus scale selection, code formation and packing.
+A verifier with the sources can recompute all coefficients in one
+pass. An archive digest checks identity against a trusted copy.
+It cannot check the original arithmetic.
+
+After decoding, any supplied mask costs at most $2g$ additions.
+To solve exactly one may enumerate all $2^g$ masks. Alternatively
+extend a list of loss pairs one tile at a time and attach witnesses.
+If any optimum suffices, discard dominated prefixes. Any common
+suffix preserves dominance. A prescribed tie rule needs more care.
+The trained service marks the tiles using 8. Its unsigned mask
+$M$ is $2^g-1$ minus the integer encoding $S$ (first tile least
+significant). Thus the \emph{smallest} stored mask corresponds to
+the \emph{largest} encoding of $S$. For first loss $d_1$ in integer
+ticks, compare $(2^g d_1+M,D_2)$ for dominance. Both entries add
+over tiles.
+If a work limit stops this procedure the answer is unknown. A
+completed sorted list of efficient pairs answers later ceilings by
+binary search. For generic additive tables there can be $2^g$ efficient pairs.
+The finite construction below attains $2^{20}$ with 20 active tiles.
+
+\section{How the budget reveals the hidden table}
+
+We give an inversion argument before constructing the inputs. Suppose
+\begin{equation}\label{eq:trade}
+  D_1(S)=f_0-\sum_{i\in S}a_i,\qquad
+  D_2(S)=b_0+\sum_{i\in S}p_i
+\end{equation}
+with $a_i,p_i>0$. Take both baselines, gains, costs and all
+attainable losses on a known bounded rational grid, as in the BF16
+setting. Call $a_i$ the gain and $p_i$ the second cost.
+Let $\beta_j$ be $b_0$ plus the sum of the $j$ smallest costs.
+Thus $\beta_0=b_0$.
+
+\begin{lemma}[First affordable counts]\label{lem:recover}
+Suppose every set of $j+1$ tiles has greater first gain than every
+set of $j$ tiles, for all $0\le j<g$. A priced witness reader reveals
+both baselines and all labelled pairs $(p_i,a_i)$. If for each list
+$z=a,p$ the spread satisfies
+\begin{equation}\label{eq:gap}
+ \frac g4(\max z-\min z)<\frac{\bar z}{2},
+ \qquad \bar z=\frac1g\sum_i z_i ,
+\end{equation}
+the value reader alone reveals both baselines and the multiset of
+paired gains and costs.
+\end{lemma}
+
+\begin{proof}
+The first feasible ceiling is $b_0$ and only the empty mask is
+feasible there. The first ceiling at which an optimal mask has at
+least $j$ switches is $\beta_j$. At that ceiling any optimum has
+exactly $j$ switches and minimum second cost for that count. It must
+take all cheaper tiles and then the greatest first gains within the
+last equal-cost block. Consequently
+\[
+       \big(\beta_j-\beta_{j-1}, F(\beta_{j-1})-F(\beta_j)\big)
+\]
+lists the pairs in order of increasing cost, then decreasing gain.
+At the end of a run of identical pairs the entire run is present.
+Subtracting consecutive run-end masks identifies its labels. The
+intermediate masks may be nonnested.
+
+For a $j$-set the deviation of its sum from $j\bar z$ is at most
+$j(g-j)(\max z-\min z)/g$, by subtracting the inside and outside
+means, with zero deviation at the endpoints. Under \eqref{eq:gap}
+the sums separate strictly by count. In particular the gain
+hypothesis holds. The two extreme feasible first values determine
+$\bar a$ since every gain is positive. Rounding
+$(f_0-F(B))/\bar a$ to the nearest integer now reveals the count
+without seeing a mask. The same first ceilings and differences give
+the multiset. All relevant thresholds here are bounded rational grid
+points. A finite grid distinguishes the answers, with no efficiency
+requirement on extracting them.
+\end{proof}
+
+For example, take $p=(8,8,9)$ and $a=(10,12,11)$. The first budgets
+above baseline for counts one, two and three are $8,16,25$.
+Improvements $12,22,33$ reveal $(8,12),(8,10),(9,11)$. At budget
+17 the improvement is already 23. Reading consecutive differences
+at arbitrary budgets would give the wrong pairs. A cost-sorted
+prefix at every budget need not be optimal either.
+
+\section{A worst case at fixed public weights}
+
+\begin{theorem}[Necessary information]\label{thm:necessary}
+For $1\le g\le128$, $m=64g$ and $k\ge6g+88$, there are fixed
+weights and fixed encoded activation banks for which any priced
+witness reader needs at least
+\begin{equation}\label{eq:lower}
+               2(1038+488g)+\lceil\log_2(g!)\rceil
+                \quad\text{bits}.
+\end{equation}
+This many bits suffice on the family constructed in the proof.
+\end{theorem}
+
+At $g=76,k=896$ the lower bound is 76,622 bits. The universal table
+in Theorem~\ref{thm:table} uses 83,792 bits. The latter is about
+$9.36\%$ above the former. The comparison spans different services.
+It does not identify the exact worst-case optimum. We give the
+construction in detail because it uses the extreme ends of the
+arithmetic format.
+
+\begin{proof}
+There are four common coordinates $p,l,h,c$, six coordinates per
+tile and 84 offset coordinates. Unused entries are zero. Set
+$u=2^{-24}$, $v=2^{15}$ and $\eta=65504/v$. For each task the
+14 low columns have $(p,l,h,c)=(0,-u,0,0)$ and the 18 high columns
+have $(0,0,2^{22},2^{24})$. The remaining inputs below preserve the
+low and high scales $u$ and 65504. The decoded drives at $l,h$ in
+their respective columns are $-u$ and $64\cdot65504$.
+
+\paragraph{One tile.}
+Use the following rows in every tile. The last column gives a
+tile-local coordinate and its weight. The column $p$ fixes row
+maxima where needed and multiplies zero.
+\begin{center}
+\begin{tabular}{crccc}
+\toprule
+Row & Copies & Weight at $p$ & Drive and weight & Local and weight\\
+\midrule
+L & 1 & $10.5u$ & $l,\ u$ & $1,\ 2^{-133}$\\
+M & 1 & $10.5u$ & $l,\ u$ & $2,\ 2^{-25}$\\
+N & 1 & $7v$ & $h,\ v$ & $3,\ 4$\\
+P & 1 & $7v$ & $h,\ v$ & $4,\ 1/8$\\
+Q & 1 & $7v$ & $h,\ v$ & $5,\ 2^{13}$\\
+T & 48 & 0 & $h,\ 7v$ & $6,\ 2^{13}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All tile-local weights decode to zero. In L and M the two scales
+are $2u,u$. The midpoint $1.5u$ rounds up to even, and the
+resulting drive ratio $1/2$ rounds to zero. In N through T the
+scales are $v,7v/8$. Consequently $Q_7-Q_8$ is $2^{-48}$ in a
+low L or M entry, $\eta2^{33}$ in a high N, P or Q entry and
+$7\eta2^{33}$ in a high T entry. It vanishes elsewhere on these
+rows.
+
+\paragraph{Five independent words.}
+In each tile of each task choose unsigned integers $A,B,C,D,F$ of
+bit lengths $108,108,144,112,16$. Number digits from the least
+significant, starting at zero. Use one input per digit in successive
+columns of the specified kind.
+\begin{itemize}
+\item In local coordinates 1 and 2 use the low columns for $A,B$.
+For thirteen bytes and one final four-bit digit use $d_j2^{-133+8j}$.
+Each sum is below $u/2$.
+\item In coordinate 3 use the 18 bytes of $C$ in the high columns
+with the same multipliers. The sum is below $2^{11}$.
+\item In coordinate 4 use sixteen seven-bit digits of $D$ in the
+high columns. Use $(128+d_j)2^{16+7j}$ through $j=14$ and
+$(1/2+d_{15})2^{121}$ last. The variable part sums to $2^{16}D$.
+\item In coordinate 5 use seven, seven and two bits of $F$ in the
+first three high columns. Use $(128+f_0)2^{112}$,
+$(128+f_1)2^{119}$ and $(1/2+f_2)2^{126}$. The variable part
+sums to $2^{112}F$.
+\end{itemize}
+These are finite BF16 inputs. The first three coordinates decode to
+zero. Every listed input in the last two coordinates saturates to
+the same positive code. A target change $z$ with fixed codes adds
+$2(Q_7-Q_8)z$ to the /8 loss minus the /7 loss. Thus the words
+contribute the variable part
+\[
+  H=2^{-313}(A+2^{108}B)+
+       \eta2^{-97}(C+2^{144}D+2^{256}F).
+\]
+The low part is below $2^{-97}$, less than one high step. There are
+$2^{488}$ distinct values and $0\le H<\eta2^{175}$.
+
+\paragraph{The order of the tiles.}
+In coordinate 6 use only the first high column. Put $128\cdot2^{120}$
+on task one and $-(128+r_i)2^{120}$ on task two, for an arbitrary
+permutation $(r_i)$ of $0,\ldots,g-1$. The code in each task is
+fixed. With $K=48\cdot7\eta2^{167}$ the gain and negative second
+cost of \eqref{eq:trade} are
+\[
+           a_i=128K+R+H_{1i},\qquad
+           -p_i=-(128+r_i)K+R+H_{2i}.
+\]
+Here $R$ collects the common drives, decoded squares and digit
+biases. To see $|R|<5K$, bound each coordinate-5 bias input by
+$2^{128}$. The three terms cost at most $3\cdot256K/(48\cdot7)$.
+The sixteen coordinate-4 terms have weights smaller by a factor
+$2^{16}$. The remaining drive and decoded-square terms are below
+$2^{84}$ each and even $4\cdot64\cdot32$ such terms sum to less than
+$K$. Thus every $p_i$ is positive and their order is the order of
+$r_i$ since $\eta2^{175}<K$. Each $a_i>123K$ and the maximum
+possible total variation over 128 tiles is below
+$128\eta2^{175}<98K$. Therefore any extra switch strictly improves
+the first loss even across different subsets.
+
+\paragraph{Two independent offsets.}
+Use one spare row in tile one. Set its weight at $p$ to $2^{127}$,
+saturating both scales. In each of four high columns make its
+target $2^{-266}b$ for an arbitrary integer $0\le b<2^{519}$, with
+decoded output zero. For the low 400 bits use 50 separate byte
+coordinates. At $e=-266+8i$, $0\le i<50$, use weight $2^s$ and
+input $d_i2^{e-s}$ with $s=\min(127,e+133)$. These inputs decode
+to zero. For the top 119 bits use 17 seven-bit digits, each with
+two coordinates. At $e=134+7i$, $0\le i<17$, use $s=\min(127,e-16)$,
+weights $2^s,-2^s$ and inputs $(128+d_i)2^{e-s},128\cdot2^{e-s}$.
+The saturated inputs have equal codes and the decoded weights are
+opposites. The exact contribution is $d_i2^e$. The 84 coordinates
+are shared across columns with all weights fixed.
+
+By Lagrange's four-square theorem \cite{four}, any integer
+$0\le V<2^{1038}$ is a sum of four squares with nonnegative roots
+below $2^{519}$. Fix one representation of each integer. The new
+row therefore adds $V2^{-532}$ independently to either baseline
+without changing the gains or costs.
+
+\paragraph{Decoding from answers.}
+Lemma~\ref{lem:recover} gives the labelled gains, costs and both
+baselines. The cost order gives the permutation, then each value of
+$H$ gives its five words. Subtracting the known contributions of the
+listed rows leaves both offsets. All $g!2^{2(1038+488g)}$ choices
+are distinguishable with identical public data. Conversely, the
+words, offsets and a permutation rank determine all losses on this
+public family. The counting bound proves the theorem.
+\end{proof}
+
+If the first-task words and offset are fixed at zero, all first
+gains coincide. A longest affordable prefix in increasing cost order
+then suffices for a mask alone. The first ceilings and their forced
+masks still disclose the permutation, second words and second offset.
+The exact mask-only requirement on this subfamily is
+$1038+488g+\lceil\log_2(g!)\rceil$ bits. Freeing the first offset
+adds exactly 1038 bits for a priced witness and none for a mask alone.
+
+\section{An exact answer on a normal-scale bank}\label{sec:normal}
+
+How much of the phenomenon survives with small finite entries?
+This section uses a \emph{different} public weight matrix. We fix
+the sparse arrays in \cite{bank}. They give 76 tiles, $m=4864$,
+$k=896$, and the same two batch sizes. The nonzero source weights
+and activations have magnitudes in $[2^{-12},2)$ and $[2^{-14},16)$
+respectively. The class consists of \emph{all} such BF16 activations
+consistent with these two specific A8 banks, including nearest-even
+endpoints. The weights and both encoded versions are public. This is
+a constructed bank at a projection shape, with no assertion about
+its frequency in trained models.
+
+The magnitude restriction matters. Using the archive's zero-based
+indices, take task 0, column 0 of the zero-word, zero-root source.
+Its coordinate 584 is $2^{-14}$. Form two variants by replacing that
+entry with zero and with the BF16 subnormal $2^{-133}$, respectively.
+Both retain the original scale and all 896 codes. The gain of tile zero changes by
+$31{,}438{,}977\cdot 2^{-195}$, off the $2^{-83}$ grid used below
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/CalibrationInformation/reference.py}{(exact check)}.
+Only the first variant belongs to the class. We draw no conclusion
+about the optimum without the restriction.
+
+\begin{theorem}[Fixed bank]\label{thm:normal}
+The exact worst-case payload on this bank is 15,928 bits for all
+losses or for a priced witness. It is 15,559 bits for the value
+alone. The 369-bit difference measures the price of recovering
+labels under these rules.
+\end{theorem}
+
+The proof counts distinguishable tables from below and builds a
+finite set covering every possible table from above. We give the
+inputs and estimates for both counts. The accompanying
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/CalibrationInformation/Normal.lean}{Lean proof}
+derives both from the public arrays, with the construction and
+arithmetic in \cite{bank,sites,capacity,codec} available for
+comparison. Theorems~\ref{thm:table} and~\ref{thm:necessary}
+are independent of these calculations.
+
+\subsection{Why the reader can recover the pairs}
+
+For fixed public codes, shifting a true entry $Y$ by $z$ changes
+its /8 minus /7 loss by $2(Q_7-Q_8)z$. Each tile contains 11 rows
+resolving small changes, 52 high rows and a spare row. Common
+coordinates use addresses below 584, followed by four private
+coordinates per tile. Only tile zero uses its spare row for the
+baseline. Both of its decoded products vanish there.
+
+Enumerate the BF16 cells of each public activation code, respecting
+the maximum revealed by the column scale. Distinct positive normal
+BF16 numbers have ratio at least $256/255$. The relative binary16
+scale error here is at most $2^{-11}$, so at most one such maximum
+is possible. A zero-weight anchor realizes it. Combine the
+coefficients of each input \emph{before} taking extrema. The cell
+bounds in \cite{capacity} give, for both $a$ and $p$ in
+\eqref{eq:trade}, a minimum above $80{,}192{,}465$ and a
+within-source spread below $1{,}277{,}318$. Thus
+$76\cdot1{,}277{,}318/4<80{,}192{,}465/2$.
+Lemma~\ref{lem:recover} applies throughout the bank.
+
+\subsection{Counting many different tables}
+
+Consider one task and orient the gains by its sign. We describe
+the subset counted in \cite{sites}. With a gain tick of $2^{-83}$,
+the eleven small rows in columns 0 through 12 supply eleven
+consecutive seven-bit digits, hence $2^{77}$ sites. The first
+increment uses $2\cdot2^{-22}\cdot2^{-22}\cdot2^{-19}\cdot
+2^{-21}=2^{-83}$. The subsequent exponents increase by seven.
+The high rows have decoded differences $512a'_j$ in the remaining
+columns. The coefficients $a'_j$ and attainable common displacement
+limits are
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Columns & $a'_j$ & Limit on magnitude\\
+\midrule
+13, 14 & $1/4096,\ 1/128$ & $P=15533/512$\\
+15 & $1$ & $P$\\
+16 through 19 & $p'=63/64$ & $Y_*=967/64$\\
+20 through 31 & $q'=127/64$ & $V_*=7/64$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Put $S_*=52\cdot1024\cdot2^{83}$, $R=52g$ and
+\[
+ \begin{split}
+ M&=2^{77}+2S_*(347/832)\sum_j a'_j,\qquad D=S_*/65536,\\
+ L_*&=M-1-2D,\qquad
+ H=P-1/128+4p'Y_*+12q'V_* .
+ \end{split}
+\]
+The private inputs in these columns range over
+$\{-256,\ldots,256\}/4096$. They round to zero, including the
+endpoints. The four private weight sums over the high rows are
+$90,90,76,91$. Reserving the last input of columns 13 and 14 gives
+steps $(91/4)2^{71}$ and $728\cdot2^{71}$ ticks. Starting with
+$2^{77}$ consecutive sites, each step fits the current interval
+and extends it by 512 steps. The resulting interval covers each
+remaining step. Thus every private word from zero to $M-1$ can be
+realized.
+
+For each integer $-HS_*\le s<HS_*$ choose common displacements
+with weighted sum $s/S_*$. Round the columns other than 15 first.
+Use column 15 to absorb the rounding error with reserved slack
+$1/128$. The signed residual $e$ in ticks is integral with $|e|<D$
+by the displacement grids of \cite{sites}. Count vectors $s+r_i$
+with one $r_i=M-1-D$ and all others in $[D,M-2-D]$. Their maximum
+identifies $s$. Requesting private words $r_i-e$ corrects the common
+residual. This gives $2HS_*g L_*^{g-1}$ distinct labelled vectors.
+
+At fixed gains a baseline is still free to vary. The idea is that
+two equal-weight displacements $(-v,v)$ and $(0,0)$ can have the
+same sum yet differ by $2v^2$ in squared error. The construction
+balances or spreads the common displacements and reallocates the
+private words while keeping every gain fixed. The resulting
+baseline sites have spacing $\tau=2^{-80}$. Indeed the all-/8
+baseline obeys, in physical units,
+\[
+ E_8-\sum Q_8^2=\sum(Y^2-2YQ_8)\in 2^{-80}\mathbb Z
+\]
+because $Y\in2^{-40}\mathbb Z$ and $Q_8\in2^{-41}\mathbb Z$.
+The codes are fixed. Hence overlapping intervals of consecutive
+sites share the same lattice. Here are the quantitative ingredients
+of the corrected interval calculation \cite{sites}.
+\begin{itemize}
+\item Four-square adjustments and later zero-code drives in columns
+0 through 12 give an interval of more than $1199R/\tau$ consecutive
+sites. Interpolating the two high-column configurations in 512 steps
+gives adjacent origins less than $700R$ apart in loss. Their
+intervals overlap. This argument allows the path to double
+back. The length of the union is at least the starting length
+plus the \emph{signed} change from the first to the last origin.
+\item Across the 15 affine pieces of the common shift, summing the
+quadratic endpoint difference gives a mean gain in interval length
+of at least $7057.383R$. Ordering the private inputs by linear
+coefficient per unit of private gain gives at least $251.730R$ more
+on average. The rounding, reserves and remaining terms cost at most
+$27R$. These are bounds on averages over the distinct vectors.
+\item Two endpoints matter in this calculation. The prefix of
+length 511 has weight sum exactly three. Changing the low digits
+also changes the repeated high rows. The additional normalized
+allowance is $12(7/4096)^2+(7/32)^2$. Including it keeps the
+residual bound below $0.657$ against an allowance of one.
+\end{itemize}
+Since $1199+7057.383+251.730-27>8481$, each task independently
+admits at least
+\[
+                N=2HS_*g L_*^{g-1}\,8481R\,2^{80}
+\]
+labelled tables. The integer comparisons give
+\[
+       \frac{N^2}{2^{15927}}>1.57643,\qquad
+       \frac{N^2}{76!\,2^{15558}}>1.0053515 .
+\]
+The first ratio proves the priced witness lower bound. For the
+second, the value reader identifies all paired gains up to a
+simultaneous permutation. Each curve accounts for at most $76!$
+labelled tables, including repeats. This proves the value lower
+bound.
+
+\subsection{Fitting all sources into the claimed lengths}
+
+For the upper bound use units of $2^{-88}$ for losses, the all-/7
+baseline $E_7$ and the signed changes $G_i$ from /7 to /8 on one
+task. Here $Y\in 2^{-40}\mathbb Z$ and $Q_8\in2^{-41}\mathbb Z$ in
+physical units. Thus in the integer units
+\[
+              E_7\equiv \sum Q_8^2-\sum_iG_i\pmod{256}.
+\]
+Only one in 256 possible baseline positions needs an address at
+fixed gains.
+
+Write the exact product as a common part $c$ and a tile-private
+part $p$. Each $G_i$ is a fixed constant plus the same linear
+form in common inputs and a separate copy of a private form.
+In ticks of 32 integer units, after subtracting fixed origins,
+the enclosing gain vectors lie in integer cubes
+$[s,s+n-1]^g$ for $0\le s\le C_*$. Here $n$ and $C_*$ come from
+the public cell extrema \cite{capacity}, allowing the whole bank.
+Assign a vector $v$ to its first containing cube
+$s=\max(0,\max_i v_i-n+1)$ and write $r_i=v_i-s$. The first cube
+has $n^g$ words. Each later cube contributes $n^g-(n-1)^g$,
+the words hitting $n-1$. The actual common shift lies between $s$
+and $s+\min_i r_i$.
+
+For each row and column bound the baseline plus chosen linear
+multiples of the total gain and its private part over the rectangle
+of possible $(c,p)$. A convex quadratic takes its maximum at a
+corner. At fixed $c+p$ the objective is affine, so a minimum occurs
+on an edge, found by a one-dimensional quadratic minimization.
+Summing these bounds and eliminating the unknown shift gives affine
+upper and lower bounds on $32^2E_7$. The certificate uses 98
+coefficient pairs per task. Keep the initial cube and split the
+positive shifts into 24 contiguous bins. In each group choose the
+tightest upper and lower expressions at the group mean. These
+expressions $U,L$ remain valid for every member. The choice at
+the mean keeps the count small. Validity only requires a verified
+upper and lower bound.
+
+For each vector allocate mass
+\[
+     b(v)=1+\frac{U(v)-L(v)}{256\cdot32^2}
+          =b_0'+b_1's+b_2'\sum_i r_i+b_3'\min_i r_i.
+\]
+To check $b(v)\ge1$ even for words without a BF16 preimage,
+minimize each of the three variable terms separately over its two
+endpoints. Use the bin endpoints for $s$, $0$ and $76(n-1)$ for
+the sum, and $0$ and $n-1$ for the minimum digit. The resulting
+lower bound passes in all 25 groups for both tasks.
+
+In a fixed public ordering start the block for $v$ at
+$\lfloor\sum_{u<v} b(u)\rfloor$. Its length is at least
+$\lfloor b(v)\rfloor$, enough for the aligned baseline sites.
+Cumulative rounding avoids paying a rounding bit at every vector.
+Counts, digit sums and sums of minima provide prefix masses for
+ranking and binary search. For example, on a positive shift there
+are $(n-a)^g-(n-a-1)^g$ words with minimum at least $a$.
+Summing these tails gives the sum of minima. The two task
+capacities multiply to less than $0.957120\cdot2^{15928}$.
+The decoded table suffices for every mask.
+
+For the value service, sort the second vector and permute the first
+in the same way. The public bounds are symmetric in tile labels.
+Count nondecreasing second words with repetitions, forcing the
+last digit to $n-1$ at a positive shift. The certificate
+\cite{codec} bounds the product by $0.610393\cdot2^{15559}$.
+Dividing the labelled upper bound by $76!$ would wrongly assume
+that every orbit has full size. The two constructions and the
+lower counts prove Theorem~\ref{thm:normal}.
+
+The resulting lengths occupy 1,991 and 1,945 bytes with byte
+padding, before headers. The public bounds have to be built first.
+For fixed public bins, decoding uses
+$O(\log(1+C_*)+g\log(1+n))$ prefix evaluations with large integers.
+This counts the work of looking up a table. The mask optimization
+still has to be done. The exact requirement for a witness without
+its price on the whole bank remains open.
+
+\section{What a practitioner can discard}\label{sec:measured}
+
+The bit bounds above describe worst cases. A separate measurement
+asks how much space the table actually takes on frozen projections.
+A third question is what it costs to build and serve. We keep these
+comparisons separate.
+
+\subsection{A check before calibration}
+
+When calibrating a single frozen projection, each output row sees
+one weight recipe and the same activation input throughout the
+comparison. That is why \eqref{eq:table} applies. Check first that
+the choices have disjoint output support, the loss adds over those
+outputs, and future requests keep the weights, inputs and quantizer
+fixed. The mixed scalar loss $(s_1+s_2)^2$ on two binary switches
+fails this test. The two singleton increments sum to two while the
+double increment is four.
+
+To check storage in advance use $a=1046+\lceil\log_2(32m)\rceil+2L$
+and $b=517+2L$ from Theorem~\ref{thm:table}. For the stored format
+with positive 32-bit dimensions, sum
+\[
+      56+\lceil 2a/8\rceil+\lceil 2gb/8\rceil
+\]
+bytes over projections sharing a bank. This includes the 24-byte
+header, 32-byte digest and separate byte padding. Compare to
+$128k$ bytes of original BF16 inputs once per bank. The check
+predicts a space saving for this particular service when the sum
+is smaller. A failure leaves the loss identity intact.
+
+The archived census \cite{trained} used all seven projections in
+each of the 24 layers of Qwen2.5-0.5B. Two groups of eight MMLU
+validation subjects supplied four answer-cue columns each per
+subject. Each projection saw the frozen model's inputs rounded to
+BF16. Errors were local to that projection. The cohort preceded
+the captures. The space comparison was specified after the losses
+were known. All 96 distinct banks passed the shape check across
+the 168 projections. The total bound was 693,432 bytes against
+23,199,744 bytes of distinct inputs. The packed signed tables used
+115,420 bytes. The stored format sets a bit for /8 and uses the
+all-/7 baseline. Its mask is the complement of $S$. Both conventions
+give \eqref{eq:width}, although their observed compressed lengths
+can differ. Stored decisions were estimated at 28,058 bytes
+in the alternative format. They were smaller on 167 of 168 maps.
+At block 7's attention output they would take 395 bytes against
+370. These counts omit deployment fields common to the comparison.
+
+\newpage
+\paragraph{How many projections can share an input?}
+The shape test passed on all 256 banks in the
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/RESULTS.md}{three-model comparison}.
+Each row sums the fixed capacities over all its projections.
+The last column counts each original input bank only once.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Model & Banks & Table capacity (bytes) & Inputs (bytes)\\
+\midrule
+Qwen2.5-0.5B & 96 & 693,432 & 23,199,744\\
+Pythia-160M & 48 & 189,840 & 8,257,536\\
+Qwen2.5-7B & 112 & 3,005,408 & 106,430,464\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the tightest bank on Qwen2.5-7B the fixed table capacity was
+80,726 bytes against 458,752 bytes of input.
+The guarantee can fail for a heavily shared input. Ten
+$4864\times896$ maps using one bank need 105,300 bytes at the
+fixed capacity, below 114,688. Eleven need 115,830. At that point
+a compressed record may still fit.
+
+\subsection{A different menu and the cost of reuse}
+
+The PR~22 review~\cite{review} proposed varying activation clipping
+by block and storing the interaction with each weight choice.
+In the resulting comparison~\cite{service}, each batch could choose
+activation divisor 127 or 128 independently per eight columns.
+For a weight bit $w$ and an activation bit $x$, the four local
+losses $A,B,C,D$ in order $00,01,10,11$ give
+\[
+           A+(C-A)w+(B-A)x+(D+A-B-C)wx .
+\]
+All 38,016 measured mixed coefficients were nonzero. Omitting
+the interactions failed 15,120 of 21,504 checks. This policy needs
+its own table. The bit lower bounds for the fixed /127 reader
+do not carry over by changing a byte count.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Enlarged menu & All-mask table & Solved list\\
+\midrule
+Development, 14 maps & 45,172 B & 2,113 B\\
+Comparison, 154 maps & 490,207 B & 27,795 B\\
+All 168 maps & 535,379 B & 29,908 B\\
+\bottomrule
+\end{tabular}
+\end{center}
+The list retains one mask at each efficient pair. On the comparison
+maps, starting with identical calibrated cells, two passes from
+construction of the retained representation through replies took
+0.453506 seconds for the table and 0.307120 for the list. Both
+solve once and cache the search index. Subsequent lookups use the
+same binary search. The archived check covers 8,560 replies over
+the whole census. Preparation and optional screens cost extra.
+
+For a reversal take $k=896$ and between one and twenty active
+tiles. Put the row $(7,7/8)2^{i-4}$ in tile $i$, starting at zero.
+Set all remaining entries to zero and repeat $127e_1$ and $127e_2$
+as inputs to the respective tasks. Even after the best private
+choices, the first loss strictly decreases and the second strictly
+increases with $\sum_{i\in S}4^i$ \cite{service}. All subsets are
+efficient. At four tiles the list uses 244 bytes against 320. At
+five it uses 452 against 389. Twenty active tiles and 56 zero
+tiles give 1,048,576 efficient pairs at the broad projection shape.
+
+\newpage
+\subsection{Building the cells}
+
+Both compared services computed the original and decoded products.
+On the enlarged menu the sparse correction to quantized products
+suggested in the review~\cite{review} declined all 308 comparison
+calls and lost time. A
+separate guarded correction to the \emph{original} products
+reduced the resident time in the recorded comparison \cite{service}. Both
+methods started with checked resident operands and separate
+caches. Layers 0 and 12 were for development. The remaining 154
+maps ran in alternating and reversed order.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Seconds over both passes & Compact dense & Guarded correction\\
+\midrule
+Construction through packet checks & 12.908310 & 11.021921\\
+Direct arithmetic and digest checks & 9.255452 & 9.269933\\
+Common search and witness charge & 0.513584 & 0.513584\\
+Total & 22.677346 & 20.805438\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each pass used the correction on 147 maps, compact dense on six
+and full fallback on one. The $8.25\%$ saving concerns these two
+implementations. The direct solver could use the same correction.
+Capture including setup took 27.349 seconds separately. The totals
+omit builds, startup, shared layer overhead, output receipts and
+independent audit. The search time was measured once per map and
+charged equally. The local request clocks and worker measurements
+cannot be added to infer a total. The archived receipts permit
+accounting checks. Raw operands and a fresh timing run are outside
+that earlier experiment.
+
+\paragraph{A test for a fair comparison.}
+Before asking whether another method saves time, make sure it
+returns the same weights when prices tie. Take one tile with a
+single nonzero row $(8,1)$. The first batch is zero. The second has
+one nonzero column $127e_2$. With divisor 8 the second weight is
+exact. With divisor 7 it decodes to $585/512$. Thus
+\[
+\begin{array}{c|c|cc}
+  M & S & D_1 & D_2\\ \hline
+  1 & \varnothing &0&0\\
+  0 & \{1\}      &0&(127\cdot73/512)^2
+\end{array}
+\]
+At a zero ceiling only $M=1$ works. At the larger displayed loss
+both masks fit. Minimizing the unsigned stored mask selects $M=0$.
+Discarding it because its second loss is higher would preserve the
+optimal \emph{value} but change the weights we return.
+
+In the $S$ convention the second loss increases when the tile is
+switched on. In the $M$ convention it decreases by the same amount.
+A
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/check_signs.py}{replay}
+checks the change of baseline and sign on all 824 tables from the
+following comparison. Minimizing and maximizing the mask among
+tied optima gave the same winners at all 11,951 changes of answer.
+This example exposes a tie the census missed.
+
+\newpage
+\subsection{Does answering a budget query cost less?}
+\label{sec:timing}
+
+A client installing quantized weights might need only a winning
+mask. A client comparing several plans may also need its exact
+price. We timed both services on the original two-choice menu.
+Each model supplied all the block projections. We reserved two layers
+for development. For the refresh we used the next four MMLU
+validation rows per subject. The first request allowed 101\% of
+the previous population's minimum second loss. The second allowed
+100\%. We issued 64 requests at eight distinct percentages. Every
+method could cache its replies.
+
+\paragraph{What can we skip?}
+The direct service computes both losses exactly and builds a list
+of optimal replies. We also tried two shortcuts.
+
+\begin{itemize}
+\item \emph{Exact first.} Compute the first losses exactly. Replace
+each second loss by a lower bound. Every feasible mask is still
+eligible. If the completed search finds none, the budget is infeasible.
+If the winning mask
+fits even at its upper second loss, it also wins on the true table.
+\item \emph{Mask only.} Bound both losses. Require the chosen mask
+to fit at its upper cost and its upper first key to beat every
+possible competitor's lower key. A common error allowance on each
+task simplifies the search. To supply a price too, compute the
+winner's first loss exactly.
+\end{itemize}
+
+Both screens keep the inputs for exact fallback on ambiguity.
+If a resource cap stops even that search, we have no answer.
+That would disqualify the run. With the signed table in
+Theorem~\ref{thm:table} the originals may be discarded. All
+certified services use the same tie rule.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Refresh & Maps & Direct & Exact first & Mask only & Mask then price\\
+\midrule
+Qwen2.5-0.5B & 154 & 33.1156 & 33.1570 & 32.1189 & 33.5081\\
+Pythia-160M & 40 & 24.4439 & 24.4874 & 24.3160 & 24.5538\\
+Qwen2.5-7B & 182 & 1048.4949 & 1032.1980 & 1002.4210 & 1042.7044\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are mean seconds through delivery of request 64, over four
+method orders on the comparison layers. The bill includes complete
+activation capture, obtaining the previous ceiling, reads, setup,
+checks, search and replies. We sum measured components on one CPU
+thread. The
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/RESULTS.md}{full comparison}
+gives all prefixes, variation across orders, other exact services,
+disagreements of an uncertified control and the worker bill.
+
+\paragraph{Where was there a saving?}
+In each model's refresh total the common-allowance mask screen
+beat the five direct methods in all four orders, from the first
+through the last request. Adding the price erased the advantage
+on both smaller models. Even for masks alone, no single method
+beat all eligible rivals on all three models. At the 64th request
+on Pythia the mean saving against direct was only 0.13 seconds.
+
+Read this comparison in light of the workload. Only $1.54\%$,
+$3.44\%$ and $3.71\%$ of calls, respectively, required a tradeoff.
+The remaining ceilings ruled out every mask or admitted a
+first-loss minimizer. Repeated ceilings count as repeated calls.
+
+\paragraph{Can we simply use the rounded answers?}
+A floating-point rule without certificates chose correctly on
+all 24,064 ordinary refresh calls in the comparison layers. Then
+we asked about every budget where the best answer changes and
+one loss tick on either side. The same rule failed on 8,764 of
+16,515 calls. These deliberately difficult cases test correctness.
+They do not estimate how often an application will fail.
+
+\newpage
+\subsection{What changes at seven billion parameters?}
+
+Our first check failed. Under 8 and 16 GiB address limits, captures
+of the same prompts disagreed on 107 of 108 comparable activation
+banks. Before timing we
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/fixed-inputs.md}{required two fresh captures}
+per population at 16 GiB. Each pair agreed byte for byte across all
+112 banks. All methods used the same saved inputs.
+
+The exact-first screen saved 16.30 seconds against direct on
+Qwen2.5-7B. The projections that shrink the feed-forward width
+from 18,944 to 3,584 accounted for 18.34 seconds of that saving.
+In the other six families together, direct was faster. On eleven
+layers some activations failed a test for splitting a number into
+two short integers. Direct then paid for 88 blocks of slower,
+arbitrary-width products per order.
+
+\paragraph{A stronger direct comparison.}
+We changed the digit test for every method. A large coordinate
+can fit if the other coordinates are small. For weight digits of
+magnitude below $2^{19}$, let $a$ be either vector of activation
+digits. The test
+\[
+                 (2^{19}-1)\sum_i |a_i| < 2^{53}
+\]
+makes every partial digit dot exactly representable in binary64.
+We tried a wider split only after the original test failed. We
+also timed a service that selects its method by input width.
+This
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/wide/RESULTS.md}{second comparison}
+reused the same layers and requests. It includes dispatch and
+disposal at request 64. Both changes were chosen after seeing
+the first measurements.
+
+Eager direct avoided 80 of the 88 slow chunks per order. The
+mean exact-first saving through delivery was now 2.77 seconds.
+With disposal it was 2.27 seconds on a 1,023.54-second direct
+bill. The width rule for prices used the tile screen above width
+8,192 and direct elsewhere. In one order it lost by 0.350 seconds
+to the best rival with free polling and encoding before disposal
+but won by 0.028 seconds after. Order and process history changed
+between studies. Only comparisons within a study are paired.
+
+\paragraph{Can the prior run provide the next budget?}
+In the first comparison, serving both the prior inputs and the
+refresh meant two jobs with the same rules and an externally
+supplied minimum. The 7B exact-first saving reversed at request
+two. All 182 prior projections then needed exact second losses.
+The global mask saving persisted. But direct already has the
+minimum in its prior curve. Crediting it alone for the separate
+111.40 seconds of acquisition wipes out even the largest combined
+saving of 93.86 seconds. This is a
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/reuse.md}{sensitivity calculation}.
+With a common prior solver only the refresh difference remains.
+
+\paragraph{Why a coarser bound can help.}
+On development layer 14 the two expansion maps each have 296
+switches. Separate error bounds and local elimination left 17
+and 20 free. The enumeration limit was 12, forcing exact work.
+Using interval centers, keep a prefix if its key is among the best
+two at its cost. Two better affordable prefixes can take the same
+suffix. This preserves the first two at every cutoff for the
+center table. Releasing a true winner still needs the bound tests.
+The lists had 110 and 276 entries. Both served all 64 ordinary
+requests without exact fallback. Both needed exact work at the
+first boundary probe.
+
+\paragraph{A boundary failure.}
+On the layer-zero value projection, a floating calculation put the
+minimum second loss about $3.58\times10^{-15}$ too high. It declared
+a feasible budget impossible. All five certified screens paid for
+exact completion.
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/examples.py}{Checking all 256 masks}
+shows that mask 168 attains the ceiling.
+
+\newpage
+\section{Which choices can we certify from rounded losses?}
+\label{sec:box}
+
+Why did the floating method get the ordinary refresh answers right
+and so many boundary answers wrong? In all 824 cases, including
+both populations and development layers, it
+gave exactly the right \emph{list of winning masks}, in order.
+Every one of the 11,951 budgets at which a mask took over was
+slightly wrong. So was every winning price.
+
+\paragraph{The sign of an error.}
+Suppose the true and floating lists have the same distinct winners
+in the same order. Let $b_i$ be the true entry budget of mask $i$
+and $h_i$ the floating one, in integer ticks. Both sequences
+increase strictly. Include the first change from infeasibility.
+The answers differ precisely on
+\[
+          \bigcup_i [\min(b_i,h_i),\max(b_i,h_i)).
+\]
+Each budget admits a prefix of each list. Distinct labels mean
+that the last affordable label determines the whole prefix, with
+infeasibility for the empty prefix.
+For example, suppose two masks take over at 3 and 9 ticks.
+Moving those budgets to 1 and 11 changes the answers at 1, 2, 9
+and 10. In general the intervals can overlap, so we take their union.
+
+On the 376 refresh comparison maps, 2,246 entries
+came early and 3,259 late. Every shift was less than $5\cdot10^{-16}$
+in relative magnitude but at least two ticks. Each $b_i$ was
+positive. No other band met its three probes. An early switch failed
+only at $b_i-1$, a late one at $b_i$ and $b_i+1$. Hence the
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/thresholds/README.md}{8,764 failures}.
+The early entries exceeded the budget. The late ones caused
+440 false refusals and 6,078 more expensive choices.
+
+\subsection{A check that does not need the true switching budgets}
+
+Put a closed interval of nonnegative integer ticks around each
+loss of each tile option. Allow all cells to vary independently
+within this box. For a mask $x$ let $A(x),C(x)$ be the sums for
+the first and second task and $K(x)=2^g A(x)+x$ the key. We use
+the stored mask convention. Write $L(x),U(x)$ for the least and
+greatest possible $C(x)$. At the corner favoring $x$, take both
+losses low on its chosen options and high on the others. Use
+$K_{-x}$ for keys with the opposite first-loss assignments.
+
+\begin{proposition}[All choices forced by a box]\label{prop:box}
+A mask is a possible winner exactly when it wins at its favorable
+corner at its own cost. Let $P$ be all such masks. At budget $B$,
+every table returns $x\in P$ exactly when
+\[
+ U(x)\le B < \min\{L(y):y\in P,\ K_{-x}(y)<K_{-x}(x)\}
+\]
+with empty minimum $+\infty$. All tables reject exactly below
+$\min_{x\in P}L(x)$.
+\end{proposition}
+\begin{proof}
+Shared cells cancel. The favorable corner maximizes both
+$C(y)-C(x)$ and $K(y)-K(x)$ for every rival $y$. If $x$ loses
+there at its own cost, one rival is always at least as affordable
+and strictly better. Otherwise the corner exhibits a win.
+
+For certainty, $x$ must always fit. If a rival beats it anywhere,
+it still beats it with all costs low and prices against $x$. The
+winner there belongs to $P$. Conversely any rival meeting both tests
+beats $x$ there. The all-low table witnesses first feasibility.
+\end{proof}
+
+\newpage
+\subsection{From one budget to a whole list of choices}
+\label{sec:grid}
+
+To find $P$, grow the masks one bit at a time. After each step,
+apply the favorable-corner test within that batch. Any prefix
+eliminated has a uniformly better replacement at no greater cost,
+even after appending a common suffix. Following replacements
+terminates because the key decreases at a fixed table.
+This proves the pruning rule. The list can still be exponential.
+
+Sort $P$ by all-low cost, breaking ties by all-low key. For
+each adjacent $x,y$, require $C(x)<C(y)$ at the corner favoring
+$y$ and $K(y)<K(x)$ at the corner favoring $x$. By cancellation
+these are the hardest cases. Both strict inequalities are necessary
+for a common winning list. They suffice because each listed mask
+then wins at its own cost and only members of $P$ can win.
+
+All 376 refresh comparisons passed. A 7B expansion on the previous
+inputs failed. The true table had 95 winners. The box admitted a 96th.
+
+The
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/rectangle/README.md}{box test}
+settled 24,056 of 24,064 ordinary requests, including 9,048
+refusals. One ceiling on a 7B gate projection accounts for all
+eight abstentions. The test declined every boundary probe.
+
+\paragraph{What if only the price matters?}
+At a fixed budget, the minimum first loss is determined exactly
+when the two global endpoints agree on it. Count infeasibility
+as $+\infty$. Raising costs can only remove options. Raising
+prices cannot lower the minimum. Both endpoints are allowed.
+
+Consider a tile with two zero-cost options. Prices in $[2,3]$ and
+$[2,2]$ force a minimum of 2 but the winning bit can change.
+With $[1,2]$ and $[4,5]$ the bit is certain and the price can change.
+All 51,224 first-loss intervals here have positive width. No finite
+price is forced. An all-high winner would fit for less at all-low.
+
+\paragraph{Where can masks change?}
+Even with a common order, the absolute thresholds can vary.
+For each listed mask $x$ take the band $[L(x),U(x))$. The union
+is exactly where the all-low and all-high tables disagree.
+Outside it every table has the same affordable prefix. Inside it
+one of the listed masks fits in the first table but not the second.
+These statements use all tables allowed by the box. Correlations
+between physical losses can rule out some of those tables.
+
+\paragraph{Let the client ask for the range.}
+Let $r$ and $q$ be the first and last winners. A client wants
+$D+1$ masks at equally spaced allowances from $C(r)$ to $C(q)$.
+The endpoints depend on the unknown losses too. At integer
+position $0\le j\le D$, round the allowance down. For $D>0$,
+mask $x$ fits exactly when
+\[
+ (D-j)\underbrace{(C(x)-C(r))}_{a}
+ \ \le\ j\underbrace{(C(q)-C(x))}_{b}.
+\]
+For a listed winner $a,b\ge0$. Its first affordable position
+is $s(x)=\lceil Da/(a+b)\rceil$, or zero if $a+b=0$.
+
+\begin{proposition}[Relative budgets]\label{prop:menu}
+Given a common winning list, every table returns the same menu
+of masks if and only if each listed mask has equal $s(x)$ at
+its favorable and opposite cost corners.
+\end{proposition}
+\begin{proof}
+The favorable corner minimizes $a$ and maximizes $b$ at once,
+since common terms cancel. The other corner reverses both bounds.
+The two indices are the earliest and latest possible entries.
+By the prefix argument, different indices for any member force
+different replies somewhere, even for simultaneous entries.
+\end{proof}
+
+\newpage
+\subsection{What does it cost to offer the whole menu?}
+
+\paragraph{Why both corners matter.}
+Take two tiles. Switching each bit from zero to one improves the
+first loss by one and two ticks respectively. The extra second
+costs are $u\in[1,2]$ and $v\in[3,6]$. In unsigned order the
+four masks have costs $0,u,v,u+v$. At one quarter, mask 1 fits
+when $3u\le v$. Both the all-low and all-high tables give equality
+and choose 1. But $u=2,v=3$ gives mask 0. This is the adverse
+corner for mask 1. If the true costs obey $v=3u$, that corner is
+impossible. An enclosure can then be safe but inconclusive.
+
+\paragraph{A client who needs tradeoffs.}
+To exercise intermediate choices, we asked for a mask at each
+of 65 positions with $D=64$. There is no previous ceiling to
+obtain and no exact price to quote. The service must find both endpoints itself. We
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/menu/plan.md}{fixed this comparison}
+after inspecting the original inputs and results, before solving
+or timing these menus. We used the same 376 comparison projections.
+We measured the whole menu in one visit per projection, including
+disposal. No method needs all projections live at once. On 7B,
+keeping the original global screens live after request 64 would
+require 74.60 GiB just for their weight arrays. The timed process
+had a 16 GiB address limit.
+
+The interval method tests the order and then the relative switches.
+If only the latter fail, true second losses suffice to place all
+switches. Without a common order we fall back to the exact solver.
+Failure of the order test alone need not change any of the 65
+replies. A grid can skip a winner.
+
+Of 24,440 positions, 10,352 returned neither endpoint mask. On
+374 of 376 projections, the bounds certified the whole menu.
+Two 7B down projections needed exact second losses. In layer 12
+the next mask fits at $5/64$. In layer 21 the candidate at
+$8/64$ exceeds the budget. Always taking the earlier switch
+fails on one case and always taking the later fails on the other. All 977,600 certified
+replies matched the reference, as did the uncertified floating
+rule on this grid.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Refresh & Best direct & Intervals & Best other screen\\
+\midrule
+Qwen2.5-0.5B & 31.2023 & 30.2423 & 30.2215\\
+Pythia-160M & 11.5164 & 11.4002 & 11.3942\\
+Qwen2.5-7B & 506.9261 & 482.6871 & 505.4781\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each column shows seconds averaged over four orders, taking the
+lowest mean within each group. Intervals saved 3.08\%, 1.01\% and
+4.78\% against direct. The lead held in every order even when the
+fastest direct rival paid only for products and shared costs. The
+tile screen was slightly faster on both smaller models. On 7B,
+intervals beat every certified rival by at least 22.22 seconds
+even with free polling and reply encoding for the rivals.
+
+The tile screen needed extra exact work on 69 of the 182 larger
+projections and none on either smaller model. The interval method
+cancels options shared by two masks before bounding their cost
+gap. On 7B it spent 48.14 seconds
+inside product calls, compared with 80.32 for tile and 73.24 for
+the fastest direct method. Its extra search was cheap by comparison.
+
+The
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/menu/RESULTS.md}{comparison}
+charges activation capture, local reads, checks, search, fallback,
+delivery and disposal. The elapsed times are sums over one CPU
+thread on the same workload. This test cannot establish a speed
+guarantee on a fresh model or answer a request for exact prices.
+
+\newpage
+\section{Scope and verification}
+
+The lower bounds use fine inclusive ceilings, exact values and
+fixed public fields. A coarse menu may erase distinctions. If every
+input equals its public decode, public data alone suffice. The
+bounds concern frozen inputs. They give no downstream accuracy
+guarantee.
+
+The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/CalibrationInformation/README.md}{Lean guide}
+maps the four statements to their proofs.
+For Theorem~\ref{thm:table}, the encoder starts from the finite
+BF16 fields. The scale and code rules are defined by exact
+arithmetic, including midpoint parity, clamping and zero rows.
+The reader reproduces the real squared losses for every mask.
+For Lemma~\ref{lem:recover}, the priced argument uses positive
+costs and separation by first gain. It imposes no separation by
+second cost. The value argument proves recovery up to a common
+permutation under~\eqref{eq:gap}.
+
+For Theorem~\ref{thm:necessary}, the proof constructs the frozen
+public data, both offsets and the distinguishing queries. It
+also proves the mask-only comparison on the stated subfamily.
+For Theorem~\ref{thm:normal}, it characterizes the consistent
+sources, realizes the aligned intervals, bounds their mean size
+and derives both upper capacities. The zero-error argument takes
+a finite intersection of good events, allowing a different null
+set for each input and query.
+
+The formal upper bound indexes a finite set of tables and checks
+capacity after rounding each cumulative prefix. Executable ranking,
+unranking, byte packing and hardware arithmetic lie outside that
+proof. An
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/CalibrationInformation/reference.py}{independent replay}
+compares the sparse bank and the endpoints of its rounding cells
+with the archived construction.
+
+The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/docs/tc-manuscripts.md}{original proof index}
+gives versions and commands. The
+\href{https://github.com/robbiemu/sufficient-work/pull/22\#issuecomment-8124246534}{readership review}
+prompted the OBQ and GPTQ comparison and the distinction
+between the earlier table and the converse.
+The
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/lean/README.md}{decision proofs}
+derive loss bounds from decoded dots and local rounding assumptions.
+Exact branches require true losses. The
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/wide/lean/README.md}{digit proof}
+checks splitting, partial sums and reconstruction. Lean also verifies
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/thresholds/lean/README.md}{the switch intervals},
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/rectangle/lean/README.md}{Proposition~\ref{prop:box}, pruning and the price test}
+and
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/menu/lean/README.md}{Proposition~\ref{prop:menu}}.
+The
+\href{https://github.com/robbiemu/sufficient-work/blob/cfd18cf1234f0bfc7dac2b7716a04de7973b0a42/artifacts/pr22-cost/REPRODUCE.md}{study replay}
+checks kernel examples and recorded costs separately.
+Lower cost for priced service across varied workloads remains open.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\bibitem{obq} E. Frantar, S. P. Singh and D. Alistarh.
+\href{https://arxiv.org/abs/2208.11580}{\emph{Optimal Brain Compression:
+A Framework for Accurate Post-Training Quantization and Pruning}},
+2022, Section 5.
+\bibitem{gptq} E. Frantar, S. Ashkboos, T. Hoefler and D. Alistarh.
+\href{https://arxiv.org/abs/2210.17323}{\emph{GPTQ: Accurate Post-Training
+Quantization for Generative Pre-trained Transformers}}, 2023, Sections 3--4.
+\bibitem{four} R. Oosterhuis.
+\href{https://isa-afp.org/browser_info/current/AFP/SumSquares/outline.pdf}{\emph{Sums of two and four squares}}.
+Archive of Formal Proofs. See Lagrange's four-square theorem.
+\bibitem{bank} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/normal-bits/construction.md}{Sparse rows and gain digits},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/normal-bits/construction.py}{public arrays} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/price/lower.md}{four-square seed}.
+\bibitem{sites} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/interfaces/value-bit/README.md}{Corrected fixed-gain count},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/value-bit-recheck/review.md}{repeated-row check} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/price-challenge/review.md}{endpoint and tie check}.
+\bibitem{capacity} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/price/upper.md}{Public rectangles and baseline bounds} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/price-challenge/capacity.py}{independent integer calculation}.
+\bibitem{codec} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/codec/README.md}{Labelled index} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/interfaces/README.md}{sorted index}.
+The value lower bound in \cite{sites} supersedes the earlier lower count.
+\bibitem{trained} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-overnight/plans/shared.md}{Quantization and capture plan},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-overnight/shared/theory/loss-information.md}{finite BF16 construction},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-overnight/reviews/loss-info/review.md}{digit checks} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-overnight/reports/calibration.md}{fixed-grid census}.
+\bibitem{review} \href{https://github.com/robbiemu/sufficient-work/pull/22\#issuecomment-8076557428}{Review of Sufficient Work PR~22},
+posted by robbiemu, attributed there to ChatGPT 6.3 Pro,
+25 December 2026.
+\bibitem{service} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reports/calibration.md}{Calibration and service ledger},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/serving/README.md}{storage reversal} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/calibration-audit/review.md}{independent checks}.
+\end{thebibliography}
+\endgroup
+\end{document}

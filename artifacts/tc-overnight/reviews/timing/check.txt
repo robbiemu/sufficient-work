@@ -1,0 +1,62 @@
+Matched complete report 71dcf8db63d95a74d3588e2ec3cd35e54bb3bf0280ba322be0c0d4e355af2796
+Matched 96 receipts, 128 singleton queries and 1,994 candidate batches of four
+Exact binary64 matches to canonical scores 4544 full, 4312 head
+Audit subject | overlap | total inversions | 10+22 crosses | weighted | 16-pair misses | uniform | pass
+0 high_school_computer_science 13 207 2 40690 3 44 True
+1 high_school_biology 13 379 4 77132 6 89 False
+2 medical_genetics 16 255 0 37230 1 52 False
+3 philosophy 13 265 5 48933 3 56 False
+4 econometrics 16 149 0 28695 4 38 True
+5 astronomy 14 158 0 39945 2 47 True
+6 elementary_mathematics 13 231 2 30613 1 34 True
+7 global_facts 13 184 0 32059 1 43 True
+Method | head returns | full slots | head slots | folded | pilot | fallback | seconds | wins vs full | full/method
+full 0 1040 0 0 0 0 978.363897890 0 1.000000000
+head 16 0 1040 0 0 0 366.848017137 16 2.666946125
+rectangle 8 784 1040 0 512 256 1104.886165487 8 0.885488414
+weighted 0 1040 1040 0 512 512 1345.073608369 0 0.727368296
+pairs 0 1080 0 408 408 616 1017.694356900 3 0.961353368
+uniform 10 720 320 512 512 192 792.124007471 14 1.235114564
+Wrong gated approvals 0
+Audit 00 boundary example at full score cutoff 0.36
+ID 9 head rank 18 full rank 10 full cosine 0.448308901
+ID 14 head rank 16 full rank 17 full cosine 0.337142771
+Timing components for uniform, in seconds
+encode 0.096740608
+gate 0.001896908
+select_ids 0.000059153
+head_query 0.000000000
+full_query 17.655799567
+head_batches 115.177492459
+full_batches 0.000000000
+pilot_batches 478.504501076
+fallback_batches 179.798132107
+auxiliary 0.189064604
+other 0.699698230
+uniform elapsed minus decision and encoding 0.000622759
+uniform verification 0.004499373
+direct full verification 0.004300863
+All methods, in seconds
+decision 5604.408933707
+elapsed 5604.990053252
+verification 0.026397683
+setups 9 35.365107721 group sizes 3 9 12 7 17 12 12 12 12
+within setup checks_s 4.075395701
+within setup tokenizer_s 1.356571899
+within setup load_s 29.153505962
+elapsed + represented setup + verification 5640.381558656
+peak KiB 4136940
+rotation 0 elapsed 2802.060612924 setups 19.473490982
+rotation 1 elapsed 2802.929440328 setups 15.891616738
+Paired clocks | n | uniform | full | full minus uniform | uniform faster | percent saved
+Pairs spanning setups [(0, 0), (0, 5)]
+all 16 792.124007471 978.363897890 186.239890419 14 19.035851
+same-setup 14 707.168660172 858.421315540 151.252655367 12 17.619862
+approved 10 427.330836347 611.155354289 183.824517942 10 30.078198
+fallback 6 364.793171124 367.208543601 2.415372477 4 0.657766
+first 8 396.619551877 486.322129599 89.702577722 6 18.445095
+reverse 8 395.504455594 492.041768291 96.537312697 8 19.619739
+Full / uniform elapsed by subject 1.423317 0.999000 0.996102 1.025084 1.425221 1.402700 1.420170 1.479060
+Full minus uniform by rotation and subject
+0 17.818161 -0.786041 -0.630570 1.712058 17.679074 17.169074 18.556335 18.184486
+1 18.094950 0.663596 0.154323 1.302007 18.383831 17.320057 17.529488 23.089061

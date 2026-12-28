@@ -1,0 +1,230 @@
+{
+  "checkpoint": {
+    "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+    "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config.json": "c91efca15ceff6e9ee9424db58a6f59cd41294e550a86cbd07e3c1fb500b34f9",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "comparison": {
+    "in": {
+      "changed": 0,
+      "max_abs": 0.0,
+      "original_sha256": "cddae4c3fb50ba8f2467076cc1e10e2cef871e3b2123610a47f24e1555f61689",
+      "weight_match": true
+    },
+    "shift": {
+      "changed": 0,
+      "max_abs": 0.0,
+      "original_sha256": "f3794453f0bc232cdd75a9f677d5b73d6faafec036f2da77f4e6e95bff84dca1",
+      "weight_match": true
+    }
+  },
+  "files": {
+    "calibration_in_layer12.npz": {
+      "metadata": {
+        "candidate_documents": [
+          "mill-pond",
+          "observatory-lens",
+          "seed-catalogue",
+          "glaze-test",
+          "town-clock",
+          "orchard-wall",
+          "alpine-path",
+          "print-register"
+        ],
+        "model": "Qwen/Qwen2.5-0.5B",
+        "positions": [
+          4,
+          34
+        ],
+        "projection": "model.layers.12.self_attn.o_proj",
+        "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+        "split": "in"
+      },
+      "sha256": "d19b20824df3b81c65228466ec3bbc53aeb89862b142b4209c4a6b59fd00cf52",
+      "shapes": {
+        "activations": [
+          248,
+          896
+        ],
+        "weight": [
+          896,
+          896
+        ]
+      }
+    },
+    "calibration_in_layer20.npz": {
+      "metadata": {
+        "candidate_documents": [
+          "mill-pond",
+          "observatory-lens",
+          "seed-catalogue",
+          "glaze-test",
+          "town-clock",
+          "orchard-wall",
+          "alpine-path",
+          "print-register"
+        ],
+        "model": "Qwen/Qwen2.5-0.5B",
+        "positions": [
+          4,
+          34
+        ],
+        "projection": "model.layers.20.self_attn.o_proj",
+        "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+        "split": "in"
+      },
+      "sha256": "c887e2f244e30c94da8439ef29aa02e10adc9fb6e4e47093020f0a9fa9508801",
+      "shapes": {
+        "activations": [
+          248,
+          896
+        ],
+        "weight": [
+          896,
+          896
+        ]
+      }
+    },
+    "calibration_in_layer4.npz": {
+      "metadata": {
+        "candidate_documents": [
+          "mill-pond",
+          "observatory-lens",
+          "seed-catalogue",
+          "glaze-test",
+          "town-clock",
+          "orchard-wall",
+          "alpine-path",
+          "print-register"
+        ],
+        "model": "Qwen/Qwen2.5-0.5B",
+        "positions": [
+          4,
+          34
+        ],
+        "projection": "model.layers.4.self_attn.o_proj",
+        "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+        "split": "in"
+      },
+      "sha256": "548966c403e86023bf5288de221d9d417f746890353466a42c8d9267e107e150",
+      "shapes": {
+        "activations": [
+          248,
+          896
+        ],
+        "weight": [
+          896,
+          896
+        ]
+      }
+    },
+    "calibration_shift_layer12.npz": {
+      "metadata": {
+        "candidate_documents": [
+          "adjacent-runs",
+          "monthly-balance",
+          "matrix-diagonal",
+          "word-index",
+          "vegetable-cart",
+          "rolling-temperature",
+          "ordered-colours",
+          "music-filter"
+        ],
+        "model": "Qwen/Qwen2.5-0.5B",
+        "positions": [
+          4,
+          34
+        ],
+        "projection": "model.layers.12.self_attn.o_proj",
+        "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+        "split": "shift"
+      },
+      "sha256": "7ebfff705387740d8db5ee4bf21c1d3c8323271c53ad4cb69c6a971c5e8a85d4",
+      "shapes": {
+        "activations": [
+          248,
+          896
+        ],
+        "weight": [
+          896,
+          896
+        ]
+      }
+    },
+    "calibration_shift_layer20.npz": {
+      "metadata": {
+        "candidate_documents": [
+          "adjacent-runs",
+          "monthly-balance",
+          "matrix-diagonal",
+          "word-index",
+          "vegetable-cart",
+          "rolling-temperature",
+          "ordered-colours",
+          "music-filter"
+        ],
+        "model": "Qwen/Qwen2.5-0.5B",
+        "positions": [
+          4,
+          34
+        ],
+        "projection": "model.layers.20.self_attn.o_proj",
+        "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+        "split": "shift"
+      },
+      "sha256": "5cf28026ad565d4c2125db650d007175d1631f6895fecf54a91aecb3d1e306c6",
+      "shapes": {
+        "activations": [
+          248,
+          896
+        ],
+        "weight": [
+          896,
+          896
+        ]
+      }
+    },
+    "calibration_shift_layer4.npz": {
+      "metadata": {
+        "candidate_documents": [
+          "adjacent-runs",
+          "monthly-balance",
+          "matrix-diagonal",
+          "word-index",
+          "vegetable-cart",
+          "rolling-temperature",
+          "ordered-colours",
+          "music-filter"
+        ],
+        "model": "Qwen/Qwen2.5-0.5B",
+        "positions": [
+          4,
+          34
+        ],
+        "projection": "model.layers.4.self_attn.o_proj",
+        "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+        "split": "shift"
+      },
+      "sha256": "8f6bf962d8262f3712b1147d21678786712b5a61ff5769c9ab40adb735d9c253",
+      "shapes": {
+        "activations": [
+          248,
+          896
+        ],
+        "weight": [
+          896,
+          896
+        ]
+      }
+    }
+  },
+  "helper_sha256": "e739aa16379965f46e3e893864b6a56c273ef421dd81bb5c415089c248a7aaf0",
+  "numpy": "2.2.6",
+  "script_sha256": "25c5367489e74947111cd0d0493b6924bc40faaef8c1f53d2787dc4bf97742f0",
+  "threads": 1,
+  "torch": "2.11.0+cpu",
+  "transformers": "5.14.1"
+}

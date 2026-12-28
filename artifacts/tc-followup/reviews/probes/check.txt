@@ -1,0 +1,20 @@
+tiny k=2 n=2 bad-word/split checks=54 list/order checks=330
+tiny k=2 n=3 bad-word/split checks=144 list/order checks=4388
+r=5 splits=833 minimum cap=31
+  b=30 s=8 t=22 clean risk=6697/131976 best perfect coverage=32994/33485
+  b=31 s=9 t=22 clean risk=1683/39104 best perfect coverage=1
+  b=32 s=9 t=23 clean risk=2791/78208 best perfect coverage=1
+  separate 10+22 pilot allowing one inversion, risk=1189/25662
+  mixing caps 30 and 31 with first weight=36747/40675 gives expected perfect probes=1224178/40675
+r=1 splits=833 minimum cap=62
+  b=32 s=16 t=16 clean risk=2/3 best perfect coverage=3/40
+  b=61 s=16 t=45 clean risk=1/16 best perfect coverage=4/5
+  b=62 s=16 t=46 clean risk=1/24 best perfect coverage=1
+  mixing caps 61 and 62 with first weight=2/5 gives expected perfect probes=308/5
+gradient box scale=1000000 delta=12500 half-width=100 sum(a)=202081
+  all 768 exchanges, absolute cosine upper bounds rounded up in millionths
+  centered=141461
+  raw=231260
+undefined k=2 n=2 strict head, constant full, zero contrast, 4 one-row flips to defined perfect panels
+undefined k=16 n=48 strict head, constant full, zero contrast, 64 one-row flips to defined perfect panels
+ID-tie reversal, unequal-norm strict zero contrast, known-alphabet checks passed

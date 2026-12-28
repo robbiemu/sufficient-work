@@ -1,0 +1,39 @@
+[
+  {"name":"empty", "through":1, "tiles":[]},
+  {"name":"one-price-two-masks", "through":1, "tiles":[
+    {"price":[[2,3],[2,2]], "cost":[[0,0],[0,0]]}
+  ]},
+  {"name":"one-mask-two-prices", "through":1, "tiles":[
+    {"price":[[1,2],[4,5]], "cost":[[0,0],[0,0]]}
+  ]},
+  {"name":"first-feasibility-band", "through":5, "tiles":[
+    {"price":[[4,4],[9,9]], "cost":[[2,4],[4,4]]}
+  ]},
+  {"name":"overlap-from-shared-tile", "through":7, "tiles":[
+    {"price":[[5,5],[0,0]], "cost":[[0,0],[1,1]]},
+    {"price":[[1,1],[11,11]], "cost":[[0,3],[4,5]]}
+  ]},
+  {"name":"global-corners-agree", "through":1, "tiles":[
+    {"price":[[0,2],[0,2]], "cost":[[0,0],[0,0]]}
+  ]},
+  {"name":"adverse-corner-unaffordable-later", "through":3, "tiles":[
+    {"price":[[0,0],[4,4]], "cost":[[0,2],[0,0]]}
+  ]},
+  {"name":"equal-price-budget-switch", "through":4, "tiles":[
+    {"price":[[0,0],[0,0]], "cost":[[3,3],[0,0]]}
+  ]},
+  {"name":"pruned-at-second-tile", "through":5, "tiles":[
+    {"price":[[3,3],[0,0]], "cost":[[0,0],[2,2]]},
+    {"price":[[3,3],[0,0]], "cost":[[0,0],[2,2]]}
+  ]},
+  {"name":"varying-order-certain-tail", "through":4, "tiles":[
+    {"price":[[5,8],[0,2]], "cost":[[0,2],[1,3]]}
+  ]},
+  {"name":"three-tile-high-bit", "through":9, "tiles":[
+    {"price":[[1267650600228229401496703205383,1267650600228229401496703205384],
+              [1267650600228229401496703205380,1267650600228229401496703205380]],
+     "cost":[[0,0],[2,2]]},
+    {"price":[[4,5],[1,1]], "cost":[[0,1],[3,3]]},
+    {"price":[[3,3],[0,0]], "cost":[[0,0],[3,3]]}
+  ]}
+]

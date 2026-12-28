@@ -1,0 +1,5 @@
+# What does the switch norm decide?
+
+04:13 UTC, December 26. The [registered comparison](direction-information.md) is complete. Its one aggregate and two scalar trials certified 594 further directions with an exact aggregate, 593 with the $1/1024$ margin. The measured outcomes and refusals are known.
+
+On the same 1,242 information-limited pairs, test whether each refusal permits an actual violation at those measurements. Fixed selections and the same 330 full observation boxes. Retain both extra measurement allowances, with the squared switch length $D$ within the respective absolute radius $eD_{\rm obs}$. No other new observation. Use the norm to fix the length of the switching residual in the complement of the query span. Check it can arise from a polygon of the changed rows. Test whether the common residuals can supply a center giving a strict violation. Where affordable try a sharper matching support as well. Include unknowns and price the additional reasoning separately. No model execution. This is a retrospective optimality test, and it must not overwrite the earlier screen.

@@ -1,0 +1,65 @@
+[
+  {
+    "name": "signed-outlier",
+    "width": 18944,
+    "weightShift": 19,
+    "expectedShift": 14,
+    "runs": [
+      {"count": 1, "weight": 138512695296, "activation": 554050781184},
+      {"count": 1, "weight": -138512695296, "activation": 554050781184},
+      {"count": 1, "weight": -536576, "activation": 17792},
+      {"count": 1, "weight": 255, "activation": -4462739456},
+      {"count": 1, "weight": -129, "activation": -128},
+      {"count": 1, "weight": 128, "activation": 128}
+    ]
+  },
+  {
+    "name": "high-budget-last-pass",
+    "width": 18944,
+    "weightShift": 0,
+    "expectedShift": 26,
+    "runs": [
+      {"count": 512, "weight": 128, "activation": 2251799813685248},
+      {"count": 1, "weight": -128, "activation": 2199023255552},
+      {"count": 1, "weight": 128, "activation": 128}
+    ]
+  },
+  {
+    "name": "high-budget-first-fail",
+    "width": 18944,
+    "weightShift": 0,
+    "expectedShift": null,
+    "runs": [
+      {"count": 512, "weight": 128, "activation": 2251799813685248},
+      {"count": 1, "weight": -128, "activation": 2199023255552},
+      {"count": 1, "weight": 128, "activation": 67108864},
+      {"count": 1, "weight": 128, "activation": 128}
+    ]
+  },
+  {
+    "name": "low-budget-fail",
+    "width": 18944,
+    "weightShift": 0,
+    "expectedShift": null,
+    "runs": [
+      {"count": 1, "weight": 128, "activation": 2251799813685248},
+      {"count": 512, "weight": 128, "activation": 33554432},
+      {"count": 1, "weight": -128, "activation": 32768},
+      {"count": 1, "weight": 128, "activation": 128}
+    ]
+  },
+  {
+    "name": "signed-nonzero",
+    "width": 18944,
+    "weightShift": 19,
+    "expectedShift": 14,
+    "runs": [
+      {"count": 1, "weight": 138512695296, "activation": 554050781184},
+      {"count": 1, "weight": -138512695296, "activation": 554050781184},
+      {"count": 1, "weight": -536576, "activation": 100352},
+      {"count": 1, "weight": 255, "activation": -4462739456},
+      {"count": 1, "weight": -129, "activation": -128},
+      {"count": 1, "weight": 128, "activation": 128}
+    ]
+  }
+]

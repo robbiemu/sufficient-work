@@ -1,0 +1,48 @@
+{
+  "tc_moments.cpp": {
+    "before": "9799a8d80eac1cd0eb6eb4ad6b7ba9b777eaaac14e13d20e83d83b9a340ce781",
+    "current": "37b6b56958601506f640292aa83d62c23f127124d2611cc7050eff16c7a3b1f9",
+    "edits": [
+      {
+        "old": "          int8_t* codes, double* error, double* length, double* center, double* radius) {\n",
+        "current": "          int8_t* codes, double* error, double* length, double* center, double* radius,\n          const double* verified_propagation) {\n"
+      },
+      {
+        "old": "    double propagated = checked ? verify_keys(n, d, p, x, y, error, length) : 0;\n",
+        "current": "    // The split reader supplies only bounds already proved for these exact\n    // keys, activations, damping and column positions. The default rechecks.\n    double propagated = checked ? (verified_propagation ? *verified_propagation :\n                                  verify_keys(n, d, p, x, y, error, length)) : 0;\n"
+      },
+      {
+        "old": "                                                     error, length, center, radius);\n",
+        "current": "                                                     error, length, center, radius, nullptr);\n"
+      }
+    ]
+  },
+  "exact_tc_c2_directional.py": {
+    "before": "3d5b4b4febbdfe5dc24970e18d95dadd62b9e83981823bac0e73fb9ac7678d8e",
+    "current": "6463a9854addfd37d32501b3481c9de069e61a6e271c8309743da21cbab2e0a7",
+    "edits": [
+      {
+        "old": "    residual = mv(transpose(x[:len(f)]), f)\n",
+        "current": "    residual = mv(transpose(x[:len(f)]), f) if f or not x else [F(0)]*len(x[0])\n"
+      }
+    ]
+  },
+  "replay_tc_c2_projection.py": {
+    "before": "9f26632611930b5443e6477fa5369e68e96ae3220013e26d649f75b85587a03c",
+    "current": "5b2915a295de6d255d74a15ee6703c78e39efb56616c2b35021c1702bb57dfa8",
+    "edits": [
+      {
+        "old": "        keys = cached if used == d-1 else join(cached, solve(lib, xx, 1+used, lam))\n",
+        "current": "        keys = cached if used == d-1 else join(cached, solve(lib, xx, 1+used, lam))\n        # Partial caches are widened by join. A full FP32 cache needs the\n        # same exact conversion to the sweep's FP64 operand type.\n        if used == d-1 and keys.y.dtype == torch.float32:\n            keys = Keys(keys.y.double(), keys.error, keys.length, keys.propagation)\n"
+      },
+      {
+        "old": "    # Equal dimension and damping cannot authorize a stale interpretation.\n",
+        "current": "    # In a two-column bank even one cached key fills the whole suffix.\n    x = np.array([[1, 1]], np.float32)\n    raw = np.array([[0, 0], [0, 1]], np.float32)\n    truth = torch.tensor([[0, 0], [0, 3]], dtype=torch.int8)\n    full = compare(lib, x, raw, truth, 2, 1, {\"fp64\": 1, \"fp32\": 1}, 0, 1)\n    assert full[\"fp32\"][\"ledger\"][\"calls\"][1][\"new_keys\"] == 0\n\n    # A narrowed key can land too close to a half-step. Rechecking the\n    # remaining suffix separates the perturbed case, but not the exact tie.\n    raw = np.array([[127, 135, 0], [-127, -135, 0]], np.float32)\n    for perturb, digit, repairs in ((1, 3, 0), (0, 2, 4)):\n        x = np.array([[3+perturb*2.**-22, 1+perturb*2.**-23, 0]], np.float32)\n        xx, ww = packet.resident(x), packet.resident(raw)\n        lam = float(xx.square().sum())/150\n        early = keep(solve(lib, xx, 1, lam), 1, True)\n        args = lib, x, raw, xx, ww, lam, \"fp32\", early, 2, 1\n        _, codes, _, ledger, _ = one_call(*args, 12)\n        assert ledger[\"first_stop\"] == 1 and ledger[\"retry_keys\"] == 2\n        assert codes.tolist() == [[3, digit, 0], [-3, -digit, 0]]\n        assert ledger[\"exact_solves\"] == repairs\n        if not perturb:\n            try:\n                one_call(*args, 11)\n            except RuntimeError as e:\n                if \"exact repair exceeds budget\" not in str(e):\n                    raise\n            else:\n                raise AssertionError(\"retry ignored the repair cap\")\n\n    # Equal dimension and damping cannot authorize a stale interpretation.\n"
+      },
+      {
+        "old": "                original=old, changed=new, retry=2, exact_tie=[3, 2], cap_stop=True)\n",
+        "current": "                original=old, changed=new, retry=2, exact_tie=[3, 2], cap_stop=True,\n                full_fp32=True, narrowed_retry=True, retry_cap=12)\n"
+      }
+    ]
+  }
+}

@@ -43,3 +43,11 @@ A separate directed-rounding T2 audit pins the previously observed FP32 mismatch
 The records include exact witness commands, the matched timing ledgers and the bounds' assumptions. The map keeps the questions open for further checked evidence.
 
 The separate T follow-up develops class-row lower bounds, mean-gradient and checkpoint certificates, and matched CPU and CUDA comparisons. [T follow-up](t-follow-up.md)
+
+## Tiled W4A8 service on three checkpoints
+
+The [cost follow-up under C](../artifacts/pr22-cost/README.md) uses a separate fixed problem. The same weight must serve two batches. The caller gives an error ceiling on the second batch and asks for the mask minimizing error on the first. It can also ask for that optimum's exact value. A mask-only timing cannot answer the second request.
+
+The [floating reference](../artifacts/pr22-cost/thresholds/README.md) preserved the order of all winning masks in 824 instances but shifted every budget where the winner changed. The [interval test](../artifacts/pr22-cost/rectangle/README.md) determines exactly which replies are forced by the bounds. The [relative menu](../artifacts/pr22-cost/menu/README.md) asks for 65 masks across the current tradeoff range. It uses a different client request and does not need an earlier budget. For the original request, [crediting the old service for supplying that budget](../artifacts/pr22-cost/reuse.md) can change the timing comparison.
+
+The study keeps capture, construction, verification, optimization, fallback and reuse on the bill. The [ledger](../artifacts/pr22-cost/RESULTS.md) includes failed attempts and an [input repeatability failure](../artifacts/pr22-cost/fixed-inputs.md) when the address limit changed. The [reproduction guide](../artifacts/pr22-cost/REPRODUCE.md) separates replay of the recorded decisions from reacquiring operands and measuring new timings. [Scope under C](tc-criteria.md#total-calibration-cost-under-c)

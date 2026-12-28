@@ -1,0 +1,7 @@
+# Arithmetic choice before any calibration pilot
+
+Use [the pilot](pilot.py) on both previously specified development layers of the prior population. Sum the time through the first reply of the exact direct reader for each of two arithmetic paths across all maps and both orders within a model. Freeze the faster path for **all** its methods, using compact on a tie. The sparse path can itself use compact multiplication or arbitrary-width fallback. Include an actual limited-budget service regardless of how quickly the two solver microbenchmarks run.
+
+Use the layer-zero key map on both Qwens and the attention output map on Pythia for the Gram comparison. Form the three original, decoded and cross moments for each task with dense products. Record formation and application separately. Compare application alone with direct factorization through the 32 samples, reversing the order. If application wins or ties in either order on any model, pause for a full comparison. Neither floating comparison is an exactness certificate or a universal bound on Gram algorithms. Other services retain the factored inputs, including shared bank preparation.
+
+[Freeze the choices](choose.py) in a new file before further comparisons. Authentication hashes in a subsequent repeat will vary because each complete pilot receipt also contains the measured times. The [plan](plan.md), [controls](controls.md) and [16 GiB admission rule](fixed-inputs.md) govern the interpretation.

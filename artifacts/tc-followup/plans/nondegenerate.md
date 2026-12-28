@@ -1,0 +1,10 @@
+# How many more rows can improve on an approval coin?
+
+04:34 UTC on 26 December 2026. The [earlier ceiling](../information/no-early.md) uses no angular margin. A [separate example](../information/wide-gap.md) keeps angles far apart at the expense of tiny updates. This analysis asks what changes when the measurements themselves keep both centered sums away from zero. It is exploratory and uses the **same** measured outcomes as [the previous plan](common-probes.md). No new task or runtime claim.
+
+Fix the 645 distinct panel and supplied-mask pairs where [the archived numerical row replay](../information/common.json) allows both strict verdicts even after giving every switched row. Nonempty projected updates, all true row lengths and the query Gram are paid. Count switches as before. Let $D=\|x-y\|^2$ for the difference of the full centered sums, already determined. Evaluate two sufficient tests using only those inputs.
+
+* Test whether $\|p+q\|^2\ge D$ where $p,q$ are the known query projections of the respective centered sums. This ensures that all possible full dot products are nonnegative.
+* When this fails, test the relaxation $\|p+q\|^2-D\ge-4\rho\|p\|\|q\|$ with $\rho=4/5$. It guarantees that no cosine can be less than $-\rho$.
+
+On their union evaluate an unbiased four-row test of $Z^2-\rho^2XY$ normalized by $(1+\rho^2)(\sum |c_i|\|g_i\|)^2(\sum |d_i|\|g_i\|)^2$. Here $X=\|x\|^2,Y=\|y\|^2,Z=x^\top y$, $c,d$ are the two centered masks. Use a per-bad-panel cap of 5% and a minimum cosine of 0.807 for the improved-coverage promise. Record incidence, actual numerical verdicts, soundness, the size of the guaranteed increase and expected costs with full fallback. Prove bounds with outward integer root arithmetic, or abstain. Every refusal including ineligible cases pays full acquisition when a fallback is needed. Compare to the same 5% blind coin where allowed. The main target is a sharp query threshold for **any** uniform advantage. Such an advantage may have no practical value.

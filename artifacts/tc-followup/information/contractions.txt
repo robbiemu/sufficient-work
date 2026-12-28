@@ -1,0 +1,22 @@
+small schedules 4092
+m 52 price 1/64 regret 41/32 checks (2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52)
+m 52 price 1/4 regret 13/2 checks (7, 14, 20, 26, 31, 36, 40, 44, 47, 50, 52)
+m 52 price 1 regret 13 checks (14, 26, 36, 44, 50, 52)
+m 52 price 4 regret 24 checks (25, 42, 51, 52)
+audit [('early', 4070), ('requests', 2040), ('switches', 11116), ('variable', 1242)] all prefixes [('both', 21924), ('no', 7041), ('yes', 6108)]
+query stats [('fixed', 648), ('max_depth', 10), ('max_visits', 31), ('questions', 106927), ('visits', 487086)]
+direct 130560 6120
+direct after constants 79488 3726
+direct after threshold 45542 2538
+direct after prefix zero 45374 3828
+batch 1 33040 46386
+batch 2 33356 24778
+batch 4 33941 13956
+batch 8 35225 8584
+batch 16 37387 5876
+batch 32 40487 4608
+batch 64 45373 3828
+robust 1/64 33079 33082 aggregate 1075069/32
+robust 1/4 34163 10564 aggregate 36804
+robust 1 35564 6874 aggregate 42438
+robust 4 37654 5072 aggregate 57942

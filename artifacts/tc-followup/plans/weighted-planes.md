@@ -1,0 +1,9 @@
+# Target for the shared-axis paper
+
+In [the reducing-plane problem](../../tc-overnight/shared/theory/weighted-planes.md) allow **arbitrary positive amplitudes and ordinary angles**. Write $U=(u_i)$ and $V=(v_i)$ for the active singular frames, $U^\top V=\mathrm{diag}(\cos\alpha_i)$ after signing. Put $w_i=\cos\alpha_i+\sin\alpha_i-1$. Use $M=U\mathrm{diag}(a) R^\top$, $T=V\mathrm{diag}(b) S^\top$ with rectangular orthonormal private frames. Define the excess $e(M)=\sum |M_{jk}|-\sum_i a_i$ and likewise for $T$. The two amplitude lists include any nonnegative scalar objective weights. Initially assume no extra directions. The first target is the inequality
+$$
+                   e(M)+e(T)\ge\sum_i \min(a_i,b_i) w_i .            \tag{P}
+$$
+It would prove the exact **conditionally randomized** convex frontier for every such pair, because independent plane endpoints attain each support bound. A single mode bit would suffice per budget. If it fails, seek a certified example giving a strictly better price by mixing planes. The second target is the hard deterministic frontier for these same inputs, where even (P) alone would leave an allocation question.
+
+Prior evidence includes [flat spectra](../../tc-overnight/shared/theory/deterministic-planes.md), [small scales](../../tc-overnight/shared/theory/nonflat-spectra.md), [specific orderings](../../tc-overnight/shared/theory/weighted-equality.md), [larger scales paired](../../tc-overnight/shared/theory/same-middle.md), [extensions](../reviews/principal-angles/review.md) and the [stability bound](../axes/stability.md). Do not count already-priced classes as advances. A first possible sufficient lemma is an inequality controlling an integral over matched spectral superlevel spaces by entrywise excess. Another is a direct dual certificate using the polar matrices and the nonzero entries above unit magnitude in the sum of two partial isometries with orthogonal images. These are ideas to test.

@@ -585,6 +585,7 @@
       "key": "C",
       "name": "Quantization calibration sketches",
       "question": "investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md",
+      "evidence_revision": "sha256:af41366d4c189f6e12df397c27fd0c41171c34a56819d4904d7eaa00d499406c",
       "poles": [
         {
           "id": "loss",
@@ -623,6 +624,15 @@
           "target": "Demonstrate a lower total calibration cost against the strongest exact comparator in a stated regime."
         },
         {
+          "id": "reuse",
+          "label": [
+            "Shared",
+            "weight"
+          ],
+          "degrees": 156,
+          "target": "Determine exactly when two contractions can simultaneously attain their nuclear floors with a shared ternary weight, free real axes and a joint sender at the supplied width."
+        },
+        {
           "id": "finite",
           "label": [
             "Finite-rate",
@@ -630,6 +640,15 @@
           ],
           "degrees": 180.7983,
           "target": "Characterize sharp finite-rate distortion and the governing invariants across the models in the related published question."
+        },
+        {
+          "id": "storage",
+          "label": [
+            "Retained",
+            "bits"
+          ],
+          "degrees": -157,
+          "target": "Find the exact worst-case packet widths for all mask losses, one priced optimum or the value alone on the specified W4A8 bank with nonzero BF16 activation magnitudes in [2⁻¹⁴, 16)."
         }
       ],
       "partials": [
@@ -699,7 +718,7 @@
             "rounding": 5,
             "finite": 55
           },
-          "note": "Lean checks sharp scalar fixed-grid distortion and in-range matrix reachability gaps for the stated grids.",
+          "note": "Lean covers scalar books containing zero and a nonzero point and in-range matrix obstructions. The written scalar supplement covers all nonempty finite books, including zero inputs.",
           "sources": [
             {
               "label": "Proof",
@@ -708,6 +727,18 @@
             {
               "label": "Manuscript",
               "path": "drafts/fixed-grid-contraction-quantization.pdf"
+            },
+            {
+              "label": "All finite scalar books",
+              "path": "records/07691b9e-45c7-4d84-a774-78454dcf3d62.md"
+            },
+            {
+              "label": "Scalar review",
+              "path": "artifacts/tc-overnight/c4/independent/review.md"
+            },
+            {
+              "label": "Matrix proof",
+              "path": "records/9962c8ed-f52e-4638-8a2b-e294cefb29c5.md"
             }
           ]
         },
@@ -724,6 +755,145 @@
             {
               "label": "Replay",
               "path": "records/54167b04-5f08-49f8-8965-3f14c8565cee.md"
+            }
+          ]
+        },
+        {
+          "label": "W4A8 information",
+          "color": "#00867f",
+          "reach": {
+            "loss": 100,
+            "storage": 100
+          },
+          "note": "At 4,864 × 896, a priced mask can require 76,622 bits and 83,792 suffice for all losses. On a different fixed bank with bounded magnitudes the exact widths are 15,928 bits for either service and 15,559 for value alone. Construction still scores both choices. A separate 11-tile pair has identical value curves and different forced switch counts.",
+          "sources": [
+            {
+              "label": "Information bounds",
+              "path": "records/9afbc65c-b984-40b1-8c1f-63b855b48a90.md"
+            },
+            {
+              "label": "Lean proof",
+              "path": "lean/CalibrationInformation/README.md"
+            },
+            {
+              "label": "Manuscript and proof reviews",
+              "path": "docs/tc-manuscripts.md"
+            },
+            {
+              "label": "Cost comparisons",
+              "path": "artifacts/tc-followup/reports/calibration.md"
+            },
+            {
+              "label": "Replay review",
+              "path": "artifacts/tc-followup/reviews/calibration-audit/review.md"
+            },
+            {
+              "label": "Value curves and counts",
+              "path": "records/f3646430-c080-45a9-9ea0-312637f9f4b4.md"
+            }
+          ]
+        },
+        {
+          "label": "W4A8 decisions",
+          "color": "#264795",
+          "reach": {
+            "loss": 100,
+            "cost": 75
+          },
+          "note": "Under the stated arithmetic conditions every certified reply gives the exact choice or proves infeasibility. On three trained models the mask screen beat all five direct controls through 64 refresh calls. In the original test no single method beat every eligible rival across all three models. Exact prices, changed inputs and fallback count separately.",
+          "sources": [
+            {
+              "label": "Matched calibration costs",
+              "path": "records/04a0e1e0-1cea-455b-96b7-08251a0101ff.md"
+            },
+            {
+              "label": "Decision and rounding proofs",
+              "path": "artifacts/pr22-cost/lean/README.md"
+            },
+            {
+              "label": "Matched comparisons",
+              "path": "artifacts/pr22-cost/RESULTS.md"
+            },
+            {
+              "label": "Stronger direct control",
+              "path": "artifacts/pr22-cost/wide/RESULTS.md"
+            },
+            {
+              "label": "Checked digit products",
+              "path": "artifacts/pr22-cost/wide/lean/README.md"
+            },
+            {
+              "label": "Credit for the earlier budget",
+              "path": "artifacts/pr22-cost/reuse.md"
+            },
+            {
+              "label": "Forced cost intervals",
+              "path": "artifacts/pr22-cost/rectangle/lean/README.md"
+            },
+            {
+              "label": "Menus of relative allowances",
+              "path": "artifacts/pr22-cost/menu/RESULTS.md"
+            },
+            {
+              "label": "Menu decision proof",
+              "path": "artifacts/pr22-cost/menu/lean/README.md"
+            },
+            {
+              "label": "Internal reviews",
+              "path": "artifacts/pr22-cost/REVIEW.md"
+            }
+          ]
+        },
+        {
+          "label": "Shared ternary weight",
+          "color": "#d94250",
+          "reach": {
+            "reuse": 100,
+            "finite": 65
+          },
+          "note": "With in-range adjacent ternary rounding and correct scalar and product means within each design, both nuclear floors are attainable exactly when the output Gram matrices commute. Combined output rank at most two admits the full tradeoff. For conditional mixtures on the stated reducing planes, one fixed source needs one design plus one per distinct active amplitude ratio.",
+          "sources": [
+            {
+              "label": "Shared axes",
+              "path": "records/e9c78104-76f1-4c8d-9702-1e87ac33faa6.md"
+            },
+            {
+              "label": "Lean proof",
+              "path": "lean/SharedAxes/README.md"
+            },
+            {
+              "label": "Manuscript and proof reviews",
+              "path": "docs/tc-manuscripts.md"
+            },
+            {
+              "label": "Geometry review",
+              "path": "artifacts/tc-overnight/reviews/axes/review.md"
+            },
+            {
+              "label": "Design count on reducing planes",
+              "path": "records/7d8e9530-9a2a-4d6c-ad8b-2efd14b36ea2.md"
+            }
+          ]
+        },
+        {
+          "label": "One-bit obstruction",
+          "color": "#ba8200",
+          "reach": {
+            "finite": 45
+          },
+          "note": "For every fixed moment order two scalar sources can match those moments, the marginals and the specified spectra, yet have different attained optima with one bit on a ternary grid.",
+          "sources": [
+            {
+              "label": "Limits of invariants",
+              "path": "records/1a48d32c-1c2b-4bf6-a09b-3b5f8c299911.md"
+            },
+            {
+              "label": "Moment proof",
+              "path": "artifacts/tc-overnight/shared/theory/one-bit-moments.md"
+            },
+            {
+              "label": "Independent review",
+              "path": "artifacts/tc-overnight/reviews/one-moment/review.md"
             }
           ]
         }
@@ -982,6 +1152,7 @@
       "key": "T",
       "name": "Deterministic training-data selection",
       "question": "investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md",
+      "evidence_revision": "sha256:1ddb7bc85922ddf3d1553d4b95594783ccdb7ebe99b5f5406494bcb38a336dcf",
       "poles": [
         {
           "id": "cutoff",
@@ -1027,6 +1198,15 @@
           ],
           "degrees": 173.2787,
           "target": "Characterize when partial gradient observations recover full-gradient top-k or certify update alignment."
+        },
+        {
+          "id": "probes",
+          "label": [
+            "Full-row",
+            "probes"
+          ],
+          "degrees": -157,
+          "target": "Find the minimum worst-case number of distinct full gradients to decide four targets on 64 rows, given the query, projected gradients and lengths. Require certain approval on the specified perfect panels and at most 5% approval on each failing panel."
         }
       ],
       "partials": [
@@ -1120,6 +1300,99 @@
             {
               "label": "Replay",
               "path": "records/10be59e0-0eeb-4b6d-bea4-fe941709a641.md"
+            }
+          ]
+        },
+        {
+          "label": "Prepared affine cutoff",
+          "color": "#00867f",
+          "reach": {
+            "cutoff": 100,
+            "ties": 90,
+            "scores": 100,
+            "speed": 30
+          },
+          "note": "Seven exact replies suffice for the strict cutoff on 64 prepared affine scores. Mixing raw dots instead of rounded normalized keys changed 1,165 of 31,440 masks. Direct scoring won every original one-use comparison with setup.",
+          "sources": [
+            {
+              "label": "Corrected comparison",
+              "path": "records/0dfc1a71-53e4-4366-9a95-97ffe1251bf3.md"
+            },
+            {
+              "label": "Endpoint check",
+              "path": "artifacts/tc-followup/affine/README.md"
+            },
+            {
+              "label": "Independent replay",
+              "path": "artifacts/tc-followup/reviews/old-replay/review.md"
+            },
+            {
+              "label": "Ordered search",
+              "path": "artifacts/tc-overnight/t/cutorder/README.md"
+            }
+          ]
+        },
+        {
+          "label": "Sharp probe limits",
+          "color": "#d94250",
+          "reach": {
+            "topk": 85,
+            "probes": 100
+          },
+          "note": "The sharp caps are 14 for Kendall correlation at least ½, 31 for at least 12 of the top 16, and 62 for exact membership or nonzero centered updates with cosine at least 0.8. A refusal can bring total work to all 64 rows. Requiring at least 10% approval on every panel with centered cosine above 0.999 forces a cap of 64.",
+          "sources": [
+            {
+              "label": "Sharp minima",
+              "path": "records/a9af9efb-5253-47e9-9053-dc5706852cfa.md"
+            },
+            {
+              "label": "Lean proof",
+              "path": "lean/ProbeLimits/README.md"
+            },
+            {
+              "label": "Manuscript and proof reviews",
+              "path": "docs/tc-manuscripts.md"
+            },
+            {
+              "label": "Ranking review",
+              "path": "artifacts/tc-followup/reviews/known-order/review.md"
+            },
+            {
+              "label": "Lower-bound review",
+              "path": "artifacts/tc-followup/reviews/known-lower/review.md"
+            },
+            {
+              "label": "Uniform coverage",
+              "path": "records/9f9aa35a-b848-46c5-8769-7ccdaa01594c.md"
+            }
+          ]
+        },
+        {
+          "label": "32-row ranking pilot",
+          "color": "#ba8200",
+          "reach": {
+            "scores": 55,
+            "speed": 60,
+            "topk": 40,
+            "probes": 45
+          },
+          "note": "With the proxy chosen before sampling, the pilot approved seven of eight fresh Pythia rankings, all eight good. Resident CPU time including fallback fell 9.96% at 70M and 12.47% at 160M. Approval concerns ranking alone. On the fixed 70M GSM8K order it approves 47.33% of all uniform draws despite centered cosine 0.766.",
+          "sources": [
+            {
+              "label": "Measurements",
+              "path": "artifacts/tc-followup/reports/measurements.md"
+            },
+            {
+              "label": "Replay review",
+              "path": "artifacts/tc-followup/reviews/fresh/review.md"
+            },
+            {
+              "label": "Risk bound",
+              "path": "lean/ProbeLimits/Pilot.lean"
+            },
+            {
+              "label": "Exact sample counts",
+              "path": "artifacts/pr22-review/pilot/README.md"
             }
           ]
         }

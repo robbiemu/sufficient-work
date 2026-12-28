@@ -1,0 +1,669 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{color}
+\definecolor{sourceblue}{rgb}{0.08,0.30,0.45}
+\usepackage[colorlinks=true,allcolors=sourceblue]{hyperref}
+\hypersetup{pdfauthor={Sufficient Work project (OpenAI Codex)},pdftitle={When two products share a quantized factor},pdfsubject={Common singular axes and simultaneous nuclear error floors}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1em}
+\title{When two products share a quantized factor}
+\author{Sufficient Work project\\[-1pt]\small Prepared by OpenAI Codex}
+\date{Working draft \quad December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Sao et al.~\cite{sao} ask what governs quantization error when a
+factor is reused. Consider two products with singular values at
+most one. Allow free real axes and in-range adjacent ternary rounding
+that preserves scalar and product means within each design.
+Both products attain their individual nuclear error floors together
+exactly when their output Gram matrices commute. The singular
+values alone miss the cost of incompatible axes. We prove the test
+at the supplied inner width, bound the penalty and give the full
+tradeoff on a plane.
+\end{abstract}
+
+\section{What does it cost to share a weight?}
+
+Take the identity matrix in two dimensions as a shared weight and
+two unit vectors as inputs. Each product has just one singular
+value, equal to one. A vector on an axis survives ternary rounding
+exactly. Either vector can have its own axis if rounded alone.
+With shared axes, two distinct lines can both fit only when they
+are perpendicular.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(330,98)
+\put(9,20){\rule{112pt}{0.3pt}}\put(28,13){\rule{0.3pt}{78pt}}
+\put(28,20){\rule{65pt}{1.2pt}}\put(28,20){\rule{1.2pt}{65pt}}
+\put(93,20){\makebox(0,0){$\bullet$}}\put(28,85){\makebox(0,0){$\bullet$}}
+\put(96,25){$C_2$}\put(35,78){$C_1$}
+\put(1,0){\makebox(135,8){\small Both lines fit}}
+\put(191,20){\rule{112pt}{0.3pt}}\put(210,13){\rule{0.3pt}{78pt}}
+\put(210,20){\rule{65pt}{1.2pt}}\linethickness{1.2pt}\qbezier[460](210,20)(233,43)(256,66)
+\put(275,20){\makebox(0,0){$\bullet$}}\put(256,66){\makebox(0,0){$\bullet$}}
+\put(278,25){$C_2$}\put(262,65){$C_1$}
+\put(183,0){\makebox(135,8){\small One line must split}}
+\end{picture}
+
+\medskip
+\begin{tabular}{@{}llrc@{}}
+\toprule
+Angle & Shared design & Bits & Best equal error\\
+\midrule
+$90^\circ$ & Fixed axes & 16 & $0$\\
+$45^\circ$ & Fixed axes & 16 & $0.30656$\\
+$45^\circ$ & Two designs, one mode bit & 17 & $0.20711$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here error means expected squared distance for each product.
+At $45^\circ$ the best fixed axes split the angle evenly. With one
+extra bit we can favor each product half the time. Each can then
+have a larger error on an individual draw. Theorem~\ref{thm:plane}
+gives both optima.
+
+This answers one case of Open Problem~4. A joint sender sees the
+shared weight and both input factors. We count every ternary field,
+including zeros. Changes of axes are free. Each scalar lies in
+$[-1,1]$ and rounds to neighboring ternary values. Within each
+design the rounded entries and both rounded products must have
+the correct means. Clipping and the cost of transmitting arbitrary
+axes remain open.
+
+Now replace the vectors by matrices $C_i=AB_i$. Each output Gram
+$H_i=C_iC_i^\top$ describes the left singular directions of a
+product. A repeated eigenvalue permits rotation within its
+eigenspace. All that matters for simultaneous optimality is whether
+the two sets of eigenspaces admit \emph{one} orthonormal basis.
+Under the rules below the exact test is
+\[
+ \boxed{\quad\text{both individual floors attainable}
+          \quad\Longleftrightarrow\quad H_1H_2=H_2H_1.\quad}
+\]
+Commutation tests the geometry. To attain the bound we must also
+realize those axes using the supplied factors, the original width
+and one copy of the shared weight.
+
+\section{The rounding model and the equality theorem}
+
+Let $A\in\R^{m\times k}$, $B_i\in\R^{k\times n_i}$, $i=1,2$.
+Assume $s_i=\norm{C_i}_{\rm op}\le1$. A joint sender sees the
+supplied factors and fixes a common orthogonal output map $L$,
+private orthogonal input maps $R_i$ and one invertible $k\times k$
+matrix $G$ before the draw. The centers and targets are
+\[
+ X=LAG,\qquad Y_i=G^{-1}B_iR_i^\top,\qquad
+ T_i=XY_i=LC_iR_i^\top .
+\]
+All entries of $X,Y_i$ must lie in $[-1,1]$. At center $z$ emit
+$\operatorname{sgn}(z)$ with probability $|z|$ and zero otherwise.
+Thus $0,1,-1$ are exact almost surely. A draw is a triple of
+ternary matrices $U,V_1,V_2$. Their joint law is a finite mass
+function since there are only finitely many code arrays. The decoder uses the \emph{same} $U$ in both products and
+undoes the outer maps. Require
+\[
+       \E[UV_i]=T_i,\qquad D_i=\E\norm{UV_i-T_i}_F^2 .
+\]
+Independence between operands suffices for the product means. Other
+couplings are allowed when they meet the same scalar and product
+laws. A mode is a fixed choice of maps and conditional rounding law.
+If several modes are mixed, require these means within each mode
+and compare the average losses to the budgets. We allow any
+probability law on modes with integrable conditional losses.
+
+Two bits per scalar charge $2k(m+n_1+n_2)$ bits for all three
+arrays, including deterministic entries, zeros and unused channels.
+The real maps are free side information. Selecting between two
+supplied modes costs another bit. Computing and applying the maps
+may be expensive. We make no claim of compression after charging
+arbitrary real maps, or of fewer arithmetic operations.
+
+Write $\norm{M}_*=\sum_j\sigma_j(M)$ for the nuclear norm and
+$\norm{M}_{1,e}=\sum_{ab}|M_{ab}|$. Define the floor and excess by
+\[
+      N_i=\norm{C_i}_*-\norm{C_i}_F^2
+          =\sum_j\sigma_j(C_i)(1-\sigma_j(C_i)),\qquad E_i=D_i-N_i.
+\]
+
+\begin{theorem}[Common output axes]\label{thm:main}
+For each task the minimum $D_i$ is $N_i$, even with the other
+product present. One design attains both minima if and only if
+$H_1$ and $H_2$ commute. The construction uses the original $k$.
+A ceiling $D_2\le B$ is feasible exactly for $B\ge N_2$.
+If the Grams commute the least $D_1$ is $N_1$ for every such $B$.
+The same simultaneous test holds for mixtures with the conditional
+mean requirements above.
+\end{theorem}
+
+\subsection{An integer output forces sparse coordinates}
+
+\begin{lemma}\label{lem:integer}
+For any fixed design satisfying the rules,
+\begin{equation}\label{eq:chain}
+  D_i\ge \norm{T_i}_{1,e}-\norm{C_i}_F^2\ge N_i .
+\end{equation}
+Equality in the second inequality holds exactly when the nonzero
+positions in $T_i$ form a partial matching, meaning at most one
+in each row and each column.
+\end{lemma}
+\begin{proof}
+An integer-valued draw $Z$ with mean $z$ satisfies $\E Z^2\ge\E|Z|\ge|z|$.
+Each entry of $UV_i$ is an integer. Expanding squared error and
+using the product mean gives
+$D_i=\E\norm{UV_i}_F^2-\norm{T_i}_F^2$. Orthogonal maps preserve
+the Frobenius norm, giving the first inequality.
+
+For any real matrix $T$, take a thin singular decomposition
+$T=P\Sigma Q^\top$ on its nonzero singular values. Then
+$W=PQ^\top$ is a contraction and
+$\ip{W}{T}_F=\norm{T}_*$. At zero use $W=0$. Each entry of $W$
+has magnitude at most one, so $\norm{T}_*\le\norm{T}_{1,e}$.
+Equality requires a matching signed unit entry of $W$ at every
+nonzero of $T$. Every row and column of a contraction has length
+at most one. This forces a partial matching. Conversely, putting
+such a matrix in diagonal order by row and column permutations
+shows that its nonzero magnitudes are its singular values.
+\end{proof}
+
+A matching makes $T_iT_i^\top=LH_iL^\top$ diagonal. If both
+products reach their floors, the same $L$ diagonalizes both
+Grams. This proves necessity even when the sender coordinates
+all scalar draws. For a mixture both nonnegative excesses must
+vanish almost surely at simultaneous equality.
+
+\subsection{Realizing the axes with the supplied factors}
+
+\begin{lemma}[Lifting a basis]\label{lem:lift}
+Let $r=\operatorname{rank}A$. If $L$ sends the image of $A$ to
+a coordinate subspace, then for any private $R_1,R_2$ one common
+$G$ attains the first bound in \eqref{eq:chain} for both
+tasks with all centers in range.
+\end{lemma}
+\begin{proof}
+Label the active output axes first, solely to simplify indexing.
+For $j\le r$ choose a preimage $g_j$ of $e_j$ through $LA$.
+Complete them with a basis $g_{r+1},\ldots,g_k$ of $\ker A$.
+They are independent, since applying $LA$ to a relation first
+kills the coefficients of the lifted axes. Write $G_0$ for this
+basis matrix. For a scalar $h\ge1$ take
+\[
+       G=G_0\operatorname{diag}(I_r,hI_{k-r}).
+\]
+Then $X=LAG$ is the rectangular partial identity with ones in
+the first $r$ diagonal positions. In $Y_i$ the first $r$ rows equal
+the first $r$ rows of $T_i$. Each such entry has magnitude at most
+$s_i\le1$. The remaining rows of $G_0^{-1}B_iR_i^\top$ are
+divided by $h$. Taking $h$ at least the largest absolute value
+there across both tasks suffices. It is finite and does not change
+the active rows. Empty blocks require no bound.
+
+The shared factor now rounds exactly. It copies just the first
+$r$ rows of the rounded inputs, with zero rows elsewhere. Adjacent
+rounding has second moment $|z|$ at center $z$. Thus the first
+inequality of \eqref{eq:chain} is exact for each task. This also covers $r=0$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+Each $H_i$ maps into $\operatorname{im}A$ and vanishes on its
+orthogonal complement. When the Grams commute, choose their common
+orthonormal eigenbasis inside $\operatorname{im}A$ and complete it
+outside. Such a basis exists by diagonalizing the second symmetric
+operator on each eigenspace of the first. Use these axes for $L$.
+The nonzero rows of each $LC_i$ are orthogonal. A separate $R_i$
+puts them on distinct input axes, giving a matching for each product.
+Lemma~\ref{lem:lift} then attains both floors.
+
+For one task alone choose its eigenbasis the same way and let the
+other private basis be arbitrary. The lift still handles both
+products. Thus each individual minimum is attained, proving
+feasibility at $B=N_2$ and every larger ceiling. The remaining
+claims follow from Lemma~\ref{lem:integer} and necessity.
+\end{proof}
+
+\section{A price for incompatible directions}
+
+Glashoff and Bronstein~\cite{joint} relate commutators to approximate
+joint diagonalization. Here we use the commutator to bound the excess
+quantization loss. Take $m\ge1$ and
+use the \emph{full} output space, including zero directions,
+to define the spectral widths
+\[
+ \Delta_i=s_i^2-\lambda_{\min}(H_i),\qquad
+ K=[H_1,H_2]=H_1H_2-H_2H_1,\qquad \beta=\sqrt2-1 .
+\]
+
+\begin{theorem}[Sharp lower bound]\label{thm:gap}
+Every allowed policy, including conditional mixtures, satisfies
+\begin{equation}\label{eq:price}
+       s_1\Delta_2 E_1+s_2\Delta_1 E_2\ \ge\ \beta\norm{K}_* .
+\end{equation}
+One may also use $(2-\sqrt2)\norm{K}_F$ on the right. Neither
+constant can be increased.
+\end{theorem}
+
+For $K\ne0$ both coefficients on the left are positive. Hence a
+feasible ceiling $B$ requires
+\[
+    D_1\ge N_1+
+       \frac{\big(\beta\norm{K}_*-s_2\Delta_1(B-N_2)\big)_+}
+            {s_1\Delta_2}.
+\]
+This is a lower bound at general spectra. A sharp universal constant
+does not imply equality on every pair.
+
+\begin{proof}
+Let $\mathcal O$ delete the diagonal. For a unit column $x$ put
+$u=\norm{x}_1$. We first prove
+\begin{equation}\label{eq:single}
+ \norm{\mathcal O(xx^\top)}_*
+     \le \min\{u^2-1,u^2/2,2\}
+     \le (1+\sqrt2)(u-1).
+\end{equation}
+The first bound inside the minimum is the entrywise sum of
+magnitudes. The third is the triangle inequality applied to
+$xx^\top$ and its diagonal. The matrix $\mathcal O(xx^\top)$ has
+trace zero and is nonpositive on $x^\perp$. Unless zero it has a
+single positive eigenvalue $\lambda$ and nuclear norm $2\lambda$.
+For a unit eigenvector $y$ of $\lambda$, weighted
+Cauchy--Schwarz gives
+\[
+\begin{split}
+ \lambda &=(x^\top y)^2-\sum_j x_j^2y_j^2\\
+ &\le \sum_j (u|x_j|-x_j^2)y_j^2 \le u^2/4 .
+\end{split}
+\]
+Indeed $(\sum_j |x_j||y_j|)^2\le u\sum_j|x_j|y_j^2$ and
+$ut-t^2\le u^2/4$. This gives $2\lambda\le u^2/2$. For the last inequality in
+\eqref{eq:single} use the three bounds successively on
+$[1,\sqrt2]$, $[\sqrt2,2]$ and $[2,\infty)$. On the middle
+interval the quadratic lies below the line at both endpoints
+and convexity suffices.
+
+Write $J_i=LH_iL^\top=T_iT_i^\top$. Rescale \eqref{eq:single}
+on each nonzero column $z$ of $T_i$ and sum. Each column has length
+at most $s_i$ and their lengths sum to at least the nuclear norm,
+by decomposing the matrix into its separate columns. Thus
+\[
+ \beta\norm{\mathcal O(J_i)}_*
+   \le s_i\sum_z(\norm{z}_1-\norm{z}_2)
+   \le s_i(\norm{T_i}_{1,e}-\norm{C_i}_*)\le s_i E_i .
+\]
+For symmetric $J$ of spectral width $\Delta$, subtracting the
+spectral midpoint times identity gives
+$\norm{[M,J]}_*\le\Delta\norm{M}_*$. The diagonal of $J$ lies in
+the same spectral interval. Expand
+\[
+ [J_1,J_2]=[\mathcal O(J_1),J_2]+
+             [\operatorname{diag}(J_1),\mathcal O(J_2)]
+\]
+where $\operatorname{diag}$ retains the diagonal as a matrix.
+Orthogonal invariance and the last two estimates give
+\eqref{eq:price}. Its coefficients do not change across modes.
+To compare the two norms, put $y=Kx$ for a unit vector $x$.
+Skew symmetry gives $x^\top y=0$ and
+\[
+ 2\norm{y}_2^2=\ip{K}{yx^\top-xy^\top}_F
+       \le \sqrt{2}\norm{K}_F\norm{y}_2 .
+\]
+So $\norm{K}_{\rm op}\le\norm{K}_F/\sqrt{2}$. By duality,
+$\norm{K}_F^2\le\norm{K}_{\rm op}\norm{K}_*$, giving
+$\norm{K}_*\ge\sqrt{2}\norm{K}_F$ also when $K=0$.
+For sharpness take the right-hand panel of the opening example,
+$A=I_2$, $C_1=(1,1)^\top/\sqrt2$, $C_2=e_1$. All $s_i,\Delta_i$
+are one and the two singular values of $K$ are $1/2$.
+Align either line and use Lemma~\ref{lem:lift}. One excess is
+zero and the other is $\beta$, saturating both inequalities.
+\end{proof}
+
+\section{Keeping the second product at its floor}
+
+At the smallest feasible ceiling $B=N_2$ the output axes must
+respect the eigenspaces of $H_2$. Within each of these blocks we
+may still adjust the axes. One further constraint couples the blocks.
+Task one has only \emph{one} private input basis.
+
+\begin{theorem}[The private basis test]\label{thm:private}
+Let $P_j$ be the spectral projectors of $H_2$ for its distinct
+eigenvalues, including zero when present. At $D_2=N_2$,
+\begin{equation}\label{eq:block}
+  D_1\ge\sum_j\norm{P_j C_1}_*-\norm{C_1}_F^2 .
+\end{equation}
+The bound is attained exactly when the matrices
+$C_1^\top P_j C_1$ commute pairwise. If this fails there is a
+positive gap above \eqref{eq:block}.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:integer} the second matching makes each
+eigenspace a coordinate block. Apply the entrywise to nuclear
+inequality separately to the first product's row blocks. Equality
+requires each block to be a matching in the \emph{same} private
+axes, so all its private Grams are diagonal in those axes.
+
+Conversely choose a common eigenbasis of the private Grams.
+The projected first columns in each block are now orthogonal
+where nonzero. Use their normalized directions as output axes in
+that block. Each positive eigenspace is contained in
+$\operatorname{im}A$. Its projector preserves that image, as
+does the zero projector by subtraction from identity. Complete
+the axes in each block inside the image first and then outside,
+ordering the whole image first. The second product still has
+orthogonal nonzero rows. Its own private basis makes a matching.
+Lemma~\ref{lem:lift} attains both required costs.
+
+If the test fails, the first entrywise cost is strictly above the
+block bound for every output basis diagonalizing $H_2$ and every
+private first basis. This is a compact set and the cost is
+continuous. The gap is therefore positive independently of the
+inner change of basis. At the second floor the same argument
+applies almost surely to the modes of any conditional mixture.
+\end{proof}
+
+For example, take $A=I_3$, $C_2=\operatorname{diag}(1,1/2,1/4)$
+and $C_1=(1,0,-1)^\top/4$. The output Grams fail to commute, so
+the individual first minimum $\sqrt2/4-1/8$ cannot be retained at
+the second floor. The private Grams are scalars and always commute.
+The exact first loss at that ceiling is $1/4+1/4-1/8=3/8$.
+
+\section{Every budget when the common image is a plane}
+
+Let $S=\operatorname{im}[C_1\ C_2]$. In dimension zero or one the
+Grams commute. Suppose $\dim S=2$ and they do not commute. Write
+$a_i\ge b_i\ge0$ for the singular values on $S$, padding with
+zero if needed. Both gaps are strict, since a scalar operator on
+this plane commutes with every other one there. Let $u_i$ be leading
+unit left singular vectors and put
+\[
+  \alpha=\arccos|u_1^\top u_2|,\qquad
+  \phi=\min(\alpha,\pi/2-\alpha)\in(0,\pi/4].
+\]
+This is the distance between the two preferred pairs of axes, with
+the option to interchange the axes. For a singular pair $a>b\ge0$
+and $0\le x\le\pi/4$ define
+\[
+ \begin{split}
+   c(x)&=\sqrt{a^2\cos^2x+b^2\sin^2x},\\
+   F(x)&=c(x)+\frac{ab+(a^2-b^2)\sin x\cos x}{c(x)},\\
+   d(x)&=F(x)-a^2-b^2 .
+ \end{split}
+\]
+Use $d_i$ for the respective products. Thus $d_i(0)=N_i$.
+
+\begin{theorem}[A plane tradeoff]\label{thm:plane}
+Optimizing over deterministic choices of maps for each budget,
+the full efficient boundary is
+\begin{equation}\label{eq:curve}
+      (D_1,D_2)=(d_1(\phi-x),d_2(x)),\qquad 0\le x\le\phi .
+\end{equation}
+For $N_2\le B<d_2(\phi)$ take the unique root $d_2(x)=B$.
+For $B\ge d_2(\phi)$ take $x=\phi$. The first coordinate is the
+least feasible first error, attained at the supplied width.
+With conditional mixtures, the segment joining the endpoints
+replaces this curve. Two supplied designs and one mode bit suffice.
+\end{theorem}
+
+\begin{proof}
+We need to justify both the restriction to two output coordinates
+and the optimization over private axes.
+
+\paragraph{Removing extra output coordinates.}
+An arbitrary choice of $L$ embeds $S$ isometrically into $\R^m$.
+When more than two coordinates remain, choose three rows of this
+embedding. They are dependent, giving a unit vector $u$ supported
+there and perpendicular to the image. Pick a largest coordinate
+in magnitude and choose sign so that $u_j=h\ge0$.
+Reflection with normal $u+e_j$ sends each image vector $z$ to
+\[
+             z'=z-\frac{z_j}{1+h}(u+e_j).
+\]
+This sets $z'_j=0$. The possible increase in the other absolute
+coordinates sums to at most
+\[
+        |z_j|\frac{\sum_{\ell\ne j}|u_\ell|}{1+h}
+        \le |z_j|\frac{2h}{1+h}\le |z_j|.
+\]
+Delete the zero coordinate and iterate. The same operation works
+for all columns of both products. Thus no larger embedding lowers
+the two entrywise costs beyond what some plane axes can achieve.
+For the reverse direction, extend the plane axes through
+$\operatorname{im}A$ and then its orthogonal complement.
+Equivalently, diagonalize the two plane axis projectors and the
+image projector together. Lemma~\ref{lem:lift} realizes both costs. This argument is the
+two-dimensional case of the reflection construction in
+\cite{compression}.
+
+\paragraph{Best private axes.}
+Let $x$ be the angle from the leading singular line to its nearest
+output axis. The two rows have lengths $c=c(x)$ and $e\le c$.
+The absolute inner product is $(a^2-b^2)\sin x\cos x$ and the
+square root of their Gram determinant is $ab$. For a lower bound in any private width, apply the same
+three-coordinate reflections to the two rows, viewed as vectors
+in the private space. The reflections preserve their Gram matrix
+and never increase either absolute sum. Pad with zero if only one
+coordinate is available. Write the resulting rows as $(p,q)$ and
+$(u,v)$, longer first, and put $L_0=|p|+|q|$. Let
+$z=pu+qv$ and $h=pv-qu$. Then
+\[
+ |z|+|h|=\max\{|z+h|,|z-h|\}
+          \le c(|u|+|v|)+(L_0-c)c.
+\]
+Indeed the two coefficient magnitudes in each combination are
+$|p+q|,|p-q|$ in some order. Both are at most $L_0$, and one
+is at most $c$ since their squared sum is $2c^2$. Only one coefficient
+can exceed $c$, and it multiplies a coordinate of magnitude at most
+$e\le c$. Rearranging gives a lower bound of
+$c+(|z|+|h|)/c$ on the original total. Here $c>0$ and
+$|h|=ab$ by the Gram determinant.
+
+To attain this bound, align the longer row with one private axis.
+Decompose the shorter row into its parallel and perpendicular
+parts of lengths $|z|/c$ and $ab/c$. Align the latter with a
+second axis when nonzero. The resulting cost is $F(x)$, also
+for a zero or collinear shorter row.
+
+\paragraph{The angle cost.}
+Set $\rho=b/a<1$ and $t=\tan x$. Differentiation gives
+\[
+ F'(x)=\frac{a(1-\rho^2)Q(t)}
+              {\sqrt{1+t^2}(1+\rho^2t^2)^{3/2}},\qquad
+ Q(t)=1-(1-\rho)t+\rho(1-\rho)t^3-\rho^2t^4 .
+\]
+On $[0,1]$,
+\[
+ Q'(t)=-(1-\rho)+t\{3(1-\rho)\rho t-4(\rho t)^2\}
+       \le -(1-\rho)+9t(1-\rho)^2/16<0 .
+\]
+As $Q(1)=2\rho(1-\rho)\ge0$, the derivative is positive in
+the interior and strictly decreasing. The costs are strictly
+increasing and strictly concave, including the rank-one case.
+
+\paragraph{Choosing the common axes.}
+Represent each unordered orthogonal pair by an angle modulo
+$\pi/2$. Shortest distance on this circle obeys the triangle
+inequality, giving $x_1+x_2\ge\phi$. Thus the pair $\phi-x,x$
+with $x=\min(\phi,x_2)$ is no larger in either angle. Choose the common axes along a shortest arc between
+the two preferred pairs at distance $x$ from the second. This
+achieves both angles, with the private rotations and lift above.
+Monotonicity proves \eqref{eq:curve} and the budget rule.
+
+Finally strict concavity places every interior pair strictly above
+the segment joining the endpoints. More precisely every fixed
+design satisfies
+\[
+     \frac{D_1-N_1}{d_1(\phi)-N_1}
+       +\frac{D_2-N_2}{d_2(\phi)-N_2}\ \ge\ 1 .
+\]
+Taking expectations preserves this inequality. Mixing the endpoints
+attains the segment, with the budget imposed on the expectation.
+An individual mode can exceed the budget.
+\end{proof}
+
+\paragraph{The opening example in bits.}
+For the unit lines separated by $\pi/4$,
+$d_1(x)=d_2(x)=\cos x+\sin x-1$. With fixed axes the smallest
+equal loss is $d_1(\pi/8)\simeq0.30656$. With the two endpoint
+designs equally likely it is $(\sqrt2-1)/2\simeq0.20711$.
+There are eight scalar fields. These policies cost 16 and 17 bits
+respectively under the supplied-map convention. Making the lines
+perpendicular removes the entire penalty without changing either
+individual singular list.
+
+\section{Discussion}
+
+\paragraph{What the means buy.}
+For the scalar example $A=B_1=B_2=1/2$ round the weight to a fair
+bit and both inputs to its complement. Every individual scalar law
+is right. Both products vanish, giving loss $1/16$ instead of the
+product-unbiased lower bound $3/16$. The product mean cannot be
+dropped from Lemma~\ref{lem:integer}.
+
+Even the timing of that requirement matters. Suppose scalar laws
+still hold within each mode but product means need hold only after
+undoing the outer maps and averaging across modes. If
+$\max_i s_i\le1/4$, the following two-mode construction
+\cite{means} reaches both numerical floors even for noncommuting
+Grams. Choose an active task uniformly and use its singular axes.
+In Lemma~\ref{lem:lift} scale the active columns of the lift by
+$1/2$. The shared center is half a partial identity and the first
+$r$ rows of the private centers are $2T_i$ on those rows. Enlarge
+the kernel basis as before. Round all nonzero weights together
+using a fair bit. When it is one, round the active input's first
+$r$ rows from $4T_i$ and send zeros on the other input's active
+rows. When it is zero, put zeros in the active input's first $r$
+rows and round the other input from its own $4T_j$ on those rows.
+Round the unused rows by their ordinary laws. All scalar marginals are
+correct and the bound on $s_i$ keeps every coefficient in range.
+Within a mode the active product has mean $2T_i$ and expected
+squared norm $2\norm{C_i}_*$. The other product vanishes. After
+averaging, the restored mean is $C_i$ and its expected squared norm
+is $\norm{C_i}_*$. If either target is nonzero, this policy
+violates the within-mode product requirement of
+Theorem~\ref{thm:main}.
+
+\paragraph{Beyond a plane.}
+The entrywise lower bound suggests minimizing over output and
+input frames for every budget. The remaining difficulty is to
+realize the minimizing frames with a common rounded weight at
+the supplied width. In the accompanying results \cite{frames}
+an attained compact optimization covers joint image rank at most
+four, including a possible fifth output coordinate, as well as
+certain higher-rank cases. Its coupled construction addresses a
+different issue from finding the common eigenbasis.
+
+\paragraph{Dependence between fields.}
+In a separate example \cite{dependence}, fix a supplied rank-14
+factorization and increase width only by matched zero padding.
+Require independence for each set of up to two, three or four
+distinct scalar fields conditional on the design. At the second
+floor, pairwise independence permits the first price $10875/4096$
+at width 14. Independence in triples leaves a positive gap at
+every finite width. Independence in fours leaves a uniform gap.
+Changing the supplied factorization can change the answer.
+These distinctions concern tradeoffs away from simultaneous
+attainment. The construction in Theorem~\ref{thm:main} can use
+independent scalar rounding.
+
+Eriksson's comparison of sign and vector correlations~\cite{signs}
+prompted a \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/coupling/relaxation.md}{fixed-grid test}
+of whether a positive semidefinite Gram matrix describes a feasible
+rounding law. The obstruction comes from chained sign inequalities
+\cite{wehner}. The test uses no volume estimate.
+
+\paragraph{Which bits count.}
+A supplied table of $M$ real outer designs needs a fixed-length
+index of $\lceil\log_2 M\rceil$ bits if all entries must be
+addressable. Requiring a uniform guarantee over many product
+orientations then poses a covering problem \cite{paid}.
+
+For example, a \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/cover/decoder.md}{seven-bit decoder}
+selects one of 128 pairs of reconstructions for arbitrary points on
+a unit circle and a unit sphere. Lluis Eriksson's Theorem~1
+\cite{caps} gives the optimal 32-cap height $c$. The
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/cap-prior/review.md}{local calculation}
+uses Eriksson's weighted-angle argument and separately excludes 31 sites
+at squared sphere loss $0.1535$. For sphere budgets
+$1-c^2\le B\le0.1535$, the least worst-case squared circle loss
+is $1/2$. The case of 127 usable labels also uses Eriksson's
+equality characterization.
+
+In the W4A8 example of \cite{calibration}, the axes are fixed,
+scales are paid for, the alphabet clips and the losses are
+deterministic. The commutation test is specific to the present
+model. Neither a clipped-weight timing nor a free real rotation
+establishes a general finite-rate result.
+
+\paragraph{Scope.}
+The one-product calculation in \cite{gauge} concerns a single
+choice of singular axes. The new constraint is simultaneous
+attainment on the supplied pair. It answers
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/records/8b7b8fb5-a9b5-46a6-b0b1-938dbf3b70b6.md}{GF1},
+one question within \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/records/0585605a-3177-413b-bb21-54c7ccb3eab2.md}{GaugeFloors}.
+Sao et al.\ ask more generally what can supplement or replace
+the nuclear norm in finite-rate models \cite{sao}. The common
+axes and their commutator give such information here. General
+overload, paid transformations, vector codebooks, nested lattices
+and more general reuse and dependence laws still require their
+own converses and constructions.
+
+The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/lean/SharedAxes/README.md}{Lean guide} maps
+Theorems~\ref{thm:main}, \ref{thm:gap}, \ref{thm:private}
+and~\ref{thm:plane} and both supporting lemmas to the formal proofs.
+They cover the supplied-width construction, the field count,
+both sharp constants, the endpoint gap, and the attainable fixed
+and mixed frontiers on a plane. The scalar complementary draw and
+the opening and three-coordinate examples have exact checks.
+The other models in this discussion have separate evidence in the
+cited reports. The \href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/docs/tc-manuscripts.md}{proof and
+replay index} identifies the archived evidence used here. The
+\href{https://github.com/robbiemu/sufficient-work/pull/22\#issuecomment-8124246534}{readership review}
+suggested leading with the two numerical optima.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{sao} P. Sao et al.
+\emph{A Nuclear-Norm Lower Bound for Dithered Scalar Quantization
+of Matrix Products}.
+\href{https://arxiv.org/html/2609.05641v1\#S10}{arXiv:2609.05641v1, Open Problem 4} (2026).
+\bibitem{gauge} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/drafts/gauge-floors.pdf}{One-product gauge floors} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-overnight/shared/theory/nuclear-axes.md}{shared axes and plane tradeoffs}.
+\bibitem{joint} K. Glashoff and M. M. Bronstein.
+\href{https://arxiv.org/abs/1305.2135}{\emph{Almost-commuting matrices are almost jointly diagonalizable}} (2013).
+\bibitem{compression} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/axes/compression.md}{Deleting an output coordinate by reflection}.
+\bibitem{means} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/axes/averaged.md}{Averaging the product means over modes}.
+\bibitem{frames} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/papers/shared.md}{The price of sharing a rounded matrix},
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/axes/stability.md}{commutator bounds} and
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/reviews/all-ranks/spectral-endpoint.md}{the second floor at arbitrary spectra}.
+\bibitem{dependence} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/papers/dependence.md}{How many channels does independence cost?}
+\bibitem{signs} L. Eriksson.
+\href{https://airr.science/papers/ARR-2026-2FE1G6SMGE8G9A1J/ARR-2026-2FE1G6SMGE8G9A1J-v1.pdf}{\emph{Exponential volume separation of local and quantum correlation matrices}}.
+AIRR, v1, 24 December 2026.
+\bibitem{wehner} S. Wehner.
+\href{https://arxiv.org/abs/quant-ph/0510076}{\emph{Tsirelson bounds for generalized Clauser--Horne--Shimony--Holt inequalities}}.
+Phys.\ Rev.\ A 73, 022110 (2006).
+\bibitem{paid} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/ce98b2a4efdf2a6db8337a831e96e82cb2c74908/artifacts/tc-followup/axes/paid.md}{Pricing a menu of shared and private axes}.
+\bibitem{caps} L. Eriksson.
+\href{https://airr.science/papers/ARR-2026-18YK5FEZFS9CXAM0/ARR-2026-18YK5FEZFS9CXAM0-v1.pdf}{\emph{The unique optimal covering of the sphere by 32 equal caps}}.
+AIRR, v1, 24 December 2026, Theorem~1 and Sections~2--7.
+\bibitem{calibration} Sufficient Work.
+\href{https://github.com/robbiemu/sufficient-work/blob/7bdf19530c071c9074bd2321a31052c8b73d57b8/drafts/information-cost-of-tiled-calibration.pdf}{What must an exact calibration service remember?}
+\end{thebibliography}
+\end{document}

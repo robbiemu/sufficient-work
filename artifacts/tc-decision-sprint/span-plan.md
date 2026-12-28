@@ -1,0 +1,5 @@
+# What changes when the same head is shared?
+
+The three-limit test gave 1,117 / 96 and 1,114 / 379 ambiguous rows on the original pooled sets at zero / positive cutoffs. The enlarged sets gave 1,115 / 92 and 1,114 / 350. This follow-up uses those masks on the same pinned data. No tuning.
+
+Grant all validation logits, the pooled weight rows and no other head information, with arbitrary real linear heads. Charge one observation for each adaptive complete product with any feature, including a direction chosen outside the batch. Check the incremental rank of the ambiguous features over the validation directions in all eight cases. Compare the resulting exact information count with the independent-logit floor. Obtain lower bounds by reducing the binary32 features modulo 65521 and 65519 after checking primality. Compare with the trivial upper bound from the matrix dimensions. Require agreement to call a rank exact by this test. Save the basis indices, validate the original masks and replay small examples with exact dependent features. No runtime comparison or assumptions about the actual BF16 head surviving a hypothetical change.

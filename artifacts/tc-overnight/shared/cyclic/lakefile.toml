@@ -1,0 +1,10 @@
+name = "cyclic_cover"
+defaultTargets = ["CyclicCover"]
+moreLeanArgs = ["-j1", "-M512", "-DwarningAsError=true"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "CyclicCover"
+globs = ["CyclicCover.+"]
