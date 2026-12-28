@@ -10,7 +10,7 @@ We measure savings against a baseline on the same inputs. We count preprocessing
 
 We’ve resolved one of four main questions, **[certified KV-cache reads (K)](#resolved-main-questions)**. Three remain open. The [research map](investigation/README.md) also records [two resolved subquestions](#resolved-subquestions), Li and ReKV.
 
-- **[Quantization calibration (C)](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md).** We can recover every mask’s exact loss for a tiled quantizer. When can a cheaper decision also return the exact loss and stay faster through a change of inputs?
+- **[Quantization calibration (C)](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md).** We can recover every mask’s exact loss for a tiled quantizer. Can we predict when screening will save time on a new job, given the outputs the caller needs and how often the inputs change?
 - **[Hadamard sign selection (H)](investigation/15d93018-1e73-431d-bac2-851c9bfe3fc3.md).** Can one shared sign mask control low-bit layer error at competitive calibration cost? For any supplied Hadamard matrix, can a deterministic algorithm match the known peak bound in near-linear time?
 - **[Training-data selection (T)](investigation/b5b93d2d-6e5b-4679-92be-417d295592cf.md).** A strict cutoff saved 83.8% of complete candidate evaluations in one replay. When does screening save time on a live backward pass?
 
@@ -38,6 +38,8 @@ The [catalog](catalog/investigation.json) records the three adopted decisions. F
 | --- | --- | --- |
 | [K · Resolved](#resolved-main-questions) | A deterministic reader certifies attention outputs with sublinear reads on the stated integer lattice. | The proof has large constants. A [separate rolling reader](records/85e4e1f5-9dd9-4370-9764-53820b9e2d16.md) saved 5.78% of charged bytes on three decoders at its own 5% error target. |
 | [H1 · Large banks](#sao-et-al-open-problem-2) | For any supplied Hadamard, one mask meets the requested peak bound in near-linear time when there are at least as many vectors as coordinates. | The early exit passed on all 1,048 tested Qwen4 table–bank pairs. Small banks for arbitrary tables remain open. |
+| [C · Measured calibration time](#what-must-calibration-retain) | For a frozen W4A8 projection serving two batches, the screen returned the same 65 weight choices as direct optimization. | On Qwen2.5-7B, [total time from measured components](artifacts/pr22-cost/menu/RESULTS.md) averaged **4.78% less** than the fastest fixed direct method. This retrospective comparison required masks alone. Pricing and reuse can change the outcome. |
+| [T · Cutoff replay](#what-saves-work-on-a-cutoff) | At a strict cosine cutoff of ¼, screening stopped early on **83.8%** of candidates and kept all 912 positives. | At zero it saved no evaluations. A live backward pass still needs a timing comparison. |
 
 ## Results on published questions
 
@@ -94,6 +96,8 @@ A [one-bit obstruction](records/1a48d32c-1c2b-4bf6-a09b-3b5f8c299911.md) also ru
 | [C · Calibration time](artifacts/pr22-cost/README.md) | Across **376 projections**, the same mask screen beat five direct methods on each model’s refresh total at every request count from 1 to 64. At 64 the estimated total time including capture was 3.0%, 0.5% and 4.4% below eager direct on Qwen2.5-0.5B, Pythia-160M and Qwen2.5-7B. | Asking for the exact price erased the saving on both smaller models. For priced 7B replies the mean saving through delivery was 16.30 s initially and 2.77 s in a [rerun with stronger controls](artifacts/pr22-cost/wide/RESULTS.md#does-the-stopping-point-matter). The method orders also changed. |
 | [C · A range of budgets](artifacts/pr22-cost/menu/README.md) | When asked for **65 choices** per projection, an interval test certified 374 of 376 menus from bounds alone. On 7B the measured components summed to **482.69 s** on average against **506.93 s** for the fastest direct method, including capture, fallback and disposal. | This retrospective test used the same inputs and requested masks alone. The interval test beat all four direct methods on each model. Simpler screens were slightly faster on the two smaller models. |
 
+**How much do the extra choices buy?** On the refreshed inputs, [one mask per projection](artifacts/pr22-review/one-mask/README.md) served every feasible second-batch ceiling on **135 of 376** projections at the exact first-batch optimum. Allowing 1% extra squared error on the first batch raised that to **357**. Every ceiling still holds. This measures reconstruction error. It gives no guarantee about model accuracy.
+
 [Three papers and proof guides](#selection-calibration-and-shared-weights) · [Criterion audit](docs/tc-criteria.md) · [Review inputs and findings](docs/tc-manuscripts.md#proof-revisions-reviewed)
 
 ### Further results across the four branches
@@ -138,7 +142,7 @@ Read each spoke from **0% at the center** to **100% at its own target**. Colors 
 | Graph | What the evidence covers | Where work remains |
 | --- | --- | --- |
 | **K · Solid gold check** | The [adopted resolution](records/04fcad04-44b9-4fc5-b286-ea1ddb577b51.md) uses the integer halfspace reader. | Minimum reads, unopened attention mass and serving latency. |
-| **C · Individual results** | [Shared ternary weight](lean/SharedAxes/README.md) marks the exact test for reaching two error floors. [W4A8 information](lean/CalibrationInformation/README.md) reaches the fixed-bank storage target. [W4A8 decisions](artifacts/pr22-cost/README.md) adds a separate cost comparison. | A saving against the strongest comparable service across workloads and a general finite-rate invariant. |
+| **C · Individual results** | [Shared ternary weight](lean/SharedAxes/README.md) marks the exact test for reaching two error floors. [W4A8 information](lean/CalibrationInformation/README.md) reaches the fixed-bank storage target. [W4A8 decisions](artifacts/pr22-cost/README.md) adds a separate cost comparison. | A way to predict savings before a new calibration job and a general finite-rate invariant. |
 | **H · Dashed H1** | [Full-table scan](artifacts/h1-qwen4/README.md) meets the peak goal for a known bank with $m\ge d$. | Arbitrary tables with much smaller banks and [held-out layer error](artifacts/h1-qwen4/layer-error.md). |
 | **T · Individual results** | [Sharp probe limits](lean/ProbeLimits/README.md) cover four diagnostics and the additional direction coverage requirement on 64 candidates. | Prospective update-direction prediction and measured costs of resuming a backward pass. |
 
@@ -200,7 +204,7 @@ K4f has a descriptive answer on one pinned history and remains open pending main
 <summary>C · Deterministic sketches for quantization calibration</summary>
 
 - [C](investigation/6a4393e6-ff85-476e-85d5-4e6aa305c9b8.md) Can deterministic sketches preserve a specified calibration loss or decision at lower total cost than full-data calibration?
-  - The [tiled W4A8 proof](drafts/information-cost-of-tiled-calibration.pdf) answers the storage question. The [three-model follow-up](docs/tc-criteria.md#total-calibration-cost-under-c) charges setup, verification, optimization, fallback and reuse. Lower cost across a wider range of budgets remains open.
+  - The [tiled W4A8 proof](drafts/information-cost-of-tiled-calibration.pdf) answers the storage question. The [three-model follow-up](docs/tc-criteria.md#total-calibration-cost-under-c) charges setup, verification, optimization, fallback and reuse. When can a caller predict savings from the workload before running calibration?
   - [C1](investigation/08066a75-d0df-4c1e-bcc3-255b45902e0a.md) When does Frequent Directions beat exact Gram or direct scoring for a fixed candidate bank at a certified regret or winner guarantee?
     - [C1a](investigation/2dbc4fcf-ff4c-4819-a053-ce87a57a4d1a.md) Can a basis fitted once on pilot data replace repeated factorizations and still certify winners at matched state?
   - [C2](investigation/6750bb57-7218-4663-887e-8d6c189ef682.md) Can sketch intervals and exact fallback recover every full-Gram decision in sequential weight rounding at lower total cost?

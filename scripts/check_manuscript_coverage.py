@@ -103,7 +103,7 @@ def tc_manuscript_paths(files, modules):
     supplements = ["README.md", "replay.sh", "selection/fresh.patch", "selection/check.py",
                    "selection/README.md", "direction/README.md", "direction/direction_coverage.py",
                    "direction/direction_coverage.txt"] + [
-        f"{name}/{file}" for name in ("calibration", "designs", "pilot")
+        f"{name}/{file}" for name in ("calibration", "designs", "pilot", "one-mask")
         for file in ("README.md", "check.py", "check.txt")
     ]
     return manifest_paths(

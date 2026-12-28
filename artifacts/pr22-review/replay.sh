@@ -7,7 +7,7 @@ for cohort in fresh depth-lines
 do
   shasum -a 256 -c --quiet "artifacts/tc-followup/reviews/$cohort/inputs.sha256"
 done
-for run in direction/direction_coverage pilot/check calibration/check designs/check
+for run in direction/direction_coverage pilot/check calibration/check designs/check one-mask/check
 do
   python3 -B "$here/$run.py" | diff -u "$here/$run.txt" -
   echo "Matched $run.txt"

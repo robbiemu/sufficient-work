@@ -15,6 +15,10 @@ The coverage theorem is formalized. The calibration and design-table extensions 
 
 The [calibration guide](../../lean/CalibrationInformation/README.md) now prints the archived report's 64-digit checksum. The [geometry guide](../../docs/tc-manuscripts.md#shared-factor-geometry) links the later higher-rank support theorem. The [edition history](../../docs/tc-manuscripts.md#edition-history) identifies the previous pins.
 
+## Final review of the calibration comparison
+
+The [final review](https://github.com/robbiemu/sufficient-work/pull/22#issuecomment-8135116112) asks how often one mask can serve every feasible second-batch ceiling. The [written proof and replay](one-mask/README.md) separate tolerance on the first loss, exact menus and a sensitivity calculation on the saved clocks. [Result under C](../../records/e9aac4a6-6bd6-44ed-9d83-a4fb493733a1.md)
+
 ## Replay
 
 Run from the repository root with Bash, Python 3.11 or later, assertions enabled, `shasum`, `diff` and `patch`. No models, network or accelerators are needed.
@@ -23,4 +27,4 @@ Run from the repository root with Bash, Python 3.11 or later, assertions enabled
 bash artifacts/pr22-review/replay.sh
 ```
 
-The [script](replay.sh) first checks the archived inputs for the two cohorts. It compares all four output files byte for byte and runs the seven fallback and provenance tests on a temporary copy. The [Lean build and statement checks](../../docs/tc-manuscripts.md#lean-verification) verify the mathematical results separately. The [archive instructions](../../docs/tc-manuscripts.md#archive-and-edition-checks) explain how to check the older root index in its original context.
+The [script](replay.sh) first checks the archived inputs for the two cohorts. It compares the four earlier outputs and the final calibration check byte for byte and runs the seven fallback and provenance tests on a temporary copy. The [Lean build and statement checks](../../docs/tc-manuscripts.md#lean-verification) verify the mathematical results separately. The [archive instructions](../../docs/tc-manuscripts.md#archive-and-edition-checks) explain how to check the older root index in its original context.
