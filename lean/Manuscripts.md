@@ -37,6 +37,8 @@ The [statement checks](CheckTCStatements.lean) apply the main results of the las
 
 ## From Lean files to written work
 
+Run `python3 -B lean/run_scan_audit.py` from the repository root for the [combined audit](run_scan_audit.py). The scan edition [pins](SCAN-SHA256SUMS) the original [audit](CheckScanAxioms.lean) and its imports. The runner builds the later research modules and adds their imports in memory. The same coverage check and axiom allowlist apply to every module in `WalshSigns/Scan` and `WalshSigns/Research`.
+
 The entries above reach **1,158** of the 1,246 project files by following local imports, including helpers, executable tests and audits. Four of the 1,158 belong only to the [alternative argument](KVReads/Research/README.md). [KVReads](KVReads.lean) is the package import list. The [switching verifier](KVReads/VerifySwitching.lean) adds **15** files. Its [written result](../artifacts/rekv-followup/theory/result.md) answers a question raised in the mixed-state paper. The full switching result has no dedicated TeX manuscript.
 
 The [Hadamard core comparison](WalshSigns/Research/CoreDistance.lean) adds one file. It proves the [localized distance inequality](../artifacts/h-followup/cores.md#a-localized-comparison). The application to Colvin’s construction, the classification of nearest repairs and the general determinant bound have written proofs.

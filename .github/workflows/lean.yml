@@ -113,11 +113,7 @@ jobs:
       - name: Verify the shared signs from table and circuit access
         run: |
           (cd .. && sha256sum --check --quiet artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256 lean/SCAN-SHA256SUMS)
-          lake --wfail build WalshSigns.Scan.Product WalshSigns.Scan.Replay \
-            WalshSigns.Scan.Packing.Replay WalshSigns.Research.RectangularTrades \
-            WalshSigns.Research.CoreDistance WalshSigns.Research.FlatTemplates \
-            WalshSigns.Research.BlockRanges KVReads.AxiomAudit
-          lake env lean -DwarningAsError=true CheckScanAxioms.lean
+          python3 -B run_scan_audit.py
           lake env lean -DwarningAsError=true CheckCappedEnergyAxioms.lean
           lake env lean -DwarningAsError=true WalshSigns/Scan/Packing/Replay.lean
           lake env lean -DwarningAsError=true --run WalshSigns/Scan/Replay.lean \
