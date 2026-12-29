@@ -89,6 +89,11 @@ jobs:
         working-directory: lean
         shell: bash
     steps:
+      - name: Reserve time for job cleanup before the six-hour runner limit
+        id: lint_budget
+        working-directory: .
+        continue-on-error: true
+        run: echo "deadline=$(( $(date +%s) + 350 * 60 ))" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
@@ -261,3 +266,19 @@ jobs:
           printf '%s\n' 'import CalibrationInformation' '#eval CalibrationInformation.Normal.BankReplay.emit' \
             | lake -f tc-manuscripts.toml env lean --stdin \
             | python3 -B CalibrationInformation/reference.py --bank
+      - name: Lean linter (advisory)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          DEADLINE: ${{ steps.lint_budget.outputs.deadline }}
+          LEAN_NUM_THREADS: 2
+        run: |
+          if [[ -z "$DEADLINE" ]] || (( $(date +%s) >= DEADLINE )); then
+            echo 'Lean linter advisory skipped for time. No result.' >> "$GITHUB_STEP_SUMMARY"
+          elif ! python3 -B test_run_lean_linter.py ||
+               ! timeout --kill-after=15s 240s python3 -B run_lean_linter.py; then
+            message='Lean linter infrastructure failed or timed out. No valid report.'
+            echo "::warning::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
