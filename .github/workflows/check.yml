@@ -44,8 +44,71 @@ jobs:
         run: |
           python -B artifacts/h1-qwen4/demo.py
           python -B artifacts/h1-qwen4/verify.py
+      - name: Replay Hadamard pairings, switches, cores and archived layer errors
+        run: |
+          python -B artifacts/h-followup/golay_check.py
+          python -B artifacts/h-followup/switch_check.py
+          python -B artifacts/h-followup/core_check.py
+          python -B artifacts/h-followup/count_check.py
+          python -B artifacts/h-followup/prefix_check.py
+          python -B artifacts/h-followup/parent_oracle.py
+      - name: Check Hadamard masks, hidden blocks and product reductions
+        run: |
+          python -B artifacts/h-geometry/pairs.py
+          python -B artifacts/h-geometry/box.py
+          python -B artifacts/h-geometry/blocks.py
+          python -B artifacts/h-geometry/sampler.py
+          python -B artifacts/h-geometry/offsets.py
+          python -B artifacts/h-geometry/coarse.py
+          python -B artifacts/h-geometry/noisy.py
+          python -B artifacts/h-geometry/amplification.py
+          python -B artifacts/h-geometry/stages.py
+          python -B artifacts/h-geometry/routes.py
+          python -B artifacts/h-geometry/flags.py
+          python -B artifacts/h-geometry/chain.py
+          python -B artifacts/h-geometry/shuffle.py
+          python -B artifacts/h-geometry/adapt.py
+          python -B artifacts/h-geometry/adapt_mask.py
+          python -B artifacts/h-geometry/suffix.py
+          python -B artifacts/h-geometry/field.py
+          python -B artifacts/h-geometry/twobatch.py
+          python -B artifacts/h-geometry/multicoset.py
+          python -B artifacts/h-geometry/dense.py
+          python -B artifacts/h-geometry/twins.py
+          python -B artifacts/h-geometry/directions.py
+          python -B artifacts/h-geometry/scores.py
+          python -B artifacts/h-geometry/orbits.py
+          python -B artifacts/h-geometry/combined.py
+          python -B artifacts/h-geometry/spread.py
       - name: Install numerical audit dependency
         run: python -m pip install --only-binary=numpy numpy==2.5.5
+      - name: Replay circulant phase choices, gradient identities and frozen layers
+        env:
+          VECLIB_MAXIMUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: |
+          python -B artifacts/h-circulant/phase.py
+          python -B artifacts/h-circulant/joint_check.py
+          python -B artifacts/h-circulant/recover.py
+          python -B artifacts/h-circulant/panels.py
+          python -B artifacts/h-circulant/bench.py --check
+          python -B artifacts/h-circulant/transfer.py
+          python -B artifacts/h-circulant/edge_proof.py
+          python -B artifacts/h-circulant/edges.py --check
+          python -B artifacts/h-circulant/projection.py --check
+          python -B artifacts/h-circulant/oracle.py
+          python -B artifacts/h-circulant/products.py
+      - name: Check Paley panel identification, recovery and cyclic counterexamples
+        run: python -B artifacts/h-paley/replay.py
+      - name: Check Paley collisions, marked configurations and panel search
+        run: python -B artifacts/h-paley/joint-search/replay.py
+      - name: Check Paley parity, projective histories and identification fixtures
+        run: python -B artifacts/h-paley/parity/replay.py
+      - name: Check paired signs and the frozen synthetic W4A4 fit
+        run: |
+          python -B artifacts/h-geometry/layer.py
+          python -B artifacts/h-geometry/bank.py --check
       - name: Replay W4A8 decisions, tradeoff menus and comparison costs
         run: bash artifacts/pr22-cost/verify.sh
       - name: Verify warm GQA telemetry, H2 outcomes and HS boundary cases

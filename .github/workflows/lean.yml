@@ -114,12 +114,30 @@ jobs:
         run: |
           (cd .. && sha256sum --check --quiet artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256 lean/SCAN-SHA256SUMS)
           lake --wfail build WalshSigns.Scan.Product WalshSigns.Scan.Replay \
-            WalshSigns.Scan.Packing.Replay WalshSigns.Research.RectangularTrades KVReads.AxiomAudit
+            WalshSigns.Scan.Packing.Replay WalshSigns.Research.RectangularTrades \
+            WalshSigns.Research.CoreDistance WalshSigns.Research.FlatTemplates \
+            WalshSigns.Research.BlockRanges KVReads.AxiomAudit
           lake env lean -DwarningAsError=true CheckScanAxioms.lean
           lake env lean -DwarningAsError=true CheckCappedEnergyAxioms.lean
           lake env lean -DwarningAsError=true WalshSigns/Scan/Packing/Replay.lean
           lake env lean -DwarningAsError=true --run WalshSigns/Scan/Replay.lean \
             | python3 -B WalshSigns/Scan/Replay/reference.py --check
+      - name: Verify circulant bounds and the Hadamard code cancellation
+        run: |
+          lake --wfail build WalshSigns.Research.Circulant WalshSigns.Research.CirculantLayer
+          lake env lean -DwarningAsError=true CheckCirculantAxioms.lean
+      - name: Verify both bounds on the Paley decoder's greedy split
+        run: |
+          lake --wfail build WalshSigns.Research.PaleySplit
+          lake env lean -DwarningAsError=true CheckPaleyAxioms.lean
+      - name: Verify Paley prefix swaps and conditional trial counts
+        run: |
+          lake --wfail build WalshSigns.Research.PaleyBranching WalshSigns.Research.PaleyExtension
+          lake env lean -DwarningAsError=true CheckPaleyBranchingAxioms.lean
+      - name: Verify the joint word and conditional Paley parity theorem
+        run: |
+          lake --wfail build WalshSigns.PaleyParity WalshSigns.PaleyWords
+          lake env lean -DwarningAsError=true CheckPaleyParityAxioms.lean
       - name: Build attention refinement and RefineKV targets
         run: >-
           lake --wfail build KVReads KVReads.AxiomAudit
