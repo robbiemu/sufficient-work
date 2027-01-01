@@ -324,15 +324,19 @@ On page 8 we doubled the Walsh table until it had 2,048 columns. Could we have s
 
 ## One row too many
 
-The identity table has one 1 in each row, always in a different place. No row can be made by adding the others. Our 1,609 labels therefore demand 1,609 independent rows. The two-neighbor rule allowed only 1,608.
+Each row of the identity table has a 1 where all the others have a 0. No row can be made by adding the others. We need 1,609 independent rows. With at most two dots per column we can supply only 1,608. So to cover every circuit, **at least one blue label needs three or more brown neighbors.**
 
 ![Two blocks representing the 804 rows allowed by each rank term fall short of 1,609 by one. Higher row labels such as 2048 are still available as neighbors but cannot affect the comparison with the first 1,609 columns through their higher bits.](walsh-circuit-covers-figures/12-one-more.png)
 
-**That’s the contradiction.** At least one blue vertex needs three or more brown neighbors. A path can never give it three. At every larger rank we can still test the first 1,609 columns with all their neighbors. Even row 2,048, available from rank 2,049, adds no new bits to the test. We don’t know the smallest example.
+At every larger rank we still test the first 1,609 columns with all their neighbors. Even row 2,048, available from rank 2,049, adds no new bits to the test. We don’t know the smallest example.
 
-The result answers the conjecture about alternating paths covering **all circuits**. Signing can use the actual inputs and can decide where to look next after each observation. Can we choose the signs deterministically in nearly linear time for every supplied Hadamard table? That remains open.
+**One alternating path · Conjecture 2 (P⁺).** Can one line cover every circuit? No. A blue label has room for one neighbor on the left and one on the right.
 
-*Read on · [The conjecture][bs] · [Earlier proof at rank 2,048][alternating] · [The signing question][hs]*
+**Alternating cycles · Property (R⁺).** Could we do better with one or more circles, still alternating blue and brown? Closing a line into a circle gives the ends a second neighbor. But the circles can’t share labels, so no label gets a third. This weaker property fails too.
+
+**Back to signing.** Knowing the inputs, we can decide where to look next. Can we always choose the signs deterministically in nearly linear time? That remains open.
+
+*Read on · [Conjecture 2][bs] · [The cycle property][cycles] · [Earlier proof at rank 2,048][alternating] · [The signing question][hs]*
 
 ---
 
@@ -347,4 +351,5 @@ The result answers the conjecture about alternating paths covering **all circuit
 [observation]: https://github.com/robbiemu/sufficient-work/blob/985a3f6e10c536024d4550189197dc79f29ee925/artifacts/hs-heavy/uncertainty.md
 [alternating]: https://github.com/robbiemu/sufficient-work/blob/985a3f6e10c536024d4550189197dc79f29ee925/artifacts/hs-heavy/alternating.md
 [bs]: https://arxiv.org/pdf/2302.01445#page=12
+[cycles]: https://arxiv.org/pdf/2302.01445#page=11
 [problem]: https://berkri.web.elte.hu/memmorg/index.php/open-problems/covering-the-circuits-of-block-matroids-by-paths/

@@ -807,6 +807,8 @@ SECTIONS = ["THE NEW YEAR", "THE FIRST QUESTION", "THE SIGNING QUESTION", "TWO B
 
 def paragraph(c, text, top, size, leading, color=INK, links=None):
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", escape(text))
+    # Vera has no superscript plus glyph for the two properties on the last page.
+    text = text.replace("⁺", "<super>+</super>")
     if links:
         def link(m):
             return f'<a href="{links[m[2]]}" color="{BLUE}"><u>{m[1]}</u></a>'
@@ -901,7 +903,7 @@ def render_page(c, page, part, links):
         figure_gap, paragraph_gap = 13, 8
     elif ARTWORK[page] is pair_tests:
         figure_gap, paragraph_gap = 15, 8
-    elif ARTWORK[page] in (paths, bridge, cut):
+    elif ARTWORK[page] in (paths, bridge, cut, extra):
         figure_gap, paragraph_gap, leading = 10, 5, 15
     elif ARTWORK[page] in (backward, read_labels, build, votes, identity, bit_rows):
         figure_gap, paragraph_gap, leading = 10, 5, 15.5
