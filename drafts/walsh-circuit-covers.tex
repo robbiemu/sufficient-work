@@ -44,9 +44,6 @@ Bérczi and Schwarcz conjecture that for any two bases $L,R$ a path
 alternating between $L\setminus R$ and $R\setminus L$ can cover every
 circuit in $L\cup R$~\cite{bs,group}. This is their all-circuits
 property $(P^+)$. A single disjoint pair suffices to refute it.
-An alternating path uses only cross edges and gives each vertex at
-most two neighbors. We allow any graph of cross edges and limit
-degrees on just one side.
 
 \textbf{Theorem.}
 For every integer $n\ge 1609$, there is a real vector matroid of rank
@@ -54,6 +51,11 @@ $n$ whose ground set is the disjoint union of two bases $L,R$ with the
 following property. Every bipartite graph on $L,R$ that covers all
 circuits gives some vertex of $L$ at least three neighbors.
 In particular, no alternating path covers all circuits.
+
+The same pair also rules out
+\href{https://arxiv.org/pdf/2302.01445\#page=11}{property $(R^+)$}~\cite{bs}.
+Like an alternating path, a union of vertex-disjoint alternating cycles
+gives each vertex at most two neighbors, all in the opposite basis.
 
 \section*{How a question about signs led here}
 
@@ -194,7 +196,8 @@ GPT-6 used both $e_x+e_z$ and $e_x-e_z$ to reach $2{,}048$.
 \mbox{ChatGPT 6.3} Pro reviewed the proof, proposed the leading block of
 order $1{,}609$ and extended the result by direct sums. An Astra review
 found that eleven bits suffice for every larger leading block.
-The Codex agents drafted and edited this paper and formalized the proof in Lean.
+The Codex agents drafted and edited this paper and
+\href{https://github.com/robbiemu/sufficient-work/blob/34605623442b9583c79398f9f69e208d9f3a152c/lean/WalshCover/README.md}{\underline{formalized the proof in Lean}}.
 
 {\small
 \begin{thebibliography}{3}\setlength{\itemsep}{1pt}
