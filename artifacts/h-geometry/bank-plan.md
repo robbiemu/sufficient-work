@@ -1,0 +1,19 @@
+# Frozen test plan for a synthetic shared layer
+
+Written locally before the first timed fit and held-out run, 28 December 2026. This has no independent timestamp. The construction is designed from the algebraic example. It tests a conditional guarantee on a specified synthetic class. It does not sample a distribution of natural activations or models.
+
+Use one scalar linear output, width 128, with group width 128. Rotate the activation and the weight by normalized Walsh after the same sign mask. Use the [existing W4A4 code](../../scripts/replay_hadamard_practical.py) with FP32 scale and 90% clipping as in the [prior benchmark](../h1-qwen4/layer-error.md#same-grid-and-cost-rules-for-both-selectors). Compute reference outputs in FP64 without quantization. Use the same transform, candidate scorer and verification for every arm. Keep this local CPU-only, with numerical libraries limited to a single thread.
+
+## Data split
+
+In natural binary coordinates use sorted triples $0<a<b<c<128$ with $c=a\mathbin{\mathrm{XOR}}b$. The four active indices are $(0,a,b,c)$. Draw 128 hidden signs with Python `random.Random(20261228)`, each `1-2*rng.getrandbits(1)`. For a triple set $\tau$ equal to the product of the four hidden signs. The activation on these positions is $(81,673,-27,673\tau)$, with zero elsewhere before perturbation. The weight starts at $e_0$.
+
+For calibration use one triple per non-power-of-two $c=3,\ldots,127$, with $a$ its least set bit and $b=c-a$. Order by $c$. For the weight, then for each calibration row in order, draw independent signs as above from `random.Random(20261230)`. Add the signs times $1/(1024d)$ for the weight or $1/(8d)$ for activations, with $d=128$. The selector receives the numerical operands only and knows the model of the class. Infer the signs by solving the calibration constraints in increasing order with origin and unit labels fixed positive.
+
+Freeze every selected mask before generating **all remaining triples** in lexicographic order. Use a separate `random.Random(20261231)` stream for their activation perturbations. The underlying weight is unchanged. The calibration and held-out supports of the four distinguished entries must be disjoint as lists of triples. There is a common latent parity rule by design.
+
+## Cost and comparison
+
+Run plain, the deterministic fit, and best calibration SSE among plain and $k=1,2,3,4$ random masks. Use NumPy PCG64 with each of the [nine archived seed numbers](../h1-qwen4/heldout_check.py). Use each seed's prefix across budgets. Break SSE ties by list order. Warm each arm once on calibration, then run one round per seed, rotating the order of the six arms by one position each round. Include common bank preparation and reference computation, candidate construction, all calibration scores, winning-mask choice, and verification by fresh scoring. Data generation, process startup and held-out evaluation are outside calibration. Store per-phase elapsed nanoseconds and all calibration winners. Report medians over the nine rounds, keep every budget, and identify adjacent budgets bracketing the deterministic cost if present. If no pair brackets it, report that fact. Call the cost competitive if at or below the median of the four-draw arm. This measures the specified local implementations.
+
+For every frozen mask compute held-out total SSE divided by total reference energy, nearest-rank p99 of individual relative squared output errors, and the count above 3%. Require at most 1.5% normalized SSE, p99 at most 2%, and at most 0.1% above 3%. Also require strictly lower total error than plain and no larger total error or p99 than any measured search winner. These are synthetic pointwise and comparative checks. We have no document parents, inference, fresh Qwen4 timings or H2c measurement here. Report an incompatible four-triple bank separately as a boundary case.

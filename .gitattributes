@@ -5,3 +5,5 @@ artifacts/kv-cache-reuse/li-k-search/heldout-native/capture/gutenberg-1661.txt -
 artifacts/kv-cache-reuse/li-k-search/aggregate-native/capture/cpython-v3.12.0.txt -text -diff
 # Preserve hash-pinned CSV line endings; standard CSV writers may emit CRLF.
 artifacts/kv-cache-reuse/li-k-search/**/*.csv -text whitespace=cr-at-eol
+# Preserve the exact bytes of the paper and guide pinned by WALSH-COVER-SHA256SUMS.
+drafts/walsh-circuit-covers*.pdf -text -diff

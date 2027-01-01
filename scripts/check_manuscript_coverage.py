@@ -93,6 +93,21 @@ def scan_paths(files, modules):
     )
 
 
+def walsh_cover_paths(files, modules):
+    guide = "drafts/walsh-circuit-covers-guide.md"
+    figures = re.findall(r"!\[.*?\]\((walsh-circuit-covers-figures/[^)]+\.png)\)",
+                         (ROOT / guide).read_text())
+    return manifest_paths(
+        ("CheckWalshCoverAxioms.lean", "CheckWalshCoverStatements.lean"),
+        ["lean/walsh-cover.toml", "lean/WalshCover/README.md",
+         "drafts/walsh-circuit-covers.tex", "drafts/walsh-circuit-covers.pdf",
+         guide, "drafts/walsh-circuit-covers-guide.pdf",
+         "artifacts/walsh-cover/check_examples.py", "artifacts/walsh-cover/render_guide.py",
+         "artifacts/walsh-cover/README.md"] + [f"drafts/{name}" for name in figures],
+        files, modules, subdir="",
+    )
+
+
 def tc_manuscript_paths(files, modules):
     papers = (
         "sharp-probe-limits-for-gradient-selection",
@@ -158,6 +173,7 @@ def inventory(include_untracked=False):
     verify_manifest("LI", li_paths(files, modules))
     verify_manifest("SCAN", scan_paths(files, modules))
     verify_manifest("TC-MANUSCRIPTS", tc_manuscript_paths(files, modules))
+    verify_manifest("WALSH-COVER", walsh_cover_paths(files, modules))
 
 
 def charged_manifest():
