@@ -2,7 +2,7 @@
 
 [Proof guides](README.md) · [K proof status](../artifacts/kv-cache-reuse/paid-comparisons/README.md#proof-status) · [Older gaps tracked in #19](https://github.com/robbiemu/sufficient-work/issues/19)
 
-This inventory counts sources in the review copy, including historical editions. The 33 TeX files and 1,401 Lean files include both shared developments and successive editions. A link below identifies where a proof is checked. The linked proof guides specify which theorems and assumptions the check covers. Experiments and performance claims require their own evidence.
+This inventory counts sources in the review copy, including historical editions. The 34 TeX files and 1,421 Lean files include both shared developments and successive editions. A link below identifies where a proof is checked. The linked proof guides specify which theorems and assumptions the check covers. Experiments and performance claims require their own evidence.
 
 **PR #18 adds two arguments.** The integer halfspace reader has [three editions](../drafts/certified-attention-from-integer-halfspace-sums-v2.md) and [one Lean development](KVReads/Halfspace.md). The strongest bound includes growing key and query precision and implies the earlier 3.6% estimate for that reader. The [Li paper](../drafts/certified-candidate-generation-for-li.pdf) and its [own Lean proof](KVReads/Li.md) cover a different computation, including sample IDs, skipped addresses, expected query work and the emitted FP32 words. The [geometric solution to Li](../records/c9d1f63d-bf11-484f-8c61-2b18aa0b6910.md) and the relative-count reader retain their separate written arguments.
 
@@ -12,6 +12,7 @@ The proof obligation follows the active claim and the computation it relies on. 
 
 | TeX sources, grouped by argument | Verification entry points and scope |
 | --- | --- |
+| [Two bases with no alternating path covering all circuits](../drafts/walsh-circuit-covers.tex) | [Proof in paper order](WalshCover/README.md) · [Theorem](WalshCover.lean) · [Axiom audit](CheckWalshCoverAxioms.lean) · [Statement checks](CheckWalshCoverStatements.lean) · [Illustrated guide](../drafts/walsh-circuit-covers-guide.md) |
 | [Walsh signs](../drafts/deterministic-walsh-sign-selection.tex) | [Strict audit](CheckAxioms.lean), [named checks](Verify.lean) and [executable replay](WalshSigns/ExactReplay/Main.lean) |
 | [Rank dispersers and Hadamard signing](../drafts/rank-dispersers-and-hadamard-signing.tex) and [second edition](../drafts/rank-dispersers-and-hadamard-signing-v2.tex) | Mathematical proof and [finite checks](../artifacts/kh-sprint-2026-12-19/h1/README.md). The all-fields construction and recovery arguments have no Lean formalization. |
 | [Learning hidden Hadamard structure](../drafts/learning-hidden-hadamard-structure.tex) | Written proof and [finite checks](../artifacts/kh-sprint-2026-12-19/h1/README.md). The learning and selection theorems here have no Lean formalization. |
@@ -39,7 +40,7 @@ The [statement checks](CheckTCStatements.lean) apply the main results of the las
 
 Run `python3 -B lean/run_scan_audit.py` from the repository root for the [combined audit](run_scan_audit.py). The scan edition [pins](SCAN-SHA256SUMS) the original [audit](CheckScanAxioms.lean) and its imports. The runner builds the later research modules and adds their imports in memory. The same coverage check and axiom allowlist apply to every module in `WalshSigns/Scan` and `WalshSigns/Research`.
 
-The entries above reach **1,158** of the 1,246 project files by following local imports, including helpers, executable tests and audits. Four of the 1,158 belong only to the [alternative argument](KVReads/Research/README.md). [KVReads](KVReads.lean) is the package import list. The [switching verifier](KVReads/VerifySwitching.lean) adds **15** files. Its [written result](../artifacts/rekv-followup/theory/result.md) answers a question raised in the mixed-state paper. The full switching result has no dedicated TeX manuscript.
+The entries above reach **1,175** of the 1,269 project files by following local imports, including helpers, executable tests and audits. Four of the 1,175 belong only to the [alternative argument](KVReads/Research/README.md). [KVReads](KVReads.lean) is the package import list. The [switching verifier](KVReads/VerifySwitching.lean) adds **15** files. Its [written result](../artifacts/rekv-followup/theory/result.md) answers a question raised in the mixed-state paper. The full switching result has no dedicated TeX manuscript.
 
 The [Hadamard core comparison](WalshSigns/Research/CoreDistance.lean) adds one file. It proves the [localized distance inequality](../artifacts/h-followup/cores.md#a-localized-comparison). The application to Colvin’s construction, the classification of nearest repairs and the general determinant bound have written proofs.
 

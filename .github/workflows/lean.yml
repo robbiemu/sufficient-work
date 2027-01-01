@@ -3,6 +3,9 @@ name: Lean verification
   pull_request:
     paths:
       - 'lean/**'
+      - 'drafts/walsh-circuit-covers*'
+      - 'drafts/walsh-circuit-covers-figures/**'
+      - 'artifacts/walsh-cover/**'
       - 'drafts/shared-signs-from-a-table-or-circuit-v2.tex'
       - 'drafts/shared-signs-from-a-table-or-circuit-v2.pdf'
       - 'drafts/shared-signs-from-a-table-or-circuit-v3.tex'
@@ -43,6 +46,9 @@ name: Lean verification
     branches: [main]
     paths:
       - 'lean/**'
+      - 'drafts/walsh-circuit-covers*'
+      - 'drafts/walsh-circuit-covers-figures/**'
+      - 'artifacts/walsh-cover/**'
       - 'drafts/shared-signs-from-a-table-or-circuit-v2.tex'
       - 'drafts/shared-signs-from-a-table-or-circuit-v2.pdf'
       - 'drafts/shared-signs-from-a-table-or-circuit-v3.tex'
@@ -266,6 +272,14 @@ jobs:
           printf '%s\n' 'import CalibrationInformation' '#eval CalibrationInformation.Normal.BankReplay.emit' \
             | lake -f tc-manuscripts.toml env lean --stdin \
             | python3 -B CalibrationInformation/reference.py --bank
+      - name: Verify the Walsh counterexample to alternating circuit covers
+        run: |
+          (cd .. && sha256sum --check --quiet lean/WALSH-COVER-SHA256SUMS)
+          export LEAN_NUM_THREADS=2
+          lake -f walsh-cover.toml --no-cache --wfail build WalshCover ManuscriptAudit
+          lake -f walsh-cover.toml env lean -DautoImplicit=false -DwarningAsError=true CheckWalshCoverAxioms.lean
+          lake -f walsh-cover.toml env lean -DautoImplicit=false -DwarningAsError=true CheckWalshCoverStatements.lean
+          python3 -B ../artifacts/walsh-cover/check_examples.py
       - name: Lean linter (advisory)
         continue-on-error: true
         timeout-minutes: 5

@@ -207,6 +207,16 @@ Each spoke runs from **0% at the center to 100% at its own target**. The colors 
 
 [Manuscripts and Lean coverage](lean/Manuscripts.md) · [What remains open in LESSER §6 and Sao et al.’s Open Problem 4](docs/tc-criteria.md)
 
+### A Walsh counterexample in matroid theory
+
+Can a path alternating between two disjoint bases always cover every circuit in their union? A path covers a circuit when two labels from that circuit sit side by side. We found a **counterexample to [Bérczi and Schwarcz’s all-circuits conjecture](https://arxiv.org/pdf/2302.01445#page=12)** while asking which entries of a Hadamard table to inspect.
+
+For every rank of **1,609 or more**, we construct two disjoint bases of real vectors. Any graph that joins only opposite bases and covers all circuits must give some label in the first basis at least three neighbors. A path allows at most two. [Hadamard signing](records/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md) remains open.
+
+- [Illustrated guide and New Year’s timeline](drafts/walsh-circuit-covers-guide.md) · [Guide PDF](drafts/walsh-circuit-covers-guide.pdf) · [Small examples](artifacts/walsh-cover/README.md)
+- [Paper · Two bases with no alternating path covering all circuits](drafts/walsh-circuit-covers.pdf) · [TeX](drafts/walsh-circuit-covers.tex)
+- [Lean proof](lean/WalshCover.lean) · [Match each step of the paper to its Lean declarations](lean/WalshCover/README.md#read-the-proof-in-paper-order) · [Verification and independent reviews](records/1f5c0f22-2957-4c53-967a-989d6887c948.md)
+
 ### Selection and LESSER
 
 [LESSER §6](https://arxiv.org/html/2610.03702v1#S6) asks when output-layer scores can predict full-gradient selection and why the updates can agree. One adjacent swap can preserve **15 of 16 winners** and Kendall correlation **1007/1008** yet reverse our centered update. The [ranking and centering conventions](docs/tc-manuscripts.md#selection) differ from LESSER’s.
