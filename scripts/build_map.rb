@@ -100,7 +100,7 @@ def read_records
         path = text_field(artifact, "path", file)
         validate_evidence(path, file)
         ensure_value(!path.start_with?("https://") && !path.include?("#") &&
-                     Digest::SHA256.file(path).hexdigest == artifact["sha256"], "#{file}: use the repository file and its SHA-256 digest")
+                     artifact_digest(id, path) == artifact["sha256"], "#{file}: use the repository file and its SHA-256 digest")
       end
     end
     [id, record]
@@ -189,6 +189,26 @@ def supporting_reviews(decision, records)
 
     independent_review?(review, records[review["target"]])
   end
+end
+
+# Only the January 1 result and review cite the original Walsh manifest.
+# Read the two replaced files from that revision. All live pins still use the checkout.
+def artifact_digest(id, path)
+  original_records = %w[c6dda917-5b8b-4eb3-b88e-16516ba0e6bb 1f5c0f22-2957-4c53-967a-989d6887c948]
+  return Digest::SHA256.file(path).hexdigest unless path == "lean/WALSH-COVER-SHA256SUMS" && original_records.include?(id)
+
+  revision = "8cf038ca59a6266acc1bd50ea0f24be569b11bb0"
+  original = lambda do |name|
+    data = IO.popen(["git", "cat-file", "blob", "#{revision}:#{name}"], "rb", &:read)
+    ensure_value($?.success?, "Missing #{name} at #{revision}. Fetch that commit to verify the January 1 paper.")
+    data
+  end
+  manifest = original.call(path)
+  %w[drafts/walsh-circuit-covers.tex drafts/walsh-circuit-covers.pdf].each do |name|
+    digest = Digest::SHA256.hexdigest(original.call(name))
+    ensure_value(manifest.lines.include?("#{digest}  #{name}\n"), "January 1 manifest mismatch for #{name}")
+  end
+  Digest::SHA256.hexdigest(manifest)
 end
 
 def validate_contributions(records, nodes, question_ids)
