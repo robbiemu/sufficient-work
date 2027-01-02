@@ -1,0 +1,270 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Two bases with no alternating path covering all circuits},
+  pdfauthor={Robert Thomas Collins},
+  pdfsubject={An explicit real Walsh construction for the alternating-path conjecture disproved by Peng and Wu}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\T}{^{\mathsf T}}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\repo}[2]{\href{https://github.com/robbiemu/sufficient-work/blob/985a3f6e10c536024d4550189197dc79f29ee925/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Two bases with no alternating path\\[3pt] covering all circuits\par}
+\medskip
+{\large Robert Thomas Collins}\\[3pt]
+Sufficient Work \quad$\cdot$\quad 1 January 2027 \quad$\cdot$\quad Revised 2 January 2027
+\end{center}
+
+\textbf{Abstract.}
+On 9 December 2026, \textbf{Qian Peng and Peiwei Wu}~\cite{pw} disproved
+the alternating-path conjecture of Bérczi and Schwarcz for all circuits.
+Their rank-ten binary example rules out every covering graph of maximum
+degree two, even with edges allowed anywhere.
+We give an explicit construction over the reals. In every rank $n\ge1609$,
+a Walsh matrix forces some left vertex of any bipartite cover to have at
+least three neighbors. We claim no novelty for the existence of a real
+counterexample.
+
+\section*{The question about bases}
+
+Take a collection of labeled vectors. The labels form the \emph{ground
+set}. The \emph{matroid} records which sets of labels give linearly
+independent vectors. A \emph{basis} is a maximal independent set.
+Its size is the \emph{rank}. A \emph{circuit} is a minimally dependent set.
+A graph on the labels \emph{covers} a circuit if one of its edges has
+both ends in that circuit.
+
+Bérczi and Schwarcz asked whether, for any two bases $L,R$, a path
+alternating between $L\setminus R$ and $R\setminus L$ can cover every
+circuit in $L\cup R$~\cite{bs,group}. This is their property $(P^+)$.
+
+\textbf{Theorem.}
+For every integer $n\ge 1609$, there is a real vector matroid of rank
+$n$ whose ground set is the disjoint union of two bases $L,R$ with the
+following property. Every bipartite graph on $L,R$ that covers all
+circuits gives some vertex of $L$ at least three neighbors.
+In particular, no alternating path covers all circuits.
+
+This also rules out
+\href{https://arxiv.org/pdf/2302.01445v1\#page=11}{property $(R^+)$}~\cite{bs}.
+A union of vertex-disjoint alternating cycles gives each vertex at most
+two neighbors, all in the opposite basis.
+
+\section*{How a question about signs led here}
+
+In Sufficient Work we study a signing problem~\cite{sw}. Given a Hadamard
+matrix, a square table of $\pm1$ with orthogonal rows, can we choose column
+signs deterministically in nearly linear time to keep the output coordinates
+small for several inputs at once? For a fixed number of inputs, reading
+the whole matrix already takes quadratic time.
+
+This led us to a simpler question. How few entries of a \emph{known}
+invertible real $n\times n$ matrix $H$ can we watch and always catch a
+nonzero input coordinate together with a nonzero output coordinate?
+Write $\Gamma(x)$ for the rows watched in column $x$. We want
+\[
+ \text{for every } 0\ne f\in\R^n,\quad
+ \exists x\ \exists y\in\Gamma(x)\quad f_x\ne0
+             \text{ and } (Hf)_y\ne0 .                              \tag{1}
+\]
+For example, replacing $H$ by $H+(Hf)f\T$ changes precisely the
+entries in rows $y$ and columns $x$ where $(Hf)_y f_x\ne0$.
+The new matrix need not be Hadamard. Could just two fixed entries
+per column detect every such change?
+
+\newpage
+\section*{One list of observations, two bases}
+
+Take the columns of $[\,H\mid I_n\,]$. The left label $x$ names column
+$x$ of $H$. The right label $y$ names column $y$ of the identity.
+Join $x$ to $y$ when $y\in\Gamma(x)$.
+
+\textbf{Claim.} The graph covers all circuits if and only if (1) holds.
+
+Indeed, a nonzero dependence has coefficients $(f,g)$ with $Hf+g=0$,
+so it has the form $(f,-Hf)$ with $f\ne 0$. The labels with nonzero
+coefficients contain a circuit. A covering edge in that circuit gives
+(1). Conversely, take any circuit and a nonzero dependence on it.
+The edge supplied by (1) lies in the circuit. This proves the claim.
+
+\subsection*{Choosing the columns}
+
+Fix $n\ge 1609$. Index both blocks by $0,\ldots,n-1$. Identify a label with the set of
+positions of its ones in binary. Use the leading square block of the
+Walsh table,
+\[
+                         H_{yx}=(-1)^{|x\cap y|}.
+\]
+Cutting down a Walsh table need not preserve orthogonality. We only
+need the remaining columns to form a basis.
+
+Let $Z_{xu}=1$ if $u\subseteq x$ and $0$ otherwise. Clearing bits
+can only decrease a label, so every subset of $x$ is still present and
+$Z$ is lower triangular with diagonal entries one. Expanding
+$(1-2)^{|x\cap y|}$ gives
+\[
+ H_{yx}=\sum_{u\subseteq x\cap y}(-2)^{|u|},\qquad
+ H=Z\,\operatorname{diag}\bigl((-2)^{|u|}\bigr)\,Z\T.
+\]
+Each factor is invertible over the reals. Thus the two blocks give
+disjoint bases of a rank-$n$ matroid.
+
+\subsection*{What two columns force}
+
+Suppose a cover gives each left vertex at most two neighbors.
+Let $e_x$ be the vector with a single $1$ at $x$ and zeros elsewhere.
+Taking $f=e_x$ in (1) forces a neighbor at $x$.
+For distinct $x,z$ the two choices below force two kinds of rows
+in $\Gamma(x)\cup\Gamma(z)$.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}l}
+ f & (Hf)_y & \text{When the entry is nonzero}\\ \hline
+ e_x+e_z & H_{yx}+H_{yz} & \text{The two signs agree.}\\
+ e_x-e_z & H_{yx}-H_{yz} & \text{The two signs differ.}
+\end{array}
+\]
+Keep the first $1609$ left labels and \emph{all} their neighbors.
+The left labels fit in eleven bits. Even a much larger row label
+can affect these comparisons only through its low eleven bits.
+For example, when rows $0$ and $2048$ are both present, they agree on
+all the retained columns. They still count as distinct neighbors.
+
+From this point we count modulo two. For the retained columns $x,z$,
+let $t_y=(x+z)\cdot y$ over $\F$, using eleven bits.
+This counts, modulo two, the positions where $y$ has a one and $x,z$
+differ. Thus $t_y=0$ means agreement in row $y$, and $t_y=1$
+means disagreement.
+
+\newpage
+\section*{Why two neighbors cannot suffice}
+
+Define three $1609\times1609$ matrices over $\F$ by
+\[
+ B_{xz}=\prod_{y\in\Gamma(x)}(1+t_y),\qquad
+ C_{xz}=\prod_{y\in\Gamma(x)}t_y,\qquad E=B+C .
+\]
+An entry of $B$ is one exactly when all rows watched at $x$ give
+agreement. For $C$ the test is unanimous disagreement. For $x\ne z$,
+$B_{xz}$ and $B_{zx}$ cannot both be one, since some row in the two
+lists gives disagreement. An agreement likewise rules out two ones in $C$.
+On the diagonal $B_{xx}=1$ and $C_{xx}=0$ since the lists are nonempty.
+Writing $\circ$ for entrywise multiplication, we have
+\[
+  B\circ B\T=I,\qquad C\circ C\T=0,\qquad
+  I=E\circ B\T+C\circ E\T .                                         \tag{2}
+\]
+In the last identity the two copies of $C\circ B\T$ cancel.
+
+For fixed $x$, each $t_y$ is affine in the bits of $z$.
+Each row of $B$ or $C$ is therefore a polynomial of degree at most two
+evaluated on the retained labels. Since $z_i^2=z_i$, these rows lie
+in the span of $1$, the $11$ bits $z_i$ and the $\binom{11}{2}$ products
+$z_i z_j$ with $i<j$. Thus each rank is at most $67$. But $\rank E\le 12$.
+The quadratic terms cancel. One neighbor gives $1$, and two give
+\[
+                     (1+t)(1+u)+tu=1+t+u .
+\]
+Choose bases of the row spaces of $P$ and $Q$. Products of pairs of
+basis rows span the rows of $P\circ Q$, so
+$\rank(P\circ Q)\le\rank P\,\rank Q$. Applying this to (2) gives
+\[
+ 1609=\rank I \le \rank E\,\rank B+\rank C\,\rank E
+       \le 2\cdot 12\cdot 67=1608 .
+\]
+This proves the theorem. The argument needs cross edges and leaves the
+signing problem open.
+
+\subsection*{Earlier work and the role of the field}
+
+Peng and Wu's Theorem~1 and its corollary~\cite{pw} settle the general
+all-circuits question. Their two bases have ten elements each. Among the
+twenty labels they exhibit 21 circuits, no two sharing a pair. Each needs
+its own edge. A graph of maximum degree two has at most 20 edges, even
+allowing edges within a basis. A bipartite graph with just the ten left
+degrees bounded by two also has at most 20 edges.
+
+This counting principle works over any field. It also appears in the
+affine-line argument of SolvedMath draft~56~\cite{sm56}. The representation
+matters, however. Peng and Wu exhibit a Fano minor~\cite{pw}, so their
+rank-ten matroid has no real representation. In our construction the
+vectors are real. We use the binary field only to count sign patterns.
+
+For disjoint bases, the separate question about \emph{fundamental
+circuits}~\cite{group} asks whether an alternating path can cover every
+circuit obtained by adding one element to the opposite basis.
+Our examples admit such a path. Every Walsh column uses every identity
+direction. A nonzero term of $\det(H^{-1})$ matches each identity vector
+with a Walsh column it uses. Concatenating the matched pairs covers both
+families of fundamental circuits.
+
+\newpage
+\section*{Real examples by counting}
+
+SolvedMath draft~55~\cite{sm55} treats arbitrary cyclic orders over the binary
+field. We adapt its four-entry argument to alternating orders over the reals.
+
+Let $U$ be an $n\times n$ matrix of independent uniform signs. A $k$-dimensional
+subspace projects injectively onto some $k$ coordinates and thus contains
+at most $2^k$ sign vectors. Each column avoids the span of its predecessors
+with probability at least $1/2$. Hence $\Pr(U\text{ is invertible})\ge 2^{-n}$.
+
+Fix a spanning alternating cycle on $[\,U\mid I_n\,]$. Take
+$m=\lfloor n/2\rfloor$ alternate columns with disjoint neighbor pairs.
+Reveal each one's entries on its own pair. For any two chosen columns,
+one of the 16 patterns on the four remaining entries makes them agree on
+both pairs. Their difference then uses only identity columns outside
+those pairs, giving a dependent set with no edge.
+
+Different comparisons use disjoint unrevealed entries. Summing over
+orders, the probability of any successful cycle is at most
+$(2n)!\,(15/16)^{\binom{m}{2}}<2^{-n}$ for all sufficiently large $n$.
+Thus some invertible $U$ defeats every alternating cycle and hence every
+alternating path, since on equal sides we can extend a path and close it.
+
+\subsection*{Use of AI}
+Robert Thomas Collins specified the supplied Hadamard problem and
+directed the search for observations sufficient to choose signs.
+In a side chat he suggested adapting selective computation to this
+question. \mbox{ChatGPT 6.3} Astra developed the idea into an experiment
+comparing signing with reconstructing the table. In Codex, GPT-6
+proposed one observation list for all vectors. GPT-6.3 Astra recognized
+the matroid consequence and developed the rank-$16{,}384$ example.
+GPT-6 used both $e_x+e_z$ and $e_x-e_z$ to reach $2{,}048$.
+\mbox{ChatGPT 6.3} Pro reviewed the proof, proposed the leading block of
+order $1{,}609$ and extended the result by direct sums. An Astra review
+found that eleven bits suffice for every larger leading block.
+The Codex agents drafted and edited this paper and
+\href{https://github.com/robbiemu/sufficient-work/blob/34605623442b9583c79398f9f69e208d9f3a152c/lean/WalshCover/README.md}{\underline{formalized the Walsh theorem in Lean}}.
+
+{\small
+\begin{thebibliography}{6}\setlength{\itemsep}{1pt}
+\bibitem{pw} Qian Peng and Peiwei Wu.
+\href{https://doi.org/10.5281/zenodo.25009393}{Near-Quadratic Circuit Covers and Unbounded Partition Reductions for 2-Coverable Binary Matroids}.
+Zenodo, 9 December 2026, v1.0.0. DOI \href{https://doi.org/10.5281/zenodo.25009393}{10.5281/zenodo.25009393}.
+\href{https://github.com/zxcipo753/matroid-circuit-covers-quadratic-obstructions/blob/v1.0.0/paper/matroid_circuit_covers.tex\#L123-L199}{Theorem 1 and corollary},
+\href{https://github.com/zxcipo753/matroid-circuit-covers-quadratic-obstructions/blob/v1.0.0/paper/matroid_circuit_covers.tex\#L648-L659}{Fano minor}.
+\bibitem{bs} K. Bérczi and T. Schwarcz.
+\href{https://doi.org/10.1016/j.jcta.2023.105817}{Partitioning into common independent sets via relaxing strongly base orderability}.
+\emph{J. Combin. Theory Ser. A} 202 (2024), 105817.
+\href{https://arxiv.org/pdf/2302.01445v1\#page=12}{Preprint, Conjecture 2, p.~12}.
+\bibitem{group} MTA--ELTE Matroid Optimization Research Group.
+\href{https://berkri.web.elte.hu/memmorg/index.php/open-problems/covering-the-circuits-of-block-matroids-by-paths/}{Covering the circuits of block matroids by paths}, Conjectures 1 and 2.
+\bibitem{sw} Sufficient Work.
+\repo{records/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md}{Hadamard signing},
+\repo{artifacts/hs-heavy/uncertainty.md}{the observation graph} and
+\repo{artifacts/hs-heavy/alternating.md}{the rank-2,048 example}. Rev. 985a3f6e.
+\bibitem{sm56} \href{https://github.com/desenyon/SolvedMath/blob/ce3f44ae315c840ff4b4e1d1b756abd581aadf6e/papers/56-affine-circuit-covers/main.tex\#L85-L109}{Nearly quadratic circuit covers in binary matroids of covering number two}.
+Unsigned draft 56, \S2, 28 December 2026, in
+\href{https://github.com/desenyon/SolvedMath/blob/2b9ac3e01aa9541e026450f1dff450dff9538410/README.md\#authorship-and-citation}{Naitik Gupta's SolvedMath collection}.
+\bibitem{sm55} \href{https://github.com/desenyon/SolvedMath/blob/04ca20b8271d08d8e9b132b23706e7653d054a5d/papers/55-circuit-paths/main.tex\#L59-L139}{Binary matroids whose circuits cannot be covered by a path}.
+Unsigned draft 55, \S\S2--3, 28 December 2026, in Naitik Gupta's SolvedMath collection.
+\end{thebibliography}}
+\end{document}
