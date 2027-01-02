@@ -1,0 +1,127 @@
+--- field-covers.tex
++++ field-covers.tex
+@@ -23 +23 @@
+-\smallface\color{ocean}\thepage\enspace / \enspace 9}}}
++\smallface\color{ocean}\thepage\enspace / \enspace 8}}}
+@@ -106 +106 @@
+-\hyperlink{s7.1}{Section~7} asks whether linearly many edges suffice in characteristic zero.
++A linear bound in characteristic zero remains open in this work.
+@@ -221,8 +221,7 @@
+-For those 21 specific circuits, Dvir, Saraf and Wigderson \src{4},
+-Theorem 1.3, already give an obstruction over $\CC$. Each label occurs
+-five times and each circuit has size at most five. The 21 circuit relations
+-would form a $(5,5,1)$-design matrix of rank at least $250/23>10$ inside
+-a ten-dimensional relation space.
+-
+-The number 16 bounds the size of an \emph{integral packing}. This argument
+-gives neither a construction attaining 16 nor an ordinary cover with 16 edges.
++For comparison, the standard design-matrix bound of Dvir, Saraf and
++Wigderson \src{4}, Theorem 1.3, already rules out realizing all 21 specified
++sets as circuits of a complex rank-ten configuration. The corollary here
++does not require those particular incidences or minimality.
++
++The number 16 bounds the size of a packing. This argument gives neither
++a construction attaining 16 nor an ordinary cover with 16 edges.
+@@ -286,6 +285,2 @@
+-a unit per circuit certifies a lower bound of $15/2$.
+-
+-For the reverse inequality, any principal block of $G$ of order at most
+-three is strictly diagonally dominant, so every circuit has at least
+-four labels. Weight $1/6$ on each pair therefore covers all circuits
+-for $45/6=15/2$. An ordinary cover needs at least eight edges.
++a unit per circuit certifies $15/2$, matching (2). An ordinary cover
++therefore needs at least eight edges.
+@@ -305 +300 @@
+-$\min\{1,\alpha w_{ij}\}$. A circuit $S$ containing an edge chosen with probability one
++$\min\{1,\alpha w_{ij}\}$. A circuit $S$ containing a certain edge
+@@ -347 +341,0 @@
+-We return to two disjoint bases in \hyperlink{s7.1}{Section~7}.
+@@ -394 +388 @@
+-For $s\ge2b_0$ and uniform exponents, disjoint blocks are independent. Using
++For uniform exponents, disjoint blocks are independent. Using
+@@ -437,2 +431 @@
+-A cover forces each list to be nonempty, since a column together with
+-the identity basis is dependent. For $x\ne z$ the union of their
++A cover forces each list to be nonempty. For $x\ne z$ the union of their
+@@ -467,59 +460,7 @@
+-\startpage{7}{Open problems}
+-
+-The results above leave two questions about ordinary covering graphs.
+-We count edges. We allow edges within either basis and impose no bound
+-on vertex degrees.
+-
+-\subhead{Problem 1. A linear bound in characteristic zero}
+-Is there an absolute constant $C$ such that, for every field $K$ of
+-characteristic zero and every rank-$r$ matroid $M$ representable over $K$
+-whose ground set is the disjoint union of two bases,
+-\[
+-                         \tau(M)\le Cr \,?
+-\]
+-This is the two-basis case in characteristic zero of Bérczi and
+-Schwarcz's Question~3 \src{2}. Theorem~A gives $\tau^*(M)<2r$.
+-For ordinary graphs, \hyperlink{s4.1}{Section~4} gives
+-$\tau(M)=O(r^{3/2}\sqrt{\log r})$.
+-
+-\subhead{Problem 2. The rational equality family}
+-For each odd prime power $t$, let $M_t$ be the matroid of the rational
+-columns of $G$ in \hyperlink{s3.1}{Section~3}. It has $t^2+1$ labels
+-and rank $r_t=(t^2+1)/2$. What is the order of growth of $\tau(M_t)$?
+-In particular, is $\tau(M_t)/r_t$ bounded as $t$ varies?
+-
+-The exact fractional cost and a direct construction give
+-\[
+-  \frac{2t}{t+1}\,r_t=\tau^*(M_t)\le\tau(M_t)
+-       \le \binom{t+1}{2}+(t-1)\binom{t}{2}.
+-\]
+-Indeed, every principal submatrix of $G$ of order at most $t$ is strictly
+-diagonally dominant. Its diagonal entries are one and each row has
+-off-diagonal absolute sum at most $(t-1)/t$. These submatrices are
+-invertible, so every set of at most $t$ columns of $G$ is independent.
+-
+-Partition the labels into $t$ cliques, one of size $t+1$ and the rest of size $t$.
+-These $O(r_t^{3/2})$ edges cover every circuit, since at least two of
+-its $t+1$ or more labels lie in the same clique.
+-
+-\key{Ten labels.} When $t=3$, the fifteen four-element circuits in
+-\hyperlink{s3.1}{Section~3} require at least eight edges. Each pair belongs
+-to exactly two of them, so seven edges can cover at most fourteen.
+-Parts of sizes $4,3,3$ give a cover of all circuits with $6+3+3=12$
+-edges. Thus $8\le\tau(M_3)\le12$.
+-
+-\subhead{How the questions are linked}
+-If $\tau(M_t)/r_t$ is unbounded, Problem~1 has a negative answer even
+-over $\QQ$. Equivalently, it suffices to show that $\tau(M_t)/\tau^*(M_t)$
+-is unbounded, since $3/2\le\tau^*(M_t)/r_t<2$. A linear bound for this
+-family alone would leave Problem~1 open.
+-
+-A lower bound for covering just the circuits of size $t+1$ used in
+-\hyperlink{s3.1}{Section~3} applies to every cover of $M_t$. An upper
+-bound must account for all circuits.
+-
+-\startpage{8}{Scope, verification and references}
+-
+-\key{Prior work.} No priority claim is made for the extremal statement
+-or the field comparison. The designs, balancing inequalities, rounding
+-method and affine codes have the precedents below.
++\startpage{7}{Scope, verification and references}
++
++\key{What remains to check.} The sharp bound concerns fractional
++covers. The integer cost on the rational equality examples is a natural
++test for a linear bound. No priority claim is made for the extremal
++statement or the field comparison. The designs, balancing inequalities,
++rounding method and affine codes have the precedents below.
+@@ -528 +469,2 @@
+-the real twenty-label packing corollary, a scalar packing bound under two numerical constraints, and a real edge-count bound by greedy selection.
++the real twenty-label packing corollary, a scalar inequality assuming
++the two budgets, and a real edge-count bound by greedy selection.
+@@ -558 +500 @@
+-\href{https://arxiv.org/pdf/1211.0330\#page=2}{Theorem 1.3} and Lemma 3.5.}
++Lemma 3.5.}
+@@ -560 +502 @@
+-\href{https://arxiv.org/pdf/2610.21415v1\#page=7}{Ordinary lines, point degrees, and matroid density}.
++\href{https://arxiv.org/pdf/2610.21415v1\#page=6}{Ordinary lines, point degrees, and matroid density}.
+@@ -578,2 +520,2 @@
+-\href{https://github.com/robbiemu/sufficient-work/blob/f97f11264ad81df9be9ced0977ae885a14058043/drafts/walsh-circuit-covers.tex}{Two bases with no alternating path covering all circuits}.
+-Sufficient Work, 1 January 2027, revised 2 January 2027.}
++\href{https://github.com/robbiemu/sufficient-work/blob/bc91c9509f355aaf46465ad34fa94913d9476536/drafts/walsh-circuit-covers.tex}{Two bases with no alternating path covering all circuits}.
++Sufficient Work, 1 January 2027, original Walsh proof.}

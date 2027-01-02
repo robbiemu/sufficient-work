@@ -1,0 +1,584 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.97in,right=0.97in,top=1.01in,bottom=0.96in,headheight=16pt,headsep=15pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color}
+\definecolor{ink}{rgb}{.075,.16,.23}
+\definecolor{ocean}{rgb}{.005,.35,.35}
+\definecolor{muted}{rgb}{.23,.33,.41}
+\definecolor{thin}{rgb}{.68,.78,.8}
+\definecolor{accent}{rgb}{.59,.20,.06}
+\usepackage[colorlinks=true,citecolor=ocean,linkcolor=ocean,urlcolor=ocean]{hyperref}
+\hypersetup{pdftitle={Circuit covers of representable matroids in different characteristics},
+ pdfauthor={Sufficient Work},pdfsubject={Private research draft for mathematical review}}
+\font\titleface="Arial Bold" at 22pt
+\font\headface="Arial Bold" at 16pt
+\font\smallface="Arial Bold" at 9pt
+\font\subface="Arial Bold" at 11.5pt
+\font\footerface="Arial" at 9pt
+\makeatletter
+\def\@oddhead{\vbox{\hbox to\textwidth{\smallface\color{ocean}SUFFICIENT WORK\qquad
+\color{muted}COMBINATORICS\hfil\color{accent}PRIVATE DRAFT\quad\color{muted}2 JANUARY 2027}
+\vskip6pt\color{thin}\hrule height.6pt}}
+\def\@oddfoot{\vbox{\color{thin}\hrule height.55pt\vskip7pt
+\hbox to\textwidth{\footerface\color{muted}Circuit covers of representable matroids in different characteristics\hfil
+\smallface\color{ocean}\thepage\enspace / \enspace 9}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot
+\makeatother
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus .2pt}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\abovedisplayskip}{6pt plus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\raggedbottom
+\newcommand{\startpage}[2]{\newpage\pdfbookmark[1]{#2}{s#1}{\headface\color{ocean}#1\quad\color{ink}#2\par}\smallskip}
+\newcommand{\subhead}[1]{\par\addvspace{11pt}\noindent{\subface\color{ocean}#1\par}\nobreak}
+\newcommand{\key}[1]{{\bfseries\color{ocean}#1}}
+\newcommand{\src}[1]{\hyperlink{bib#1}{[#1]}}
+\newcommand{\refitem}[2]{\par\hangindent=23pt\hangafter=1\noindent\makebox[23pt][l]{\hypertarget{bib#1}{\smallface\color{ocean}[#1]}}#2}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\pairs}[1]{\binom{#1}{2}}
+\newcommand{\T}{^{\mathsf T}}
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{Results}{intro}
+{\titleface Circuit covers of representable matroids\\[3pt]in different characteristics\par}
+\medskip
+\key{Abstract.} On 9 December 2026, Qian Peng and Peiwei Wu \src{1} showed that two disjoint bases of a binary
+matroid can require nearly quadratically many edges to cover all circuits.
+We study how this cost depends on the field. In characteristic zero we
+give a sharp fractional bound for two bases, attained by rational
+configurations at infinitely many ranks. We also obtain a subquadratic
+bound for ordinary graphs. In each fixed positive characteristic an
+adaptation of the affine construction gives nearly quadratic lower bounds
+even for fractional covers.
+
+\subhead{The problem}
+Let $M$ be a matroid of rank $r$ on a set $E$ of $N\ge2$ labels. A representation
+assigns a vector to each label so that matroid independence is linear
+independence. A circuit is a minimal dependent set. A graph \emph{covers} a circuit if it contains an
+edge with both ends in that circuit. Thus covering every circuit is
+equivalent to putting an edge inside every dependent set.
+Bérczi and Schwarcz \src{2} asked whether $O_k(r)$ edges always suffice
+when $k$ independent sets cover $E$. We allow every unordered pair of
+distinct labels, including pairs in the same basis.
+
+Write $\tau$ for the fewest edges in a cover. Its fractional version
+$\tau^*$ minimizes the sum of nonnegative pair weights subject to total
+weight at least one inside each circuit. Always $\tau^*\le\tau$.
+A vertex's weighted degree is the sum on its incident pairs.
+
+\subhead{Results for two disjoint bases}
+Suppose $E$ splits into two bases, so $N=2r$. Put $t=\sqrt{N-1}$.
+\smallskip
+
+{\renewcommand{\arraystretch}{1.26}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}ll@{}}
+\toprule
+\textbf{Field} & \textbf{Fractional cost} & \textbf{Ordinary graph}\\
+\midrule
+Characteristic zero & $\tau^*\le Nt/(t+1)$ & $\tau=O(N^{3/2}\sqrt{\log N})$\\
+Fixed characteristic $p>0$ & $\tau^*=\Omega_{p,\epsilon}(N^{2-\epsilon})$ on examples
+ & $\tau\ge\tau^*$\\
+\bottomrule
+\end{tabular*}\par}
+\smallskip
+\key{Theorem A.} In characteristic zero there is a fractional cover of cost
+at most $Nt/(t+1)$ and maximum weighted degree at most $2t/(t+1)$.
+Both bounds are best possible whenever $t$ is an odd prime power, even
+over $\QQ$ (Sections 1--3).
+
+\key{Theorem B.} In characteristic zero, if $k\ge2$ independent sets cover
+$E$, there is an ordinary covering graph of maximum degree
+$O(k\sqrt{N\log N})$. For each fixed prime $p$ and $\epsilon>0$,
+there are examples over $\FF_p$ on two disjoint bases at every sufficiently
+large rank satisfying the lower bound in the table (Sections 4--5).
+
+Take $\epsilon<1/2$. The lower bound on fractional cost in characteristic
+$p$ then outgrows the upper bound on ordinary edges in characteristic
+zero. This comparison concerns the worst case over different matroids.
+\hyperlink{s7.1}{Section~7} asks whether linearly many edges suffice in characteristic zero.
+
+Requiring the edges to form a single alternating path changes the answer.
+That requirement can fail over every field (Section 6).
+
+\startpage{1}{Pair weights from a representation}
+
+\key{Lemma.} Suppose $M$ is representable in characteristic zero and $E$ is
+covered by $k\ge2$ independent sets. There are nonnegative symmetric pair
+weights $w_{ij}$ such that, writing $w(S)=\sum_{\{i,j\}\in\binom S2}w_{ij}$,
+\[
+ \sum_{j\ne i}w_{ij}\le 2(k-1),\quad w(E)\le k(N-r),\quad
+ w(S)\ge\frac{|S|^2}{r_M(S)}-|S|\quad(\varnothing\ne S\subseteq E).
+ \tag{1}
+\]
+The hypothesis excludes loops. The proof uses Barthe's balancing method
+\src{3} and a Gram matrix estimate \src{4}. The local inequality is already
+visible in Kroeker and Lund \src{5}, equation (4). We give details to keep
+the same weights for all subsets, including at the boundary.
+
+\subhead{Balance the diagonal}
+Work over $\CC$. The finitely many matrix entries generate a finitely
+generated extension of $\QQ$. Send a transcendence basis to algebraically
+independent complex numbers and extend to the remaining algebraic
+generators. This embedding preserves all vanishing and nonvanishing
+minors. Take a full row rank $r\times N$ representation $A$.
+
+Extend the independent sets to bases $B_1,\ldots,B_k$, allowing overlap.
+Let $c_i$ be the fraction of these bases containing $i$. Then $c_i\ge1/k$
+and $\sum_i c_i=r$. For $x\in\RR^N$ set
+\[
+ A_x=A\diag(e^{x_i/2}),\quad G_x=A_xA_x^*,\quad
+ P_x=A_x^*G_x^{-1}A_x,\quad F(x)=\log\det G_x-c\cdot x .
+\]
+Here $*$ means conjugate transpose. By Cauchy--Binet, $\det G_x$ is the sum
+of $|\det A_B|^2\exp(\sum_{i\in B}x_i)$ over bases $B$. It dominates each
+selected term, hence their geometric mean. Thus $F\ge L$ with
+$L=k^{-1}\sum_\ell\log|\det A_{B_\ell}|^2$.
+Writing $A_i$ for column $i$, differentiation gives
+\[
+ \partial_i F=\tr\bigl(G_x^{-1}e^{x_i}A_i A_i^*\bigr)-c_i=(P_x)_{ii}-c_i .
+\]
+
+For $\delta>0$, minimize $F(x)+\delta\|x\|^2$. It is coercive. At a minimizer
+$x_\delta$, comparison with zero gives $\delta\|x_\delta\|^2\le F(0)-L$, so
+$\|\nabla F(x_\delta)\|=2\delta\|x_\delta\|\to0$.
+The orthogonal projections $P_{x_\delta}$ have a convergent subsequence as
+$\delta\downarrow0$. Its limit $P$ is a projection with diagonal $c$.
+Each principal block on $S$ had rank $r_M(S)$, by the Gram representation
+using $G_x^{-1/2}A_x$. Larger minors stay zero in the limit.
+
+\subhead{Read the weights}
+Set $D=\diag(c_i)$, $Q=D^{-1/2}PD^{-1/2}$ and $w_{ij}=2|Q_{ij}|^2$ for
+$i\ne j$. From $P^2=P$,
+\[
+ \sum_{j\ne i} w_{ij}\le\frac{2k}{c_i}(c_i-c_i^2)=2k(1-c_i)\le 2(k-1).
+\]
+Summing and halving gives the total bound. The principal block $Q_S$ has
+unit diagonal and rank at most $r_M(S)$. Cauchy--Schwarz on its nonzero
+eigenvalues gives the remaining inequality,
+\[
+ |S|^2=(\tr Q_S)^2\le r_M(S)\tr(Q_S^2)=r_M(S)(|S|+w(S)).
+\]
+
+\startpage{2}{A sharp fractional cover}
+
+Assume $E$ is the disjoint union of two bases. For a dependent set $S$
+of size $s$, we have $2\le s$ and $1\le r_M(S)\le s-1$. Equation (1) gives
+\[
+               w(E)\le N,\qquad w(S)\ge\frac{s}{s-1}.
+\]
+The second inequality has more slack on small dependent sets. A small
+constant weight on every pair helps most on large sets, which contain
+many pairs. We combine the two estimates so that they meet at $s=t+1$.
+
+\subhead{Proof of Theorem A, upper bound}
+With $t=\sqrt{N-1}$ put
+\[
+ z_{ij}=\frac{(2t+1)t^2w_{ij}+2}{2t(t+1)^2}\qquad(i\ne j).
+ \tag{2}
+\]
+At each vertex the numerator sums to at most $2(2t+1)t^2+2(N-1)$.
+Division gives weighted degree at most $2t/(t+1)$, hence total cost at
+most $Nt/(t+1)$. Write $u=s-1$. For every dependent $S$,
+\[
+\begin{aligned}
+ 2t(t+1)^2 u\bigl(z(S)-1\bigr)
+ &\ge (2t+1)t^2(u+1)+u^2(u+1)-2t(t+1)^2u\\
+ &=(u-t)^2(u+2t+1)\ge0.
+\end{aligned}
+\]
+This proves feasibility, with no appeal to duality. \hfill{\color{ocean}\rule{5pt}{5pt}}
+
+\subhead{What the bound forbids on twenty labels}
+A fractional packing gives a mass $x_S\ge0$ to each dependent set so that
+$\sum_{S\supseteq\{i,j\}}x_S\le1$ for each pair. For any fractional cover $z$,
+\[
+       \sum_S x_S\le\sum_S x_S z(S)
+       =\sum_{i<j} z_{ij}\sum_{S\supseteq\{i,j\}}x_S\le z(E).
+       \tag{3}
+\]
+In particular, a family in which no two sets share a pair gives a packing
+by assigning unit mass to every member.
+
+\key{Corollary.} On twenty labels forming two bases in characteristic zero,
+at most sixteen dependent sets can be chosen with no shared pair. Indeed,
+$20\sqrt{19}/(1+\sqrt{19})$ lies strictly between 16 and 17.
+
+Peng and Wu \src{1} exhibit \emph{twenty-one} such circuits on twenty labels
+over $\FF_2$. Their construction therefore requires at least 21 edges in
+any covering graph. Their Fano minor already prevents real representation
+of that matroid. The corollary excludes every family of this kind with
+17 or more members in the stated characteristic-zero setting, even if
+one allows nonminimal dependencies.
+
+For those 21 specific circuits, Dvir, Saraf and Wigderson \src{4},
+Theorem 1.3, already give an obstruction over $\CC$. Each label occurs
+five times and each circuit has size at most five. The 21 circuit relations
+would form a $(5,5,1)$-design matrix of rank at least $250/23>10$ inside
+a ten-dimensional relation space.
+
+The number 16 bounds the size of an \emph{integral packing}. This argument
+gives neither a construction attaining 16 nor an ordinary cover with 16 edges.
+
+\startpage{3}{Equality over the rationals}
+
+We use a classical design. Haemers \src{6}, Section 3, Case 2, credits
+Fisher for the circle construction and Wilbrink for its Paley
+identification. See also Fickus and Lake \src{7} on regular simplices in
+doubly transitive equiangular tight frames. We use the blocks as a
+fractional packing of matroid circuits.
+
+\subhead{A rational representation}
+Let $t$ be an odd prime power, $q=t^2$ and $N=q+1$.
+On the projective line over $\FF_q$ use representatives $v_a=(a,1)^\mathsf{T}$
+and $v_\infty=(1,0)^\mathsf{T}$. With $\chi$ the quadratic character and
+$\chi(0)=0$, set
+\[
+          C_{ij}=\chi(\det[v_i,v_j]),\qquad G=I+C/t .
+\]
+The matrix $C$ is symmetric because $-1$ is a square in $\FF_q$.
+Rescaling representatives conjugates $C$ by a diagonal sign matrix.
+The group $\mathrm{SL}_2(q)$ acts transitively on ordered pairs of
+distinct points, since the two representatives can be rescaled to have
+determinant one. Its permutations therefore preserve $C$ up to this
+sign change, and the same holds for $C^2$.
+
+Now $(C^2)_{\infty,0}=\sum_{a\in\FF_q}\chi(a)=0$, so every off-diagonal
+entry of $C^2$ vanishes. Each diagonal entry is $q$. Hence
+$G^2=2G$ and $\tr G=N$, giving rank $N/2$.
+Take the \emph{rational columns of $G$} as the vectors. Their Gram matrix
+over the reals is $2G$ and their ranks agree over $\QQ$ and $\RR$.
+Each principal block $G_S$ has eigenvalues in $[0,2]$. Thus
+$|S|=\tr G_S\le2\rk G_S=2r_M(S)$. Edmonds' matroid partition theorem
+\src{8} gives two independent classes, necessarily bases.
+
+\subhead{A matching lower bound}
+Choose a nonsquare $b$ in $\FF_q$. Every nonzero element of $\FF_t$ is a
+square in $\FF_q$ since $t-1$ divides $(q-1)/2$. Thus all nonzero
+differences within $b\FF_t$ are nonsquares. On
+$S=b\FF_t\cup\{\infty\}$, switching the sign at infinity turns $G_S$ into
+$((t+1)I-J)/t$, where $J$ is all ones. Its kernel consists of constant
+vectors and every proper principal block is nonsingular. Hence $S$ is a
+circuit, as is every image under the group.
+
+By double transitivity every pair is in the same positive number
+$\lambda$ of distinct orbit blocks. Assign each block mass $1/\lambda$.
+Counting pairs gives total mass
+\[
+             \frac{\binom N2}{\binom{t+1}2}=\frac{Nt}{t+1}.
+\]
+Equation (3) proves equality. Average weighted degree now forces the
+maximum degree bound to be sharp too. \hfill{\color{ocean}\rule{5pt}{5pt}}
+
+\key{Ten labels.} For $t=3$, count all four-sets that switch to negative
+off-diagonal signs. Through $\infty,0$ they have the form $\{\infty,0,a,b\}$
+with $a,b,a-b$ nonsquares. In $\FF_9=\FF_3[i]$ with $i^2=-1$ the
+nonsquares are $\pm1\pm i$. Both coordinates must differ, so $b=-a$.
+There are two choices of the unordered pair. By symmetry each pair of
+labels lies in two such circuits, giving $45\cdot2/6=15$ circuits. Half
+a unit per circuit certifies a lower bound of $15/2$.
+
+For the reverse inequality, any principal block of $G$ of order at most
+three is strictly diagonally dominant, so every circuit has at least
+four labels. Weight $1/6$ on each pair therefore covers all circuits
+for $45/6=15/2$. An ordinary cover needs at least eight edges.
+
+\startpage{4}{From weights to an ordinary graph}
+
+Suppose again that $k\ge2$ independent sets cover $E$ in characteristic
+zero. The weights in (1) allow us to select a graph even if $M$ has
+exponentially many circuits. We sample pairs for small circuits, then
+use a deterministic graph for all larger sets. The sampling is standard
+minimum membership set cover rounding, as in Kuhn et al.\ \src{9}.
+We include the estimates for the maximum degree.
+
+\subhead{Small circuits}
+Fix an integer $1\le h\le N$, let $\alpha=(h+3)\log N$ with natural
+logarithm, and include each pair independently with probability
+$\min\{1,\alpha w_{ij}\}$. A circuit $S$ containing an edge chosen with probability one
+cannot be missed. For any other circuit the probability of missing it is
+\[
+         \prod_{\{i,j\}\subseteq S}(1-\alpha w_{ij})
+           \le e^{-\alpha w(S)}\le e^{-\alpha}.
+\]
+There are at most $N^h$ nonempty subsets of size at most $h$. For instance,
+sort their elements and pad the list by repeating its last element.
+The probability of missing any circuit of size at most $h$ is at most
+$N^h e^{-\alpha}=N^{-3}$.
+
+At a vertex let $X$ be the random degree. By (1),
+$\mathbb E X\le2(k-1)\alpha$. For a Bernoulli variable of mean $a$ the
+exponential moment at one is $1+(e-1)a\le\exp((e-1)a)$. Independence
+and Markov's inequality yield
+\[
+ \Pr\{X>6(k-1)\alpha\}\le
+ \exp\bigl((e-1)\mathbb E X-6(k-1)\alpha\bigr)
+ \le e^{-2(k-1)\alpha}.
+\]
+The sum $N^{-3}+N e^{-2(k-1)\alpha}$ is less than one. Some outcome
+covers all the small circuits and satisfies every degree bound.
+
+\subhead{Large circuits}
+Partition $E$ into $h$ parts of sizes differing by at most one. Add all
+pairs in each part. Every set of more than $h$ labels has two in one
+part, so this covers the remaining circuits. The final maximum degree is
+at most
+\[
+           6(k-1)(h+3)\log N+\lceil N/h\rceil-1 .
+           \tag{4}
+\]
+Taking $h=\lceil\sqrt{N/\log N}\rceil$ proves the upper bound in
+Theorem B. Summing degrees and dividing by two gives
+$\tau=O(kN^{3/2}\sqrt{\log N})$. \hfill{\color{ocean}\rule{5pt}{5pt}}
+
+\subhead{What is lost}
+The last step can add edges within either basis. The construction gives
+an existence bound, with no efficient procedure asserted for listing or
+checking all circuits. The fractional cost is linear for fixed $k$.
+Can one obtain $O_k(N)$ actual edges in characteristic zero? Since
+$r\le N\le kr$, this is the corresponding case of Question 3 in \src{2}.
+We return to two disjoint bases in \hyperlink{s7.1}{Section~7}.
+
+\startpage{5}{The obstruction in positive characteristic}
+
+We combine the affine construction of Peng and Wu \src{1} with the
+lifted parity checks of Guo, Kopparty and Sudan \src{10}, Section 3.2.
+Fix a prime $p$ and an integer $d\ge3$. Write $q=p^s$ and $n=q^d$.
+All limits here fix $p,d$ and let $s$ grow.
+
+\subhead{One dependent set per line}
+On $X=\FF_q^d$, let $D$ have the indicators of all affine lines as rows.
+Represent each point by the image of its coordinate vector in
+$\FF_p^X/\operatorname{rowspan}_{\FF_p} D$. Each line is dependent.
+Every pair of points determines exactly one line, so summing the cover
+constraints over lines gives
+\[
+                 \tau^*\ \ge\ \frac{n(n-1)}{q(q-1)}
+                         \ \ge\ n^{2-2/d}.                       \tag{5}
+\]
+This applies also after any extension preserving the restriction to $X$.
+The binary affine argument also appears for a subfamily of lines in
+SolvedMath draft 56 \src{12}.
+
+\subhead{Why the rank is high}
+The rank $r_s=n-\rk D$ equals the dimension over $\FF_q$ of the functions
+on $X$ summing to zero on every line, since scalar extension preserves
+matrix rank. We recall the digit argument for $r_s/n\to1$.
+
+The $n$ monomials $x^a=\prod_i x_i^{a_i}$ with $0\le a_i<q$ are independent
+as functions by the univariate root bound in each variable. On a line
+$u+zv$, write $a_i=\sum_b a_{ib}p^b$. Frobenius gives
+\[
+ (u_i+zv_i)^{a_i}=\prod_{b=0}^{s-1}
+                  (u_i^{p^b}+z^{p^b}v_i^{p^b})^{a_{ib}} .
+\]
+Every resulting exponent of $z$ in the monomial is $J=\sum_i j_i$ with
+each digit of $j_i$ bounded by the corresponding digit of $a_i$. Summing
+over $z\in\FF_q$ kills the constant term and all positive powers except
+multiples of $q-1$, by cyclicity of $\FF_q^\times$.
+
+Choose $b_0$ minimal with $p^{b_0}>d$. Suppose the $a_i$ have a common
+block of $b_0$ zero digits starting at position $\ell$ between $b_0$ and
+$s-b_0$, numbering from zero. The block in $J$ is the incoming carry,
+at most $d-1$. In each possible target
+$m(q-1)=(m-1)q+(q-m)$, $1\le m\le d$, that block is $p^{b_0}-1$,
+strictly larger. Thus the monomial sums to zero on all lines.
+
+For $s\ge2b_0$ and uniform exponents, disjoint blocks are independent. Using
+$\lfloor(s-b_0)/b_0\rfloor$ blocks above the first $b_0$ positions yields
+\[
+ \frac{r_s}{n}\ \ge\
+ 1-(1-p^{-d b_0})^{\lfloor(s-b_0)/b_0\rfloor}
+ \longrightarrow 1 .
+\]
+The threshold here depends on $p$ and $d$.
+
+\startpage{5.1}{Completion to two disjoint bases}
+
+Translations preserve the line relations and act transitively on $X$.
+A uniform translate of a basis meets any $Y\subseteq X$ in expected size
+$r_s|Y|/n$. Its intersection is independent. Thus eventually
+$r_M(Y)\ge |Y|/2$ for all $Y$. Matroid partition \src{8} gives two
+independent parts. Extend each to a basis, using a fresh parallel copy
+of every added element to keep the bases disjoint. The original
+represented matroid remains a restriction.
+
+For any sufficiently large target rank $R$ take $s$ maximal with
+$n=p^{sd}\le R$. Then $R/p^d<n\le R$ and $r_s\le R$. Add $R-r_s$ new
+independent directions, each with a parallel pair split between the bases.
+The resulting $N=2R$ labels retain (5). Choosing $d$ with $2/d<\epsilon$
+gives $\tau^*=\Omega_{p,\epsilon}(N^{2-\epsilon})$, proving Theorem B.
+The representation uses $\FF_p$, so it works over every field of the
+same characteristic. \hfill{\color{ocean}\rule{5pt}{5pt}}
+
+\pdfbookmark[1]{Alternation can fail over every field}{six}
+\par\bigskip{\headface\color{ocean}6\quad\color{ink}Alternation can fail over every field\par}
+A path alternating between two disjoint bases has only cross edges and
+degree at most two. For every field and every rank $r\ge1609$ there is
+a represented pair for which any cross-edge cover has some left degree
+at least three. In characteristic two use Peng and Wu's rank-ten example
+\src{1} and pad by parallel pairs. The original ten left labels could
+supply at most twenty edges at degree two. Their 21 circuits require more.
+
+For the other fields we recall the Walsh argument \src{11}. Write
+$H_{yx}=(-1)^{|x\cap y|}$, identifying indices $0\le x,y<r$ with their
+sets of one-bits. Let $Z_{xu}=[u\subseteq x]$. The factorization
+$H=Z\diag((-2)^{|u|})Z^\mathsf{T}$ follows by summing over subsets of
+$x\cap y$. As $Z$ is unit lower triangular, $[H\mid I_r]$ gives two bases.
+
+Suppose each left label $x$ has at most two neighbors $\Gamma(x)$.
+A cover forces each list to be nonempty, since a column together with
+the identity basis is dependent. For $x\ne z$ the union of their
+lists must contain both an agreement and a disagreement of columns $x,z$.
+Otherwise their sum or difference uses only identity columns outside
+the union, yielding a dependent set without an edge.
+
+Keep the first 1,609 columns and all their neighbors. Only the low eleven
+bits of row indices matter. Over $\FF_2$ put $a_y=(x+z)\cdot y$ and
+\[
+ B_{xz}=\prod_{y\in\Gamma(x)}(1+a_y),\qquad
+ C_{xz}=\prod_{y\in\Gamma(x)}a_y,\qquad D=B+C .
+\]
+For entrywise products the two tests give $B\circ B^\mathsf{T}=I$ and
+$C\circ C^\mathsf{T}=0$. Hence $I=D\circ B^\mathsf{T}+C\circ D^\mathsf{T}$.
+Rows of $B,C$ are Boolean polynomials of degree at most two in $z$,
+and in $D$ the quadratic terms cancel. Their ranks are at most
+$67,67,12$, respectively. Products of basis rows span the rows of an
+entrywise product, so $1609\le2\cdot12\cdot67=1608$, a contradiction.
+
+The matroid may depend on the field. Draft 55 in \src{12} gives another
+binary obstruction by counting cyclic orders. Its four-entry test also
+adapts to random real signs for alternating orders. Here the Walsh matrix
+gives an explicit example with no bound on degrees on the right.
+
+The separate question about \emph{fundamental circuits} asks only about
+adding one label to the opposite basis. Our Walsh pairs admit such a path.
+A nonzero term of $\det H^{-1}$ matches each identity vector to a Walsh
+column used in its expansion. Every Walsh column uses all identity
+directions. Concatenating matched pairs covers both families.
+
+\startpage{7}{Open problems}
+
+The results above leave two questions about ordinary covering graphs.
+We count edges. We allow edges within either basis and impose no bound
+on vertex degrees.
+
+\subhead{Problem 1. A linear bound in characteristic zero}
+Is there an absolute constant $C$ such that, for every field $K$ of
+characteristic zero and every rank-$r$ matroid $M$ representable over $K$
+whose ground set is the disjoint union of two bases,
+\[
+                         \tau(M)\le Cr \,?
+\]
+This is the two-basis case in characteristic zero of Bérczi and
+Schwarcz's Question~3 \src{2}. Theorem~A gives $\tau^*(M)<2r$.
+For ordinary graphs, \hyperlink{s4.1}{Section~4} gives
+$\tau(M)=O(r^{3/2}\sqrt{\log r})$.
+
+\subhead{Problem 2. The rational equality family}
+For each odd prime power $t$, let $M_t$ be the matroid of the rational
+columns of $G$ in \hyperlink{s3.1}{Section~3}. It has $t^2+1$ labels
+and rank $r_t=(t^2+1)/2$. What is the order of growth of $\tau(M_t)$?
+In particular, is $\tau(M_t)/r_t$ bounded as $t$ varies?
+
+The exact fractional cost and a direct construction give
+\[
+  \frac{2t}{t+1}\,r_t=\tau^*(M_t)\le\tau(M_t)
+       \le \binom{t+1}{2}+(t-1)\binom{t}{2}.
+\]
+Indeed, every principal submatrix of $G$ of order at most $t$ is strictly
+diagonally dominant. Its diagonal entries are one and each row has
+off-diagonal absolute sum at most $(t-1)/t$. These submatrices are
+invertible, so every set of at most $t$ columns of $G$ is independent.
+
+Partition the labels into $t$ cliques, one of size $t+1$ and the rest of size $t$.
+These $O(r_t^{3/2})$ edges cover every circuit, since at least two of
+its $t+1$ or more labels lie in the same clique.
+
+\key{Ten labels.} When $t=3$, the fifteen four-element circuits in
+\hyperlink{s3.1}{Section~3} require at least eight edges. Each pair belongs
+to exactly two of them, so seven edges can cover at most fourteen.
+Parts of sizes $4,3,3$ give a cover of all circuits with $6+3+3=12$
+edges. Thus $8\le\tau(M_3)\le12$.
+
+\subhead{How the questions are linked}
+If $\tau(M_t)/r_t$ is unbounded, Problem~1 has a negative answer even
+over $\QQ$. Equivalently, it suffices to show that $\tau(M_t)/\tau^*(M_t)$
+is unbounded, since $3/2\le\tau^*(M_t)/r_t<2$. A linear bound for this
+family alone would leave Problem~1 open.
+
+A lower bound for covering just the circuits of size $t+1$ used in
+\hyperlink{s3.1}{Section~3} applies to every cover of $M_t$. An upper
+bound must account for all circuits.
+
+\startpage{8}{Scope, verification and references}
+
+\key{Prior work.} No priority claim is made for the extremal statement
+or the field comparison. The designs, balancing inequalities, rounding
+method and affine codes have the precedents below.
+
+\key{Formal scope.} Project Lean 4 checks cover (1) over the reals,
+the real twenty-label packing corollary, a scalar packing bound under two numerical constraints, and a real edge-count bound by greedy selection.
+The last gives the order in Section 4 for the edge count alone.
+A separate formalization covers the field-by-field obstruction in
+Section 6. The assembled fractional theorem, its equality family,
+the complex argument, the degree rounding and the fixed-prime
+asymptotics are written proofs.
+
+\key{Provenance.} Robert Thomas Collins directed the Sufficient Work
+investigation and identified Peng and Wu's earlier disproof. Codex agents
+developed this comparison, prepared the proofs and ran automated checks.
+This reading draft awaits external mathematical review.
+
+\subhead{References}
+{\fontsize{9.9}{12.1}\selectfont\setlength{\parskip}{4pt}
+\refitem{1}{Q. Peng and P. Wu.
+\href{https://doi.org/10.5281/zenodo.25009393}{Near-Quadratic Circuit Covers and Unbounded Partition Reductions for 2-Coverable Binary Matroids}.
+9 December 2026, DOI 10.5281/zenodo.25009393.
+\href{https://github.com/zxcipo753/matroid-circuit-covers-quadratic-obstructions/blob/v1.0.0/paper/matroid_circuit_covers.tex\#L123-L199}{Theorem 1 and corollary},
+\href{https://github.com/zxcipo753/matroid-circuit-covers-quadratic-obstructions/blob/v1.0.0/paper/matroid_circuit_covers.tex\#L235-L463}{affine construction},
+\href{https://github.com/zxcipo753/matroid-circuit-covers-quadratic-obstructions/blob/v1.0.0/paper/matroid_circuit_covers.tex\#L648-L659}{Fano minor}.}
+\refitem{2}{K. Bérczi and T. Schwarcz.
+\href{https://doi.org/10.1016/j.jcta.2023.105817}{Partitioning into common independent sets via relaxing strongly base orderability}.
+\emph{J. Combin. Theory Ser. A} 202 (2024), 105817.
+Preprint, \href{https://arxiv.org/pdf/2302.01445v1\#page=12}{Conjecture 2} and
+\href{https://arxiv.org/pdf/2302.01445v1\#page=18}{Question 3}.}
+\refitem{3}{C. Franks.
+\href{https://arxiv.org/pdf/1801.01412v2\#page=29}{Operator scaling with specified marginals}.
+Section 6.3, Theorem 75 (Barthe).}
+\refitem{4}{Z. Dvir, S. Saraf and A. Wigderson.
+\href{https://arxiv.org/pdf/1211.0330\#page=12}{Improved rank bounds for design matrices and a new proof of Kelly's theorem}.
+\href{https://arxiv.org/pdf/1211.0330\#page=2}{Theorem 1.3} and Lemma 3.5.}
+\refitem{5}{M. E. Kroeker and B. Lund.
+\href{https://arxiv.org/pdf/2610.21415v1\#page=7}{Ordinary lines, point degrees, and matroid density}.
+Lemma 2.2 and equation (4) in its proof.}
+\refitem{6}{W. H. Haemers.
+\href{https://pure.uvt.nl/ws/files/996845/REGULAR_.PDF\#page=5}{Regular 2-graphs and extensions of partial geometries}.
+\emph{Eur. J. Combin.} 12 (1991), 115--123. See p.~119.}
+\refitem{7}{M. Fickus and E. C. Lake.
+\href{https://arxiv.org/pdf/2302.08879\#page=7}{Doubly transitive equiangular tight frames that contain regular simplices}.
+Theorem 3.5.}
+\refitem{8}{J. Edmonds.
+\href{https://doi.org/10.6028/jres.069B.004}{Minimum partition of a matroid into independent subsets}.
+\emph{J. Res. Nat. Bur. Standards} 69B (1965), 67--72.}
+\refitem{9}{F. Kuhn, P. von Rickenbach, R. Wattenhofer, E. Welzl and A. Zollinger.
+\href{https://people.csail.mit.edu/fkuhn/publications/cocoon05.pdf\#page=9}{Interference in cellular networks: the minimum membership set cover problem}.
+Section 5.2.}
+\refitem{10}{A. Guo, S. Kopparty and M. Sudan.
+\href{https://arxiv.org/pdf/1208.5413\#page=12}{New affine-invariant codes from lifting}.
+Section 3.2, Claims 3.6 and 3.8 and Lemma 3.7.}
+\refitem{11}{R. T. Collins.
+\href{https://github.com/robbiemu/sufficient-work/blob/f97f11264ad81df9be9ced0977ae885a14058043/drafts/walsh-circuit-covers.tex}{Two bases with no alternating path covering all circuits}.
+Sufficient Work, 1 January 2027, revised 2 January 2027.}
+\refitem{12}{\href{https://github.com/desenyon/SolvedMath/blob/2b9ac3e01aa9541e026450f1dff450dff9538410/README.md\#authorship-and-citation}{Naitik Gupta's SolvedMath collection}, unsigned drafts dated 28 December 2026.
+\href{https://github.com/desenyon/SolvedMath/blob/04ca20b8271d08d8e9b132b23706e7653d054a5d/papers/55-circuit-paths/main.tex\#L59-L139}{55. Binary matroids whose circuits cannot be covered by a path}.
+\href{https://github.com/desenyon/SolvedMath/blob/ce3f44ae315c840ff4b4e1d1b756abd581aadf6e/papers/56-affine-circuit-covers/main.tex\#L85-L109}{56. Nearly quadratic circuit covers in binary matroids of covering number two}.}
+}
+\end{document}

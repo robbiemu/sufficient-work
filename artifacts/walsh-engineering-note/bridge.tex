@@ -1,0 +1,296 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=0.91in,right=0.91in,top=0.99in,bottom=0.96in,headheight=17pt,headsep=15pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,color}
+\definecolor{ink}{rgb}{0.0667,0.1725,0.2353}
+\definecolor{teal}{rgb}{0,0.3922,0.3608}
+\definecolor{slate}{rgb}{0.2353,0.3412,0.4118}
+\definecolor{rust}{rgb}{0.612,0.206,0.053}
+\definecolor{rulegrey}{rgb}{0.77,0.84,0.85}
+\usepackage[colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal]{hyperref}
+\hypersetup{pdftitle={A Bridge from Machine Learning to Matroid Theory},
+  pdfauthor={Robert Thomas Collins},
+  pdfsubject={An engineering note on Walsh table checks and alternating circuit covers},
+  pdfkeywords={Hadamard signing, quantization, Walsh matrices, alternating paths, matroid circuits}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\T}{^{\mathsf T}}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\repo}[2]{\href{https://github.com/robbiemu/sufficient-work/blob/bc91c9509f355aaf46465ad34fa94913d9476536/#1}{#2}}
+\font\titleface="Arial Bold" at 19.5pt
+\font\headerface="Arial Bold" at 15.5pt
+\font\subface="Arial Bold" at 12pt
+\font\deck="Arial" at 13.5pt
+\font\smallface="Arial" at 9pt
+\font\labelface="Arial Bold" at 9pt
+\font\meta="Arial" at 10pt
+\makeatletter
+\def\@oddhead{\vbox{\hbox to\textwidth{\color{teal}\labelface SUFFICIENT WORK
+  \quad\color{slate}\smallface ENGINEERING NOTE\hfil PRIVATE DRAFT\quad / \quad 2 JANUARY 2027}
+  \vskip6pt\color{rulegrey}\hrule height.7pt}}
+\def\@oddfoot{\vbox{\color{rulegrey}\hrule height.55pt\vskip7pt
+ \hbox to\textwidth{\color{slate}\smallface Robert Thomas Collins\hfil Walsh table checks and alternating circuit covers\hfil
+   \color{teal}\labelface\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot
+\makeatother
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus 0.5pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\raggedbottom
+\newcommand{\heading}[1]{\par\noindent{\color{ink}\headerface #1\par}\vspace{2pt}}
+\newcommand{\subhead}[1]{\par\addvspace{10pt}\noindent{\color{teal}\subface #1\par}\nobreak}
+\newcommand{\key}[1]{{\bfseries\color{teal}#1}}
+\newcommand{\smallkey}[1]{{\color{teal}\labelface #1}}
+\newcommand{\illustration}[1]{\par\noindent\XeTeXpdffile "tmp/pdfs/#1.pdf" width \linewidth\par}
+\newcommand{\reftxt}[2]{\par\hangindent=20pt\hangafter=1\noindent\makebox[20pt][l]{\hypertarget{src#1}{\smallkey{[#1]}}}#2}
+\newcommand{\refnum}[1]{\hyperlink{src#1}{[#1]}}
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{From quantization to a table check}{start}
+{\titleface A Bridge from Machine Learning to Matroid Theory\par}
+{\deck\color{teal}Walsh table checks and alternating circuit covers\par}
+{\meta Robert Thomas Collins\par}
+\medskip
+How much of a matrix do we need to read before we can trust a computation?
+A question about quantizing neural networks led us to draw a graph in
+which each checked entry becomes an edge. The same four cells that hide
+a column swap will show us how a graph can miss a circuit.
+
+On 9 December 2026, \textbf{Qian Peng and Peiwei Wu} gave a rank-ten
+binary counterexample to Bérczi and Schwarcz's conjecture about covering
+all circuits \refnum{1}. Here we explain how a different obstruction arises
+over the reals and what it means for checking a Walsh table.
+
+\subhead{Why choose signs?}
+In a quantized linear layer, one large coordinate can set the spacing of
+the rounding grid for an entire vector. A rotation can spread that
+coordinate across many positions. For an orthogonal matrix $Q$, we can
+rotate an input $x$ and adjust a weight matrix $A$ while preserving the
+exact product
+\[
+                    (A Q\T)(Qx)=Ax .
+\]
+QuaRot uses randomized Hadamard rotations in low-precision language
+models \refnum{2}. A Hadamard table $H$ has entries $\pm1$ and
+orthogonal rows. For a square table of width $d$, take
+$Q=H\operatorname{diag}(s)/\sqrt d$. The mask $s$ picks one sign per
+column. For $m$ inputs of power-of-two width $d$, Sao and coauthors
+\refnum{3} ask whether we can choose one mask deterministically in time
+nearly linear in $md$ while keeping every peak within the bound
+\[
+      \|Qx_i\|_\infty \le \|x_i\|_2\sqrt{2\log(4md)/d}
+                  \qquad (1\le i\le m).
+\]
+We asked what happens when someone supplies the table \refnum{4}.
+For fixed $m$, reading $d^2$ entries already exceeds the target.
+Could we check the table against a known reference instead?
+Would two entries per column suffice to detect a swap?
+
+\subhead{Eight checks that miss a change}
+\illustration{tables}
+The first two columns agree on both rows we check there, 0 and 2.
+Swapping them changes four entries. We read none of the four.
+A better placement works for this four-column Walsh table. On every leading
+Walsh block of order 1,609 or more, two checks per column always miss
+at least one edit from a short list. We can negate one column, swap two,
+or swap two and negate both.
+
+\newpage
+\pdfbookmark[1]{One checked cell becomes one edge}{cells}
+\heading{One checked cell becomes one edge}
+
+Let $H$ be any invertible real $n\times n$ matrix. Put its columns beside the
+columns of the identity matrix to form $[\,H\mid I_n\,]$. Give each column
+of $H$ a label $L_x$ and each coordinate direction a label $R_y$. Each
+set of labels gives a basis of $\R^n$. Join $L_x$ to $R_y$ exactly when we
+check row $y$ of column $x$. Write $\Gamma(x)$ for the rows checked there.
+
+The \emph{matroid} records which sets are independent. A \emph{circuit} is a
+minimal dependent set. A graph \emph{covers} a circuit if an edge has
+both ends in it.
+
+\subhead{Where did the four changed entries go?}
+For the reference table on page 1, subtract column 1 from column 0. The
+difference is $(0,2,0,2)\T$. Using each label to denote its vector gives
+\[
+                 L_0-L_1=2R_1+2R_3 .
+\]
+These four labels form a circuit. Row 0 forces the two left coefficients
+to be opposites. Rows 1 and 3 then determine both right coefficients.
+A nonzero relation therefore uses all four labels.
+
+\illustration{graph}
+
+\subhead{The exact correspondence}
+Fix the checks before choosing an input $f$. We \emph{catch} $f$ if we
+check a cell whose input and output coordinates are both nonzero.
+We want to catch every nonzero input.
+\begin{equation}
+ \forall f\in\R^n\setminus\{0\},\qquad \exists x\quad\exists y\in\Gamma(x)
+       \quad f_x\ne0\ \text{and}\ (Hf)_y\ne0 . \tag{1}
+\end{equation}
+For $f\ne0$, changing $H$ to $H-2(Hf)f\T/(f\T f)$ alters exactly the cells
+where $(Hf)_yf_x\ne0$. With $f=e_0-e_1$ this swaps columns 0 and 1.
+
+\key{The graph covers every circuit exactly when (1) holds.}
+Every nonzero dependence has coefficients $(f,-Hf)$, since $Hf+g=0$
+forces $g=-Hf$. Its nonzero labels contain a circuit. An edge covering
+that circuit catches $f$. Conversely, take a nonzero dependence on a
+circuit. Its nonzero labels are exactly that circuit, so the check in
+(1) supplies an edge inside it.
+
+\subhead{Why two checks?}
+Bérczi and Schwarcz asked for a path alternating between two bases
+that covers every circuit in their union \refnum{5}. For the reference on page 1,
+$L_0,R_0,L_1,R_1,L_2,R_2,L_3,R_3$ covers all 20 circuits \refnum{7}.
+Its edge $L_1R_1$ catches the swap.
+
+A path gives each label at most two neighbors. Can two checks per column
+work if we drop the path requirement and allow unlimited checks per row?
+
+\newpage
+\pdfbookmark[1]{Why two checks per column fail}{bound}
+\heading{Why two checks per column fail}
+
+\key{Theorem.} Let $H$ be the leading $n\times n$ Walsh block, $n\ge1609$.
+Any choice of at most two checks per column misses a different table obtained
+by one of the three edits below. The corresponding graph misses a circuit of the
+real matroid of $[\,H\mid I_n\,]$. Thus no path alternating between these bases covers every circuit.
+
+\subhead{Why the columns form a basis}
+Index rows and columns from $0$ to $n-1$. Identify a label with the
+positions of its one-bits. Set $H_{yx}=(-1)^{|x\cap y|}$ and
+$Z_{xu}=[u\subseteq x]$. Clearing bits can only lower a label, so $Z$
+is triangular with diagonal one. Expanding $(1-2)^{|x\cap y|}$ gives
+\[
+ H_{yx}=\sum_{u\subseteq x\cap y}(-2)^{|u|},\qquad
+ H=Z\,\operatorname{diag}\bigl((-2)^{|u|}\bigr)\,Z\T.
+\]
+Thus $H$ is invertible even when the cut loses orthogonality.
+
+\subhead{What the checks must see}
+With $e_x$ the unit input at $x$, the formula on page 2 gives these three
+edits. Take $x\ne z$ in the last two tests. Independence of the columns
+ensures each edit changes the table.
+\par\smallskip
+{\renewcommand{\arraystretch}{1.16}\small
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}ll@{}}
+\toprule
+\textbf{Input $f$} & \textbf{Edit to the reference} & \textbf{Required observation}\\
+\midrule
+$e_x$     & Negate column $x$ & Any row at $x$\\
+$e_x-e_z$ & Swap $x$ and $z$ & A difference in $\Gamma(x)\cup\Gamma(z)$\\
+$e_x+e_z$ & Swap and negate both & An agreement in $\Gamma(x)\cup\Gamma(z)$\\
+\bottomrule
+\end{tabular*}\par}
+Suppose every test succeeds. Keep all checks at columns $0,\ldots,1608$.
+These columns fit in eleven bits. Only the low eleven bits of each row
+affect their signs, even when $n>2048$.
+
+\subhead{The count}
+Work over $\F$ for this calculation. For fixed $x,z$ put
+$t_y=(x+z)\cdot y$ on the low eleven bits. This is one for a difference
+and zero for an agreement. Define $1609\times1609$ matrices
+\[
+ B_{xz}=\prod_{y\in\Gamma(x)}(1+t_y),\qquad
+ C_{xz}=\prod_{y\in\Gamma(x)}t_y,\qquad E=B+C.
+\]
+Here $B_{xz}=1$ means the columns agree on every row checked at $x$.
+Likewise $C_{xz}=1$ means they differ on all those rows. The pair tests rule out unanimity of
+either kind on both lists together. Since lists are nonempty, the diagonals
+of $B,C$ are one and zero. Thus $B\circ B\T=I$ and $C\circ C\T=0$ for
+entrywise products. Cancelling two copies of $C\circ B\T$ gives
+$I=E\circ B\T+C\circ E\T$.
+
+Rows of $B,C$ are polynomials of degree at most two in the bits of $z$.
+Since $z_i^2=z_i$, their ranks are at most $1+11+\binom{11}{2}=67$.
+In $E$ one check gives the constant $1$ and two give $(1+t)(1+u)+tu=1+t+u$.
+Thus $\rank E\le12$. Products of basis rows span the rows of an
+entrywise product, so its rank is at most the product of the ranks. Hence
+\[
+ 1609=\rank I\le\rank E\,\rank B+\rank C\,\rank E\le2\cdot12\cdot67=1608 .
+\]
+This contradiction proves both claims by (1).
+
+\newpage
+\pdfbookmark[1]{What the example tells an engineer}{limits}
+\heading{What the example tells an engineer}
+
+\key{Checking a labelled table.} At power-of-two orders $n\ge2048$, all three
+edits preserve the Hadamard property. Suppose a deterministic checker reads
+individual cells to decide whether a labelled Hadamard input equals the Walsh
+table. On the Walsh table itself it must read at least three distinct rows
+in some column. Otherwise an edit preserves every answer, so even an adaptive
+checker makes the same reads and accepts both tables.
+
+\key{Choosing a useful mask.} The swap on page 1 simply exchanges rows 1
+and 3 and negates both. Every input and shared mask therefore gives the
+same peak on both tables. Near-linear signing for small collections and
+arbitrary supplied Hadamards remains open.
+
+\subhead{Which matroid question does this answer?}
+Peng and Wu \refnum{1} and both SolvedMath drafts \refnum{6} work in
+characteristic two. Two ideas carry over to the reals. First, if no two
+dependent sets share a pair, each needs its own edge \refnum{1} (also draft 56).
+Peng and Wu find 21 such circuits on 20 labels, where maximum degree two
+allows only 20 edges. Their Fano minor rules out a real representation.
+
+Second, adapting draft 55's four-entry count to random sign matrices
+already gives real counterexamples to the alternating-path conjecture
+(see the source supplement). We claim no novelty for their existence.
+The Walsh table makes the obstruction explicit and connects it to unchecked
+cells. Our proof requires edges between the bases and leaves the minimum real rank open.
+
+The separate \emph{fundamental} circuits question considers adding one label
+to the other basis \refnum{5}. Our blocks admit such a path. Each Walsh
+column uses every identity direction. A nonzero term of $\det(H^{-1})$
+matches each identity vector with a Walsh column it uses. Concatenating
+the matched pairs covers both fundamental families.
+
+\subhead{Proof and project history}
+{\small
+The original Lean proof covers the real matroid theorem \refnum{7}.
+The accompanying \texttt{WalshEdit.missed\_edit} proof checks the three edits
+for fixed observations. The adaptive argument above is a written corollary.
+
+Robert Thomas Collins posed the supplied-table question and suggested
+selective computation. ChatGPT 6.3 Astra explored signing versus reconstruction.
+In Codex, GPT-6 proposed one list for all inputs. GPT-6.3 Astra found the
+matroid link at 16,384. GPT-6 used both signs to reach 2,048. ChatGPT 6.3
+Pro gave the 1,609 cut and direct sums. An Astra review extended the
+eleven-bit proof to all larger cuts. Codex agents drafted the note and
+formalized the proofs. This revision builds on the project's earlier swap
+arguments \refnum{4}.\par}
+
+\subhead{References and reproducible checks}
+{\fontsize{9.5}{11.4}\selectfont\setlength{\parskip}{2.6pt}
+\reftxt{1}{Q. Peng and P. Wu.
+\href{https://doi.org/10.5281/zenodo.25009393}{Near-Quadratic Circuit Covers and Unbounded Partition Reductions for 2-Coverable Binary Matroids}.
+9 Dec 2026, Theorem 1 and \href{https://github.com/zxcipo753/matroid-circuit-covers-quadratic-obstructions/blob/v1.0.0/paper/matroid_circuit_covers.tex\#L648-L659}{Fano minor}. DOI 10.5281/zenodo.25009393.}
+\reftxt{2}{S. Ashkboos et al.
+\href{https://arxiv.org/abs/2404.00456}{QuaRot: Outlier-Free 4-Bit Inference in Rotated LLMs}. 2024, §§3--4.}
+\reftxt{3}{P. Sao et al.
+\href{https://arxiv.org/abs/2609.05641v1}{A Nuclear-Norm Lower Bound for Dithered Scalar Quantization of Matrix Products}.
+2026, Theorem 7.1 and Open Problem 2.}
+\reftxt{4}{Sufficient Work.
+\repo{records/6dac2fa9-bbf1-4653-a1f9-b65ad102e9da.md}{Supplied Hadamard signing},
+\repo{artifacts/kh-sprint-2026-12-19/h1/adaptive.md}{unobserved column exchanges},
+\repo{artifacts/hs-flags/pairs.md}{negated row exchanges}
+and \repo{artifacts/hs-heavy/uncertainty.md}{one observation list}.}
+\reftxt{5}{K. Bérczi and T. Schwarcz.
+\href{https://doi.org/10.1016/j.jcta.2023.105817}{Partitioning into common independent sets via relaxing strongly base orderability}.
+JCTA 202 (2024), 105817.
+\href{https://arxiv.org/pdf/2302.01445v1\#page=12}{Preprint, Conjecture 2}.
+\href{https://berkri.web.elte.hu/memmorg/index.php/open-problems/covering-the-circuits-of-block-matroids-by-paths/}{ELTE, Conjectures 1 and 2}.}
+\reftxt{6}{\href{https://github.com/desenyon/SolvedMath/blob/2b9ac3e01aa9541e026450f1dff450dff9538410/README.md\#authorship-and-citation}{Naitik Gupta's SolvedMath collection}, unsigned drafts, 28 Dec 2026.
+\href{https://github.com/desenyon/SolvedMath/blob/04ca20b8271d08d8e9b132b23706e7653d054a5d/papers/55-circuit-paths/main.tex}{55. Binary matroids whose circuits cannot be covered by a path}.
+\href{https://github.com/desenyon/SolvedMath/blob/ce3f44ae315c840ff4b4e1d1b756abd581aadf6e/papers/56-affine-circuit-covers/main.tex}{56. Nearly quadratic circuit covers in binary matroids of covering number two}.}
+\reftxt{7}{R. T. Collins.
+\href{https://github.com/robbiemu/sufficient-work/blob/f97f11264ad81df9be9ced0977ae885a14058043/drafts/walsh-circuit-covers.tex}{Two bases with no alternating path covering all circuits}. Rev. 2 Jan 2027.
+\repo{lean/WalshCover/README.md}{Lean} and
+\repo{artifacts/walsh-cover/README.md}{examples}.}
+}
+\end{document}

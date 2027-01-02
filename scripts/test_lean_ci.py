@@ -69,6 +69,8 @@ class SelectionTest(unittest.TestCase):
 
     def test_dynamic_and_replay_inputs(self):
         for path, group in [
+            ("artifacts/walsh-engineering-note/proof/WalshEdit/Signs.lean", "cover"),
+            ("artifacts/walsh-engineering-note/proof/verify.sh", "cover"),
             ("lean/run_scan_audit.py", "signs"),
             ("lean/SCAN-SHA256SUMS", "signs"),
             ("lean/KVReads/Li/reference.py", "li"),

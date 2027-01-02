@@ -32,13 +32,15 @@ def families(sources):
         if not row.startswith("|"):
             continue
         links = [posixpath.normpath("lean/" + link)
-                 for link in re.findall(r"\]\(([^)]+[.](?:tex|lean))\)", row)]
+                 for link in re.findall(r"\]\(([^)]+[.](?:tex|pdf|lean))\)", row)]
         papers = {path for path in links if path.endswith(".tex")}
         roots = {path for path in links if path.endswith(".lean")}
         if not papers or not roots:
             continue
         if "lean/CheckScanAxioms.lean" in roots:
             roots.add("lean/CheckCappedEnergyAxioms.lean")
+        # Artifact builds can put the PDF under output/pdf with a descriptive name.
+        papers.update(path for path in links if path.endswith(".pdf"))
         todo = list(roots - SHARED.keys())
         proofs = set()
         while todo:
@@ -73,7 +75,7 @@ def differences(changed, before, after):
             groups.append((papers, proofs))
 
     for papers, proofs in groups:
-        paper = changed & (papers | {p[:-4] + ".pdf" for p in papers})
+        paper = changed & (papers | {p[:-4] + ".pdf" for p in papers if p.endswith(".tex")})
         lean = changed & proofs
         if bool(paper) == bool(lean):
             continue
@@ -83,7 +85,7 @@ def differences(changed, before, after):
                          "Review the formal statements linked in lean/Manuscripts.md.")
         else:
             path = min(lean)
-            targets = ", ".join(quote(p) for p in sorted(papers))
+            targets = ", ".join(quote(p) for p in sorted(papers) if p.endswith(".tex"))
             yield path, (f"{quote(path)} changed without a paper edit. "
                          f"Review the claims in the corresponding manuscript family ({targets}).")
 

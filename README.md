@@ -186,6 +186,9 @@ Each spoke runs from **0% at the center to 100% at its own target**. The colors 
 - **[HS · A practical size condition](artifacts/h1-qwen4/README.md).** For $m \ge d$ vectors of width $d$, a deterministic algorithm finds one mask meeting the peak bound in near-linear exact-real work including setup. The certified early exit passed **1,048 of 1,048 Qwen4 table–bank pairs** and both tables for each of 199 instances regenerated from Sao et al.’s experiments. The worst-case construction remains costly.
 - **[H2 · Four-bit layer error](artifacts/h1-qwen4/layer-error.md).** On one Qwen4 projection, two tables cut squared output error by **18.1–30.7%** across six domains versus plain rotation in a post hoc check. A third met the peak bound and failed the error comparisons in every domain. [Plain Walsh](artifacts/kh-sprint-2026-12-19/h2/exposure.md) beat the shared mask on all four Qwen2.5 MLP totals.
 - **[H1c · One mask before edits](artifacts/kh-sprint-2026-12-19/h1/cube.md).** For the all-ones input, a single mask works for every sign Hadamard within $\Theta(d\sqrt{\log d})$ changed entries of Walsh. This order is sharp even with the first row and column fixed.
+- **Walsh table checks.** In a full Walsh table of order **2,048 or greater**, any fixed choice of two entries per column misses some swap of two columns, possibly with both signs reversed. In a four-column example, a missed swap preserves the largest absolute output for every input and signing mask. [A Bridge from Machine Learning to Matroid Theory](artifacts/walsh-engineering-note/output/pdf/a-bridge-from-machine-learning-to-matroid-theory.pdf) · [Lean proof of the missed swap](artifacts/walsh-engineering-note/proof/README.md)
+
+[Illustrated guide to Walsh table checks and New Year’s timeline](drafts/walsh-circuit-covers-guide.md) · [Guide PDF](drafts/walsh-circuit-covers-guide.pdf) · [Small examples](artifacts/walsh-cover/README.md)
 
 ### T · Training-data selection
 

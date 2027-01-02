@@ -36,6 +36,16 @@ class PaperChangesTest(unittest.TestCase):
         self.assertEqual(len(proof), 1)
         self.assertIn("drafts/a.tex", proof[0][1])
 
+    def test_linked_pdf_and_standalone_proof(self):
+        rows = """## From manuscripts to checks
+| [Note](../note/a.tex) · [PDF](../note/output/pdf/title.pdf) | [Audit](../note/proof/A.lean) |
+"""
+        files = {review.INDEX: rows}
+        pdf, proof = "note/output/pdf/title.pdf", "note/proof/A.lean"
+        self.assertEqual([p for p, _ in review.differences({pdf}, files, files)], [pdf])
+        self.assertFalse(list(review.differences({pdf, proof}, files, files)))
+        self.assertIn("note/a.tex", next(review.differences({proof}, files, files))[1])
+
     def test_match_by_family(self):
         self.assertFalse(self.warnings("drafts/a-v2.tex", "lean/A/Main.lean"))
         self.assertEqual(len(self.warnings("drafts/a.tex", "lean/B.lean")), 2)
