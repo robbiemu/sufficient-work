@@ -1,0 +1,101 @@
+--- bridge.tex
++++ bridge.tex
+@@ -80,11 +80,11 @@
+-column. For $m$ inputs of power-of-two width $d$, Sao and coauthors
+-\refnum{3} ask whether we can choose one mask deterministically in time
+-nearly linear in $md$ while keeping every peak within the bound
+-\[
+-      \|Qx_i\|_\infty \le \|x_i\|_2\sqrt{2\log(4md)/d}
+-                  \qquad (1\le i\le m).
+-\]
+-We asked what happens when someone supplies the table \refnum{4}.
+-For fixed $m$, reading $d^2$ entries already exceeds the target.
+-Could we check the table against a known reference instead?
+-Would two entries per column suffice to detect a swap?
++column. We want one mask that keeps the largest absolute coordinate of
++$Qx$ small for every vector in a given collection.
++
++For $m$ vectors of power-of-two width $d$, Sao and coauthors ask whether
++we can choose the signs deterministically in time nearly linear in $md$
++\refnum{3}. We asked what happens when someone supplies the table
++\refnum{4}. For fixed $m$, just reading the $d^2$ entries costs more than
++the target allows.
++
++Could we first check a supplied table against a known reference? Try two
++entries per column. Can we at least detect a swap of two columns?
+@@ -111,3 +111,4 @@
+-The \emph{matroid} records which sets are independent. A \emph{circuit} is a
+-minimal dependent set. A graph \emph{covers} a circuit if an edge has
+-both ends in it.
++The \emph{matroid} records which sets of labels give linearly independent
++vectors. A \emph{circuit} is a dependent set that becomes independent if we
++remove any one label. A graph \emph{covers} it if some edge has both ends in
++the circuit.
+@@ -135,2 +136,2 @@
+-For $f\ne0$, changing $H$ to $H-2(Hf)f\T/(f\T f)$ alters exactly the cells
+-where $(Hf)_yf_x\ne0$. With $f=e_0-e_1$ this swaps columns 0 and 1.
++For $f\ne0$, the change from $H$ to $H-2(Hf)f\T/(f\T f)$ is visible
++exactly when we catch $f$. Taking $f=e_0-e_1$ swaps columns 0 and 1.
+@@ -160,2 +161,2 @@
+-by one of the three edits below. The corresponding graph misses a circuit of the
+-real matroid of $[\,H\mid I_n\,]$. Thus no path alternating between these bases covers every circuit.
++by one of the three edits below. The same checks miss a circuit of the
++real matroid of $[\,H\mid I_n\,]$. Thus no alternating path covers every circuit.
+@@ -189,3 +190,3 @@
+-Suppose every test succeeds. Keep all checks at columns $0,\ldots,1608$.
+-These columns fit in eleven bits. Only the low eleven bits of each row
+-affect their signs, even when $n>2048$.
++Suppose every test succeeds. Keep columns $0,\ldots,1608$ and all their
++checked rows. These columns fit in eleven bits. Only those low bits of
++each row affect the signs, even when $n>2048$.
+@@ -201,2 +202,2 @@
+-Here $B_{xz}=1$ means the columns agree on every row checked at $x$.
+-Likewise $C_{xz}=1$ means they differ on all those rows. The pair tests rule out unanimity of
++Here $B_{xz}=1$ means the columns agree everywhere checked at $x$.
++For $C$ they disagree everywhere. The pair tests rule out unanimity of
+@@ -222,11 +223,13 @@
+-\key{Checking a labelled table.} At power-of-two orders $n\ge2048$, all three
+-edits preserve the Hadamard property. Suppose a deterministic checker reads
+-individual cells to decide whether a labelled Hadamard input equals the Walsh
+-table. On the Walsh table itself it must read at least three distinct rows
+-in some column. Otherwise an edit preserves every answer, so even an adaptive
+-checker makes the same reads and accepts both tables.
+-
+-\key{Choosing a useful mask.} The swap on page 1 simply exchanges rows 1
+-and 3 and negates both. Every input and shared mask therefore gives the
+-same peak on both tables. Near-linear signing for small collections and
+-arbitrary supplied Hadamards remains open.
++\key{Checking a labelled table.} For a full Walsh table of power-of-two
++order at least $2048$, each edit still gives a Hadamard matrix. Even a deterministic checker that chooses each cell after seeing
++earlier answers must read three distinct rows in some column to certify
++exact equality with the reference. Otherwise one of the edits on page 3
++would preserve every answer on the reference run. The checker would then
++make the same reads and return the same decision on two different tables.
++
++\key{Choosing a useful mask.} Go back to the swap on page 1.
++It replaces rows 1 and 3 with the negatives of rows 3 and 1, respectively.
++The other rows stay fixed. For \emph{every} input and every shared mask,
++the largest absolute output stays exactly the same. A mask that meets a peak
++bound on one table also meets it on the other. This argument leaves the near-linear signing question open for small
++collections and arbitrary supplied Hadamards.
+@@ -235,11 +238,6 @@
+-Peng and Wu \refnum{1} and both SolvedMath drafts \refnum{6} work in
+-characteristic two. Two ideas carry over to the reals. First, if no two
+-dependent sets share a pair, each needs its own edge \refnum{1} (also draft 56).
+-Peng and Wu find 21 such circuits on 20 labels, where maximum degree two
+-allows only 20 edges. Their Fano minor rules out a real representation.
+-
+-Second, adapting draft 55's four-entry count to random sign matrices
+-already gives real counterexamples to the alternating-path conjecture
+-(see the source supplement). We claim no novelty for their existence.
+-The Walsh table makes the obstruction explicit and connects it to unchecked
+-cells. Our proof requires edges between the bases and leaves the minimum real rank open.
++Peng and Wu exhibit 21 circuits on 20 labels, no two sharing a pair.
++Even with edges inside a basis, a cover needs at least 21 edges. A graph
++of maximum degree two allows only 20. Their Fano minor precludes real
++representation \refnum{1}. Two later unsigned
++drafts also give binary obstructions \refnum{6}. Our proof over the reals
++requires cross edges. It leaves the smallest rank open.
+@@ -292 +290 @@
+-\href{https://github.com/robbiemu/sufficient-work/blob/f97f11264ad81df9be9ced0977ae885a14058043/drafts/walsh-circuit-covers.tex}{Two bases with no alternating path covering all circuits}. Rev. 2 Jan 2027.
++\repo{drafts/walsh-circuit-covers.tex}{Two bases with no alternating path covering all circuits}. 1 Jan 2027.
