@@ -1,92 +1,15 @@
 name: Lean verification
+# Selection and clean rebuild policy in docs/lean-ci.md
 'on':
   pull_request:
-    paths:
-      - 'lean/**'
-      - 'drafts/walsh-circuit-covers*'
-      - 'drafts/walsh-circuit-covers-figures/**'
-      - 'artifacts/walsh-cover/**'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v2.tex'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v2.pdf'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v3.tex'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v3.pdf'
-      - 'artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256'
-      - 'drafts/certified-attention-from-integer-halfspace-sums-v2.tex'
-      - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
-      - 'drafts/certified-candidate-generation-for-li.tex'
-      - 'drafts/certified-candidate-generation-for-li.pdf'
-      - 'artifacts/pr22-cost/verify_proofs.py'
-      - 'artifacts/pr22-cost/lean/**'
-      - 'artifacts/pr22-cost/wide/**'
-      - 'artifacts/pr22-cost/thresholds/**'
-      - 'artifacts/pr22-cost/rectangle/**'
-      - 'artifacts/pr22-cost/menu/**'
-      - 'artifacts/pr22-cost/products.cpp'
-      - 'artifacts/pr22-cost/decisions.py'
-      - 'artifacts/pr22-cost/products.py'
-      - 'artifacts/tc-overnight/shared/frontier.py'
-      - 'artifacts/tc-overnight/shared/loss_sketch.py'
-      - 'artifacts/tc-followup/reviews/known-order/check.py'
-      - 'artifacts/tc-followup/normal-bits/construction.py'
-      - 'artifacts/tc-overnight/t/theory/pilot_kendall.py'
-      - 'artifacts/tc-overnight/t/theory/uniform32.txt'
-      - 'drafts/sharp-probe-limits-for-gradient-selection.tex'
-      - 'drafts/sharp-probe-limits-for-gradient-selection.pdf'
-      - 'drafts/information-cost-of-tiled-calibration.tex'
-      - 'drafts/information-cost-of-tiled-calibration.pdf'
-      - 'drafts/when-two-products-share-a-quantized-factor.tex'
-      - 'drafts/when-two-products-share-a-quantized-factor.pdf'
-      - 'artifacts/qualia-sprint-2026-12/k1b3/**'
-      - 'artifacts/qualia-sprint-2026-12/rekv/*.lean'
-      - 'scripts/exact_tc_c4_coupled.py'
-      - 'scripts/exact_tc_gradient_observations.py'
-      - 'scripts/exact_gf_correlated_rounding.py'
-      - '.github/workflows/lean.yml'
   push:
     branches: [main]
-    paths:
-      - 'lean/**'
-      - 'drafts/walsh-circuit-covers*'
-      - 'drafts/walsh-circuit-covers-figures/**'
-      - 'artifacts/walsh-cover/**'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v2.tex'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v2.pdf'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v3.tex'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v3.pdf'
-      - 'artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256'
-      - 'drafts/certified-attention-from-integer-halfspace-sums-v2.tex'
-      - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
-      - 'drafts/certified-candidate-generation-for-li.tex'
-      - 'drafts/certified-candidate-generation-for-li.pdf'
-      - 'artifacts/pr22-cost/verify_proofs.py'
-      - 'artifacts/pr22-cost/lean/**'
-      - 'artifacts/pr22-cost/wide/**'
-      - 'artifacts/pr22-cost/thresholds/**'
-      - 'artifacts/pr22-cost/rectangle/**'
-      - 'artifacts/pr22-cost/menu/**'
-      - 'artifacts/pr22-cost/products.cpp'
-      - 'artifacts/pr22-cost/decisions.py'
-      - 'artifacts/pr22-cost/products.py'
-      - 'artifacts/tc-overnight/shared/frontier.py'
-      - 'artifacts/tc-overnight/shared/loss_sketch.py'
-      - 'artifacts/tc-followup/reviews/known-order/check.py'
-      - 'artifacts/tc-followup/normal-bits/construction.py'
-      - 'artifacts/tc-overnight/t/theory/pilot_kendall.py'
-      - 'artifacts/tc-overnight/t/theory/uniform32.txt'
-      - 'drafts/sharp-probe-limits-for-gradient-selection.tex'
-      - 'drafts/sharp-probe-limits-for-gradient-selection.pdf'
-      - 'drafts/information-cost-of-tiled-calibration.tex'
-      - 'drafts/information-cost-of-tiled-calibration.pdf'
-      - 'drafts/when-two-products-share-a-quantized-factor.tex'
-      - 'drafts/when-two-products-share-a-quantized-factor.pdf'
-      - 'artifacts/qualia-sprint-2026-12/k1b3/**'
-      - 'artifacts/qualia-sprint-2026-12/rekv/*.lean'
-      - 'scripts/exact_tc_c4_coupled.py'
-      - 'scripts/exact_tc_gradient_observations.py'
-      - 'scripts/exact_gf_correlated_rounding.py'
-      - '.github/workflows/lean.yml'
+  schedule:
+    - cron: '23 5 * * 0'
+  workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -100,10 +23,41 @@ jobs:
         working-directory: .
         continue-on-error: true
         run: echo "deadline=$(( $(date +%s) + 350 * 60 ))" >> "$GITHUB_OUTPUT"
+      - name: Look up completed main runs
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only the metadata request needs the read-only token. No PR code runs here.
+          history="$RUNNER_TEMP/lean-history.json"
+          if ! gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lean.yml/runs?branch=main&status=completed&per_page=10" > "$history"; then
+            echo '{}' > "$history"
+          fi
       - uses: actions/checkout@v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Check all pinned inputs and the Walsh examples
+        working-directory: .
+        run: |
+          sha256sum --check --quiet artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256 \
+            lean/SCAN-SHA256SUMS lean/HALFSPACE-SHA256SUMS lean/LI-SHA256SUMS \
+            lean/TC-MANUSCRIPTS-SHA256SUMS lean/WALSH-COVER-SHA256SUMS
+          for dir in lean wide/lean thresholds/lean rectangle/lean menu/lean; do
+            (cd "artifacts/pr22-cost/$dir" && sha256sum --check --quiet SHA256SUMS)
+          done
+          python3 -B artifacts/walsh-cover/check_examples.py
+      - name: Select Lean verification groups
+        id: plan
+        working-directory: .
+        env:
+          LEAN_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python3 -B scripts/test_lean_ci.py
+          python3 -B scripts/lean_ci.py
       - name: Set up Lean and the Mathlib cache
+        if: steps.plan.outputs.setup != 'skip'
         uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
         with:
           lake-package-directory: lean
@@ -114,84 +68,103 @@ jobs:
           use-github-cache: 'false'
           use-mathlib-cache: 'true'
       - name: Build Lean targets
+        if: steps.plan.outputs.signs != 'skip'
         run: lake --wfail build WalshSigns WalshSigns.Prefix.Replay WalshSigns.ExactReplay.Main
       - name: Audit proof axioms
+        if: steps.plan.outputs.signs != 'skip'
         run: lake env lean -DwarningAsError=true CheckAxioms.lean
       - name: Run prefix replay
+        if: steps.plan.outputs.signs != 'skip'
         run: lake env lean -DwarningAsError=true WalshSigns/Prefix/Replay.lean
       - name: Compare exact replay with the Python reference
+        if: steps.plan.outputs.signs != 'skip'
         run: lake env lean --run WalshSigns/ExactReplay/Main.lean | python3 WalshSigns/ExactReplay/reference.py --check
       - name: Verify the shared signs from table and circuit access
+        if: steps.plan.outputs.signs != 'skip'
         run: |
-          (cd .. && sha256sum --check --quiet artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256 lean/SCAN-SHA256SUMS)
           python3 -B run_scan_audit.py
           lake env lean -DwarningAsError=true CheckCappedEnergyAxioms.lean
           lake env lean -DwarningAsError=true WalshSigns/Scan/Packing/Replay.lean
           lake env lean -DwarningAsError=true --run WalshSigns/Scan/Replay.lean \
             | python3 -B WalshSigns/Scan/Replay/reference.py --check
       - name: Verify circulant bounds and the Hadamard code cancellation
+        if: steps.plan.outputs.signs != 'skip'
         run: |
           lake --wfail build WalshSigns.Research.Circulant WalshSigns.Research.CirculantLayer
           lake env lean -DwarningAsError=true CheckCirculantAxioms.lean
       - name: Verify both bounds on the Paley decoder's greedy split
+        if: steps.plan.outputs.signs != 'skip'
         run: |
           lake --wfail build WalshSigns.Research.PaleySplit
           lake env lean -DwarningAsError=true CheckPaleyAxioms.lean
       - name: Verify Paley prefix swaps and conditional trial counts
+        if: steps.plan.outputs.signs != 'skip'
         run: |
           lake --wfail build WalshSigns.Research.PaleyBranching WalshSigns.Research.PaleyExtension
           lake env lean -DwarningAsError=true CheckPaleyBranchingAxioms.lean
       - name: Verify the joint word and conditional Paley parity theorem
+        if: steps.plan.outputs.signs != 'skip'
         run: |
           lake --wfail build WalshSigns.PaleyParity WalshSigns.PaleyWords
           lake env lean -DwarningAsError=true CheckPaleyParityAxioms.lean
       - name: Build attention refinement and RefineKV targets
+        if: steps.plan.outputs.kv != 'skip'
         run: >-
           lake --wfail build KVReads KVReads.AxiomAudit
           KVReads.Replay.AttentionRefinement KVReads.Replay.RefineKV
           KVReads.RefineKV.ReadBudget.Example.ReplayBridge
       - name: Audit attention refinement and RefineKV proof axioms
+        if: steps.plan.outputs.kv != 'skip'
         run: |
           lake env lean -DwarningAsError=true KVReads/VerifyAttentionRefinement.lean
           lake env lean -DwarningAsError=true KVReads/VerifyRefineKV.lean
       - name: Compare attention refinement exact replay with the Python reference
+        if: steps.plan.outputs.kv != 'skip'
         run: lake env lean --run KVReads/Replay/AttentionRefinement.lean | python3 KVReads/Replay/reference.py attention --check
       - name: Compare RefineKV exact replay with the Python reference
+        if: steps.plan.outputs.kv != 'skip'
         run: lake env lean --run KVReads/Replay/RefineKV.lean | python3 KVReads/Replay/reference.py refinekv --check
       - name: Check the growing-cache rolling value certificate
+        if: steps.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.RollingValue.Fixtures KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyRollingValue.lean
       - name: Verify published-cache rows, issued vectors, and the scan-based byte bill
+        if: steps.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.RollingValue.SnapshotFixture KVReads.RollingValue.SnapshotOrderFixture KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyRollingSnapshot.lean
       - name: Verify directed tile observations and mixed emission from the same scan
+        if: steps.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.RollingValue.DirectedSnapshotFixture KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyRollingDirected.lean
       - name: Build and verify the four-cache RefineKV feedback proof
+        if: steps.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.RefineKV.Feedback KVReads.Replay.Feedback
           lake env lean -DwarningAsError=true KVReads/VerifyFeedback.lean
           lake env lean --run KVReads/Replay/Feedback.lean
       - name: Verify the RefineKV initial-list switching proof
+        if: steps.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.RefineKV.Switching KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifySwitching.lean
       - name: Verify exact shared-mark retrieval
+        if: steps.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.SharedMarks KVReads.SharedMarks.AdaptiveFixture KVReads.SharedMarks.GapFixture KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifySharedMarks.lean
           lake env lean -DwarningAsError=true --run KVReads/SharedMarks/GapFixture.lean
           python3 -B KVReads/SharedMarks/check_joint_law.py
       - name: Verify the charged fixed-BF16 proof and audit its axioms
+        if: steps.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.VerifyChargedBF16 KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyChargedBF16Axioms.lean
       - name: Verify the integer halfspace writer, reader and emitted FP32 words
+        if: steps.plan.outputs.kv != 'skip'
         run: |
-          (cd .. && sha256sum --check --quiet lean/HALFSPACE-SHA256SUMS)
           lake --wfail build KVReads.VerifyHalfspace KVReads.AxiomAudit KVReads.Halfspace.Replay \
             KVReads.Halfspace.Geometry.Replay KVReads.Halfspace.Sampling.Replay
           lake env lean -DwarningAsError=true KVReads/VerifyHalfspaceAxioms.lean
@@ -199,12 +172,13 @@ jobs:
           lake env lean -DwarningAsError=true --run KVReads/Halfspace/Sampling/Replay.lean
           lake env lean -DwarningAsError=true --run KVReads/Halfspace/Replay.lean | python3 -B KVReads/Halfspace/reference.py
       - name: Check the integer reader's transfer counts against visits and storage
+        if: steps.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.Halfspace.TransferBounds KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyHalfspaceTransfers.lean
       - name: Verify Li's index, coupled lists, query costs and actual FP32 words
+        if: steps.plan.outputs.li != 'skip'
         run: |
-          (cd .. && sha256sum --check --quiet lean/LI-SHA256SUMS)
           lake --wfail build KVReads.VerifyLi KVReads.AxiomAudit KVReads.Li.Index.Replay \
             KVReads.Li.Marks.Replay KVReads.Li.Cost.Oracle.Replay \
             KVReads.Li.Accuracy.Replay KVReads.Li.Replay
@@ -216,46 +190,53 @@ jobs:
           lake env lean -DwarningAsError=true --run KVReads/Li/Replay.lean --emit \
             | python3 -B KVReads/Li/reference.py --check
       - name: Verify the score-feature research proof
+        if: steps.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.Research.ScoreFeatures KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyResearchScoreFeatures.lean
       - name: Verify the Qualia sprint Lean artifacts
+        if: steps.plan.outputs.kv != 'skip'
         run: |
           evidence=../artifacts/qualia-sprint-2026-12
           lake env python3 "$evidence/k1b3/verify.py"
           lake env lean -DwarningAsError=true -R "$evidence/rekv" "$evidence/rekv/RefineKVBridge.lean"
           lake env lean -DwarningAsError=true -R "$evidence/rekv" "$evidence/rekv/OutwardCountFloor.lean"
       - name: Build fixed-grid, gradient selection, and GaugeFloors targets
+        if: steps.plan.outputs.grid != 'skip'
         run: lake --wfail build FixedGridQuantization GradientSelection GaugeFloors ManuscriptAudit
       - name: Audit fixed-grid contraction axioms
+        if: steps.plan.outputs.grid != 'skip'
         run: lake env lean -DwarningAsError=true CheckFixedGridQuantizationAxioms.lean
       - name: Audit gradient selection axioms
+        if: steps.plan.outputs.grid != 'skip'
         run: lake env lean -DwarningAsError=true CheckGradientSelectionAxioms.lean
       - name: Audit GaugeFloors axioms
+        if: steps.plan.outputs.grid != 'skip'
         run: lake env lean -DwarningAsError=true CheckGaugeFloorsAxioms.lean
       - name: Compare C, T, and GaugeFloors exact replays
+        if: steps.plan.outputs.grid != 'skip'
         run: lake env lean --run ReplayTC.lean | python3 -B replay_tc_reference.py
       - name: Verify calibration decisions under additive loss enclosures
+        if: steps.plan.outputs.cost != 'skip'
         run: |
           cd ../artifacts/pr22-cost/lean
-          sha256sum --check --quiet SHA256SUMS
           python3 -B ../verify_proofs.py loss
       - name: Verify checked digit products and shared signed fixtures
+        if: steps.plan.outputs.cost != 'skip'
         run: |
           cd ../artifacts/pr22-cost/wide/lean
-          sha256sum --check --quiet SHA256SUMS
           python3 -B ../../verify_proofs.py wide
       - name: Check the switching budgets, loss intervals and relative menus
+        if: steps.plan.outputs.cost != 'skip'
         run: |
           for package in thresholds rectangle menu
           do
             (cd "../artifacts/pr22-cost/$package/lean" &&
-              sha256sum --check --quiet SHA256SUMS &&
               python3 -B ../../verify_proofs.py "$package")
           done
       - name: Verify selection limits, calibration information and shared axes
+        if: steps.plan.outputs.tc != 'skip'
         run: |
-          (cd .. && sha256sum --check --quiet lean/TC-MANUSCRIPTS-SHA256SUMS)
           export LEAN_NUM_THREADS=2
           lake -f tc-manuscripts.toml --no-cache --wfail build \
             ProbeLimits ProbeLimits.Replay CalibrationInformation SharedAxes ManuscriptAudit
@@ -273,18 +254,19 @@ jobs:
             | lake -f tc-manuscripts.toml env lean --stdin \
             | python3 -B CalibrationInformation/reference.py --bank
       - name: Verify the Walsh counterexample to alternating circuit covers
+        if: steps.plan.outputs.cover != 'skip'
         run: |
-          (cd .. && sha256sum --check --quiet lean/WALSH-COVER-SHA256SUMS)
           export LEAN_NUM_THREADS=2
           lake -f walsh-cover.toml --no-cache --wfail build WalshCover ManuscriptAudit
           lake -f walsh-cover.toml env lean -DautoImplicit=false -DwarningAsError=true CheckWalshCoverAxioms.lean
           lake -f walsh-cover.toml env lean -DautoImplicit=false -DwarningAsError=true CheckWalshCoverStatements.lean
-          python3 -B ../artifacts/walsh-cover/check_examples.py
       - name: Lean linter (advisory)
+        if: steps.plan.outputs.lint != 'skip'
         continue-on-error: true
         timeout-minutes: 5
         env:
           DEADLINE: ${{ steps.lint_budget.outputs.deadline }}
+          LEAN_CI_GROUPS: ${{ steps.plan.outputs.groups }}
           LEAN_NUM_THREADS: 2
         run: |
           if [[ -z "$DEADLINE" ]] || (( $(date +%s) >= DEADLINE )); then
