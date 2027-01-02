@@ -12,7 +12,7 @@ The proof obligation follows the active claim and the computation it relies on. 
 
 | TeX sources, grouped by argument | Verification entry points and scope |
 | --- | --- |
-| [Two bases with no alternating path covering all circuits](../drafts/walsh-circuit-covers.tex) | [Proof in paper order](WalshCover/README.md) · [Theorem](WalshCover.lean) · [Axiom audit](CheckWalshCoverAxioms.lean) · [Statement checks](CheckWalshCoverStatements.lean) · [Illustrated guide](../drafts/walsh-circuit-covers-guide.md) |
+| [Two bases with no alternating path covering all circuits](../drafts/walsh-circuit-covers.tex) · [Corrected PDF](../drafts/walsh-circuit-covers.pdf) | [Walsh proof in paper order](WalshCover/README.md) · [Theorem](WalshCover.lean) · [Axiom audit](CheckWalshCoverAxioms.lean) · [Statement checks](CheckWalshCoverStatements.lean) · [Illustrated guide](../drafts/walsh-circuit-covers-guide.md). The added counting argument is a written proof. |
 | [Walsh signs](../drafts/deterministic-walsh-sign-selection.tex) | [Strict audit](CheckAxioms.lean), [named checks](Verify.lean) and [executable replay](WalshSigns/ExactReplay/Main.lean) |
 | [Rank dispersers and Hadamard signing](../drafts/rank-dispersers-and-hadamard-signing.tex) and [second edition](../drafts/rank-dispersers-and-hadamard-signing-v2.tex) | Mathematical proof and [finite checks](../artifacts/kh-sprint-2026-12-19/h1/README.md). The all-fields construction and recovery arguments have no Lean formalization. |
 | [Learning hidden Hadamard structure](../drafts/learning-hidden-hadamard-structure.tex) | Written proof and [finite checks](../artifacts/kh-sprint-2026-12-19/h1/README.md). The learning and selection theorems here have no Lean formalization. |
