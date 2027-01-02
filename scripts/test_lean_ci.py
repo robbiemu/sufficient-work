@@ -1,5 +1,6 @@
 """Exercise CI selection on a miniature import graph without installing Lean."""
 
+from itertools import combinations
 import json
 from pathlib import Path
 import subprocess
@@ -88,6 +89,33 @@ class SelectionTest(unittest.TestCase):
                      "lean/run_lean_linter.py", "lean/new.config"):
             with self.subTest(path=path):
                 self.assertEqual(ci.select({path}, self.inputs), ci.GROUPS)
+
+    def test_parallel_jobs_and_combined_lint(self):
+        # Exercise all 256 group combinations, including an empty plan,
+        # advisory-only changes and mixed cases with no lint on one runner.
+        for n in range(len(ci.GROUPS) + 1):
+            for groups in combinations(sorted(ci.GROUPS), n):
+                selected = set(groups)
+                jobs = ci.job_outputs(selected)
+                with self.subTest(groups=groups):
+                    self.assertEqual(set(jobs["groups"].split()), selected)
+                    for g in ci.GROUPS - {"decision"}:
+                        self.assertEqual(jobs[g], "run" if g in selected else "skip")
+                    self.assertEqual(jobs["proofs"] == "run",
+                                     bool(selected - {"decision", "tc"}) or selected == {"decision"})
+                    modules = [m for m in linter.MODULES if ci.owner(m) in selected]
+                    hosts = set()
+                    for m in modules:
+                        if ci.owner(m) != "decision":
+                            hosts.add("tc" if ci.owner(m) == "tc" else "proofs")
+                    if not hosts and modules:
+                        hosts.add("proofs")
+                    for host in hosts:
+                        self.assertEqual(jobs[host], "run")
+                    expected = "combined" if len(hosts) == 2 else next(iter(hosts), "none")
+                    self.assertEqual(jobs["lint"], expected)
+                    if modules:
+                        self.assertEqual(linter.lint_modules(jobs["groups"].split()), modules)
 
     def test_linter_scope(self):
         self.assertEqual(linter.lint_modules(ci.GROUPS), linter.MODULES)

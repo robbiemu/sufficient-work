@@ -21,6 +21,14 @@ The workflow runs in full when it lacks a verified baseline, cannot establish de
 
 When adding a command, include its inputs in `scripts/lean_ci.py` and extend `scripts/test_lean_ci.py`. Run `python3 -B scripts/test_lean_ci.py` from the repository root. Keep checks that validate papers and pinned inputs outside the conditional proof steps.
 
+## Parallel checks
+
+Pushing a new revision cancels older runs of the same workflow on that PR. Each push to `main`, schedule and manual run has a separate concurrency group. Neither workflow cancels the other.
+
+- Research map runs the W4A8 replay and the remaining integration tests in parallel on every PR update and push to `main`. The `check` status requires both to pass.
+- Lean plans once. When selected, the `tc` group runs on a separate runner alongside the other proof groups. Each starts from a fresh checkout. The `verify` status requires the plan and every selected job to succeed. It rejects an unexpected skip.
+- The advisory linter runs once over the selected entry points. If both runners contribute modules, they upload only project `.olean` files, their companion files and `.ir` files for a combined pass. Only the linter consumes these artifacts, from the same run. Required proof builds and replays never read them. The handoff is checked, while lint findings remain advisory. If a retry needs an expired one-day artifact, rerun all jobs.
+
 ## When only the paper or its Lean proof changes
 
 On pull requests and pushes to `main`, the [advisory check](../scripts/check_paper_changes.py) compares the PR base or previous push tip with the tested commit. This comparison is independent of the proof reuse baseline. Review warnings appear on the changed file and in the job summary, before checksum validation.

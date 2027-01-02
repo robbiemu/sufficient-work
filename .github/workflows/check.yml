@@ -3,10 +3,14 @@ name: Research map
   pull_request:
   push:
     branches: [main]
+# Cancel older revisions of this PR only. All other events get a unique group.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
-  check:
+  research:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -25,7 +29,8 @@ jobs:
           fi
       - name: Validate records and generated pages
         run: ruby scripts/build_map.rb --check
-      - uses: actions/setup-python@v7.1.0
+      - &python
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
       - name: Check research graph boundaries, labels and coverage
@@ -76,7 +81,8 @@ jobs:
           python -B artifacts/h-geometry/orbits.py
           python -B artifacts/h-geometry/combined.py
           python -B artifacts/h-geometry/spread.py
-      - name: Install numerical audit dependency
+      - &numpy
+        name: Install numerical audit dependency
         run: python -m pip install --only-binary=numpy numpy==2.5.5
       - name: Replay circulant phase choices, gradient identities and frozen layers
         env:
@@ -105,8 +111,6 @@ jobs:
         run: |
           python -B artifacts/h-geometry/layer.py
           python -B artifacts/h-geometry/bank.py --check
-      - name: Replay W4A8 decisions, tradeoff menus and comparison costs
-        run: bash artifacts/pr22-cost/verify.sh
       - name: Verify warm GQA telemetry, H2 outcomes and HS boundary cases
         run: |
           python -B artifacts/kh-sprint-2026-12-19/check.py --receipts-only --numpy
@@ -132,3 +136,25 @@ jobs:
         run: python -c 'from replay_kv_spectral_key_boxes import dyadic_fixture; print(dyadic_fixture())'
       - name: Audit BF16 rank codec and packed offsets
         run: python scripts/audit_kv_bf16_rank_suffix.py
+
+  w4a8:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - *python
+      - *numpy
+      - name: Replay W4A8 decisions, tradeoff menus and comparison costs
+        run: bash artifacts/pr22-cost/verify.sh
+
+  # Preserve the existing required status, including when either job fails.
+  check:
+    if: always()
+    needs: [research, w4a8]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both integration suites
+        run: |
+          test "${{ needs.research.result }}" = success || exit 1
+          test "${{ needs.w4a8.result }}" = success || exit 1

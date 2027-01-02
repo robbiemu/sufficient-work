@@ -154,17 +154,29 @@ def plan(event, history, repo, base):
         return GROUPS, "no usable verified baseline or dependency graph"
 
 
+def job_outputs(selected):
+    """Route required groups and run one linter over all selected entry points."""
+    outputs = {g: "run" if g in selected else "skip" for g in GROUPS - {"decision"}}
+    # DecisionCertificates builds inside the advisory linter, on whichever
+    # runner hosts it. There are no files to transfer for that group alone.
+    other = selected - {"tc", "decision"}
+    outputs["proofs"] = "run" if other or selected == {"decision"} else "skip"
+    lint = "none"
+    if "tc" in selected:
+        lint = "combined" if other & LINT_GROUPS else "tc"
+    elif selected & LINT_GROUPS:
+        lint = "proofs"
+    return dict(outputs, lint=lint, groups=" ".join(sorted(selected)))
+
+
 def main():
     selected, reason = plan(os.environ["GITHUB_EVENT_NAME"],
                             Path(os.environ["RUNNER_TEMP"]) / "lean-history.json",
                             os.environ["GITHUB_REPOSITORY"], os.environ.get("LEAN_BASE", ""))
     required = GROUPS - {"decision"}
-    outputs = {g: g in selected for g in required}
-    outputs.update(setup=bool(selected), lint=bool(selected & LINT_GROUPS))
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-        for key, enabled in sorted(outputs.items()):
-            print(f"{key}={'run' if enabled else 'skip'}", file=out)
-        print("groups=" + " ".join(sorted(selected)), file=out)
+        for key, value in sorted(job_outputs(selected).items()):
+            print(f"{key}={value}", file=out)
     # An advisory step can time out even on a green run. Never count its
     # DecisionCertificates build as a successful proof verification.
     report = (f"### Lean verification ({reason})\n\n"
