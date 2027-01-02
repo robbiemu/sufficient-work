@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -28,10 +29,20 @@ CHECKS = ("mislabel namespace doc-mislabel duplicate duplicate-sym "
           "duplicate-instance vacuous").split()
 
 
-def validate(result):
+def lint_modules(groups):
+    if not groups:
+        return MODULES
+    # A partial CI run only built the entry points for its selected groups.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from lean_ci import owner
+
+    return [module for module in MODULES if owner(module) in groups]
+
+
+def validate(result, modules=MODULES):
     # An import exception and a successful run with findings both exit 1.
     header, *stats = result.stderr.splitlines() or [""]
-    roots = [module.split(".")[0] for module in MODULES]
+    roots = [module.split(".")[0] for module in modules]
     prefix = r"lean-linter 0\.8\.0: ([1-9][0-9]*) declarations under "
     match = re.fullmatch(prefix + re.escape("[" + ", ".join(roots) + "]"), header)
     if not match or len(stats) != len(CHECKS):
@@ -55,6 +66,9 @@ def validate(result):
 
 
 def main():
+    modules = lint_modules(os.environ.get("LEAN_CI_GROUPS", "").split())
+    if not modules:
+        raise ValueError("No linter entry points in the selected groups")
     with tempfile.TemporaryDirectory() as directory:
         tool = Path(directory)
         subprocess.run(["git", "init", "-q"], cwd=tool, check=True)
@@ -65,21 +79,22 @@ def main():
         shutil.copyfile("lean-toolchain", tool / "lean-toolchain")
         subprocess.run(["lake", "build", "lean-linter"], cwd=tool, check=True)
         # This library uses only Lean and has a separate project configuration.
-        subprocess.run(["lake", "-f", "decision-certificates.toml", "--no-cache",
-                        "--wfail", "build", "DecisionCertificates"], check=True)
+        if "DecisionCertificates" in modules:
+            subprocess.run(["lake", "-f", "decision-certificates.toml", "--no-cache",
+                            "--wfail", "build", "DecisionCertificates"], check=True)
         start = time.monotonic()
         # Keep Lake progress messages out of the linter's strict stderr protocol.
         result = subprocess.run(["lake", "-q", "env", tool / ".lake/build/bin/lean-linter",
-                                 "--json", "--checks", ",".join(CHECKS), *MODULES],
+                                 "--json", "--checks", ",".join(CHECKS), *modules],
                                 text=True, capture_output=True)
         elapsed = time.monotonic() - start
 
     for line in result.stderr.splitlines():
         print("lean-linter |", line)
-    declarations, counts = validate(result)
+    declarations, counts = validate(result, modules)
     print(result.stdout, end="")
     details = ", ".join(f"{name} {counts[name]}" for name in CHECKS)
-    report = (f"Lean linter advisory found **{sum(counts.values())}** items in "
+    report = (f"Lean linter advisory ({len(modules)}/{len(MODULES)} entry points) found **{sum(counts.values())}** items in "
               f"{declarations} declarations ({elapsed:.2f} s). {details}. "
               "See the step log for locations and messages.")
     print(report)

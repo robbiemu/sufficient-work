@@ -1,109 +1,102 @@
 name: Lean verification
+# Selection and clean rebuild policy in docs/lean-ci.md
 'on':
   pull_request:
-    paths:
-      - 'lean/**'
-      - 'drafts/walsh-circuit-covers*'
-      - 'drafts/walsh-circuit-covers-figures/**'
-      - 'artifacts/walsh-cover/**'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v2.tex'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v2.pdf'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v3.tex'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v3.pdf'
-      - 'artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256'
-      - 'drafts/certified-attention-from-integer-halfspace-sums-v2.tex'
-      - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
-      - 'drafts/certified-candidate-generation-for-li.tex'
-      - 'drafts/certified-candidate-generation-for-li.pdf'
-      - 'artifacts/pr22-cost/verify_proofs.py'
-      - 'artifacts/pr22-cost/lean/**'
-      - 'artifacts/pr22-cost/wide/**'
-      - 'artifacts/pr22-cost/thresholds/**'
-      - 'artifacts/pr22-cost/rectangle/**'
-      - 'artifacts/pr22-cost/menu/**'
-      - 'artifacts/pr22-cost/products.cpp'
-      - 'artifacts/pr22-cost/decisions.py'
-      - 'artifacts/pr22-cost/products.py'
-      - 'artifacts/tc-overnight/shared/frontier.py'
-      - 'artifacts/tc-overnight/shared/loss_sketch.py'
-      - 'artifacts/tc-followup/reviews/known-order/check.py'
-      - 'artifacts/tc-followup/normal-bits/construction.py'
-      - 'artifacts/tc-overnight/t/theory/pilot_kendall.py'
-      - 'artifacts/tc-overnight/t/theory/uniform32.txt'
-      - 'drafts/sharp-probe-limits-for-gradient-selection.tex'
-      - 'drafts/sharp-probe-limits-for-gradient-selection.pdf'
-      - 'drafts/information-cost-of-tiled-calibration.tex'
-      - 'drafts/information-cost-of-tiled-calibration.pdf'
-      - 'drafts/when-two-products-share-a-quantized-factor.tex'
-      - 'drafts/when-two-products-share-a-quantized-factor.pdf'
-      - 'artifacts/qualia-sprint-2026-12/k1b3/**'
-      - 'artifacts/qualia-sprint-2026-12/rekv/*.lean'
-      - 'scripts/exact_tc_c4_coupled.py'
-      - 'scripts/exact_tc_gradient_observations.py'
-      - 'scripts/exact_gf_correlated_rounding.py'
-      - '.github/workflows/lean.yml'
   push:
     branches: [main]
-    paths:
-      - 'lean/**'
-      - 'drafts/walsh-circuit-covers*'
-      - 'drafts/walsh-circuit-covers-figures/**'
-      - 'artifacts/walsh-cover/**'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v2.tex'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v2.pdf'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v3.tex'
-      - 'drafts/shared-signs-from-a-table-or-circuit-v3.pdf'
-      - 'artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256'
-      - 'drafts/certified-attention-from-integer-halfspace-sums-v2.tex'
-      - 'drafts/certified-attention-from-integer-halfspace-sums-v2.pdf'
-      - 'drafts/certified-candidate-generation-for-li.tex'
-      - 'drafts/certified-candidate-generation-for-li.pdf'
-      - 'artifacts/pr22-cost/verify_proofs.py'
-      - 'artifacts/pr22-cost/lean/**'
-      - 'artifacts/pr22-cost/wide/**'
-      - 'artifacts/pr22-cost/thresholds/**'
-      - 'artifacts/pr22-cost/rectangle/**'
-      - 'artifacts/pr22-cost/menu/**'
-      - 'artifacts/pr22-cost/products.cpp'
-      - 'artifacts/pr22-cost/decisions.py'
-      - 'artifacts/pr22-cost/products.py'
-      - 'artifacts/tc-overnight/shared/frontier.py'
-      - 'artifacts/tc-overnight/shared/loss_sketch.py'
-      - 'artifacts/tc-followup/reviews/known-order/check.py'
-      - 'artifacts/tc-followup/normal-bits/construction.py'
-      - 'artifacts/tc-overnight/t/theory/pilot_kendall.py'
-      - 'artifacts/tc-overnight/t/theory/uniform32.txt'
-      - 'drafts/sharp-probe-limits-for-gradient-selection.tex'
-      - 'drafts/sharp-probe-limits-for-gradient-selection.pdf'
-      - 'drafts/information-cost-of-tiled-calibration.tex'
-      - 'drafts/information-cost-of-tiled-calibration.pdf'
-      - 'drafts/when-two-products-share-a-quantized-factor.tex'
-      - 'drafts/when-two-products-share-a-quantized-factor.pdf'
-      - 'artifacts/qualia-sprint-2026-12/k1b3/**'
-      - 'artifacts/qualia-sprint-2026-12/rekv/*.lean'
-      - 'scripts/exact_tc_c4_coupled.py'
-      - 'scripts/exact_tc_gradient_observations.py'
-      - 'scripts/exact_gf_correlated_rounding.py'
-      - '.github/workflows/lean.yml'
+  schedule:
+    - cron: '23 5 * * 0'
+  workflow_dispatch:
+# Keep retries of older commits separate from new PR updates.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.run_attempt == '1' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == '1' }}
 permissions:
   contents: read
+  actions: read
 jobs:
-  verify:
+  plan:
     runs-on: ubuntu-latest
     defaults:
       run:
+        shell: bash
+    outputs:
+      proofs: ${{ steps.plan.outputs.proofs }}
+      tc: ${{ steps.plan.outputs.tc }}
+      signs: ${{ steps.plan.outputs.signs }}
+      kv: ${{ steps.plan.outputs.kv }}
+      li: ${{ steps.plan.outputs.li }}
+      grid: ${{ steps.plan.outputs.grid }}
+      cost: ${{ steps.plan.outputs.cost }}
+      cover: ${{ steps.plan.outputs.cover }}
+      lint: ${{ steps.plan.outputs.lint }}
+      groups: ${{ steps.plan.outputs.groups }}
+    steps:
+      - name: Look up completed main runs
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only the metadata request needs the read-only token. No PR code runs here.
+          history="$RUNNER_TEMP/lean-history.json"
+          if ! gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lean.yml/runs?branch=main&status=completed&per_page=10" > "$history"; then
+            echo '{}' > "$history"
+          fi
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Flag one-sided manuscript and Lean changes
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        working-directory: .
+        continue-on-error: true
+        env:
+          LEAN_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 -B scripts/check_paper_changes.py
+      - name: Check all pinned inputs and the Walsh examples
+        working-directory: .
+        run: |
+          sha256sum --check --quiet artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256 \
+            lean/SCAN-SHA256SUMS lean/HALFSPACE-SHA256SUMS lean/LI-SHA256SUMS \
+            lean/TC-MANUSCRIPTS-SHA256SUMS lean/WALSH-COVER-SHA256SUMS
+          for dir in lean wide/lean thresholds/lean rectangle/lean menu/lean; do
+            (cd "artifacts/pr22-cost/$dir" && sha256sum --check --quiet SHA256SUMS)
+          done
+          python3 -B artifacts/walsh-cover/check_examples.py
+      - name: Select Lean verification groups
+        id: plan
+        working-directory: .
+        env:
+          LEAN_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          python3 -B scripts/test_lean_ci.py
+          python3 -B scripts/test_paper_changes.py
+          python3 -B scripts/lean_ci.py
+
+  proofs:
+    needs: plan
+    if: needs.plan.outputs.proofs != 'skip'
+    runs-on: ubuntu-latest
+    defaults: &lean
+      run:
         working-directory: lean
         shell: bash
+    outputs:
+      attempt: ${{ github.run_attempt }}
     steps:
-      - name: Reserve time for job cleanup before the six-hour runner limit
+      - &budget
+        name: Reserve time for job cleanup before the six-hour runner limit
         id: lint_budget
         working-directory: .
         continue-on-error: true
         run: echo "deadline=$(( $(date +%s) + 350 * 60 ))" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7.0.1
+      - &checkout
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Lean and the Mathlib cache
+      - &setup
+        name: Set up Lean and the Mathlib cache
         uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
         with:
           lake-package-directory: lean
@@ -114,84 +107,103 @@ jobs:
           use-github-cache: 'false'
           use-mathlib-cache: 'true'
       - name: Build Lean targets
+        if: needs.plan.outputs.signs != 'skip'
         run: lake --wfail build WalshSigns WalshSigns.Prefix.Replay WalshSigns.ExactReplay.Main
       - name: Audit proof axioms
+        if: needs.plan.outputs.signs != 'skip'
         run: lake env lean -DwarningAsError=true CheckAxioms.lean
       - name: Run prefix replay
+        if: needs.plan.outputs.signs != 'skip'
         run: lake env lean -DwarningAsError=true WalshSigns/Prefix/Replay.lean
       - name: Compare exact replay with the Python reference
+        if: needs.plan.outputs.signs != 'skip'
         run: lake env lean --run WalshSigns/ExactReplay/Main.lean | python3 WalshSigns/ExactReplay/reference.py --check
       - name: Verify the shared signs from table and circuit access
+        if: needs.plan.outputs.signs != 'skip'
         run: |
-          (cd .. && sha256sum --check --quiet artifacts/kh-sprint-2026-12-19/formalization/edition-3.sha256 lean/SCAN-SHA256SUMS)
           python3 -B run_scan_audit.py
           lake env lean -DwarningAsError=true CheckCappedEnergyAxioms.lean
           lake env lean -DwarningAsError=true WalshSigns/Scan/Packing/Replay.lean
           lake env lean -DwarningAsError=true --run WalshSigns/Scan/Replay.lean \
             | python3 -B WalshSigns/Scan/Replay/reference.py --check
       - name: Verify circulant bounds and the Hadamard code cancellation
+        if: needs.plan.outputs.signs != 'skip'
         run: |
           lake --wfail build WalshSigns.Research.Circulant WalshSigns.Research.CirculantLayer
           lake env lean -DwarningAsError=true CheckCirculantAxioms.lean
       - name: Verify both bounds on the Paley decoder's greedy split
+        if: needs.plan.outputs.signs != 'skip'
         run: |
           lake --wfail build WalshSigns.Research.PaleySplit
           lake env lean -DwarningAsError=true CheckPaleyAxioms.lean
       - name: Verify Paley prefix swaps and conditional trial counts
+        if: needs.plan.outputs.signs != 'skip'
         run: |
           lake --wfail build WalshSigns.Research.PaleyBranching WalshSigns.Research.PaleyExtension
           lake env lean -DwarningAsError=true CheckPaleyBranchingAxioms.lean
       - name: Verify the joint word and conditional Paley parity theorem
+        if: needs.plan.outputs.signs != 'skip'
         run: |
           lake --wfail build WalshSigns.PaleyParity WalshSigns.PaleyWords
           lake env lean -DwarningAsError=true CheckPaleyParityAxioms.lean
       - name: Build attention refinement and RefineKV targets
+        if: needs.plan.outputs.kv != 'skip'
         run: >-
           lake --wfail build KVReads KVReads.AxiomAudit
           KVReads.Replay.AttentionRefinement KVReads.Replay.RefineKV
           KVReads.RefineKV.ReadBudget.Example.ReplayBridge
       - name: Audit attention refinement and RefineKV proof axioms
+        if: needs.plan.outputs.kv != 'skip'
         run: |
           lake env lean -DwarningAsError=true KVReads/VerifyAttentionRefinement.lean
           lake env lean -DwarningAsError=true KVReads/VerifyRefineKV.lean
       - name: Compare attention refinement exact replay with the Python reference
+        if: needs.plan.outputs.kv != 'skip'
         run: lake env lean --run KVReads/Replay/AttentionRefinement.lean | python3 KVReads/Replay/reference.py attention --check
       - name: Compare RefineKV exact replay with the Python reference
+        if: needs.plan.outputs.kv != 'skip'
         run: lake env lean --run KVReads/Replay/RefineKV.lean | python3 KVReads/Replay/reference.py refinekv --check
       - name: Check the growing-cache rolling value certificate
+        if: needs.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.RollingValue.Fixtures KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyRollingValue.lean
       - name: Verify published-cache rows, issued vectors, and the scan-based byte bill
+        if: needs.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.RollingValue.SnapshotFixture KVReads.RollingValue.SnapshotOrderFixture KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyRollingSnapshot.lean
       - name: Verify directed tile observations and mixed emission from the same scan
+        if: needs.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.RollingValue.DirectedSnapshotFixture KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyRollingDirected.lean
       - name: Build and verify the four-cache RefineKV feedback proof
+        if: needs.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.RefineKV.Feedback KVReads.Replay.Feedback
           lake env lean -DwarningAsError=true KVReads/VerifyFeedback.lean
           lake env lean --run KVReads/Replay/Feedback.lean
       - name: Verify the RefineKV initial-list switching proof
+        if: needs.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.RefineKV.Switching KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifySwitching.lean
       - name: Verify exact shared-mark retrieval
+        if: needs.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.SharedMarks KVReads.SharedMarks.AdaptiveFixture KVReads.SharedMarks.GapFixture KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifySharedMarks.lean
           lake env lean -DwarningAsError=true --run KVReads/SharedMarks/GapFixture.lean
           python3 -B KVReads/SharedMarks/check_joint_law.py
       - name: Verify the charged fixed-BF16 proof and audit its axioms
+        if: needs.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.VerifyChargedBF16 KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyChargedBF16Axioms.lean
       - name: Verify the integer halfspace writer, reader and emitted FP32 words
+        if: needs.plan.outputs.kv != 'skip'
         run: |
-          (cd .. && sha256sum --check --quiet lean/HALFSPACE-SHA256SUMS)
           lake --wfail build KVReads.VerifyHalfspace KVReads.AxiomAudit KVReads.Halfspace.Replay \
             KVReads.Halfspace.Geometry.Replay KVReads.Halfspace.Sampling.Replay
           lake env lean -DwarningAsError=true KVReads/VerifyHalfspaceAxioms.lean
@@ -199,12 +211,13 @@ jobs:
           lake env lean -DwarningAsError=true --run KVReads/Halfspace/Sampling/Replay.lean
           lake env lean -DwarningAsError=true --run KVReads/Halfspace/Replay.lean | python3 -B KVReads/Halfspace/reference.py
       - name: Check the integer reader's transfer counts against visits and storage
+        if: needs.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.Halfspace.TransferBounds KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyHalfspaceTransfers.lean
       - name: Verify Li's index, coupled lists, query costs and actual FP32 words
+        if: needs.plan.outputs.li != 'skip'
         run: |
-          (cd .. && sha256sum --check --quiet lean/LI-SHA256SUMS)
           lake --wfail build KVReads.VerifyLi KVReads.AxiomAudit KVReads.Li.Index.Replay \
             KVReads.Li.Marks.Replay KVReads.Li.Cost.Oracle.Replay \
             KVReads.Li.Accuracy.Replay KVReads.Li.Replay
@@ -216,46 +229,102 @@ jobs:
           lake env lean -DwarningAsError=true --run KVReads/Li/Replay.lean --emit \
             | python3 -B KVReads/Li/reference.py --check
       - name: Verify the score-feature research proof
+        if: needs.plan.outputs.kv != 'skip'
         run: |
           lake --wfail build KVReads.Research.ScoreFeatures KVReads.AxiomAudit
           lake env lean -DwarningAsError=true KVReads/VerifyResearchScoreFeatures.lean
       - name: Verify the Qualia sprint Lean artifacts
+        if: needs.plan.outputs.kv != 'skip'
         run: |
           evidence=../artifacts/qualia-sprint-2026-12
           lake env python3 "$evidence/k1b3/verify.py"
           lake env lean -DwarningAsError=true -R "$evidence/rekv" "$evidence/rekv/RefineKVBridge.lean"
           lake env lean -DwarningAsError=true -R "$evidence/rekv" "$evidence/rekv/OutwardCountFloor.lean"
       - name: Build fixed-grid, gradient selection, and GaugeFloors targets
+        if: needs.plan.outputs.grid != 'skip'
         run: lake --wfail build FixedGridQuantization GradientSelection GaugeFloors ManuscriptAudit
       - name: Audit fixed-grid contraction axioms
+        if: needs.plan.outputs.grid != 'skip'
         run: lake env lean -DwarningAsError=true CheckFixedGridQuantizationAxioms.lean
       - name: Audit gradient selection axioms
+        if: needs.plan.outputs.grid != 'skip'
         run: lake env lean -DwarningAsError=true CheckGradientSelectionAxioms.lean
       - name: Audit GaugeFloors axioms
+        if: needs.plan.outputs.grid != 'skip'
         run: lake env lean -DwarningAsError=true CheckGaugeFloorsAxioms.lean
       - name: Compare C, T, and GaugeFloors exact replays
+        if: needs.plan.outputs.grid != 'skip'
         run: lake env lean --run ReplayTC.lean | python3 -B replay_tc_reference.py
       - name: Verify calibration decisions under additive loss enclosures
+        if: needs.plan.outputs.cost != 'skip'
         run: |
           cd ../artifacts/pr22-cost/lean
-          sha256sum --check --quiet SHA256SUMS
           python3 -B ../verify_proofs.py loss
       - name: Verify checked digit products and shared signed fixtures
+        if: needs.plan.outputs.cost != 'skip'
         run: |
           cd ../artifacts/pr22-cost/wide/lean
-          sha256sum --check --quiet SHA256SUMS
           python3 -B ../../verify_proofs.py wide
       - name: Check the switching budgets, loss intervals and relative menus
+        if: needs.plan.outputs.cost != 'skip'
         run: |
           for package in thresholds rectangle menu
           do
             (cd "../artifacts/pr22-cost/$package/lean" &&
-              sha256sum --check --quiet SHA256SUMS &&
               python3 -B ../../verify_proofs.py "$package")
           done
+      - name: Verify the Walsh counterexample to alternating circuit covers
+        if: needs.plan.outputs.cover != 'skip'
+        run: |
+          export LEAN_NUM_THREADS=2
+          lake -f walsh-cover.toml --no-cache --wfail build WalshCover ManuscriptAudit
+          lake -f walsh-cover.toml env lean -DautoImplicit=false -DwarningAsError=true CheckWalshCoverAxioms.lean
+          lake -f walsh-cover.toml env lean -DautoImplicit=false -DwarningAsError=true CheckWalshCoverStatements.lean
+      - &share
+        name: Share project modules for this run's combined linter
+        if: needs.plan.outputs.lint == 'combined'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lint-${{ github.job }}-${{ github.run_attempt }}
+          path: |
+            lean/.lake/build/lib/lean/**/*.olean*
+            lean/.lake/build/lib/lean/**/*.ir
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - &lint
+        name: Lean linter (advisory)
+        if: needs.plan.outputs.lint == github.job
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          DEADLINE: ${{ steps.lint_budget.outputs.deadline }}
+          LEAN_CI_GROUPS: ${{ needs.plan.outputs.groups }}
+          LEAN_NUM_THREADS: 2
+        run: |
+          if [[ -z "$DEADLINE" ]] || (( $(date +%s) >= DEADLINE )); then
+            echo 'Lean linter advisory skipped for time. No result.' >> "$GITHUB_STEP_SUMMARY"
+          elif ! python3 -B test_run_lean_linter.py ||
+               ! timeout --kill-after=15s 240s python3 -B run_lean_linter.py; then
+            message='Lean linter infrastructure failed or timed out. No valid report.'
+            echo "::warning::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+  tc:
+    needs: plan
+    if: needs.plan.outputs.tc != 'skip'
+    runs-on: ubuntu-latest
+    defaults: *lean
+    outputs:
+      attempt: ${{ github.run_attempt }}
+    steps:
+      - *budget
+      - *checkout
+      - *setup
       - name: Verify selection limits, calibration information and shared axes
         run: |
-          (cd .. && sha256sum --check --quiet lean/TC-MANUSCRIPTS-SHA256SUMS)
           export LEAN_NUM_THREADS=2
           lake -f tc-manuscripts.toml --no-cache --wfail build \
             ProbeLimits ProbeLimits.Replay CalibrationInformation SharedAxes ManuscriptAudit
@@ -272,27 +341,53 @@ jobs:
           printf '%s\n' 'import CalibrationInformation' '#eval CalibrationInformation.Normal.BankReplay.emit' \
             | lake -f tc-manuscripts.toml env lean --stdin \
             | python3 -B CalibrationInformation/reference.py --bank
-      - name: Verify the Walsh counterexample to alternating circuit covers
-        run: |
-          (cd .. && sha256sum --check --quiet lean/WALSH-COVER-SHA256SUMS)
-          export LEAN_NUM_THREADS=2
-          lake -f walsh-cover.toml --no-cache --wfail build WalshCover ManuscriptAudit
-          lake -f walsh-cover.toml env lean -DautoImplicit=false -DwarningAsError=true CheckWalshCoverAxioms.lean
-          lake -f walsh-cover.toml env lean -DautoImplicit=false -DwarningAsError=true CheckWalshCoverStatements.lean
-          python3 -B ../artifacts/walsh-cover/check_examples.py
-      - name: Lean linter (advisory)
-        continue-on-error: true
-        timeout-minutes: 5
+      - *share
+      - *lint
+
+  # Only the advisory linter reads outputs from another job. Both proof
+  # builds and all required replays above use fresh checkouts.
+  combined:
+    needs: [plan, proofs, tc]
+    if: needs.plan.outputs.lint == 'combined'
+    runs-on: ubuntu-latest
+    defaults: *lean
+    steps:
+      - *budget
+      - *checkout
+      - *setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lint-proofs-${{ needs.proofs.outputs.attempt }}
+          path: lean/.lake/build/lib/lean
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lint-tc-${{ needs.tc.outputs.attempt }}
+          path: lean/.lake/build/lib/lean
+      - *lint
+
+  # Require a successful result from every planned job. A missing or failed
+  # planner must never make this status green through skipped dependencies.
+  verify:
+    if: always()
+    needs: [plan, proofs, tc, combined]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the plan and all required results
+        shell: bash
         env:
-          DEADLINE: ${{ steps.lint_budget.outputs.deadline }}
-          LEAN_NUM_THREADS: 2
+          PLAN: ${{ needs.plan.result }}
+          PROOFS: ${{ needs.plan.outputs.proofs }}:${{ needs.proofs.result }}
+          TC: ${{ needs.plan.outputs.tc }}:${{ needs.tc.result }}
+          LINT: ${{ needs.plan.outputs.lint }}:${{ needs.combined.result }}
         run: |
-          if [[ -z "$DEADLINE" ]] || (( $(date +%s) >= DEADLINE )); then
-            echo 'Lean linter advisory skipped for time. No result.' >> "$GITHUB_STEP_SUMMARY"
-          elif ! python3 -B test_run_lean_linter.py ||
-               ! timeout --kill-after=15s 240s python3 -B run_lean_linter.py; then
-            message='Lean linter infrastructure failed or timed out. No valid report.'
-            echo "::warning::$message"
-            echo "$message" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
+          test "$PLAN" = success || exit 1
+          for job in "$PROOFS" "$TC"; do
+            case "$job" in
+              run:success|skip:skipped) ;;
+              *) echo "Unexpected proof job result $job" >&2; exit 1 ;;
+            esac
+          done
+          case "$LINT" in
+            combined:success|proofs:skipped|tc:skipped|none:skipped) ;;
+            *) exit 1 ;;
+          esac
