@@ -63,7 +63,10 @@ jobs:
           for dir in lean wide/lean thresholds/lean rectangle/lean menu/lean; do
             (cd "artifacts/pr22-cost/$dir" && sha256sum --check --quiet SHA256SUMS)
           done
+          (cd artifacts/walsh-engineering-note && sha256sum --check --quiet SOURCES.sha256)
+          (cd artifacts/walsh-field-paper && sha256sum --check --quiet CHECKSUMS.sha256)
           python3 -B artifacts/walsh-cover/check_examples.py
+          python3 -B artifacts/walsh-field-paper/check_example.py
       - name: Select Lean verification groups
         id: plan
         working-directory: .
@@ -280,6 +283,9 @@ jobs:
           lake -f walsh-cover.toml --no-cache --wfail build WalshCover ManuscriptAudit
           lake -f walsh-cover.toml env lean -DautoImplicit=false -DwarningAsError=true CheckWalshCoverAxioms.lean
           lake -f walsh-cover.toml env lean -DautoImplicit=false -DwarningAsError=true CheckWalshCoverStatements.lean
+      - name: Verify the fixed-watch Walsh edit theorem
+        if: needs.plan.outputs.cover != 'skip'
+        run: lake -f walsh-cover.toml env sh ../artifacts/walsh-engineering-note/proof/verify.sh --prebuilt
       - &share
         name: Share project modules for this run's combined linter
         if: needs.plan.outputs.lint == 'combined'

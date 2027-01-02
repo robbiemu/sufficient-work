@@ -35,6 +35,7 @@ OWNER = {root: group for group, roots in ROOTS.items() for root in roots.split()
 
 # Non-import inputs used by the command lines and their Python replays.
 EXTRA = {
+    "cover": ("artifacts/walsh-engineering-note/proof/",),
     "signs": ("lean/run_scan_audit.py", "lean/SCAN-SHA256SUMS"),
     "kv": ("artifacts/qualia-sprint-2026-12/k1b3/", "artifacts/qualia-sprint-2026-12/rekv/"),
     "grid": ("lean/replay_tc_reference.py", "scripts/exact_tc_c4_coupled.py",

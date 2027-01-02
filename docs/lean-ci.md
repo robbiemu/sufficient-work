@@ -16,7 +16,7 @@ The workflow runs in full when it lacks a verified baseline, cannot establish de
 | `grid` | Fixed grid, gradient selection and GaugeFloors |
 | `tc` | Selection limits, calibration information and shared axes |
 | `cost` | Five standalone calibration proof packages |
-| `cover` | Walsh circuit covers |
+| `cover` | Walsh circuit covers and the [fixed-watch edit theorem](../artifacts/walsh-engineering-note/proof/README.md) |
 | `decision` | Decision certificates, advisory only |
 
 When adding a command, include its inputs in `scripts/lean_ci.py` and extend `scripts/test_lean_ci.py`. Run `python3 -B scripts/test_lean_ci.py` from the repository root. Keep checks that validate papers and pinned inputs outside the conditional proof steps.
@@ -33,6 +33,6 @@ Pushing a new revision cancels superseded automatic runs of the same workflow on
 
 On pull requests and pushes to `main`, the [advisory check](../scripts/check_paper_changes.py) compares the PR base or previous push tip with the tested commit. This comparison is independent of the proof reuse baseline. Review warnings appear on the changed file and in the job summary, before checksum validation.
 
-Each row with both TeX and Lean links in [the manuscript table](../lean/Manuscripts.md#from-manuscripts-to-checks) counts as one family. Changing any listed edition or its matching PDF counts as changing the paper. The check follows local imports from the linked Lean entry points and uses both revisions so it can see removed files. A shared proof can prompt review of several families. Papers without a linked formalization and standalone Lean work outside these families are out of scope.
+Each row with both TeX and Lean links in [the manuscript table](../lean/Manuscripts.md#from-manuscripts-to-checks) counts as one family. A change to any listed TeX file, its adjacent PDF or a PDF linked in that row counts as a paper change. The check follows local imports from the linked Lean entry points and uses both revisions so it can see removed files. A shared proof can prompt review of several families. Papers without a linked formalization and standalone Lean work outside these families are out of scope.
 
 Check whether the statements, hypotheses or proof scope need updating. A citation correction or an internal proof refactor can legitimately change just one side. No matching edit is required to pass CI. Changing both sides does not establish agreement.
