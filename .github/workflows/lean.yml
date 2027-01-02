@@ -7,10 +7,10 @@ name: Lean verification
   schedule:
     - cron: '23 5 * * 0'
   workflow_dispatch:
-# Cancel older revisions of this PR only. All other events get a unique group.
+# Keep retries of older commits separate from new PR updates.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.run_attempt == '1' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == '1' }}
 permissions:
   contents: read
   actions: read

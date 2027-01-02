@@ -23,7 +23,7 @@ When adding a command, include its inputs in `scripts/lean_ci.py` and extend `sc
 
 ## Parallel checks
 
-Pushing a new revision cancels older runs of the same workflow on that PR. Each push to `main`, schedule and manual run has a separate concurrency group. Neither workflow cancels the other.
+Pushing a new revision cancels superseded automatic runs of the same workflow on that PR. Each push to `main`, schedule, manual run and retry has a separate concurrency group. Retrying an older commit cannot cancel verification of a newer one. Neither workflow cancels the other.
 
 - Research map runs the W4A8 replay and the remaining integration tests in parallel on every PR update and push to `main`. The `check` status requires both to pass.
 - Lean plans once. When selected, the `tc` group runs on a separate runner alongside the other proof groups. Each starts from a fresh checkout. The `verify` status requires the plan and every selected job to succeed. It rejects an unexpected skip.
